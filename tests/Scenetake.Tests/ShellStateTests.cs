@@ -1497,17 +1497,26 @@ internal static class ShellStateCases
 
     // Windows runs the same state scripts in Windows PowerShell when pwsh is not installed. The fixture is a pwsh one,
     // run from a copy that names powershell. Null when the fixture names no shell to replace.
+    // Windows PowerShell gets its own module folder first. At the first cmdlet of a step it searches the folders of
+    // PSModulePath in order, and the GitHub runner images put large modules (Az, AWSPowerShell, Microsoft.Graph) before
+    // its own. With no module analysis cache yet, which a shell that exits at once does not write, that took 21 s a step
+    // on windows-11-arm, and the fixtures ran past their time limit. pwsh lists its own folders first, so its tests do
+    // not need this.
     private static (int ExitCode, string Stderr, string Text)? RunInWindowsPowerShell(string bin, string repoRoot, string fixtureName, Dictionary<string, string?>? environment)
     {
         var pwsh = File.ReadAllText(Path.Combine(repoRoot, "tests", "fixtures", fixtureName));
         if (!Expect(pwsh.Contains("shell: pwsh", StringComparison.Ordinal), $"{fixtureName} names no shell"))
             return null;
 
+        var shellEnvironment = environment is null ? new Dictionary<string, string?>() : new Dictionary<string, string?>(environment);
+        var ownModules = Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "Modules");
+        var modulePath = Environment.GetEnvironmentVariable("PSModulePath");
+        shellEnvironment["PSModulePath"] = string.IsNullOrEmpty(modulePath) ? ownModules : ownModules + Path.PathSeparator + modulePath;
         var fixture = Path.Combine(Path.GetTempPath(), $"scenetake-shell-state-powershell-{Guid.NewGuid():N}.yaml");
         File.WriteAllText(fixture, pwsh.Replace("shell: pwsh", "shell: powershell", StringComparison.Ordinal));
         try
         {
-            return RunFixture(bin, repoRoot, fixture, environment);
+            return RunFixture(bin, repoRoot, fixture, shellEnvironment);
         }
         finally
         {
