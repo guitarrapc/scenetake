@@ -194,6 +194,11 @@ internal static partial class ScenarioCast
         var lastPost = 0.0;
         var lastPre = 0.0;
         CastCursorTracker? cursorTracker = null;
+        // Where the recording's cursor is now, as the terminal that a program asks would say it.
+        (int Row, int Column) RecordingCursor() => (cursorTracker ??= new CastCursorTracker(
+            scenario.Width ?? RenderSettingsResolver.DefaultTerminalCols, scenario.Height ?? RenderSettingsResolver.DefaultTerminalRows)).Advance(events);
+        (int Row, int Column)? QueryCursor(Dictionary<string, object?> extra, bool pty, bool interactive) =>
+            options.AnswerCursorQueries && pty && !interactive && (extra.ContainsKey("keys") || extra.ContainsKey("timeout")) ? RecordingCursor() : null;
         // Whether a step has been shown yet. It does not depend on what the step printed, so a step that printed
         // nothing the cast keeps lays out the steps after it as in any other recording of the scenario.
         var anyStepShown = false;
@@ -314,6 +319,7 @@ internal static partial class ScenarioCast
                     Timeout = GetStepTimeout(command.Extra),
                     Show = StepShow.None,
                     StopAtKeysProblem = !hiddenMayFail,
+                    QueryCursor = QueryCursor(command.Extra, hiddenPty, hiddenInteractive),
                 });
                 if (hiddenInteractive && hidden.PtyInputChunks is { } hiddenInput)
                     options.SavedKeys?.Add(new SavedStepKeys(i + 1, command.Cmd, hiddenSpeed, hiddenInput, hidden.HiddenInputTimes ?? []));
@@ -426,9 +432,7 @@ internal static partial class ScenarioCast
             // ConPTY addresses rows from where it believes its cursor starts. Telling it where the recording's
             // cursor is keeps a redrawn line on its own row instead of row 1. A Unix PTY has no screen model and
             // passes `\r` through. An interactive step draws on the host terminal too, whose cursor is elsewhere.
-            var ptyStartCursor = usePty && !useInteractive && options.TrackPtyCursor
-                ? (cursorTracker ??= new CastCursorTracker(width, height)).Advance(events)
-                : ((int Row, int Column)?)null;
+            var ptyStartCursor = usePty && !useInteractive && options.TrackPtyCursor ? RecordingCursor() : ((int Row, int Column)?)null;
 
             // rerun: false shows the earlier cast's output without running the command: a slow step, one that costs
             // money or changes something, or an interactive step recorded once by hand. A replay runs nothing anyway,
@@ -467,6 +471,7 @@ internal static partial class ScenarioCast
                 Timeout = GetStepTimeout(command.Extra),
                 Show = show,
                 StopAtKeysProblem = options.Strict && !continueOnError,
+                QueryCursor = QueryCursor(command.Extra, usePty, useInteractive),
             });
             // Before the exit code is looked at: a --strict stop at this step keeps what the person typed too.
             if (useInteractive && execution.PtyInputChunks is { } typedInput)
@@ -517,7 +522,8 @@ internal static partial class ScenarioCast
                     cmdCastTiming,
                     width,
                     height,
-                    options.Verbose);
+                    options.Verbose,
+                    conPty: options.TrackPtyCursor);
                 composed = masker?.MaskComposed(composed) ?? composed;
                 options.Record?.Add(RecordedStep.Interactive(command.Cmd, execution.ExitCode, composed, maskedRun, stepFolder, recordedPrompt));
                 t = EmitComposedPtyOutput(events, commandStart, composed);
@@ -926,9 +932,10 @@ internal static partial class ScenarioCast
         CastTimingSettings castTiming,
         int width,
         int height,
-        bool verbose)
+        bool verbose,
+        bool conPty = true)
     {
-        var ptyFilter = new PtyLeadingInitFilter();
+        var ptyFilter = new PtyLeadingInitFilter(conPty);
         var timedChunks = new List<(double Time, ReadOnlyMemory<byte> Data)>();
 
         foreach (var chunk in chunks)
@@ -1698,6 +1705,12 @@ internal sealed class GenerateOptions
     internal bool TrackPtyCursor { get; init; }
 
     /// <summary>
+    /// Whether a PTY step with keys or a timeout gets the recording's cursor to answer its program's cursor queries with
+    /// (<see cref="StepStart.QueryCursor"/>): on the CLI where no ConPTY answers them.
+    /// </summary>
+    internal bool AnswerCursorQueries { get; init; }
+
+    /// <summary>
     /// --strict: the background step whose command ended with a non-zero exit code after it was ready, or null. Asked
     /// before each step and after the last one. Null where nothing runs in the background, as in a replay.
     /// </summary>
@@ -1791,6 +1804,12 @@ internal readonly record struct StepStart(
 
     /// <summary>Seconds after which the step's command is stopped (<c>timeout</c>), or null.</summary>
     internal double? Timeout { get; init; }
+
+    /// <summary>
+    /// The recording's 1-based cursor as the command starts, for a step whose program may ask where the cursor is and has
+    /// nothing else that answers, or null (<see cref="GenerateOptions.AnswerCursorQueries"/>).
+    /// </summary>
+    internal (int Row, int Column)? QueryCursor { get; init; }
 
     /// <summary>
     /// Whether a <c>wait</c> that gives up ends the step: its recording is not kept then, and the keys after the wait

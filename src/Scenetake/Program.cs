@@ -982,6 +982,7 @@ var generateOptions = new GenerateOptions
     Verbose = verbose,
     Strict = strict,
     TrackPtyCursor = OperatingSystem.IsWindows(),
+    AnswerCursorQueries = !OperatingSystem.IsWindows(),
     Fit = renderSettings.Fit,
     Crop = renderSettings.Crop,
     PromptFolder = PromptFolderName,
@@ -2496,7 +2497,8 @@ static async Task<CommandExecution> RunPtyWithInputAsync(StepStart step, string?
                 break;
             }
         }
-        var pump = PumpPtyOutputAsync(session, chunks, stopwatch, output);
+        var replies = step.QueryCursor is { } queryCursor ? new TerminalReplies(session, step.Width, step.Height, queryCursor) : null;
+        var pump = PumpPtyOutputAsync(session, chunks, stopwatch, output, replies);
         // As in RunCommandCoreAsync: ConPTY waits for this report before it draws, and consumes it before the child reads.
         if (step.PtyStartCursor is { } cursor)
             await session.WriteInputAsync($"\u001b[{cursor.Row};{cursor.Column}R", Encoding.UTF8);
@@ -2554,13 +2556,14 @@ static async Task<CommandExecution> RunPtyWithInputAsync(StepStart step, string?
     }
 }
 
-static async Task PumpPtyOutputAsync(PtySession session, List<PtyCaptureChunk> chunks, Stopwatch stopwatch, PtyOutputWatcher? output = null)
+static async Task PumpPtyOutputAsync(PtySession session, List<PtyCaptureChunk> chunks, Stopwatch stopwatch, PtyOutputWatcher? output = null, TerminalReplies? replies = null)
 {
     try
     {
         await foreach (var chunk in session.ReadOutputAsync().ConfigureAwait(false))
         {
             chunks.Add(new PtyCaptureChunk(stopwatch.Elapsed, chunk.Data.ToArray()));
+            replies?.Append(chunk.Data.Span);
             output?.Append(chunk.Data.Span);
         }
     }

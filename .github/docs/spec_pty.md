@@ -51,6 +51,7 @@ Before the first meaningful output, the filter removes these shell startup contr
 - Cursor visibility changes and SGR reset.
 - OSC title updates. An OSC ends where the cast filter ends it: at BEL, CAN, SUB, or `ESC \`, or before the ESC of another sequence. Until 2026-11-26 the filter ended one only at BEL or `ESC \`, so an OSC that another sequence cut short took the text after it along: removed with it at the start of a step, and held until the step ended once output had begun.
 - ConPTY, focus, and bracketed-paste private modes.
+- On Windows, line breaks and tabs: ConPTY writes some of its own before the command's output. Off Windows they are the command's, and stay: blank lines before its text, and the room that inline fzf makes for its list.
 
 Cast writing also removes later non-color OSC sequences, including in interactive steps ([spec_cast.md](spec_cast.md) → Sequences left out). ConPTY can send the shell's full path as a title after the first output.
 
@@ -58,7 +59,7 @@ Cast writing also removes later non-color OSC sequences, including in interactiv
 
 ConPTY then preserves preceding rows, redraws lines with `\r`, and scrolls with the recording. Without this position, ConPTY starts at row 1 and can overwrite earlier output. ConPTY consumes the report before the child reads input. Its `CSI 6 n` query is removed during startup filtering.
 
-Unix PTY startup is unchanged because Unix PTYs have no screen model. Interactive startup is also unchanged because output uses the host terminal, whose cursor can differ from the recording's.
+Unix PTYs have no screen model, so nothing sets their cursor, and scenetake answers a program that asks for it ([Cursor queries](#cursor-queries)). Interactive startup is also unchanged because output uses the host terminal, whose cursor can differ from the recording's.
 
 The leading phase ends at printable output, alternate-screen entry (`?1049`, `?1047`, or `?47`), or the 4096-byte safety limit. Alternate-screen entry and exit remain intact. Immediately after exit, the filter removes main-screen cleanup controls to preserve restored history. These include cursor home, line erase, blank-line advancement, cursor visibility, SGR reset, and private-mode changes. Other bytes remain unchanged.
 
@@ -72,6 +73,15 @@ When `pty: false` (default):
 - Coloring keys apply per [spec_highlight.md](spec_highlight.md).
 
 PTY capture records bytes from the child session. Terminal rendering (ANSI parsing, SVG) is separate: [spec_svg.md](spec_svg.md). OS implementation notes: [MiniPty references/pty_crossplatform.md](https://github.com/guitarrapc/MiniPty/blob/main/.github/docs/references/pty_crossplatform.md).
+
+### Cursor queries
+
+A program that draws below the current line, such as inline fzf (`--height`) or a prompt_toolkit prompt, asks the terminal where the cursor is (`CSI 6 n`) and reads the answer from its input. A terminal emulator answers, and so does ConPTY. A Unix PTY has no screen, so a program in a step waited for an answer that never came, and read the step's `keys` as if they were it.
+
+- **Where.** Off Windows, in a `pty: true` step with `keys` or `timeout`, `show: none` included. A step without either keeps MiniPty.Capture, which reads the output without a way to write to the program, and a program that needs an answer needs keys too.
+- **What.** `CSI 6 n` gets the cursor's row and column. `CSI 5 n` (is the terminal there) gets yes. Nothing else is answered, such as the device attributes or the colors: an answer would claim what the recording may not draw, or fix a theme that a render changes.
+- **Which position.** The recording's cursor as the command starts, after the typed command, moved by the command's own output up to the query. So the answer holds at the bottom of the screen and after the screen scrolls.
+- **The cast** keeps no answer. A query before the first output is left out with the startup controls, and a later one stays.
 
 ### Keys and timeout
 
@@ -296,7 +306,7 @@ Each fatal error stops the recording: no cast is written, `post` runs, and scene
 | PTY layer | `scenetake/tests/Scenetake.Tests/PtyTests.cs` |
 | PTY startup cleanup filter | `scenetake/tests/Scenetake.Core.Tests/PtyContinueTests.cs` |
 | Interactive PTY validation | `scenetake/tests/Scenetake.Tests/InteractivePtyTests.cs` |
-| `keys` and `timeout`: key names, errors, timing, `wait` timing, and the playground. With `SCENETAKE_BIN`: typed input, Ctrl+C, the grace kill, a pipe timeout, a `wait` that types after its prompt, a `wait` that gives up, keys that did not play (a warning, a `--strict` stop with the screen, a `show: none` stop, and waits that find their text in the last output), and `--save-keys` without an interactive step | `scenetake/tests/Scenetake.Core.Tests/StepInputTests.cs`, fixtures `scenetake/tests/fixtures/step-input-*.yaml` |
+| `keys` and `timeout`: key names, errors, timing, `wait` timing, and the playground. With `SCENETAKE_BIN`: typed input, Ctrl+C, the grace kill, a pipe timeout, a `wait` that types after its prompt, a `wait` that gives up, cursor queries, keys that did not play (a warning, a `--strict` stop with the screen, a `show: none` stop, and waits that find their text in the last output), and `--save-keys` without an interactive step | `scenetake/tests/Scenetake.Core.Tests/StepInputTests.cs`, fixtures `scenetake/tests/fixtures/step-input-*.yaml` |
 | Which entry a timeout or the command's end came before, and the waits looked for in the last output | `scenetake/tests/Scenetake.Tests/KeysPlayTests.cs` |
 | `--save-keys`: xterm and win32-input-mode input to key names, terminal answers left out, entries and pauses, password notes, and the file read back as keys. `wait` text matching | `scenetake/tests/Scenetake.Tests/KeyRecordingTests.cs` |
 | Interactive input recorder | `scenetake/tests/Scenetake.Tests/InteractivePtyInputTests.cs` |
@@ -332,6 +342,8 @@ Integration tests require `SCENETAKE_BIN` pointing at a published scenetake bina
 - **A container needs no `TERM`.** With `TERM` removed from scenetake's environment, a Linux PTY step still saw `TERM=xterm-256color`, which MiniPty sets.
 - ConPTY cannot identify Windows Terminal directly. Inherited `WT_SESSION` caused `matrix` to select 16 colors when absent, despite renderer support for 24-bit color. Setting `COLORTERM=truecolor` removes this dependency ([spec_scenario.md](spec_scenario.md) → Lessons Learned).
 - **ConPTY transforms soft-font sequences.** The Windows ConPTY renames DECDLD fonts, assigns them to G1, and surrounds characters with SO/SI. It answers device queries with soft-font support. Unix PTYs do not answer those queries. The renderer accepts both streams, but application detection controls whether a font is sent ([spec_svg.md](spec_svg.md) → Soft fonts).
+- **Inline fzf waited for a terminal** (2026-12-01). With `--height`, fzf 0.44 asks for the cursor, waits up to 2 seconds, and takes whatever it reads as the answer, so the keys typed meanwhile were lost: it picked the first line, not the one the keys searched for, without a message. It then makes room for its list with line breaks and moves back up. The startup filter removed the line breaks as ConPTY's, so the list was drawn over the lines above it, the typed command included.
+- **A wait after a key that was not written** (2026-12-01). When a command ended before a key, a later `wait` counted as not found, because it would look for the answer to the key. A prompt_toolkit prompt that took one Enter where the author wrote two then stopped `--strict` with `waited for "hello, alice"`, above a screen that showed it. Such a `wait` is now looked for in the output like the others.
 - **Cleanup after an alternate screen took a program's output** (2026-12-01). dialog leaves the alternate screen as it starts, and its box was then read as ConPTY's redraw of the main screen: text before a cursor move. All of it was removed (`stripped 1279 bytes` with `--verbose`), and the step recorded two empty lines, with exit 0. The removal had no reason off Windows, where nothing draws the main screen but the program.
 - **A designation is three bytes** (2026-12-01). The startup filter took `ESC (` as a whole sequence. The `B` of an `ESC ( B` after an alternate screen, which `tput sgr0` writes, showed as text.
 - **A wait that found nothing passed CI** (2026-12-01). In a step with `timeout`, a `wait` for text that never came said only `stopped after 5 s (timeout)`, with exit 0 and a cast whose program was never driven, `--strict` included. Without `timeout` it warned and went on, also under `--strict`. In a usability evaluation a TUI author hit the first with inline fzf, and found it by looking at the recording. The timeout is documented as the safety net of a step with keys, so the step that needed it most was the silent one. It stays no failure by itself, because a program that does not end by itself is stopped the same way. Whether the keys had been played tells the two apart.

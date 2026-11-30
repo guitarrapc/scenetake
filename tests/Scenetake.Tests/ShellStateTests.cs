@@ -183,6 +183,15 @@ public sealed class ShellStateTests
     public async Task IntegrationPowerShellKeepsNamesThatDifferInCase() => await Assert.That(ShellStateCases.IntegrationPowerShellKeepsNamesThatDifferInCase(TestEnv.RepoRoot)).IsTrue();
 
     [Test]
+    public async Task ZshRestoreCarriesStyles() => await Assert.That(ShellStateCases.ZshRestoreCarriesStyles()).IsTrue();
+
+    [Test]
+    public async Task ZshRestoreCarriesHiddenValues() => await Assert.That(ShellStateCases.ZshRestoreCarriesHiddenValues()).IsTrue();
+
+    [Test]
+    public async Task IntegrationZshVcsInfo() => await Assert.That(ShellStateCases.IntegrationZshVcsInfo(TestEnv.RepoRoot)).IsTrue();
+
+    [Test]
     public async Task IntegrationZshCarriesState() => await Assert.That(ShellStateCases.IntegrationZshCarriesState(TestEnv.RepoRoot)).IsTrue();
 
     [Test]
@@ -416,6 +425,35 @@ internal static class ShellStateCases
                 && restore.IndexOf("functions[greet]", StringComparison.Ordinal) < restore.IndexOf("aliases[hi]", StringComparison.Ordinal), "variables, then functions, then aliases")
             && Expect(exports.Count == 2 && exports.Any(static e => e.Key == "API_TOKEN" && e.Value == "it's-secret") && exports.Any(static e => e.Key == "OLDPWD"),
                 $"exports: {string.Join(", ", exports.Select(static e => $"{e.Key}={e.Value}"))}");
+    }
+
+    // vcs_info and the prompt themes read their settings from zstyle, which zstyle -L lists as commands.
+    internal static bool ZshRestoreCarriesStyles()
+    {
+        const string before = "zstyle ':completion:*' menu select\nzstyle :gone style value\nzstyle ':a b' same x\n";
+        const string after = "zstyle ':completion:*' menu 'select=2'\nzstyle ':a b' same x\nzstyle ':vcs_info:git:*' formats ' (%b)' 'it'\\''s'\nzstyle -e ':e:*' computed 'reply=(a b)'\nzstyle :nl text $'a\\nb'\nzstyle :empty only\n";
+        var restore = ZshDump.BuildRestore("", "", "", "", "", "", "", "", "/w", [], before, after);
+        var keys = ZshDump.SplitStyles(after).Keys;
+        return Expect(restore.Contains("builtin zstyle ':completion:*' menu 'select=2'\n", StringComparison.Ordinal), $"a changed style: {restore}")
+            && Expect(restore.Contains("builtin zstyle ':vcs_info:git:*' formats ' (%b)' 'it'\\''s'\n", StringComparison.Ordinal) && restore.Contains("builtin zstyle -e ':e:*' computed 'reply=(a b)'\n", StringComparison.Ordinal), $"new styles: {restore}")
+            && Expect(restore.Contains("builtin zstyle -d :gone style\n", StringComparison.Ordinal), $"a removed style: {restore}")
+            && Expect(!restore.Contains("same", StringComparison.Ordinal), $"an unchanged style: {restore}")
+            && Expect(keys.SequenceEqual(["':completion:*' menu", "':a b' same", "':vcs_info:git:*' formats", "':e:*' computed", ":nl text", ":empty only"]), $"keys: {string.Join(" | ", keys)}")
+            && Expect(!ZshDump.BuildRestore("", "", "", "", "", "", "", "", "/w", []).Contains("zstyle", StringComparison.Ordinal), "a shell without styles");
+    }
+
+    // typeset -H hides a value from typeset -p, as the colors function makes $fg. The dump writes it after that line.
+    internal static bool ZshRestoreCarriesHiddenValues()
+    {
+        var exports = new List<KeyValuePair<string, string?>>();
+        const string final = "typeset -g -A fg\nexport TOKEN\ntypeset -g plain=1\ntypeset -gAH fg=( $'red' $'\\033[31m' )\nexport -H TOKEN=$'it\\'s-secret'\n";
+        var restore = ZshDump.BuildRestore("typeset -g plain=1\n", final, "", "", "", "", "", "", "/w", exports);
+        var dump = ZshState.BuildFiles("/s", null, "").Single(static file => file.Name == "finish.zsh").Text;
+        return Expect(restore.Contains("\ntypeset -gAH fg=( $'red' $'\\033[31m' )\n", StringComparison.Ordinal) && !restore.Contains("typeset -g -A fg\n", StringComparison.Ordinal), $"a hidden table: {restore}")
+            && Expect(restore.Contains("\nexport -H TOKEN=$'it\\'s-secret'\n", StringComparison.Ordinal) && !restore.Contains("plain", StringComparison.Ordinal), $"a hidden export: {restore}")
+            && Expect(exports is [{ Key: "TOKEN", Value: "it's-secret" }], $"a hidden export is masked as another one: {string.Join(", ", exports)}")
+            // A body in (q) quotes is read as an assignment's value, where zsh expands =command after a colon.
+            && Expect(dump.Contains("${(qqqq)functions[", StringComparison.Ordinal) && dump.Contains("${(qqqq)aliases[", StringComparison.Ordinal) && !dump.Contains("${(q)functions[", StringComparison.Ordinal), "the quoting of functions and aliases");
     }
 
     // A PROMPT such as '$(git_prompt_info)' needs prompt_subst in every later shell, and only the prompt options carry.
@@ -1707,6 +1745,28 @@ internal static class ShellStateCases
             && Expect(text.Contains("st=3 > echo sixth", StringComparison.Ordinal) && text.EndsWith("st=0 > ", StringComparison.Ordinal), $"precmd and $?: {Show(text)}")
             && Expect(!run.Stderr.Contains("can't change type", StringComparison.Ordinal), $"a table of zsh's was restored: {run.Stderr}")
             && Expect(!text.Contains("__scenetake", StringComparison.Ordinal), $"scenetake's own names show: {Show(text)}");
+    }
+
+    internal static bool IntegrationZshVcsInfo(string repoRoot)
+    {
+        if (!TryGetBinary(out var bin))
+            return true;
+        if (OperatingSystem.IsWindows() || !IsOnPath("zsh") || !IsOnPath("git"))
+        {
+            Skip.Test("zsh or git is not on PATH");
+            return true;
+        }
+
+        var run = RecordAndReplay(bin, repoRoot, "shell-state-zsh-vcs-info.yaml");
+        var text = run.Text;
+        bool Prompt(string folder, string branch, string command) => text.Contains($"\u001b[36m{folder}\u001b[00m{branch} > {command}", StringComparison.Ordinal);
+        return Expect(run.Ran && run.ReplaySame, $"the record or the replay failed, or the replay drew other prompts:\n{run.Stderr}")
+            && Expect(Prompt("repo", " (main)", "git checkout"), $"the shell that set it: {Show(text)}")
+            && Expect(Prompt("repo", " (topic)", "echo hi"), $"the branch after a checkout: {Show(text)}")
+            && Expect(Prompt("repo", " (topic+)", "cd .."), $"a staged file: {Show(text)}")
+            && Expect(Prompt("repo", " (topic+)", "echo \"alias"), $"back in the repository: {Show(text)}")
+            && Expect(text.Contains("alias=git push origin HEAD:=gone hidden=it's hidden removed=[]", StringComparison.Ordinal), $"the alias, the hidden variable, and the removed style: {Show(text)}")
+            && Expect(!run.Stderr.Contains("Warning", StringComparison.Ordinal), $"a warning: {run.Stderr}");
     }
 
     internal static bool IntegrationPowerShellShellPrompt(string repoRoot)

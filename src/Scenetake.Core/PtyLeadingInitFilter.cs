@@ -8,8 +8,8 @@ namespace Scenetake.Core;
 /// alternate screen (spec_pty.md → Screen-state continuity).
 /// </summary>
 /// <param name="conPty">
-/// Whether ConPTY wrote the output. It draws the main screen again after any alternate screen, which is cleanup too when
-/// the program drew nothing on it.
+/// Whether ConPTY wrote the output. It starts with line breaks of its own, and it draws the main screen again after any
+/// alternate screen, which is cleanup too when the program drew nothing on it.
 /// </param>
 internal sealed class PtyLeadingInitFilter(bool conPty = true)
 {
@@ -119,8 +119,10 @@ internal sealed class PtyLeadingInitFilter(bool conPty = true)
                 return false;
             }
         }
-        else if (first is (byte)'\r' or (byte)'\n' or (byte)'\t')
+        else if (conPty && first is (byte)'\r' or (byte)'\n' or (byte)'\t')
         {
+            // ConPTY's own: it moves to the row it starts at. Off Windows the program wrote them, as inline fzf does to
+            // make room for its list.
             StripPending(1);
         }
         else

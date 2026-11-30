@@ -11,6 +11,9 @@ public sealed class KeysPlayTests
     public async Task TimeoutNamesTheEntryItCameBefore() => await Assert.That(KeysPlayCases.TimeoutNamesTheEntryItCameBefore()).IsTrue();
 
     [Test]
+    public async Task CursorAnswersAreOneBased() => await Assert.That(KeysPlayCases.CursorAnswersAreOneBased()).IsTrue();
+
+    [Test]
     public async Task ExitChecksTheWaitsLeft() => await Assert.That(KeysPlayCases.ExitChecksTheWaitsLeft()).IsTrue();
 }
 
@@ -57,6 +60,13 @@ internal static class KeysPlayCases
             & Expect(new KeysPlay([]).ProblemAtTimeout(2) is null, "no keys");
     }
 
+    internal static bool CursorAnswersAreOneBased() =>
+        Expect(TerminalReplies.Answer(6, 0, 0, 80) == "\u001b[1;1R", "the top left")
+        & Expect(TerminalReplies.Answer(6, 11, 3, 80) == "\u001b[12;4R", "a cell")
+        & Expect(TerminalReplies.Answer(6, 2, 80, 80) == "\u001b[3;80R", "a cursor that waits to wrap is on the last column")
+        & Expect(TerminalReplies.Answer(5, 2, 2, 80) == "\u001b[0n", "the terminal is there")
+        & Expect(TerminalReplies.Answer(0, 2, 2, 80) is null && TerminalReplies.Answer(15, 2, 2, 80) is null, "other queries");
+
     internal static bool ExitChecksTheWaitsLeft()
     {
         static PtyOutputWatcher Output(string text)
@@ -80,11 +90,12 @@ internal static class KeysPlayCases
         output.Append("all done"u8);
         ok &= Expect(open.ProblemAtExit(output) is null, "the text came with the last output, and a key left over is no problem");
 
-        // Keys left over are dropped, as a person stops typing into a closed program. A wait after one of them looks for
-        // the answer to a key that was never written.
+        // Keys left over are dropped, as a person stops typing into a closed program. A wait after one of them still
+        // checks what the command showed.
         ok &= Expect(new KeysPlay([Key(1), Key(2)]).ProblemAtExit(null) is null, "keys left over");
-        ok &= Expect(new KeysPlay([Key(1), Wait(2, "saved")]).ProblemAtExit(Output("saved")) == "keys entry 2 waited for \"saved\", and the command ended before its output showed it",
-            "a wait after a key that was not written");
+        ok &= Expect(new KeysPlay([Key(1), Wait(2, "saved")]).ProblemAtExit(Output("saved")) is null, "a wait after a key left over finds its text");
+        ok &= Expect(new KeysPlay([Key(1), Wait(2, "saved")]).ProblemAtExit(Output("failed")) == "keys entry 2 waited for \"saved\", and the command ended before its output showed it",
+            "a wait after a key left over does not find its text");
 
         var played = new KeysPlay([Wait(1, "saved")]);
         played.Done();

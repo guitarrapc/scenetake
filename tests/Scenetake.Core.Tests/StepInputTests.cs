@@ -39,6 +39,12 @@ public sealed class StepInputTests
     public async Task KeysProblemWarnsOrStops() => await Assert.That(StepInputCases.KeysProblemWarnsOrStops()).IsTrue();
 
     [Test]
+    public async Task StepsWithInputGetTheRecordingsCursor() => await Assert.That(StepInputCases.StepsWithInputGetTheRecordingsCursor()).IsTrue();
+
+    [Test]
+    public async Task IntegrationCursorQueriesAreAnswered() => await Assert.That(StepInputCases.IntegrationCursorQueriesAreAnswered(TestEnv.RepoRoot)).IsTrue();
+
+    [Test]
     public async Task FailureShowsTheScreen() => await Assert.That(StepInputCases.FailureShowsTheScreen()).IsTrue();
 
     [Test]
@@ -409,6 +415,68 @@ internal static class StepInputCases
         ok &= Expect(hidden.Failure is { Number: 1, Hidden: true, Problem: problem } && hidden.Ran.Count == 1 && hidden.StopAtProblem[0], $"show: none: {hidden.Failure}");
         var hiddenAllowed = RunSteps(Yaml("    show: none\n    continue-on-error: true\n"), strict: true, Run);
         return ok & Expect(hiddenAllowed.Failure is null && hiddenAllowed.Ran.Count == 2 && hiddenAllowed.Stderr.Contains($"Warning: step 1 {problem}", StringComparison.Ordinal), $"show: none with continue-on-error: {hiddenAllowed.Failure}, {hiddenAllowed.Stderr}");
+    }
+
+    internal static bool StepsWithInputGetTheRecordingsCursor()
+    {
+        // The cursor a program's query is answered with: where the recording's cursor is as the command starts. Only a PTY
+        // step with keys or a timeout can answer, and only where no ConPTY does.
+        const string yaml = """
+            shell: bash
+            width: 20
+            height: 6
+            steps:
+              - echo one
+              - run: app
+                pty: true
+                timeout: 5
+              - run: plain
+                pty: true
+              - run: hidden
+                pty: true
+                show: none
+                keys:
+                  - wait: "x"
+              - run: last
+                pty: true
+                keys:
+                  - key: enter
+            """;
+        static List<string> Cursors(string yaml, bool answer)
+        {
+            var cursors = new List<string>();
+            GenerateAsync(ParseScenario(yaml), new GenerateOptions { LogRunning = false, AnswerCursorQueries = answer }, step =>
+            {
+                cursors.Add($"{step.Command.Cmd} {(step.QueryCursor is { } cursor ? $"{cursor.Row},{cursor.Column}" : "none")} {(step.PtyStartCursor is null ? "" : "start")}".TrimEnd());
+                return Task.FromResult(step.UsePty ? PtyOutput("out\r\n") : CommandExecution.FromPipeStream("1\n2\n3\n", "", 0, [new PipeStreamChunk(TimeSpan.FromMilliseconds(5), false, "1\n2\n3\n")]));
+            }).GetAwaiter().GetResult();
+            return cursors;
+        }
+
+        // Rows 1-4 are the first step, and the command typed on row 5 ends on row 6. By the last step the screen of 6
+        // rows has scrolled, and the cursor is on its last row.
+        var answered = Cursors(yaml, answer: true);
+        var plain = Cursors(yaml, answer: false);
+        return Expect(answered.SequenceEqual(["echo one none", "app 6,1", "plain none", "hidden 6,1", "last 6,1"]), $"answered: {string.Join(" | ", answered)}")
+            & Expect(plain.All(static line => line.EndsWith("none", StringComparison.Ordinal)), $"not answered: {string.Join(" | ", plain)}");
+    }
+
+    internal static bool IntegrationCursorQueriesAreAnswered(string repoRoot)
+    {
+        // ConPTY answers them on Windows.
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test("not on Windows: ConPTY answers");
+            return true;
+        }
+
+        if (!TryGetBinary(out var bin))
+            return true;
+
+        var run = RunFixture(bin, repoRoot, "step-input-cursor-query.yaml", "--strict");
+        return Expect(run.ExitCode == 0, $"exit {run.ExitCode}: {run.Stderr}")
+            & Expect(run.Text.Contains("at 4 1.", StringComparison.Ordinal), $"the first program: {run.Text}")
+            & Expect(run.Text.Contains("\r\nabc at 8 4.", StringComparison.Ordinal), $"the second program: {run.Text}");
     }
 
     internal static bool FailureShowsTheScreen()

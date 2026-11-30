@@ -1082,6 +1082,12 @@ internal sealed class AnsiParser
         _style = _buffer.DefaultStyle;
     }
 
+    /// <summary>
+    /// Called with the code of a device status query, <c>CSI 5 n</c> or <c>CSI 6 n</c> (where is the cursor), when the
+    /// output reaches it, so the buffer's cursor is the one the program asks about. Null where nothing answers.
+    /// </summary>
+    internal Action<int>? StatusQuery { get; init; }
+
     internal void Process(string text)
     {
         if (text.Length == 0)
@@ -1543,6 +1549,9 @@ internal sealed class AnsiParser
             }
             case 'X':
                 _buffer.EraseChars(Math.Max(1, GetParameter(parameters, 0, 1)));
+                return;
+            case 'n':
+                StatusQuery?.Invoke(GetParameter(parameters, 0, 0));
                 return;
             case 's':
                 _buffer.SaveCursor();

@@ -58,18 +58,13 @@ internal sealed class KeysPlay(IReadOnlyList<ScenarioCast.KeyAction> keys)
     /// </summary>
     internal string? ProblemAtExit(PtyOutputWatcher? output)
     {
-        var typed = true;
         for (var i = _next; i < keys.Count; i++)
         {
             if (keys[i].Wait is not { } text)
-            {
-                typed = false;
                 continue;
-            }
 
-            // A wait after a key that was not written looks for the answer to it, which cannot be there.
-            var found = typed && (i == _next && _openWait is { } open ? open : output?.WaitAsync(text)) is { IsCompleted: true };
-            if (!found)
+            var wait = i == _next && _openWait is { } open ? open : output?.WaitAsync(text);
+            if (wait is not { IsCompleted: true })
                 return $"keys entry {keys[i].Entry} waited for {JsonEscape.JsonString(text)}, and the command ended before its output showed it";
         }
 

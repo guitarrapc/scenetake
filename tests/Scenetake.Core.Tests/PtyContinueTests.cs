@@ -27,6 +27,9 @@ public sealed class PtyContinueTests
     public async Task KeepCharacterSets() => await Assert.That(PtyContinueCases.KeepCharacterSets()).IsTrue();
 
     [Test]
+    public async Task KeepLeadingLineBreaksOffWindows() => await Assert.That(PtyContinueCases.KeepLeadingLineBreaksOffWindows()).IsTrue();
+
+    [Test]
     public async Task KeepDrawingAfterAnEmptyAlternateScreen() => await Assert.That(PtyContinueCases.KeepDrawingAfterAnEmptyAlternateScreen()).IsTrue();
 
     [Test]
@@ -142,6 +145,28 @@ internal static class PtyContinueCases
             && leading == "\u001b(Btext"
             && passthrough == "text\u001b(0q\u001b(B"
             && other == "\u001b[?1049hTUI\u001b[?1049lbye";
+    }
+
+    internal static bool KeepLeadingLineBreaksOffWindows()
+    {
+        // ConPTY starts with line breaks of its own. Off Windows they are the program's: blank lines before its text, a
+        // tab, and the room inline fzf makes for its list before it moves back up and draws it. The other startup
+        // controls go as before.
+        static string Unix(params string[] chunks)
+        {
+            var filter = new PtyLeadingInitFilter(conPty: false);
+            var output = new List<byte>();
+            foreach (var chunk in chunks)
+                output.AddRange(filter.Process(Encoding.UTF8.GetBytes(chunk)).ToArray());
+            output.AddRange(filter.Complete().ToArray());
+            return Encoding.UTF8.GetString(output.ToArray());
+        }
+
+        return Unix("\r\n\r\n\thello\r\n") == "\r\n\r\n\thello\r\n"
+            && Unix("\r\n", "\r\nhello") == "\r\n\r\nhello"
+            && Unix("\u001b[2J\u001b[H\r\nhello") == "\r\nhello"
+            && Unix("\u001b[?25l\u001b[J\u001b[6n\u001b[?25h", "\u001b[?25l\n\u001b[G\n\u001b[G\u001b[2A\u001b[G\u001b[6n> ") == "\n\u001b[G\n\u001b[G\u001b[2A\u001b[G> "
+            && Filter("\r\n\r\n\thello") == "hello";
     }
 
     internal static bool KeepDrawingAfterAnEmptyAlternateScreen()

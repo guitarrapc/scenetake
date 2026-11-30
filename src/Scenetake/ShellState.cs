@@ -674,6 +674,35 @@ internal static class ShellText
         return statements;
     }
 
+    /// <summary>Where the word that starts at <paramref name="start"/> ends: at the next space outside quotes, or at the end.</summary>
+    internal static int WordEnd(string text, int start)
+    {
+        var quote = '\0';
+        for (var i = start; i < text.Length; i++)
+        {
+            var c = text[i];
+            if (quote == '\0')
+            {
+                if (c == ' ')
+                    return i;
+                if (c == '\\')
+                    i++;
+                else if (c is '"' or '\'')
+                    quote = c == '\'' && i > 0 && text[i - 1] == '$' ? '$' : c;
+            }
+            else if (c == '\\' && quote is '"' or '$')
+            {
+                i++;
+            }
+            else if ((quote == '"' && c == '"') || (quote is '\'' or '$' && c == '\''))
+            {
+                quote = '\0';
+            }
+        }
+
+        return text.Length;
+    }
+
     /// <summary>
     /// The text a shell word stands for. The word may join quoted parts, as the shells write a quote in a value:
     /// <c>'it'\''s'</c> (bash, mksh, zsh), <c>'it'"'"'s'</c> (dash), <c>$'it\'s'</c> (ksh93).
@@ -796,7 +825,8 @@ internal sealed class ZshState(int? promptColumns) : ShellState(promptColumns)
             Read("base.alias"), Read("final.alias"),
             ReadOptional("base.opts"), ReadOptional("final.opts"),
             Folder,
-            exports);
+            exports,
+            ReadOptional("base.styles"), ReadOptional("final.styles"));
     }
 
     /// <summary>
@@ -834,15 +864,32 @@ internal sealed class ZshState(int? promptColumns) : ShellState(promptColumns)
         // The dumps run with zsh's own options, whatever the steps set. Both run in this function, so both write
         // the global variables as typeset -g, and argv is the function's. The options that prompt expansion reads
         // are noted before emulate sets zsh's own.
+        // The bodies are quoted as $'...' (qqqq), which the restore assigns as they are. With (q), an unquoted body in an
+        // assignment still gets filename expansion after each colon: ${patches:="patches"} in vcs_info read as =command,
+        // was not found, and ended the restore.
         finish.Append("__scenetake_dump() {\n");
         finish.Append("  builtin print -r -- \"promptsubst=${options[promptsubst]} promptbang=${options[promptbang]} promptpercent=${options[promptpercent]}\" >|\"$__scenetake_dir/$1.opts\" 2>/dev/null\n");
         finish.Append("  builtin emulate -L zsh\n");
-        finish.Append("  builtin typeset -p >|\"$__scenetake_dir/$1.vars\" 2>/dev/null\n");
-        finish.Append("  builtin local __scenetake_k\n");
-        finish.Append("  { for __scenetake_k in ${(ok)functions}; do builtin print -r -- \"functions[${(q)__scenetake_k}]=${(q)functions[$__scenetake_k]}\"; done } >|\"$__scenetake_dir/$1.funcs\" 2>/dev/null\n");
-        finish.Append("  { for __scenetake_k in ${(ok)aliases}; do builtin print -r -- \"aliases[${(q)__scenetake_k}]=${(q)aliases[$__scenetake_k]}\"; done\n");
-        finish.Append("    for __scenetake_k in ${(ok)galiases}; do builtin print -r -- \"galiases[${(q)__scenetake_k}]=${(q)galiases[$__scenetake_k]}\"; done\n");
-        finish.Append("    for __scenetake_k in ${(ok)saliases}; do builtin print -r -- \"saliases[${(q)__scenetake_k}]=${(q)saliases[$__scenetake_k]}\"; done } >|\"$__scenetake_dir/$1.alias\" 2>/dev/null\n");
+        finish.Append("  builtin local __scenetake_k __scenetake_t\n");
+        // typeset -p leaves out the value of a variable that hides it (typeset -H), as the colors function makes $fg and
+        // $reset_color.
+        finish.Append("  { builtin typeset -p; for __scenetake_k in ${(ok)parameters[(R)*hideval*]}; do\n");
+        finish.Append("    __scenetake_t=${parameters[$__scenetake_k]}; [[ $__scenetake_t == *(special|readonly)* ]] && builtin continue\n");
+        finish.Append("    case $__scenetake_t in\n");
+        finish.Append("      association*) builtin print -r -- \"typeset -gAH $__scenetake_k=( ${(@Pkvqqqq)__scenetake_k} )\";;\n");
+        finish.Append("      array*) builtin print -r -- \"typeset -gaH $__scenetake_k=( ${(@Pqqqq)__scenetake_k} )\";;\n");
+        finish.Append("      *-export*) builtin print -r -- \"export -H $__scenetake_k=${(Pqqqq)__scenetake_k}\";;\n");
+        finish.Append("      integer*) builtin print -r -- \"typeset -giH $__scenetake_k=${(Pqqqq)__scenetake_k}\";;\n");
+        finish.Append("      float*) builtin print -r -- \"typeset -gFH $__scenetake_k=${(Pqqqq)__scenetake_k}\";;\n");
+        finish.Append("      *) builtin print -r -- \"typeset -gH $__scenetake_k=${(Pqqqq)__scenetake_k}\";;\n");
+        finish.Append("    esac; done } >|\"$__scenetake_dir/$1.vars\" 2>/dev/null\n");
+        // zstyle -L lists the styles, which vcs_info and the prompt themes read their settings from, as commands. A shell
+        // that has not used zstyle has none, and does not load its module for this.
+        finish.Append("  builtin zmodload -e zsh/zutil && builtin zstyle -L >|\"$__scenetake_dir/$1.styles\" 2>/dev/null\n");
+        finish.Append("  { for __scenetake_k in ${(ok)functions}; do builtin print -r -- \"functions[${(q)__scenetake_k}]=${(qqqq)functions[$__scenetake_k]}\"; done } >|\"$__scenetake_dir/$1.funcs\" 2>/dev/null\n");
+        finish.Append("  { for __scenetake_k in ${(ok)aliases}; do builtin print -r -- \"aliases[${(q)__scenetake_k}]=${(qqqq)aliases[$__scenetake_k]}\"; done\n");
+        finish.Append("    for __scenetake_k in ${(ok)galiases}; do builtin print -r -- \"galiases[${(q)__scenetake_k}]=${(qqqq)galiases[$__scenetake_k]}\"; done\n");
+        finish.Append("    for __scenetake_k in ${(ok)saliases}; do builtin print -r -- \"saliases[${(q)__scenetake_k}]=${(qqqq)saliases[$__scenetake_k]}\"; done } >|\"$__scenetake_dir/$1.alias\" 2>/dev/null\n");
         finish.Append("}\n");
         // Without the login files' prompt, as for bash (BashState.BuildScript). zsh stops reading this file at an
         // assignment to a readonly parameter, so a readonly one is left as it is. PS1, PROMPT, and prompt share one
@@ -921,8 +968,8 @@ internal static class ZshDump
 
     /// <summary>
     /// The statements that restore what changed between the base dumps (the shell after its login files) and the
-    /// final ones (the shell at exit): the folder, the variables, the prompt options, the functions, then the
-    /// aliases. Exported variables that changed are added to <paramref name="exports"/>.
+    /// final ones (the shell at exit): the folder, the variables, the prompt options, the functions, the aliases, then
+    /// the styles. Exported variables that changed are added to <paramref name="exports"/>.
     /// </summary>
     internal static string BuildRestore(
         string baseVars, string finalVars,
@@ -930,7 +977,8 @@ internal static class ZshDump
         string baseAliases, string finalAliases,
         string baseOptions, string finalOptions,
         string folder,
-        List<KeyValuePair<string, string?>> exports)
+        List<KeyValuePair<string, string?>> exports,
+        string baseStyles = "", string finalStyles = "")
     {
         var restore = new StringBuilder();
         // -q runs no chpwd hook, which could print.
@@ -971,7 +1019,42 @@ internal static class ZshDump
 
         AppendEntries(restore, SplitEntries(baseFunctions), SplitEntries(finalFunctions));
         AppendEntries(restore, SplitEntries(baseAliases), SplitEntries(finalAliases));
+        AppendStyles(restore, SplitStyles(baseStyles), SplitStyles(finalStyles));
         return restore.ToString();
+    }
+
+    private static void AppendStyles(StringBuilder restore, Dictionary<string, string> before, Dictionary<string, string> after)
+    {
+        foreach (var (key, statement) in after)
+        {
+            if (!before.TryGetValue(key, out var old) || old != statement)
+                restore.Append("builtin ").Append(statement).Append('\n');
+        }
+
+        foreach (var key in before.Keys)
+        {
+            if (!after.ContainsKey(key))
+                restore.Append("builtin zstyle -d ").Append(key).Append('\n');
+        }
+    }
+
+    /// <summary>The <c>zstyle</c> commands of a <c>zstyle -L</c> dump, by their pattern and style as they are written.</summary>
+    internal static Dictionary<string, string> SplitStyles(string dump)
+    {
+        var styles = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var statement in ShellText.SplitStatements(dump))
+        {
+            if (!statement.StartsWith("zstyle ", StringComparison.Ordinal))
+                continue;
+            // -e: the value is code that zstyle runs for each lookup.
+            var start = statement.StartsWith("zstyle -e ", StringComparison.Ordinal) ? 10 : 7;
+            var patternEnd = ShellText.WordEnd(statement, start);
+            if (patternEnd >= statement.Length)
+                continue;
+            styles[statement[start..ShellText.WordEnd(statement, patternEnd + 1)]] = statement;
+        }
+
+        return styles;
     }
 
     /// <summary>
@@ -1048,7 +1131,8 @@ internal static class ZshDump
         {
             if (DeclarationName(statement) is not { } name)
                 continue;
-            statements[name] = statements.TryGetValue(name, out var first) ? first + "\n" + statement : statement;
+            // A variable that hides its value is declared without it first.
+            statements[name] = statements.TryGetValue(name, out var first) && first.Contains('=') ? first + "\n" + statement : statement;
         }
 
         return statements;

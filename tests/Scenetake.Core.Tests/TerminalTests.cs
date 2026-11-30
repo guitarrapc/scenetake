@@ -102,6 +102,9 @@ public sealed class TerminalTests
     public async Task LineDrawingSplitAcrossChunks() => await Assert.That(TerminalCases.LineDrawingSplitAcrossChunks()).IsTrue();
 
     [Test]
+    public async Task StatusQueriesAreCalledWhereTheyAre() => await Assert.That(TerminalCases.StatusQueriesAreCalledWhereTheyAre()).IsTrue();
+
+    [Test]
     public async Task SoftFontNamedZeroReplacesLineDrawing() => await Assert.That(TerminalCases.SoftFontNamedZeroReplacesLineDrawing()).IsTrue();
 
     [Test]
@@ -1005,6 +1008,28 @@ internal static class TerminalCases
         foreach (var chunk in (string[])["\u001b", "(", "0l", "q", "\u001b(", "Bq"])
             parser.Process(chunk);
         return RowText(buffer, 0).TrimEnd() == "┌─q";
+    }
+
+    internal static bool StatusQueriesAreCalledWhereTheyAre()
+    {
+        // The cursor is the one at the query, not at the end of the output, also when a query comes in parts.
+        var theme = DarkTheme();
+        var buffer = new ScreenBuffer(10, 4, theme);
+        var queries = new List<string>();
+        var parser = new AnsiParser(buffer, theme) { StatusQuery = code => queries.Add($"{code}@{buffer.CursorRow},{buffer.CursorCol}") };
+        parser.Process("ab\u001b[6ncd\r\n\u001b[5n");
+        parser.Process("x\u001b[");
+        parser.Process("6");
+        parser.Process("ny");
+        // Other reports are not status queries: a private one, device attributes, and text.
+        parser.Process("\u001b[?6n\u001b[c\u001b[>0c6n");
+        // Without a listener they draw nothing, as before.
+        var silent = new ScreenBuffer(10, 1, theme);
+        new AnsiParser(silent, theme).Process("a\u001b[6nb");
+        var found = string.Join(" ", queries);
+        if (found != "6@0,2 5@1,0 6@1,1")
+            Console.Error.WriteLine($"  queries: {found}");
+        return found == "6@0,2 5@1,0 6@1,1" && RowText(silent, 0).TrimEnd() == "ab";
     }
 
     internal static bool SoftFontNamedZeroReplacesLineDrawing()
