@@ -78,6 +78,25 @@ internal sealed class BackgroundSteps : IDisposable
     }
 
     /// <summary>
+    /// The first command that ended with a non-zero exit code by itself, after it was ready, or null. A step with
+    /// <c>continue-on-error</c> may do so. --strict stops at it, so its warning is not printed too.
+    /// </summary>
+    internal FailedStep? FindFailure()
+    {
+        Running[] running;
+        lock (_running)
+            running = [.. _running];
+
+        foreach (var item in running)
+        {
+            if (item.Failure() is { } failure)
+                return failure;
+        }
+
+        return null;
+    }
+
+    /// <summary>
     /// Ends every background command that still runs, with its process tree, as a pipe step's <c>timeout</c> does. One
     /// that already ended with a non-zero exit code gets a warning, unless its step sets <c>continue-on-error</c>.
     /// </summary>
@@ -115,8 +134,12 @@ internal sealed class BackgroundSteps : IDisposable
         private readonly PtyOutputWatcher _stdout = new();
         private readonly PtyOutputWatcher _stderr = new();
         private readonly StringBuilder _tail = new();
+        // The end of what the command printed once nothing waits for it, as bytes: they are only decoded when it fails.
+        private readonly LastBytes _lastStdout = new();
+        private readonly LastBytes _lastStderr = new();
         private readonly Task _pumps;
         private volatile bool _ignoring;
+        private bool _reported;
 
         internal Running(int number, string cmd, bool continueOnError, Process process, ProcessJob? job)
         {
@@ -126,17 +149,17 @@ internal sealed class BackgroundSteps : IDisposable
             _process = process;
             _job = job;
             _pumps = Task.WhenAll(
-                PumpAsync(process.StandardOutput.BaseStream, _stdout),
-                PumpAsync(process.StandardError.BaseStream, _stderr));
+                PumpAsync(process.StandardOutput.BaseStream, _stdout, _lastStdout),
+                PumpAsync(process.StandardError.BaseStream, _stderr, _lastStderr));
         }
 
         /// <summary>Completes when either stream shows <paramref name="text"/>.</summary>
         internal Task WaitAsync(string text) => Task.WhenAny(_stdout.WaitAsync(text), _stderr.WaitAsync(text));
 
         /// <summary>
-        /// Gives up the wait, and from then on reads the output only to keep the pipes from filling: nothing looks at it
-        /// again. Decoding it and keeping it cost CPU for as long as a command that prints a lot, such as a server
-        /// writing its log, ran.
+        /// Gives up the wait, and from then on reads the output only to keep the pipes from filling, and keeps its last
+        /// bytes for the error of a command that fails later. Decoding it cost CPU for as long as a command that prints a
+        /// lot, such as a server writing its log, ran.
         /// </summary>
         internal void StopWaiting()
         {
@@ -154,6 +177,24 @@ internal sealed class BackgroundSteps : IDisposable
                 return _tail.ToString();
         }
 
+        /// <summary>The command's failure, when it ended by itself with a non-zero exit code and its step does not allow that.</summary>
+        internal FailedStep? Failure()
+        {
+            if (_continueOnError || !_process.HasExited || _process.ExitCode == 0)
+                return null;
+
+            _reported = true;
+            DrainAsync(TimeSpan.FromSeconds(2)).Wait();
+            // What it printed up to the wait is in the tail, and what came after it in the last bytes.
+            var execution = CommandExecution.FromPipe(Tail() + _lastStdout.Decode(CreateDecoder()), _lastStderr.Decode(CreateDecoder()), _process.ExitCode);
+            return new FailedStep(_number, _cmd, _process.ExitCode, ScenarioCast.FailureOutputTail(execution))
+            {
+                Background = true,
+                AfterReady = true,
+                Problem = $"exited {_process.ExitCode} before the recording ended",
+            };
+        }
+
         internal void Stop(bool quiet)
         {
             try
@@ -168,7 +209,7 @@ internal sealed class BackgroundSteps : IDisposable
                     if (!quiet)
                         Console.Error.WriteLine($"  stopped (background): {_cmd}");
                 }
-                else if (_process.ExitCode != 0 && !_continueOnError && !quiet)
+                else if (_process.ExitCode != 0 && !_continueOnError && !_reported && !quiet)
                 {
                     Console.Error.WriteLine($"Warning: background step {_number} exited {_process.ExitCode} before the recording ended: {_cmd}");
                 }
@@ -185,14 +226,16 @@ internal sealed class BackgroundSteps : IDisposable
             _process.Dispose();
         }
 
-        private async Task PumpAsync(Stream stream, PtyOutputWatcher watcher)
+        // As a pipe step's output is read (PipeStreamCapture): on Windows a command such as cmd writes the code page of
+        // its console unless it writes UTF-8, so a wait for non-ASCII text would never match as UTF-8.
+        private static Decoder CreateDecoder() => OperatingSystem.IsWindows()
+            ? new PipeOutputDecoder(new WindowsCodePageDecoder(WindowsCodePageDecoder.OemCodePage()))
+            : Encoding.UTF8.GetDecoder();
+
+        private async Task PumpAsync(Stream stream, PtyOutputWatcher watcher, LastBytes last)
         {
-            // Read as a pipe step's output is (PipeStreamCapture): on Windows a command such as cmd writes the code
-            // page of its console unless it writes UTF-8, so a wait for non-ASCII text would never match as UTF-8.
             // One decoder per stream serves both the wait and the tail.
-            Decoder decoder = OperatingSystem.IsWindows()
-                ? new PipeOutputDecoder(new WindowsCodePageDecoder(WindowsCodePageDecoder.OemCodePage()))
-                : Encoding.UTF8.GetDecoder();
+            var decoder = CreateDecoder();
             var buffer = new byte[4096];
             // UTF-8 gives at most one char per byte plus one, and PipeOutputDecoder one per byte with its held-back bytes.
             var chars = new char[buffer.Length + PipeOutputDecoder.MaxPendingBytes];
@@ -202,7 +245,10 @@ internal sealed class BackgroundSteps : IDisposable
                 while ((read = await stream.ReadAsync(buffer).ConfigureAwait(false)) > 0)
                 {
                     if (_ignoring)
+                    {
+                        last.Add(buffer.AsSpan(0, read));
                         continue;
+                    }
 
                     var count = decoder.GetChars(buffer, 0, read, chars, 0, flush: false);
                     watcher.Append(chars.AsSpan(0, count));
@@ -217,6 +263,35 @@ internal sealed class BackgroundSteps : IDisposable
             catch (Exception ex) when (ex is IOException or ObjectDisposedException)
             {
                 // The process was stopped while its output was read.
+            }
+        }
+    }
+
+    /// <summary>The last bytes of a stream, at most <see cref="Capacity"/> of them.</summary>
+    private sealed class LastBytes
+    {
+        private const int Capacity = 8192;
+        private readonly byte[] _bytes = new byte[Capacity];
+        private int _count;
+
+        internal void Add(ReadOnlySpan<byte> bytes)
+        {
+            lock (_bytes)
+            {
+                // A read is smaller than the capacity. The older bytes move up only as far as needed to make room.
+                var kept = Math.Min(_count, Capacity - bytes.Length);
+                _bytes.AsSpan(_count - kept, kept).CopyTo(_bytes);
+                bytes.CopyTo(_bytes.AsSpan(kept));
+                _count = kept + bytes.Length;
+            }
+        }
+
+        internal string Decode(Decoder decoder)
+        {
+            lock (_bytes)
+            {
+                var chars = new char[_count + PipeOutputDecoder.MaxPendingBytes];
+                return new string(chars, 0, decoder.GetChars(_bytes, 0, _count, chars, 0, flush: true));
             }
         }
     }

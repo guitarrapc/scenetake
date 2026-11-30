@@ -59,7 +59,7 @@ scenetake init [--shell bash|pwsh|powershell] [scenario.yaml]
 | Option | Commands | Behavior |
 |---|---|---|
 | `--verbose` | scenario path only | Show successful `pre`/`post` labels and phase markers, and the exception type and stack when an error stops the recording. See [spec_pre_post.md](spec_pre_post.md). |
-| `--strict` | scenario path only | For CI. Stop at the first recorded step that exits non-zero without `continue-on-error: true`. Skip later steps, preserve existing output files, and write no cast, SVG or mp4 (only the `--save-keys` file). Run `post`. Exit `1`. If a `post` command fails, return that command's exit code. The `svg` and `mp4` subcommands report it as an unknown option. See [spec_scenario.md](spec_scenario.md) → Step exit codes. |
+| `--strict` | scenario path only | For CI. Stop at the first recorded step that exits non-zero, whose `keys` did not play as written, or whose background command failed, without `continue-on-error: true`. Skip later steps, preserve existing output files, and write no cast, SVG or mp4 (only the `--save-keys` file). Run `post`. Exit `1`. If a `post` command fails, return that command's exit code. The `svg` and `mp4` subcommands report it as an unknown option. See [spec_scenario.md](spec_scenario.md) → Step exit codes. |
 | `--save-keys FILE` | scenario path only | Write the keys typed in the `interactive: true` steps to FILE as `keys` entries that replay them. Written even when the recording stops at a later step. A scenario without an interactive step is an error before `pre`. `capture` reports it as an unknown option. On Windows a password typed in a step is saved too. See [spec_pty.md](spec_pty.md) → Saving the keys of an interactive step. |
 | `--save-outputs FILE` | scenario path only | Write the outputs file: what each step printed in this run, as JSON, from the same run as the cast and only when the cast is written. Secrets and OSC text are hidden as in the cast. `capture` reports it as an unknown option. See Replay below and [spec_playground.md](spec_playground.md) → Outputs file. |
 | `--replay FILE` | scenario path only | Compose the cast from an outputs file instead of running the commands. See Replay below. With `--save-outputs` or `--save-keys` it is an error, since nothing runs. `capture` reports it as an unknown option. |
@@ -166,6 +166,17 @@ Error: --strict stopped at step 3, which exited 2: make build
 Nothing was written. Set 'continue-on-error: true' on a step that is meant to fail.
 ```
 
+Keys that did not play as written ([spec_pty.md](spec_pty.md#keys-that-did-not-play)) are `Warning: step <n> keys entry <m> ...`, or with `--strict` the error, which shows the step's screen:
+
+```
+Error: --strict stopped at step 2: keys entry 1 waited for "press q" until the timeout (5 s), and the output did not show it: tasky
+  |  tasky   6 cards
+  |   h/l column  j/k card  > move  a add  q quit
+Nothing was written. Set 'continue-on-error: true' on a step whose keys may not match what it shows.
+```
+
+A background command that failed after it was ready is `Warning: background step <n> exited <code> before the recording ended: <run>`, or with `--strict` the error `--strict stopped: background step <n> exited <code> before the recording ended: <run>` with the last lines it printed.
+
 Semantics (without `--strict` the recording continues and the process exit code stays `0`): [spec_scenario.md](spec_scenario.md) → Step exit codes.
 
 **Errors.** Fatal issues print `Error: …` to stderr and exit non-zero.
@@ -189,7 +200,7 @@ Previously, cast parsing reported a JSON error before the hint. Failed conversio
 | Success | `0` |
 | Parse / validation error, missing file, cast/SVG/mp4 write failure, ffmpeg missing or without libx264 | `1` (or command-specific for `pre`/`post`) |
 | Failed `pre` or `post` command | Failed command's exit code |
-| `--strict` and a recorded step exited non-zero without `continue-on-error: true` | `1`, with nothing written but the `--save-keys` file, after `post` has run (a failing `post` returns its own code) |
+| `--strict` and a recorded step exited non-zero, its keys did not play, or a background command failed, without `continue-on-error: true` | `1`, with nothing written but the `--save-keys` file, after `post` has run (a failing `post` returns its own code) |
 | The `--save-keys` file could not be written | `1`, after the other outputs |
 | Several scenarios, and one was not recorded (it failed, or Ctrl+C stopped the run) | `1`, after the others were recorded |
 
@@ -261,7 +272,7 @@ scenetake --strict --format svg intro.yaml usage.yaml
 - **Why.** Tuning how a demo looks, its typing, comments, highlights, theme, window, and format, took a full run each time: a slow build, an external API, or output that changes each run (times, IDs) came again with every try. A replay takes a fraction of a second and gives the same output every time.
 - **The same replay as the playground.** Steps match recorded outputs as in the playground ([spec_playground.md](spec_playground.md) → Matching steps to recorded outputs): by `run` text and kind (pipe, PTY, interactive), the n-th such step taking the n-th recording. With the YAML unchanged, the cast and the SVG are the recording's byte for byte. The cast header names the shell the outputs file was recorded with.
 - **What applies.** Every key that changes how a step looks or when: the prompt, typing, `name`, highlights, `stderr-color`, output timing, `render`, `title`, the step order, a removed step, and every render option. A pipe step replays at any terminal size. A PTY or interactive step recorded at another size gets `Warning: step N was recorded in a 80x24 terminal, but this one is 100x30, so the output may not fit`.
-- **What does not run.** `pre`, `post`, `show: none` steps, and `background` steps run nothing, and `cwd` is not checked. stderr says `Note: pre and post do not run in a replay.` when the scenario has them. A `shell` other than the recording's gets a warning. `--strict` applies to the recorded exit codes.
+- **What does not run.** `pre`, `post`, `show: none` steps, and `background` steps run nothing, and `cwd` is not checked. stderr says `Note: pre and post do not run in a replay.` when the scenario has them. A `shell` other than the recording's gets a warning. `--strict` applies to the recorded exit codes. No keys are played and nothing runs in the background, so those are not checked.
 - **A step without a recording stops the replay**, unlike the playground, which shows a placeholder line: a file meant to be shared must not hold made-up output. The error lists each such step with its number, kind, and `run`, and nothing is written. A step whose `run` changed needs a new recording with `--save-outputs`.
 - **Masking.** The outputs file was masked when it was recorded. The replay masks again with the scenario's rules and this machine's environment and personal details ([spec_scenario.md](spec_scenario.md#masking-personal-details) → Masking personal details), which hides what the YAML adds, such as a new `settings.mask` text, and changes nothing else.
 - **Errors.** An outputs file that cannot be read or is not one: `cannot read the outputs file <path>: <reason>`. An output that would write over the file being replayed is refused. `--replay` with `--save-outputs` or `--save-keys` is refused, since nothing runs and no one types.

@@ -210,6 +210,9 @@ public sealed class ShellStateTests
     public async Task IntegrationBackgroundContinueOnError() => await Assert.That(ShellStateCases.IntegrationBackgroundContinueOnError(TestEnv.RepoRoot)).IsTrue();
 
     [Test]
+    public async Task IntegrationBackgroundFailsLater() => await Assert.That(ShellStateCases.IntegrationBackgroundFailsLater(TestEnv.RepoRoot)).IsTrue();
+
+    [Test]
     public async Task IntegrationBackgroundWaitReadsTheConsoleCodePage() => await Assert.That(ShellStateCases.IntegrationBackgroundWaitReadsTheConsoleCodePage(TestEnv.RepoRoot)).IsTrue();
 }
 
@@ -1158,6 +1161,25 @@ internal static class ShellStateCases
             && Expect(run.Text.Contains("after", StringComparison.Ordinal), "the next step");
     }
 
+    internal static bool IntegrationBackgroundFailsLater(string repoRoot)
+    {
+        if (!TryGetBinary(out var bin))
+            return true;
+
+        var plain = RunFixture(bin, repoRoot, "background-fails-later.yaml");
+        var strict = RunFixture(bin, repoRoot, "background-fails-later.yaml", options: ["--strict"]);
+        return Expect(plain.ExitCode == 0, $"exit {plain.ExitCode}\n{plain.Stderr}")
+            && Expect(plain.Stderr.Contains("Warning: background step 1 exited 3 before the recording ended", StringComparison.Ordinal), plain.Stderr)
+            && Expect(plain.Text.Contains("second", StringComparison.Ordinal), "without --strict the steps go on")
+            && Expect(strict.ExitCode == 1 && strict.Text.Length == 0, $"--strict: exit {strict.ExitCode}, a cast of {strict.Text.Length} characters\n{strict.Stderr}")
+            && Expect(strict.Stderr.Contains("Error: --strict stopped: background step 1 exited 3 before the recording ended: echo \"Listening\"", StringComparison.Ordinal), strict.Stderr)
+            // The end of what it printed after it was ready, stderr last.
+            && Expect(strict.Stderr.Contains("| 20000", StringComparison.Ordinal) && strict.Stderr.Contains("| Error, port in use", StringComparison.Ordinal), $"the output tail:\n{strict.Stderr}")
+            && Expect(!strict.Stderr.Contains("Warning: background step", StringComparison.Ordinal), $"said twice:\n{strict.Stderr}")
+            && Expect(strict.Stderr.Contains("running: sleep 4", StringComparison.Ordinal) && !strict.Stderr.Contains("running: echo second", StringComparison.Ordinal), $"it stopped at another step:\n{strict.Stderr}")
+            && Expect(strict.Stderr.Contains("post-ran", StringComparison.Ordinal), "post did not run");
+    }
+
     internal static bool IntegrationBackgroundWaitReadsTheConsoleCodePage(string repoRoot)
     {
         // cmd writes the code page of its console, not UTF-8, as it does in a pipe step, which reads it with
@@ -1886,7 +1908,7 @@ internal static class ShellStateCases
     }
 
     // environment: variables to set for scenetake, a null value removes one.
-    internal static (int ExitCode, string Stderr, string Text) RunFixture(string bin, string repoRoot, string fixture, Dictionary<string, string?>? environment = null)
+    internal static (int ExitCode, string Stderr, string Text) RunFixture(string bin, string repoRoot, string fixture, Dictionary<string, string?>? environment = null, string[]? options = null)
     {
         var stem = Path.Combine(Path.GetTempPath(), $"scenetake-shell-state-{Guid.NewGuid():N}");
         var psi = new ProcessStartInfo(bin)
@@ -1903,6 +1925,8 @@ internal static class ShellStateCases
             else
                 psi.Environment[name] = value;
         }
+        foreach (var option in options ?? [])
+            psi.ArgumentList.Add(option);
         psi.ArgumentList.Add(Path.Combine("tests", "fixtures", fixture));
         psi.ArgumentList.Add(stem);
 

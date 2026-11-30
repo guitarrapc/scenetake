@@ -187,44 +187,44 @@ npx skills add guitarrapc/scenetake
 | オプション | 用途 |
 | --- | --- |
 | **録画** | |
-| `--format cast\|svg\|mp4\|png\|gif` | castのほかに1つの形式を書く。指定しなければ、シナリオは`outputs`に並べたファイルを、`capture`はSVGを書きます |
-| `--strict` | ステップのコマンドが失敗したらエラーで止める。壊れたデモをCIで残さないために |
+| `--format cast\|svg\|mp4\|png\|gif` | castのほかに1つの形式を書く。|
+| `--strict` | ステップのコマンドが失敗したり、`keys`の`wait`で待つ文字が出なかったりしたらエラーで止める|
 | `--save-keys FILE` | `interactive: true`のステップで打ったキーを保存し、次からの録画で自動入力する |
 | `--save-outputs FILE` | 各ステップの出力を`--replay`用に保存する |
 | `--replay FILE` | コマンドを実行し直さず、見た目、タイミング、形式を変える |
 | `--rerun` | `rerun: false`のステップも含めて、すべてのステップを実行する |
 | `--verbose` | 実行中のフェーズと、止まったときのエラーの詳細を見る |
 | **見た目**（シナリオの`render`やcastの保存値を上書き） | |
-| `--theme NAME` | カラーテーマを選ぶ。明るいページには明るいテーマなど |
-| `--font-size N`、`--font-family FAMILIES` | 文字を読みやすくする、好きなフォントを使う |
-| `--window none\|macos\|windows`、`--window-title TEXT` | タイトルバーを付けてターミナルのウィンドウらしく見せる |
-| `--background VALUE` | ウィンドウの周りを色、グラデーション、画像にする |
-| `--opacity N`、`--blur N` | 背景をウィンドウに透かす、ぼかす |
-| `--margin N`、`--padding N` | ウィンドウの周りと文字の周りの余白を変える |
+| `--theme NAME` | カラーテーマを選択 |
+| `--font-size N`、`--font-family FAMILIES` | フォントの指定 |
+| `--window none\|macos\|windows`、`--window-title TEXT` | ウィンドウの見た目とタイトルバーの有無 |
+| `--background VALUE` | ウィンドウの周りの配色、グラデーション、画像 |
+| `--opacity N`、`--blur N` | ウィンドウの背景透過、ぼかし |
+| `--margin N`、`--padding N` | ウィンドウの周りと文字の周りの余白 |
 | `--fit none\|height\|width\|both` | 出力より下の空き行を描かない（既定）。`none`でターミナル全体を描く |
 | `--crop-top N`、`--crop-bottom N`、`--crop-left N`、`--crop-right N` | 見せたくない行や列を端から切る |
 | **アニメーションと静止画** | |
 | `--no-loop`、`--loop` | SVGやGIFを1回だけ再生して最後の画面で止める。シナリオやcastがループしない設定でもループさせる |
-| `--end-hold N` | 最初に戻る前や終わる前に、最後の画面を読む時間を取る |
+| `--end-hold N` | 最初に戻る前や終わる前にその画面を保持する時間 |
 | `--fade-out N` | 最後に文字をフェードアウトさせて終える |
-| `--speed N` | 録り直さずに、SVG、mp4、GIFを短く（`1.5`）、またはゆっくり（`0.5`）にする |
-| `--length N` | 録り直さずに、SVG、mp4、GIFを最大N秒に収める |
-| `--max-fps N` | 画面がよく変わるSVGを小さくする |
-| `--at TIME` | ある時点の静止画をSVGかPNGで作る。秒数、`end`なら最後の画面、ステップの`id`ならそのステップの出力直後の画面 |
+| `--speed N` | SVG、mp4、GIFを短く（`1.5`）、またはゆっくり（`0.5`）にする |
+| `--length N` | SVG、mp4、GIFを最大N秒に収める |
+| `--max-fps N` | フレームレートを制限する、フレームレートが大きいとファイルサイズが大きくなりやすい |
+| `--at TIME` | 指定時点の静止画をSVGかPNGで作る。秒数、`end`なら最後の画面、ステップの`id`ならそのステップの出力直後の画面 |
 | **mp4、GIF、PNG** | |
-| `--fps N` | mp4とGIFの滑らかさとファイルサイズを調整する。滑らかさを維持するため`--speed`を上げると既定値も上がる |
+| `--fps N` | mp4とGIFの滑らかさとファイルサイズを調整する。滑らかさを維持するため`--speed`を上げるとfpsも上がる |
 | `--crf N` | mp4の画質とファイルサイズを調整する |
-| `--max-size WxH` | サイトのアップロード上限に収める。Xなら`1280x1024` |
+| `--max-size WxH` | サイトのアップロード上限に収める |
 | `--size WxH` | `1920x1080`など、決まったサイズの動画を作る |
 | `--size W:H` | `16:9`など、決まった縦横比の動画をターミナルの大きさのまま作る |
-| `--font-file PATH` | インストールしていないフォントファイルを使う。mp4、GIF、PNGは文字を自分で描き、SVGは見る人のフォントを使います |
+| `--font-file PATH` | インストールしていないフォントファイルを使う。mp4、GIF、PNGは文字を自分で描き、SVGは見る人のフォントを使う |
 | **capture** | |
-| `--width N`、`--height N` | ターミナルのサイズを決める |
-| `--shell NAME` | 既定以外のシェルでコマンドを実行する |
-| `--pipe` | パイプで受けた出力を録画する。多くのツールは色なしで出力します |
-| `--timeout N` | `tail -f`など、自分では終わらないコマンドを止める |
-| `-o, --output NAME` | ファイル名を決める。`-o demo`ならdemo.castとdemo.svg |
-| `--save-scenario FILE` | コマンドをシナリオとして残し、ステップを足して撮り直せるようにする |
+| `--width N`、`--height N` | ターミナルのサイズ |
+| `--shell NAME` | 指定したシェルでコマンドを実行する |
+| `--pipe` | パイプで受けた出力を録画する |
+| `--timeout N` | 自分では終わらないコマンドを止める |
+| `-o, --output NAME` | ファイル名を指定 |
+| `--save-scenario FILE` | コマンドをシナリオとして残す |
 | **init** | |
 | `--shell bash\|pwsh\|powershell` | ひな形のステップをそのシェル向けに書く |
 
@@ -502,7 +502,7 @@ render:                          # Optional display metadata for cast header and
   font-size: 16
   font-family: ui-monospace, monospace
   theme:
-    preset: dark                 # dark, light, nord, dracula, and more, with optional fg / bg / palette overrides
+    preset: dark                 # dark, light, macos-dark, macos-light, dracula, nord, one-dark, gruvbox-dark, catppuccin-mocha, tokyo-night, solarized-dark, solarized-light, github-dark, github-light, with optional fg / bg / palette overrides
   window: macos                  # none | macos | windows
   window-title: "scenario_format.yaml"  # title bar text; default: the top-level title, "" for none
   background: "#0f2027 #2c5364"  # one color, 2-4 colors for a gradient, or a .png/.jpg/.gif/.webp file
@@ -718,7 +718,16 @@ git diff --exit-code -- 'docs/demos/*.cast'
 - 手元でもCIと同じシェル（Linuxのbashなど）で撮ります。Windowsのpwshで撮ったデモは、CIで最初に撮り直したときに全部変わります。
 - 比べるのはcastです。GIFとmp4はffmpegのバージョンでバイトが変わります。
 - `interactive: true`のステップはCIでは撮れません。`keys`のステップと、コミット済みのcastにある`rerun: false`の対話型ステップは撮れます。
-- `--strict`を付けると、ステップのコマンドが0以外で終了したときにエラーにできます。失敗するのが正しいステップには`continue-on-error: true`を付けます。
+- `--strict`を付けると、ステップのコマンドが0以外で終了したとき、`wait`で待つ文字が出なかったとき、バックグラウンドのコマンドが失敗したときにエラーにできます。失敗するのが正しいステップには`continue-on-error: true`を付けます。
+- 終了コードでは、出力の内容が正しいかまでは分かりません。内容も確かめるには、`pty: true`のステップの`keys`の最後に、出るはずの文字を待つ`wait`を書きます。
+
+  ```yaml
+  steps:
+    - run: curl -s localhost:8000/hello | jq
+      pty: true
+      keys:
+        - wait: "Hello, world!"
+  ```
 
 ## 開発
 

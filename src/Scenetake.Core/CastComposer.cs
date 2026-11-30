@@ -207,6 +207,10 @@ internal static partial class ScenarioCast
         var steps = scenario.Steps ?? [];
         for (var i = 0; i < steps.Count; i++)
         {
+            // --strict: a background command that failed stops the recording, before the next step relies on it.
+            if (options.BackgroundFailure?.Invoke() is { } backgroundFailure)
+                return (events, backgroundFailure);
+
             // Each step starts on a whole millisecond. The cast stores intervals between times rounded to milliseconds, so
             // a step that types longer than before would otherwise move the rounding of every step after it by 1ms.
             t = CeilingToMillisecond(t);
@@ -297,6 +301,7 @@ internal static partial class ScenarioCast
                     Console.Error.WriteLine($"  running (show: none): {command.Cmd}");
                 var hiddenPty = GetBool(command.Extra, false, "pty");
                 var hiddenInteractive = GetBool(command.Extra, false, "interactive");
+                var hiddenMayFail = GetBool(command.Extra, false, "continue-on-error");
                 var hiddenSpeed = GetDouble(command.Extra, speed, "typing-speed");
                 var hiddenRandom = TypingRandom(hiddenPty, hiddenInteractive, StepShow.None, options.Masker?.MaskUncounted(command.Cmd) ?? command.Cmd);
                 var hidden = await run(new StepStart(
@@ -308,13 +313,29 @@ internal static partial class ScenarioCast
                     Keys = BuildKeyActions(command.Extra, hiddenSpeed, GetDouble(command.Extra, jitter, "typing-jitter"), hiddenRandom),
                     Timeout = GetStepTimeout(command.Extra),
                     Show = StepShow.None,
+                    StopAtKeysProblem = !hiddenMayFail,
                 });
                 if (hiddenInteractive && hidden.PtyInputChunks is { } hiddenInput)
                     options.SavedKeys?.Add(new SavedStepKeys(i + 1, command.Cmd, hiddenSpeed, hiddenInput, hidden.HiddenInputTimes ?? []));
                 // The steps after it rely on what it prepares, and the recording would not show why they fail, so a
-                // failure stops the recording, with or without --strict, as a failing pre command does.
-                if (hidden.ExitCode != 0 && !GetBool(command.Extra, false, "continue-on-error"))
+                // failure stops the recording, with or without --strict, as a failing pre command does. So do keys that
+                // did not play: what they were to set up is not there.
+                if (hidden.ExitCode != 0 && !hiddenMayFail)
                     return (events, new FailedStep(i + 1, command.Cmd, hidden.ExitCode, FailureOutputTail(hidden)) { Hidden = true });
+                if (hidden.KeysProblem is { } hiddenKeysProblem)
+                {
+                    if (!hiddenMayFail)
+                    {
+                        return (events, new FailedStep(i + 1, command.Cmd, hidden.ExitCode, FailureScreenTail(hidden, scenario.Width ?? RenderSettingsResolver.DefaultTerminalCols, scenario.Height ?? RenderSettingsResolver.DefaultTerminalRows))
+                        {
+                            Hidden = true,
+                            Problem = hiddenKeysProblem,
+                        });
+                    }
+
+                    Console.Error.WriteLine($"Warning: step {i + 1} {hiddenKeysProblem}");
+                }
+
                 continue;
             }
 
@@ -445,6 +466,7 @@ internal static partial class ScenarioCast
                 Keys = keys,
                 Timeout = GetStepTimeout(command.Extra),
                 Show = show,
+                StopAtKeysProblem = options.Strict && !continueOnError,
             });
             // Before the exit code is looked at: a --strict stop at this step keeps what the person typed too.
             if (useInteractive && execution.PtyInputChunks is { } typedInput)
@@ -457,6 +479,15 @@ internal static partial class ScenarioCast
                 if (options.Strict)
                     return (events, new FailedStep(i + 1, command.Cmd, execution.ExitCode, FailureOutputTail(execution)));
                 WarnStepExitCode(command.Name, command.Cmd, execution.ExitCode);
+            }
+
+            // Keys that did not play as written leave a demo that shows something else, and the command's exit code does
+            // not tell: a step that its timeout stopped counts as 0, and a TUI often exits 0 whatever it was sent.
+            if (execution.KeysProblem is { } keysProblem)
+            {
+                if (options.Strict && !continueOnError)
+                    return (events, new FailedStep(i + 1, command.Cmd, execution.ExitCode, FailureScreenTail(execution, width, height)) { Problem = keysProblem });
+                Console.Error.WriteLine($"Warning: step {i + 1} {keysProblem}");
             }
 
             var commandStart = t;
@@ -576,6 +607,9 @@ internal static partial class ScenarioCast
             options.Times?.Add(new StepTime(i + 1, StepLabel(maskedRun), stepStart) { Typing = stepTyping, Output = t - commandStart, End = t, Id = StepIdOf(command), At = t });
             t += cmdPost;
         }
+
+        if (options.BackgroundFailure?.Invoke() is { } lastBackgroundFailure)
+            return (events, lastBackgroundFailure);
 
         // The closing prompt shows the folder the last step left, which the outputs file keeps for a replay, also when
         // the recording ends without the prompt: a replay may draw it. A closing card stays to the end, without a prompt
@@ -1532,6 +1566,50 @@ internal static partial class ScenarioCast
         return lines.GetRange(start, lines.Count - start);
     }
 
+    /// <summary>
+    /// The screen a PTY step showed when its keys stopped playing (<see cref="CommandExecution.KeysProblem"/>), as plain
+    /// text, its empty lines at the ends left out: what a <c>wait</c> did not find its text in. A TUI draws by moving the
+    /// cursor, so its bytes without escape sequences would run together in one line.
+    /// </summary>
+    internal static IReadOnlyList<string> FailureScreenTail(CommandExecution execution, int width, int height, int maxLines = 24)
+    {
+        var theme = TerminalTheme.ForMeasuring();
+        var buffer = new ScreenBuffer(width, height, theme);
+        var parser = new AnsiParser(buffer, theme);
+        var decoder = Encoding.UTF8.GetDecoder();
+        foreach (var chunk in execution.PtyByteChunks ?? [])
+        {
+            // What came after scenetake stopped the command is its answer to Ctrl+C: a TUI leaves its screen.
+            if (execution.StoppedAt is { } stoppedAt && chunk.Time > stoppedAt)
+                break;
+            var chars = new char[Encoding.UTF8.GetMaxCharCount(chunk.Data.Length)];
+            var count = decoder.GetChars(chunk.Data.Span, chars, flush: false);
+            parser.Process(new string(chars, 0, count));
+        }
+
+        var lines = new List<string>(height);
+        var line = new StringBuilder(width);
+        for (var row = 0; row < height; row++)
+        {
+            line.Clear();
+            for (var col = 0; col < width; col++)
+            {
+                var cell = buffer.GetCell(row, col);
+                if (!cell.IsWideContinuation)
+                    line.Append(cell.Text);
+            }
+
+            lines.Add(line.ToString().TrimEnd());
+        }
+
+        while (lines.Count > 0 && lines[^1].Length == 0)
+            lines.RemoveAt(lines.Count - 1);
+        var start = Math.Max(0, lines.Count - maxLines);
+        while (start < lines.Count && lines[start].Length == 0)
+            start++;
+        return lines.GetRange(start, lines.Count - start);
+    }
+
     /// <summary>Text without escape sequences (CSI, OSC and other strings, two-character escapes) and without control characters other than tab and line breaks.</summary>
     internal static string StripTerminalControls(string text)
     {
@@ -1618,6 +1696,12 @@ internal sealed class GenerateOptions
     /// on the CLI when ConPTY runs it, in the playground when the outputs file comes from Windows.
     /// </summary>
     internal bool TrackPtyCursor { get; init; }
+
+    /// <summary>
+    /// --strict: the background step whose command ended with a non-zero exit code after it was ready, or null. Asked
+    /// before each step and after the last one. Null where nothing runs in the background, as in a replay.
+    /// </summary>
+    internal Func<FailedStep?>? BackgroundFailure { get; init; }
 
     /// <summary>Whether each step writes a <c>running:</c> line to stderr.</summary>
     internal bool LogRunning { get; init; } = true;
@@ -1708,6 +1792,12 @@ internal readonly record struct StepStart(
     /// <summary>Seconds after which the step's command is stopped (<c>timeout</c>), or null.</summary>
     internal double? Timeout { get; init; }
 
+    /// <summary>
+    /// Whether a <c>wait</c> that gives up ends the step: its recording is not kept then, and the keys after the wait
+    /// would be typed into something else than the author meant.
+    /// </summary>
+    internal bool StopAtKeysProblem { get; init; }
+
     /// <summary>What the step shows (<c>show</c>). A step with <see cref="StepShow.None"/> is run and not recorded: the playground skips it.</summary>
     internal StepShow Show { get; init; }
 
@@ -1767,6 +1857,16 @@ internal readonly record struct CommandExecution(
     internal string? BackgroundProblem { get; init; }
 
     /// <summary>
+    /// A PTY step whose <c>keys</c> did not play as written: what went wrong, such as <c>keys entry 1 waited for "Name?"
+    /// until the timeout (5 s), and the output did not show it</c>. Null when they played, and when a <c>wait</c> gave up
+    /// and the keys went on, which was said then.
+    /// </summary>
+    internal string? KeysProblem { get; init; }
+
+    /// <summary>When scenetake stopped the step's command, or null when it ended by itself.</summary>
+    internal TimeSpan? StoppedAt { get; init; }
+
+    /// <summary>
     /// Interactive steps: when each key that <see cref="PtyInputChunks"/> leaves out was typed, because the program
     /// read a password. The keys themselves are never kept.
     /// </summary>
@@ -1783,7 +1883,8 @@ internal readonly record struct CommandExecution(
         new(exitCode, false, stdout, stderr, null, null, []);
 }
 /// <summary>
-/// The step that stopped a --strict run: it exited non-zero without <c>continue-on-error</c>. <paramref name="Number"/>
+/// The step that stopped a --strict run: it exited non-zero, its keys did not play, or, in the background, it ended with
+/// a failure, without <c>continue-on-error</c>. <paramref name="Number"/>
 /// is 1-based, as in other step messages; <paramref name="OutputTail"/> holds its last output lines as plain text.
 /// </summary>
 record FailedStep(int Number, string Cmd, int ExitCode, IReadOnlyList<string> OutputTail)
@@ -1791,9 +1892,18 @@ record FailedStep(int Number, string Cmd, int ExitCode, IReadOnlyList<string> Ou
     /// <summary>A <c>show: none</c> step, which stops the recording when it fails, with or without --strict.</summary>
     internal bool Hidden { get; init; }
 
-    /// <summary>A <c>background: true</c> step that did not get ready, which stops the recording too. <see cref="Problem"/> says why.</summary>
+    /// <summary>
+    /// A <c>background: true</c> step that did not get ready, which stops the recording with or without --strict, or that
+    /// failed later (<see cref="AfterReady"/>). <see cref="Problem"/> says why.
+    /// </summary>
     internal bool Background { get; init; }
 
-    /// <summary>For <see cref="Background"/>: what went wrong, such as <c>exited 1 before it printed "Listening"</c>.</summary>
+    /// <summary>A <see cref="Background"/> step whose command failed after it was ready, which stops a --strict run.</summary>
+    internal bool AfterReady { get; init; }
+
+    /// <summary>
+    /// What went wrong, for <see cref="Background"/> such as <c>exited 1 before it printed "Listening"</c>, and for keys
+    /// that did not play (<see cref="CommandExecution.KeysProblem"/>). Null when the exit code says it.
+    /// </summary>
     internal string? Problem { get; init; }
 }

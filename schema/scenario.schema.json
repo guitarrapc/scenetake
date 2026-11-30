@@ -559,7 +559,7 @@
           "$ref": "#/definitions/seconds"
         },
         "wait": {
-          "description": "Wait until the output shows this text, such as a prompt. Steadier than sleep on a slower machine. Gives up after the step's timeout, or 10 seconds.",
+          "description": "Wait until the output shows this text, such as a prompt. Steadier than sleep on a slower machine. Gives up after the step's timeout, or 10 seconds, with a warning, or an error with --strict. As the last entry, it checks what the command shows.",
           "type": ["string", "number"]
         },
         "type": {
@@ -653,7 +653,7 @@
           "items": { "$ref": "#/definitions/keyEntry" }
         },
         "timeout": {
-          "description": "Seconds after which scenetake stops the command: Ctrl+C in a PTY. Not a failure.",
+          "description": "Seconds after which scenetake stops the command: Ctrl+C in a PTY. Not a failure, unless keys are left to play.",
           "$ref": "#/definitions/positiveSeconds"
         },
         "show": {

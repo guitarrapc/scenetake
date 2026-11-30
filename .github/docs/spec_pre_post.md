@@ -35,7 +35,7 @@ YAML structure for `pre`/`post`: [spec_scenario.md](spec_scenario.md). CLI loggi
 | Validation before `pre` | No commands run. Exit `1`. Checks cover input parsing, render settings, terminal size, step structure, conflicting keys, `cwd`, outputs, mp4 requirements, and shell resolution. See [spec_scenario.md](spec_scenario.md) → Execution Order. |
 | `pre` | Stop immediately. Skip `steps`, cast writing, and `post`. Return the failed command's exit code. |
 | Output validation after `pre` | Skip recording and cast writing. Run `post`. Exit `1`, or return the failed `post` command's code. See [spec_cli.md](spec_cli.md) → Output Paths. |
-| Recorded step exit | Normally, warn on non-zero exits and continue. `continue-on-error: true` suppresses the warning. `--strict` stops unexpected failures. See [spec_scenario.md](spec_scenario.md) → Step exit codes. |
+| Recorded step exit | Normally, warn on non-zero exits and continue. `continue-on-error: true` suppresses the warning. `--strict` stops unexpected failures, keys that did not play, and background commands that failed. See [spec_scenario.md](spec_scenario.md) → Step exit codes. |
 | `show: none` step exit | Stop recording, with or without `--strict`, unless the step sets `continue-on-error: true`. Skip cast writing. Run `post`. Exit `1`, or return the failed `post` command's code. |
 | `background: true` step not ready | The same: the command exited before its `wait` text, or the text did not come within `wait-timeout`. |
 | Fatal recording error | Skip cast writing. Run `post`. Exit `1`, or return the failed `post` command's code. Examples include PTY startup failure or loss of a required terminal. |

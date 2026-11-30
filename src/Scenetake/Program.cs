@@ -991,6 +991,7 @@ var generateOptions = new GenerateOptions
     SavedKeys = savedKeys,
     Rerecorder = rerecorder,
     RerunAll = rerunAll,
+    BackgroundFailure = strict ? backgroundSteps.FindFailure : null,
 };
 try
 {
@@ -2502,23 +2503,24 @@ static async Task<CommandExecution> RunPtyWithInputAsync(StepStart step, string?
 
         var exit = session.WaitForExitAsync();
         using var stopKeys = new CancellationTokenSource();
-        var keys = WriteKeysAsync(session, step, exit, stopwatch, output, stopKeys.Token);
-        var stopped = false;
-        if (step.Timeout is { } timeout)
+        var play = new KeysPlay(step.Keys);
+        var keys = WriteKeysAsync(session, step, exit, stopwatch, output, play, stopKeys.Token);
+        string? keysProblem = null;
+        TimeSpan? stoppedAt = null;
+        var timeout = step.Timeout is { } seconds ? Delays.Of(seconds - stopwatch.Elapsed.TotalSeconds) : Timeout.InfiniteTimeSpan;
+        var first = await Task.WhenAny(exit, play.GaveUp, Task.Delay(timeout, stopKeys.Token));
+        if (first != exit)
         {
-            var left = timeout - stopwatch.Elapsed.TotalSeconds;
-            var timedOut = left > 0
-                ? await Task.WhenAny(exit, Task.Delay(Delays.Of(left))) != exit
-                : !exit.IsCompleted;
-            if (timedOut)
-            {
-                stopped = true;
-                stopKeys.Cancel();
-                PrintTimeoutStop(timeout);
-                await StopPtyChildAsync(session, exit);
-            }
+            // Before Ctrl+C, whose answer may print what a wait looks for.
+            keysProblem = first == play.GaveUp ? play.GaveUp.Result : play.ProblemAtTimeout(step.Timeout!.Value);
+            stoppedAt = stopwatch.Elapsed;
+            stopKeys.Cancel();
+            if (first != play.GaveUp)
+                PrintTimeoutStop(step.Timeout!.Value);
+            await StopPtyChildAsync(session, exit);
         }
 
+        var stopped = stoppedAt is not null;
         var status = await exit;
         stopKeys.Cancel();
         try
@@ -2536,11 +2538,15 @@ static async Task<CommandExecution> RunPtyWithInputAsync(StepStart step, string?
             session.Dispose();
         await pump;
 
+        // All of the output is here now, so a wait for text that came just before the end has found it.
+        if (!stopped)
+            keysProblem = play.ProblemAtExit(output);
+
         // A command that scenetake stopped leaves the state as it was.
         state?.Complete(keep: !stopped);
         if (verbose)
             Console.Error.WriteLine($"scenetake: pty verbose: chunks={chunks.Count} keys={step.Keys.Count} stopped={stopped}");
-        return new CommandExecution(stopped ? 0 : status.ExitCode, true, "", "", ToTimedBytes(chunks), null, null);
+        return new CommandExecution(stopped ? 0 : status.ExitCode, true, "", "", ToTimedBytes(chunks), null, null) { KeysProblem = keysProblem, StoppedAt = stoppedAt };
     }
     finally
     {
@@ -2567,13 +2573,14 @@ static async Task PumpPtyOutputAsync(PtySession session, List<PtyCaptureChunk> c
 /// <summary>
 /// Writes each key at its time since the command started. Times are kept against the start, so a slow write does
 /// not push the later keys back. A wait for text restarts the count where the text appeared. Stops when the
-/// command exits, as a person stops typing into a closed program.
+/// command exits, as a person stops typing into a closed program. <paramref name="play"/> says how far it came.
 /// </summary>
-static async Task WriteKeysAsync(PtySession session, StepStart step, Task exit, Stopwatch stopwatch, PtyOutputWatcher? output, CancellationToken cancel)
+static async Task WriteKeysAsync(PtySession session, StepStart step, Task exit, Stopwatch stopwatch, PtyOutputWatcher? output, KeysPlay play, CancellationToken cancel)
 {
     var due = 0.0;
-    foreach (var key in step.Keys)
+    for (; play.Next < step.Keys.Count; play.Done())
     {
+        var key = step.Keys[play.Next];
         due += key.Delay;
         var wait = due - stopwatch.Elapsed.TotalSeconds;
         if (wait > 0)
@@ -2592,14 +2599,22 @@ static async Task WriteKeysAsync(PtySession session, StepStart step, Task exit, 
             // With a timeout the step waits until it. Without one a wait gives up after a while, so a text that
             // never appears does not hold the recording up forever.
             var found = output.WaitAsync(text);
+            play.OpenWait = found;
             var limit = Task.Delay(step.Timeout is null ? TimeSpan.FromSeconds(ScenarioCast.KeyWaitLimit) : Timeout.InfiniteTimeSpan, cancel);
             var first = await Task.WhenAny(found, exit, limit);
             if (first != found)
             {
-                output.StopWaiting();
+                // The wait stays open: the last of the output may still come.
                 if (first == exit)
                     return;
                 cancel.ThrowIfCancellationRequested();
+                output.StopWaiting();
+                if (step.StopAtKeysProblem)
+                {
+                    play.GiveUp($"keys entry {key.Entry} waited {ScenarioCast.KeyWaitLimit:0} s for {JsonEscape.JsonString(text)}, and the output did not show it");
+                    return;
+                }
+
                 Console.Error.WriteLine($"Warning: step {step.Index + 1} keys entry {key.Entry} waited {ScenarioCast.KeyWaitLimit:0} s for {JsonEscape.JsonString(text)} and goes on without it. Give the step a 'timeout' to wait longer.");
             }
 
@@ -2849,14 +2864,19 @@ static string FormatStrictFailure(FailedStep failure, CaptureRequest? capture = 
 {
     var plainCapture = capture is not null && !failure.Background && !failure.Hidden;
     var builder = new StringBuilder(
-        failure.Background ? $"background step {failure.Number} {failure.Problem}: {failure.Cmd}"
-        : failure.Hidden ? $"step {failure.Number} (show: none) exited {failure.ExitCode}, and the steps after it may rely on it: {failure.Cmd}"
+        failure.AfterReady ? $"--strict stopped: background step {failure.Number} {failure.Problem}: {failure.Cmd}"
+        : failure.Background ? $"background step {failure.Number} {failure.Problem}: {failure.Cmd}"
+        : failure.Hidden ? $"step {failure.Number} (show: none) {failure.Problem ?? $"exited {failure.ExitCode}, and the steps after it may rely on it"}: {failure.Cmd}"
+        : failure.Problem is not null ? $"--strict stopped at step {failure.Number}: {failure.Problem}: {failure.Cmd}"
         : plainCapture ? $"--strict stopped: the command exited {failure.ExitCode}: {failure.Cmd}"
         : $"--strict stopped at step {failure.Number}, which exited {failure.ExitCode}: {failure.Cmd}");
     foreach (var line in failure.OutputTail)
         builder.Append(Environment.NewLine).Append("  | ").Append(line);
     builder.Append(Environment.NewLine).Append(
-        failure.Background ? "Nothing was written. Set 'continue-on-error: true' on the step if the steps after it can do without it, or raise 'wait-timeout'."
+        failure.AfterReady ? "Nothing was written. Set 'continue-on-error: true' on the step if its command may end."
+        : failure.Background ? "Nothing was written. Set 'continue-on-error: true' on the step if the steps after it can do without it, or raise 'wait-timeout'."
+        : failure.Hidden && failure.Problem is not null ? "Nothing was written. The steps after it may rely on what it prepares: set 'continue-on-error: true' on the step if they can do without it."
+        : failure.Problem is not null ? "Nothing was written. Set 'continue-on-error: true' on a step whose keys may not match what it shows."
         : failure.Hidden ? "Nothing was written. Set 'continue-on-error: true' on the step if it may fail."
         : plainCapture ? $"{(capture!.SavePath is not null ? "Nothing was written but the scenario." : "Nothing was written.")} Without --strict, the recording keeps a command that fails."
         : "Nothing was written. Set 'continue-on-error: true' on a step that is meant to fail.");
