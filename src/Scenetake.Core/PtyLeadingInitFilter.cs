@@ -1,13 +1,24 @@
 ﻿using System.Buffers;
+using System.Runtime.InteropServices;
 
 namespace Scenetake.Core;
 
-internal sealed class PtyLeadingInitFilter
+/// <summary>
+/// Removes the terminal setup that a shell or ConPTY writes before a command's own output, and the cleanup after an
+/// alternate screen (spec_pty.md → Screen-state continuity).
+/// </summary>
+/// <param name="conPty">
+/// Whether ConPTY wrote the output. It draws the main screen again after any alternate screen, which is cleanup too when
+/// the program drew nothing on it.
+/// </param>
+internal sealed class PtyLeadingInitFilter(bool conPty = true)
 {
     private const int LeadingByteLimit = 4096;
     private const int CleanupByteLimit = 4096;
     private const byte Esc = 0x1B;
     private const byte Bel = 0x07;
+    private const byte ShiftOut = 0x0E;
+    private const byte ShiftIn = 0x0F;
     private const byte Can = 0x18;
     private const byte Sub = 0x1A;
 
@@ -15,6 +26,8 @@ internal sealed class PtyLeadingInitFilter
     private FilterMode mode = FilterMode.LeadingInit;
     private int leadingBytesSeen;
     private int cleanupBytesSeen;
+    private bool onAlternateScreen;
+    private bool drewOnAlternateScreen;
 
     internal int StrippedByteCount { get; private set; }
 
@@ -55,6 +68,7 @@ internal sealed class PtyLeadingInitFilter
 
         if (mode == FilterMode.Passthrough)
         {
+            NoteDrawing(span);
             output = input.ToArray();
             return true;
         }
@@ -132,12 +146,14 @@ internal sealed class PtyLeadingInitFilter
         var escIndex = pending.IndexOf(Esc);
         if (escIndex < 0)
         {
+            NoteDrawing(CollectionsMarshal.AsSpan(pending));
             AppendAndClear(output, pending);
             return true;
         }
 
         if (escIndex > 0)
         {
+            NoteDrawing(CollectionsMarshal.AsSpan(pending)[..escIndex]);
             AppendRange(output, pending, 0, escIndex);
             pending.RemoveRange(0, escIndex);
             return true;
@@ -185,9 +201,15 @@ internal sealed class PtyLeadingInitFilter
                 return false;
             }
         }
+        else if (first is ShiftOut or ShiftIn)
+        {
+            // They choose the character set of what comes next, and draw nothing.
+            output.Add(first);
+            pending.RemoveAt(0);
+        }
         else
         {
-            // Any byte other than ESC, a line break or a tab included, is dropped one at a time.
+            // Any other byte than ESC, a line break or a tab included, is dropped one at a time.
             StripPending(1);
         }
 
@@ -221,7 +243,7 @@ internal sealed class PtyLeadingInitFilter
         {
             (byte)'[' => TryConsumeCsi(output, context, out incomplete),
             (byte)']' => TryConsumeOsc(output, context, out incomplete),
-            _ => ConsumeUnknownEscape(output),
+            _ => TryConsumeOtherEscape(output, out incomplete),
         };
     }
 
@@ -261,7 +283,12 @@ internal sealed class PtyLeadingInitFilter
             {
                 AppendRange(output, pending, 0, length);
                 pending.RemoveRange(0, length);
-                if (alternateEnabled)
+                // A program that leaves the alternate screen without drawing on it, as dialog does when it starts, goes on
+                // to draw the main screen: what follows is its output.
+                var drewNothing = onAlternateScreen && !drewOnAlternateScreen;
+                onAlternateScreen = alternateEnabled;
+                drewOnAlternateScreen = false;
+                if (alternateEnabled || (drewNothing && !conPty))
                 {
                     mode = FilterMode.Passthrough;
                 }
@@ -332,18 +359,39 @@ internal sealed class PtyLeadingInitFilter
         return false;
     }
 
-    private bool ConsumeUnknownEscape(List<byte> output)
+    // ESC, intermediates 0x20-0x2F, and a final byte. ESC ( 0 is one of three bytes: taking only two left its 0 behind as
+    // text, and ESC ( B after an alternate screen showed a B.
+    private bool TryConsumeOtherEscape(List<byte> output, out bool incomplete)
     {
-        if (mode == FilterMode.AfterAlternateScreenExit)
+        incomplete = false;
+        var final = 1;
+        while (final < pending.Count && pending[final] is >= 0x20 and <= 0x2F)
+            final++;
+        if (final >= pending.Count)
         {
-            StripPending(2);
+            incomplete = true;
+            return false;
+        }
+
+        // Malformed: the two bytes alone, as a sequence without intermediates.
+        var length = pending[final] is >= 0x30 and <= 0x7E ? final + 1 : 2;
+        // A character set chosen while the cleanup goes on is the one the text after it is drawn with.
+        var choosesCharset = length > 2 && pending[1] is (byte)'(' or (byte)')' or (byte)'*' or (byte)'+' or (byte)'-' or (byte)'.' or (byte)'/';
+        if (mode == FilterMode.AfterAlternateScreenExit && !choosesCharset)
+        {
+            StripPending(length);
             return true;
         }
 
-        output.Add(pending[0]);
-        output.Add(pending[1]);
-        pending.RemoveRange(0, 2);
+        AppendRange(output, pending, 0, length);
+        pending.RemoveRange(0, length);
         return true;
+    }
+
+    private void NoteDrawing(ReadOnlySpan<byte> text)
+    {
+        if (onAlternateScreen && !drewOnAlternateScreen && text.IndexOfAnyExceptInRange((byte)0, (byte)0x1F) >= 0)
+            drewOnAlternateScreen = true;
     }
 
     private int CountCsiParameterBytes(int finalIndex)

@@ -46,10 +46,20 @@ Cast file format (header, versions, written event codes): [spec_cast.md](spec_ca
 | SGR: bold, faint, italic, underline, reverse, 16/256/true color | Yes — `;` and `:` forms. The numbers after a colon belong to the code before them: `4:0` ends the underline and `4:1`–`4:5` start one (each drawn single), and `38:2::r:g:b` may name a color space before `r`. The underline color (`58`) is read in both forms and not drawn |
 | Unicode wide chars, surrogate pairs, combining marks, VS | Yes — a mark outside the BMP, such as an ideographic variation selector, joins the character before it as one inside it does. A write, erase, insert, or delete that reaches one cell of a wide character leaves both cells blank, keeping its colors |
 | OSC, DCS other than soft fonts, SOS, PM, APC | Skipped (not rendered). Each ends at BEL or `ESC \`, or where a terminal cuts it off: CAN, SUB, or the ESC of another sequence. The cast filter and the masker end one at the same bytes. A soft font cut off that way does not load |
-| Soft fonts (DECDLD), G0–G3 designations, SI/SO, LS2/LS3, SS2/SS3 | Yes — soft font glyphs are drawn from their bitmaps; other sets (DEC line drawing) draw as ASCII (see [Soft fonts](#soft-fonts)) |
+| G0–G3 designations, SI/SO, LS2/LS3, SS2/SS3 | Yes. DEC line drawing (`ESC ( 0`) draws its lines and symbols ([DEC line drawing](#dec-line-drawing)), and other sets draw as ASCII |
+| Soft fonts (DECDLD) | Yes. Glyphs are drawn from their bitmaps ([Soft fonts](#soft-fonts)) |
 | Block elements U+2580–U+259F | Yes — rects covering their exact part of the cell, as in mp4 (see [Row encoding](#row-encoding)) |
 
 Tests: `tests/Scenetake.Core.Tests/TerminalTests.cs`.
+
+### DEC line drawing
+
+A curses program draws its boxes with the VT100's line drawing set: it writes `ESC ( 0`, the letters `lqqqk`, and `ESC ( B`. ncurses does so with `TERM=xterm-256color`, the `TERM` a Unix PTY step gets, so this is how Python's curses, dialog, and other C programs look by default. With some terminals it designates the set into G1 once and switches with SO and SI.
+
+- **Codes.** 0x5F–0x7E draw what a VT100 draws: `j k l m n q t u v w x` the box, `a` ▒, `` ` `` ◆, `f` °, `g` ±, `o p r s` the scan lines, `y z { | } ~` ≤ ≥ π ≠ £ ·, `b c d e h i` the symbols for control codes, and `_` a blank. Other codes and text that is not ASCII stay as they are.
+- **Cells.** A cell holds the character it shows, so the SVG, mp4, PNG, GIF, the screen in a `--strict` error, and a `keys` entry's `wait` all see `┌─┐`. The cast keeps the bytes the program wrote.
+- **How long.** Until the program designates another set, or RIS. A program that ends without switching back leaves the text after it in lines, as in a terminal. ncurses switches back at the end of every screen update.
+- **A soft font named `0`** replaces it, as on DEC terminals.
 
 ### Soft fonts
 
@@ -444,6 +454,7 @@ Run: `dotnet test` from the repository root runs every test project. CI runs all
 
 ## Lessons Learned
 
+- **Line drawing was out of scope, and curses programs need it** (2026-12-01). Other sets than soft fonts drew as ASCII, because the Windows ConPTY turns line drawing into Unicode before scenetake reads it, and the tools recorded for the samples write Unicode. A TUI author on Linux got `lqqqk` for every box of a Python curses program, and worked around it with `NCURSES_NO_UTF8_ACS=1`, which only a curses author knows. With `TERM=tmux-256color` ncurses writes Unicode by itself, and the same program now gives the same PNG, byte for byte, with both.
 - **A renderer must not guess colors** (2026-12-01). A "matrix rain tint" drew white text next to green as bright green, for the heads of `cmatrix` columns. The emulator keeps a cell's color, not whether the program set it, so every theme whose foreground is also its white (`dark`, the default, `dracula`, and `github-dark`) tinted default-color text too, also across the space after a green sign: the `g` of `❯ git`, the first letter after `✔`, the `/` of `+12/-3`. Two of the five personas of a usability evaluation saw it and changed their theme. A terminal draws no such tint, and no sample needed it, so it is gone rather than limited to white that a program sets, which would still color white text in a diff or a prompt.
 - **The baseline was too high** (2026-12-01). At 0.8 the letters sat about 0.15 of the font size above the middle of their row. In a row with a background color, the top of `Å` was cut and the space was below, the cursor and progress bars hung under their line, and the first line stood close to the title bar. The letters of Cascadia Mono, Consolas, Courier New, and Lucida Console reach at most 0.93 above the baseline and 0.30 below it, and BIZ UDGothic 0.88 and 0.12. Fonts center their letters in a row of 1.25 at a baseline between 0.87 (Consolas) and 1.0 (BIZ UDGothic). 0.95 keeps them all in their row, within the half pixel that the mp4's whole pixels may take. `dominant-baseline: central` would follow the viewer's font, but the mp4 and the SVG would then differ, and each row-local layer would need it.
 - **Square corners under a round border** (2026-12-01). Only a translucent window's background was cut to the rounded corners, so an opaque window showed the terminal's dark corners outside its border. Four of the five personas saw it. The tests compared markup, and the PNGs that showed the look to us come from the rasterizer, which has round corners. Look at the SVG itself when the window's markup changes.

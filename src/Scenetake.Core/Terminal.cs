@@ -1217,7 +1217,7 @@ internal sealed class AnsiParser
                 return;
             }
         }
-        else if (ch <= '\u007F' && _charsets.MapsAscii && _charsets.TryMap(ch, out var glyph))
+        else if (ch <= '\u007F' && _charsets.MapsAscii && _charsets.TryMap(ref ch, out var glyph))
         {
             // A code with no glyph in the loaded font is blank, as on DEC terminals.
             if (glyph is null)
@@ -1815,11 +1815,13 @@ internal sealed class AnsiParser
 }
 
 /// <summary>
-/// Character sets G0–G3, the shifts that invoke them into GL, and DECDLD soft fonts. Only soft fonts
-/// change what is drawn: any other set, such as DEC line drawing, still draws as ASCII.
+/// Character sets G0–G3, the shifts that invoke them into GL, and DECDLD soft fonts. DEC line drawing and soft fonts
+/// change what is drawn: any other set draws as ASCII.
 /// <list type="bullet">
 /// <item>A designation names a set: <c>ESC ( B</c> is ASCII into G0, <c>ESC ) @</c> is the set named
 /// <c>@</c> into G1. A soft font is used wherever a designation names it, before or after it loads.</item>
+/// <item>DEC line drawing is the set named <c>0</c>, which curses programs draw their boxes with: <c>ESC ( 0</c> and
+/// <c>ESC ( B</c> around them, or <c>ESC ) 0</c> once and SO and SI around them. A soft font of that name replaces it.</item>
 /// <item>The in-box Windows ConPTY renames a soft font to <c>@</c>, designates it into G1, and wraps
 /// each run of its characters in SO/SI. A program on Unix designates it into G0 under its own name,
 /// for example <c>ESC ( SP @</c>. Both reach the same cells.</item>
@@ -1831,11 +1833,18 @@ internal sealed class CharsetState
 {
     private const int MaxParameterValue = 100_000;
     private static readonly Charset Ascii = new("B", false);
+    private static readonly Charset LineDrawing = new("0", false);
+
+    // What DEC line drawing draws for 0x5F–0x7E. The other codes are ASCII.
+    private const string LineDrawingChars = " ◆▒␉␌␍␊°±␤␋┘┐┌└┼⎺⎻─⎼⎽├┤┴┬│≤≥π≠£·";
 
     private readonly Charset[] _sets = [Ascii, Ascii, Ascii, Ascii];
 
     /// <summary>The loaded soft font each of G0–G3 names, or null, kept current so printing needs no lookup.</summary>
     private readonly SoftGlyph?[]?[] _active = new SoftGlyph?[]?[4];
+
+    /// <summary>Whether each of G0–G3 is DEC line drawing, kept current as <see cref="_active"/> is.</summary>
+    private readonly bool[] _drawsLines = new bool[4];
     private Dictionary<Charset, SoftGlyph?[]>? _fonts;
     private (Charset[] Sets, int Gl)? _saved;
     private int _gl;
@@ -1844,15 +1853,22 @@ internal sealed class CharsetState
     /// <summary>A set by its designator bytes (<c>B</c>, <c>0</c>, <c> @</c>) and size: 94 or 96 characters.</summary>
     private readonly record struct Charset(string Name, bool Is96);
 
-    /// <summary>Whether printable ASCII may come from a soft font. False until a soft font is in GL or a single shift is pending.</summary>
-    internal bool MapsAscii => _singleShift >= 0 || _active[_gl] is not null;
+    /// <summary>
+    /// Whether printable ASCII may draw something else. False until a soft font or line drawing is in GL or a single shift
+    /// is pending.
+    /// </summary>
+    internal bool MapsAscii => _singleShift >= 0 || _active[_gl] is not null || _drawsLines[_gl];
+
+    /// <summary>What DEC line drawing draws for <paramref name="ch"/>.</summary>
+    internal static char DrawLine(char ch) => ch is >= '_' and <= '~' ? LineDrawingChars[ch - '_'] : ch;
 
     /// <summary>
     /// Maps <paramref name="ch"/> (0x20–0x7F) through the set in GL, or the single-shifted set. True when that
     /// set is a soft font: <paramref name="glyph"/> is then the glyph, or null for a code the font does not define.
-    /// A 94-character set keeps space and DEL as they are.
+    /// A 94-character set keeps space and DEL as they are. False otherwise, with <paramref name="ch"/> what line drawing
+    /// draws when that is the set.
     /// </summary>
-    internal bool TryMap(char ch, out SoftGlyph? glyph)
+    internal bool TryMap(ref char ch, out SoftGlyph? glyph)
     {
         glyph = null;
         var set = _gl;
@@ -1860,6 +1876,12 @@ internal sealed class CharsetState
         {
             set = _singleShift;
             _singleShift = -1;
+        }
+
+        if (_drawsLines[set])
+        {
+            ch = DrawLine(ch);
+            return false;
         }
 
         if (_active[set] is not { } font || (!_sets[set].Is96 && ch is ' ' or '\u007F'))
@@ -1872,7 +1894,7 @@ internal sealed class CharsetState
     internal void Designate(int slot, ReadOnlySpan<byte> name, bool is96)
     {
         _sets[slot] = new Charset(NameOf(name), is96);
-        _active[slot] = _fonts?.GetValueOrDefault(_sets[slot]);
+        Activate(slot);
     }
 
     internal void LockingShift(int slot) => _gl = slot;
@@ -2050,7 +2072,13 @@ internal sealed class CharsetState
     private void Refresh()
     {
         for (var slot = 0; slot < _sets.Length; slot++)
-            _active[slot] = _fonts?.GetValueOrDefault(_sets[slot]);
+            Activate(slot);
+    }
+
+    private void Activate(int slot)
+    {
+        _active[slot] = _fonts?.GetValueOrDefault(_sets[slot]);
+        _drawsLines[slot] = _active[slot] is null && _sets[slot] == LineDrawing;
     }
 
     private static string NameOf(ReadOnlySpan<byte> name) =>

@@ -15,7 +15,8 @@ internal static class Delays
 /// <summary>
 /// A PTY step's output as plain text, for the <c>wait</c> entries of its <c>keys</c>. Escape sequences are left
 /// out. Line breaks, cursor moves, and runs of spaces all count as one space, because a program can move the
-/// cursor where it could print spaces (ConPTY does), and a line can wrap anywhere. A wait looks for its text in the
+/// cursor where it could print spaces (ConPTY does), and a line can wrap anywhere. The box a curses program draws with DEC
+/// line drawing is the lines it shows, not the letters it writes for them. A wait looks for its text in the
 /// output that arrived after the previous entry, and takes everything up to the end of the match, so the next wait
 /// looks further on, as expect does.
 /// </summary>
@@ -37,6 +38,13 @@ internal sealed class PtyOutputWatcher
     // program drew a lot.
     private int searched;
     private State state;
+    // Which of G0 and G1 are DEC line drawing, and which of the two draws: SO and SI choose it.
+    // A set's name with an intermediate, as a soft font has (ESC ( SP 0), is another set.
+    private char designating;
+    private bool longName;
+    private bool g0DrawsLines;
+    private bool g1DrawsLines;
+    private bool shiftedOut;
     private string? pending;
     private TaskCompletionSource? found;
 
@@ -193,7 +201,9 @@ internal sealed class PtyOutputWatcher
                 else if (char.IsWhiteSpace(c))
                     AddSpace();
                 else if (!char.IsControl(c))
-                    text.Append(c);
+                    text.Append((shiftedOut ? g1DrawsLines : g0DrawsLines) ? CharsetState.DrawLine(c) : c);
+                else if (c is '\u000e' or '\u000f')
+                    shiftedOut = c == '\u000e';
                 // Other control characters, such as BEL or backspace, print nothing.
                 break;
 
@@ -205,6 +215,11 @@ internal sealed class PtyOutputWatcher
                     >= ' ' and <= '/' => State.EscapeIntermediate,
                     _ => State.Ground,
                 };
+                designating = c;
+                longName = false;
+                // RIS designates ASCII again.
+                if (c == 'c')
+                    g0DrawsLines = g1DrawsLines = shiftedOut = false;
                 // Index, next line, and reverse index move the cursor to another line.
                 if (c is 'D' or 'E' or 'M')
                     AddSpace();
@@ -227,7 +242,19 @@ internal sealed class PtyOutputWatcher
 
             case State.EscapeIntermediate:
                 if (c is >= '0' and <= '~')
+                {
+                    var drawsLines = c == '0' && !longName;
+                    if (designating == '(')
+                        g0DrawsLines = drawsLines;
+                    else if (designating == ')')
+                        g1DrawsLines = drawsLines;
                     state = State.Ground;
+                }
+                else
+                {
+                    longName = true;
+                }
+
                 break;
 
             case State.String:

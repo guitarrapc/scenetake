@@ -321,6 +321,11 @@ internal static class KeyRecordingCases
         ("\u001b]0;secret title\u0007ready", "ready"),        // OSC ends with BEL
         ("\u001bPq#0;2;0;0;0\u001b\\done", "done"),           // DCS ends with ST
         ("\u001b(Bplain\u001b=", "plain"),
+        // A curses box is the lines it shows. The text in it stays text, and so does the text after it.
+        ("\u001b(0lq\u001b(B Todo \u001b(0qk\u001b(B", "┌─ Todo ─┐"),
+        ("\u001b)0\u000ex\u000f quit \u000ex\u000f", "│ quit │"),
+        ("\u001b(0q\u001b( 0quit", "─quit"),
+        ("\u001b(0q\u001bcquit", "─quit"),
         ("[y/N]", "[y/N]"),
         };
 

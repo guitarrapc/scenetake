@@ -96,6 +96,15 @@ public sealed class TerminalTests
     public async Task DesignationWithIntermediatePrintsNothing() => await Assert.That(TerminalCases.DesignationWithIntermediatePrintsNothing()).IsTrue();
 
     [Test]
+    public async Task LineDrawingDrawsBoxes() => await Assert.That(TerminalCases.LineDrawingDrawsBoxes()).IsTrue();
+
+    [Test]
+    public async Task LineDrawingSplitAcrossChunks() => await Assert.That(TerminalCases.LineDrawingSplitAcrossChunks()).IsTrue();
+
+    [Test]
+    public async Task SoftFontNamedZeroReplacesLineDrawing() => await Assert.That(TerminalCases.SoftFontNamedZeroReplacesLineDrawing()).IsTrue();
+
+    [Test]
     public async Task SoftFontSplitAcrossChunks() => await Assert.That(TerminalCases.SoftFontSplitAcrossChunks()).IsTrue();
 
     [Test]
@@ -940,13 +949,72 @@ internal static class TerminalCases
     internal static bool DesignationWithIntermediatePrintsNothing()
     {
         // ESC ( SP @ is one sequence. Reading only one byte after "(" used to print the "@".
-        // DEC line drawing (ESC ( 0) is not drawn as lines and stays ASCII.
         var theme = DarkTheme();
         var buffer = new ScreenBuffer(10, 2, theme);
         var parser = new AnsiParser(buffer, theme);
-        parser.Process("\u001b( @AB\u001b(0q\u001b(B");
+        parser.Process("\u001b( @AB\u001b(Bq");
 
         return RowText(buffer, 0) == "ABq" && buffer.CursorCol == 3;
+    }
+
+    internal static bool LineDrawingDrawsBoxes()
+    {
+        // curses with TERM=xterm-256color switches G0 (smacs is ESC ( 0), and with TERM=vt100 or screen it designates G1
+        // once (enacs) and switches with SO and SI. The letters used to show as lqqqk.
+        static string Draw(string text)
+        {
+            var theme = DarkTheme();
+            var buffer = new ScreenBuffer(40, 2, theme);
+            new AnsiParser(buffer, theme).Process(text);
+            return RowText(buffer, 0).TrimEnd();
+        }
+
+        static bool Is(string text, string expected)
+        {
+            var drawn = Draw(text);
+            if (drawn == expected)
+                return true;
+            Console.Error.WriteLine($"  drew {drawn}, expected {expected}");
+            return false;
+        }
+
+        return Is("\u001b(0lqwqk\u001b(B q", "┌─┬─┐ q")
+            & Is("\u001b(B\u001b)0\u000etqnqu\u000f t", "├─┼─┤ t")
+            & Is("\u001b(0mqvqj x\u001b(Bx", "└─┴─┘ │x")
+            // Codes outside 0x5F-0x7E stay ASCII, and every code in it has a drawing of one cell.
+            & Is("\u001b(0A1[^\u001b(B", "A1[^")
+            & Is("\u001b(0_`abcdefghijklmnopqrstuvwxyz{|}~\u001b(B|", " ◆▒␉␌␍␊°±␤␋┘┐┌└┼⎺⎻─⎼⎽├┤┴┬│≤≥π≠£·|")
+            // Colors go on top, and text that is not ASCII is what it is.
+            & Is("\u001b(0\u001b[31mq\u001b[0m日q\u001b(B", "─日 ─")
+            // A single shift draws one character, LS2 and LS3 draw from G2 and G3.
+            & Is("\u001b*0\u001bNqq", "─q")
+            & Is("\u001b+0\u001boq\u000fq", "─q")
+            // DECSC and DECRC keep it with the cursor, RIS goes back to ASCII.
+            & Is("\u001b(0\u001b7\u001b(Bx\u001b8q", "─")
+            & Is("\u001b(0\u001bcq", "q")
+            // A set of 96 characters named 0, and a name with an intermediate, are other sets.
+            & Is("\u001b-0\u000eq\u000f", "q")
+            & Is("\u001b( 0q", "q");
+    }
+
+    internal static bool LineDrawingSplitAcrossChunks()
+    {
+        var theme = DarkTheme();
+        var buffer = new ScreenBuffer(10, 1, theme);
+        var parser = new AnsiParser(buffer, theme);
+        foreach (var chunk in (string[])["\u001b", "(", "0l", "q", "\u001b(", "Bq"])
+            parser.Process(chunk);
+        return RowText(buffer, 0).TrimEnd() == "┌─q";
+    }
+
+    internal static bool SoftFontNamedZeroReplacesLineDrawing()
+    {
+        // A soft font may take the name of the line drawing set, before or after it is designated.
+        var theme = DarkTheme();
+        var buffer = new ScreenBuffer(10, 1, theme);
+        var parser = new AnsiParser(buffer, theme);
+        parser.Process("\u001b(0q" + Decdld("1;1;0;5;0;2;6;0", "0", Diagonal()) + "!\u001b(B!");
+        return buffer.GetCell(0, 0) is { Text: "─", Glyph: null } && GlyphIs(buffer.GetCell(0, 1), Diagonal()) && buffer.GetCell(0, 2) is { Text: "!", Glyph: null };
     }
 
     internal static bool SoftFontSplitAcrossChunks()

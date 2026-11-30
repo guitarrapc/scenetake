@@ -526,7 +526,7 @@ internal static partial class ScenarioCast
             {
                 var chunks = execution.PtyLeadingInitRemoved
                     ? execution.PtyByteChunks!
-                    : RemovePtyLeadingInit(execution.PtyByteChunks!, options.Verbose);
+                    : RemovePtyLeadingInit(execution.PtyByteChunks!, options.Verbose, conPty: options.TrackPtyCursor);
                 chunks = masker?.MaskPty(chunks) ?? chunks;
                 options.Record?.Add(RecordedStep.Pty(command.Cmd, execution.ExitCode, ptyStartCursor, chunks, maskedRun, stepFolder, recordedPrompt));
                 t = EmitPtyStepOutput(
@@ -829,9 +829,9 @@ internal static partial class ScenarioCast
     /// output (<see cref="PtyLeadingInitFilter"/>). Each chunk keeps its time. The outputs file stores this
     /// list, so the playground starts from it without the filter.
     /// </summary>
-    internal static List<TimedBytes> RemovePtyLeadingInit(IReadOnlyList<TimedBytes> chunks, bool verbose)
+    internal static List<TimedBytes> RemovePtyLeadingInit(IReadOnlyList<TimedBytes> chunks, bool verbose, bool conPty)
     {
-        var ptyFilter = new PtyLeadingInitFilter();
+        var ptyFilter = new PtyLeadingInitFilter(conPty);
         var result = new List<TimedBytes>(chunks.Count);
         foreach (var chunk in chunks)
         {
