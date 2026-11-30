@@ -40,6 +40,15 @@ YAML reads `#` after a space as the start of a comment. `background: #1e3c72` is
 - **When it does not:** a quoted color, `key:#1e3c72` (no space, so no comment), and a comment that does not start with a color, such as `palette: # 16 colors go here`.
 - The playground lists the warning with its other warnings.
 
+### Steps without a command
+
+A step whose entry, or whose `run`, has no value records nothing. It used to be skipped without a word. scenetake warns, with the unknown-key warnings and in the same way, and the recording goes on:
+
+| Step | Warning |
+|---|---|
+| An empty entry, `run:` with no value, or a command that YAML reads as a comment, as `- # list the files` and `run: #!/bin/sh` | `step N has no command, so it records nothing. YAML reads '#' as the start of a comment: quote a command that starts with it.` |
+| Empty or blank text, as `- ""` | `step N has an empty command, so it records nothing.` |
+
 ### Value types
 
 A value that cannot be read as the type of its key stops the run before any command runs. The error names the key and the value, for example `'settings.typing-speed' must be a number of seconds, such as 0.5, not '50ms'.` The check covers the top level, `settings`, `render`, and `render.theme`. Each key there takes a number, a whole number, `true` or `false`, text, a list, or a mapping.
@@ -384,6 +393,8 @@ Each typed character produces one cast event. A character is an extended graphem
 | Map | `- run: git status` | Allows per-step keys below |
 
 A step that is a YAML list (`- [echo, hi]`) is an error found before anything runs.
+
+A command that YAML reads as a boolean or a number is that command: `- false`, `run: true`, `- 2048`. A boolean is written `true` or `false`, whatever its case in the file, and a number as YAML reads it, so quote a number whose spelling matters, such as `"007"`. `name` takes them the same way, and `pre` and `post` take every command as it is written.
 
 Map-form steps recognize:
 
@@ -782,6 +793,7 @@ Template commands must run in the selected shell. `scenetake init --shell bash|p
 - **Typing must preserve grapheme clusters.** UTF-16 code-unit typing split non-BMP emoji into surrogates, which cast writing replaced with U+FFFD on every OS. Grapheme-cluster typing also preserves modifiers, ZWJ sequences, and combining marks. Commands without these characters retain identical typing events.
 - **Missing `cwd` errors need the resolved path.** Setup cannot create `cwd` because `pre` already runs there. Previously, OS errors named neither `cwd` nor its base folder. Validation before `pre` now identifies both.
 - **Recorded failures need an explicit CI policy.** Default exit `0` can hide broken demos. `--strict` stops unexpected failures and exits `1`. Later commands may depend on the failed command. Existing recordings must remain available for comparison. An earlier version wrote all outputs before failing, which lost that protection. Without `--strict`, one run still shows all failures. `continue-on-error: true` permits expected failures.
+- **`- false` was skipped** (2026-12-01). A demo of a prompt that shows the exit status needs a command that fails, and `false` is the shortest. As a step it was a YAML boolean, which no form matched, so the recording had one step less and no message said so. `run: false` ran as `False`, the runtime's spelling, which is another command on Linux. The README's example had it in quotes, which hid this.
 - **An exit code does not cover a scripted demo** (2026-12-01). A usability evaluation found three demos that `--strict` recorded although they were broken: a TUI whose `wait` never matched, a prompt whose command ended before the `wait`, and a server that printed its ready text, failed to bind its port, and left the later `curl` to another server on it. Each had said so in a warning or in nothing, with exit 0. What the scenario itself says it expects, a `wait` text and a command that keeps running, is now checked like an exit code. Text that a step should print is not checked otherwise. A `pty: true` step can check it with a last `wait`.
 - **Wall-clock steps changed unrelated cast lines.** Repeated recordings with one stream step and one PTY step differed on 26–39 of 140 lines. Most differences were 1ms changes in later typing. Rounding after these steps reduced differences to 2–4 lines: their output and the following interval. Instant pipe steps already have stable timing.
 - **Unknown keys hid sample errors.** Warnings found `Post:` in `samples/demo.yaml`, where cleanup never ran. YAML also parsed two `printf` steps in each theme sample as mappings because they contained `: `. Missing-`run` validation exposed those omitted steps for 16- and 256-color output. Unknown keys produce warnings so newer scenarios can still run on older versions.

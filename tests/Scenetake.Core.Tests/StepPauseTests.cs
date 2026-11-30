@@ -34,6 +34,12 @@ public sealed class StepPauseTests
     public async Task FirstStepShowsAtOnce() => await Assert.That(StepPauseCases.FirstStepShowsAtOnce()).IsTrue();
 
     [Test]
+    public async Task CommandsYamlReadsAsOtherValues() => await Assert.That(StepPauseCases.CommandsYamlReadsAsOtherValues()).IsTrue();
+
+    [Test]
+    public async Task EmptyStepsWarn() => await Assert.That(StepPauseCases.EmptyStepsWarn()).IsTrue();
+
+    [Test]
     public async Task CardShowsAfterItsPreDelay() => await Assert.That(StepPauseCases.CardShowsAfterItsPreDelay()).IsTrue();
 }
 
@@ -198,6 +204,54 @@ internal static class StepPauseCases
             && Expect(hidden[0].Data == "$ " && Near(hidden[0].Time, 0), $"the first prompt after a show: none step is at {hidden[0].Time}")
             // With only output to open with, no opening pause comes before it.
             && Expect(output[0].Data == "ready\r\n" && Near(output[0].Time, 0.6 + 0.05), $"the output of an opening show: output step is at {output[0].Time}, expected 0.65");
+    }
+
+    internal static bool CommandsYamlReadsAsOtherValues()
+    {
+        // false and true are commands, and 2048 is a game. YAML reads them as a boolean and a number, and as a step they
+        // were skipped without a word. Under run, false ran as False.
+        var scenario = ScenarioCast.ParseScenario("""
+            steps:
+              - echo one
+              - false
+              - 2048
+              - run: true
+              - run: False
+              - run: 1.5
+              - run: echo named
+                name: true
+            """);
+        var commands = (scenario.Steps ?? []).Select(ScenarioCast.ParseCommand).ToList();
+        var ran = string.Join("|", commands.Select(static c => c.Cmd));
+        return Expect(ran == "echo one|false|2048|true|false|1.5|echo named", $"the commands: {ran}")
+            && Expect(commands[^1].Name == "true", $"a name: {commands[^1].Name}")
+            && Expect(ScenarioCast.FindStepKeyError(scenario) is null, $"an error: {ScenarioCast.FindStepKeyError(scenario)}")
+            && Expect(ScenarioCast.FindStepKeyError(ScenarioCast.ParseScenario("steps:\n  - false\n")) is null, "a scenario of only false has a step to record")
+            // As text they are also in another culture, whose decimal point is a comma.
+            && Expect(ScenarioCast.ScalarText(1.5) == "1.5" && ScenarioCast.ScalarText(null) is null && ScenarioCast.ScalarText(new List<object?>()) is null, "the text of a value");
+    }
+
+    internal static bool EmptyStepsWarn()
+    {
+        const string yaml = """
+            steps:
+              - echo one
+              -
+              - # list the files
+              - run:
+              - run: #!/bin/sh
+                pty: true
+              - ""
+              - run: "  "
+              - card: hi
+              - clear: true
+              - false
+              - echo "# quoted"
+            """;
+        var warnings = ScenarioCast.FindUnknownScenarioKeys(yaml);
+        const string none = "has no command, so it records nothing. YAML reads '#' as the start of a comment: quote a command that starts with it.";
+        string[] expected = [$"step 2 {none}", $"step 3 {none}", $"step 4 {none}", $"step 5 {none}", "step 6 has an empty command, so it records nothing.", "step 7 has an empty command, so it records nothing."];
+        return Expect(warnings.SequenceEqual(expected), $"warnings: {string.Join(" / ", warnings)}");
     }
 
     internal static bool CardShowsAfterItsPreDelay()

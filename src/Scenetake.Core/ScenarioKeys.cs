@@ -198,6 +198,35 @@ internal static class ScenarioKeys
         }
     }
 
+    /// <summary>
+    /// Finds steps without a command, which record nothing: an entry left empty, or one whose command YAML reads as a
+    /// comment, as <c>- # list the files</c> and <c>run: #!/bin/sh</c>.
+    /// </summary>
+    internal static List<string> FindEmptySteps(Dictionary<object, object?> root)
+    {
+        var findings = new List<string>();
+        if (root.GetValueOrDefault("steps") is not List<object?> steps)
+            return findings;
+
+        for (var i = 0; i < steps.Count; i++)
+        {
+            object? command = steps[i];
+            if (command is Dictionary<object, object?> map)
+            {
+                // Without run, a card or a clear step is whole, and another mapping is an error.
+                if (map.ContainsKey("card") || map.ContainsKey("clear") || !map.TryGetValue("run", out command))
+                    continue;
+            }
+
+            if (command is null)
+                findings.Add($"step {i + 1} has no command, so it records nothing. YAML reads '#' as the start of a comment: quote a command that starts with it.");
+            else if (command is string text && string.IsNullOrWhiteSpace(text))
+                findings.Add($"step {i + 1} has an empty command, so it records nothing.");
+        }
+
+        return findings;
+    }
+
     /// <summary>Every key of every mapping in the scenario whose value is null.</summary>
     private static void CollectEmptyKeys(object? node, HashSet<string> keys)
     {

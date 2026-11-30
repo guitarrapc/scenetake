@@ -236,6 +236,11 @@ internal static class ScenarioSchemaCases
         var mistakes = new (string What, string Yaml)[]
         {
             ("no steps", "title: demo\n"),
+            ("an entry without a command", "steps:\n  - x\n  -\n"),
+            ("a command YAML reads as a comment", "steps:\n  - x\n  - # list the files\n"),
+            ("an empty command", "steps:\n  - x\n  - \"\"\n"),
+            ("a run without a command", "steps:\n  - x\n  - run:\n"),
+            ("a blank run", "steps:\n  - run: \"  \"\n"),
             ("a misspelled step key", "steps:\n  - run: x\n    hightlight: []\n"),
             ("a step key under settings", "settings:\n  pty: true\nsteps:\n  - x\n"),
             ("a quoted number under settings", "settings:\n  typing-speed: \"0.05\"\nsteps:\n  - x\n"),
@@ -306,6 +311,7 @@ internal static class ScenarioSchemaCases
         var accepted = new (string What, string Yaml)[]
         {
             ("a path for cwd", "cwd: ./demo\ncwd-as: ~/my-app\nsteps:\n  - x\n"),
+            ("commands YAML reads as booleans and numbers", "pre:\n  - true\nsteps:\n  - false\n  - 2048\n  - run: true\n  - run: 42\npost:\n  - true\n"),
             ("names in another case", """
                 render:
                   window: MacOS
@@ -351,7 +357,6 @@ internal static class ScenarioSchemaCases
                 """),
             ("steps of every form", """
                 steps:
-                  -
                   - echo hi
                   - run: echo hi
                     name: "[bold]hi"

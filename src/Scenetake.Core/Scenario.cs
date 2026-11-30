@@ -154,7 +154,7 @@ internal static partial class ScenarioCast
             return [];
         }
 
-        return [.. ScenarioKeys.FindUnknown(root, known), .. ScenarioKeys.FindUnquotedColors(yaml, root)];
+        return [.. ScenarioKeys.FindUnknown(root, known), .. ScenarioKeys.FindUnquotedColors(yaml, root), .. ScenarioKeys.FindEmptySteps(root)];
     }
 
     /// <summary>
@@ -671,7 +671,7 @@ internal static partial class ScenarioCast
 
     internal static CommandEntry ParseCommand(object? item)
     {
-        if (item is string s) return new CommandEntry { Cmd = s };
+        if (ScalarText(item) is { } s) return new CommandEntry { Cmd = s };
         if (item is Dictionary<object, object?> map)
         {
             var extra = new Dictionary<string, object?>(map.Count);
@@ -685,10 +685,10 @@ internal static partial class ScenarioCast
                 switch (key)
                 {
                     case "run":
-                        cmd = value?.ToString() ?? "";
+                        cmd = ScalarText(value) ?? "";
                         break;
                     case "name":
-                        name = value?.ToString();
+                        name = ScalarText(value);
                         break;
                     case "clear" when !map.ContainsKey("run") && !map.ContainsKey("card"):
                         clear = value is true || (value is string text && bool.TryParse(text, out var parsed) && parsed);
@@ -926,6 +926,16 @@ internal static partial class ScenarioCast
 
         return false;
     }
+
+    /// <summary>
+    /// The text of a command or a comment. YAML reads <c>- false</c> as a boolean and <c>- 2048</c> as a number, and both
+    /// are commands: false, true, and a number in a step used to be skipped, or to run as <c>False</c>.
+    /// </summary>
+    internal static string? ScalarText(object? value) => value switch
+    {
+        bool flag => flag ? "true" : "false",
+        _ => TextToType(value),
+    };
 
     /// <summary>The text of a <c>type</c> value: YAML reads <c>type: 42</c> as a number, which is still text to type.</summary>
     private static string? TextToType(object? value) => value switch

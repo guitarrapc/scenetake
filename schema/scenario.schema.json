@@ -66,7 +66,7 @@
   "definitions": {
     "commands": {
       "type": "array",
-      "items": { "type": ["string", "number"] }
+      "items": { "type": ["string", "number", "boolean"] }
     },
     "seconds": {
       "type": "number",
@@ -594,12 +594,16 @@
     },
     "step": {
       "description": "A command to type and run, or a mapping: run with step keys, a card, or a clear step.",
-      "type": ["string", "number", "null", "object"],
+      "type": ["string", "number", "boolean", "object"],
+      "pattern": "\\S",
+      "patternErrorMessage": "This step has an empty command.",
       "additionalProperties": false,
       "properties": {
         "run": {
-          "description": "The command. Quote a command that contains \": \".",
-          "type": ["string", "number"]
+          "description": "The command. Quote a command that contains \": \" or starts with #.",
+          "type": ["string", "number", "boolean"],
+          "pattern": "\\S",
+          "patternErrorMessage": "This step has an empty command."
         },
         "name": {
           "description": "A comment line shown before the command, with an optional [style] prefix: \"[bright-yellow]Build it\".",
