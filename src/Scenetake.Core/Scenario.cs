@@ -342,6 +342,9 @@ internal static partial class ScenarioCast
     /// </summary>
     internal const double CardPostDelay = 2.0;
 
+    /// <summary>How long the first step's comment and prompt, or an opening card, stay before its own pauses start.</summary>
+    internal const double OpeningPause = 0.5;
+
     /// <summary>
     /// What a step shows: <c>show: all</c> (the default) types the command and shows its output; <c>show: output</c>
     /// shows the output without the prompt and typing; <c>show: none</c> runs the command without recording it.

@@ -187,7 +187,9 @@ internal static partial class ScenarioCast
             return new Random(TypingSeed(id, occurrence));
         }
 
-        double t   = 0.5;
+        // The first shown step draws at 0 and the opening pause comes after it, so the first frame, which sites show as a
+        // video's still image, is not an empty screen.
+        double t   = OpeningPause;
         // The pauses of the last step shown, which set how long the final screen stays.
         var lastPost = 0.0;
         var lastPre = 0.0;
@@ -215,12 +217,14 @@ internal static partial class ScenarioCast
             {
                 // A card shows lines centered on a cleared screen, such as a title before the demo and an install
                 // line after it, without a command: the same on every OS and in the playground, which runs nothing.
-                // pre-delay passes before the card shows, and the card stays for its post-delay.
+                // pre-delay passes before the card shows, and the card stays for its post-delay. An opening card has
+                // nothing to wait for and shows at once.
                 t += GetDouble(command.Extra, preDelay, "pre-delay");
+                var cardAt = anyStepShown ? t : 0;
                 anyStepShown = true;
                 cardEvents.Add(events.Count);
                 cardLines.Add(card);
-                events.Add(CastEvent.Output(Math.Round(t, 6), HideCursor + ClearScreen));
+                events.Add(CastEvent.Output(Math.Round(cardAt, 6), HideCursor + ClearScreen));
                 cardOnScreen = true;
                 t += GetDouble(command.Extra, CardPostDelay, "post-delay");
                 options.Times?.Add(new StepTime(i + 1, CardLabel(card, options.Masker), stepStart) { End = t, Id = StepIdOf(command), At = events[^1].Time });
@@ -233,15 +237,16 @@ internal static partial class ScenarioCast
                 // without TERM, on every OS, and in the playground, which runs nothing. pre-delay passes before it clears.
                 lastPre = GetDouble(command.Extra, preDelay, "pre-delay");
                 t += lastPre;
+                var clearAt = anyStepShown ? t : 0;
                 anyStepShown = true;
-                events.Add(CastEvent.Output(Math.Round(t, 6), cardOnScreen ? ClearScreen + ShowCursor : ClearScreen));
+                events.Add(CastEvent.Output(Math.Round(clearAt, 6), cardOnScreen ? ClearScreen + ShowCursor : ClearScreen));
                 cardOnScreen = false;
                 if (TryFormatNameComment(command.Name, "clear", out var clearNameLine, out var clearNameText))
                 {
                     // The cursor is home, so the comment needs no line break before it.
                     var clearMasker = options.Masker;
-                    events.Add(CastEvent.Marker(Math.Round(t, 6), clearMasker?.MaskText(clearNameText) ?? clearNameText));
-                    events.Add(CastEvent.Output(Math.Round(t, 6), clearMasker?.MaskText(clearNameLine) ?? clearNameLine));
+                    events.Add(CastEvent.Marker(Math.Round(clearAt, 6), clearMasker?.MaskText(clearNameText) ?? clearNameText));
+                    events.Add(CastEvent.Output(Math.Round(clearAt, 6), clearMasker?.MaskText(clearNameLine) ?? clearNameLine));
                     t += 0.05;
                 }
 
@@ -338,6 +343,8 @@ internal static partial class ScenarioCast
                 cmdHighlights = null;
             }
 
+            // Where the step's comment and prompt show.
+            var shownAt = anyStepShown ? t : 0;
             anyStepShown = true;
             lastPre = cmdPre;
             lastPost = cmdPost;
@@ -362,9 +369,15 @@ internal static partial class ScenarioCast
                 // The cursor is home after a card's clear. The line break check looks past escape sequences, and
                 // would see the card's text.
                 var prefix = afterCard ? "" : CastEventLayout.NameCommentPrefixForLastEvent(events);
-                events.Add(CastEvent.Marker(Math.Round(t, 6), masker?.MaskText(nameDisplayText) ?? nameDisplayText));
-                events.Add(CastEvent.Output(Math.Round(t, 6), prefix + (masker?.MaskText(nameLine) ?? nameLine)));
+                events.Add(CastEvent.Marker(Math.Round(shownAt, 6), masker?.MaskText(nameDisplayText) ?? nameDisplayText));
+                events.Add(CastEvent.Output(Math.Round(shownAt, 6), prefix + (masker?.MaskText(nameLine) ?? nameLine)));
                 t += 0.05;
+                shownAt += 0.05;
+            }
+            else if (show == StepShow.Output && events.Count == 0)
+            {
+                // A first step that shows neither a comment nor a prompt has nothing to open with but its output.
+                t = 0;
             }
 
             // show: output leaves out the prompt and the typing: the output appears as if the program drew it by itself.
@@ -379,7 +392,7 @@ internal static partial class ScenarioCast
             // post-delay, as a shell draws it when the command ends.
             var typingFrom = t + cmdPre + 0.05;
             if (show == StepShow.All)
-                EmitTypedCommand(events, ref t, MaskShellPrompt(stepShellPrompt, count: true) ?? Prompt(stepFolder), cmdPre, masker?.MaskText(typed) ?? typed, cmdSpeed, cmdJitter, stepRandom, hasRunHighlight, runHighlightStyle);
+                EmitTypedCommand(events, ref t, shownAt, MaskShellPrompt(stepShellPrompt, count: true) ?? Prompt(stepFolder), cmdPre, masker?.MaskText(typed) ?? typed, cmdSpeed, cmdJitter, stepRandom, hasRunHighlight, runHighlightStyle);
             else
                 t += cmdPre;
             var stepTyping = show == StepShow.All ? t - typingFrom : 0;
@@ -1253,6 +1266,7 @@ internal static partial class ScenarioCast
     internal static void EmitTypedCommand(
         List<CastEvent> events,
         ref double t,
+        double promptAt,
         string prompt,
         double pause,
         string cmd,
@@ -1262,8 +1276,8 @@ internal static partial class ScenarioCast
         bool hasRunHighlight,
         string runHighlightStyle)
     {
-        // The prompt, then the pause before typing (pre-delay).
-        events.Add(CastEvent.Output(Math.Round(t, 6), prompt));
+        // The prompt, then the pause before typing (pre-delay). The first step's prompt shows before the opening pause.
+        events.Add(CastEvent.Output(Math.Round(promptAt, 6), prompt));
         t += pause + 0.05;
 
         if (hasRunHighlight && !string.IsNullOrEmpty(runHighlightStyle))

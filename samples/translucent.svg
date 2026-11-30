@@ -6,15 +6,14 @@ text { dominant-baseline: alphabetic; }
 .bg,rect:not([class]) { shape-rendering: crispEdges; }
 .l { visibility: hidden; animation: 10.155s step-start infinite; }
 .c { fill: #d0d0d0; fill-opacity: 0.5; }
-.b{transform:translate(0,118.8px)}
-.d{transform:translate(0,178.8px)}
-.f{transform:translate(0,278.8px)}
+.b{transform:translate(0,121.2px)}
+.d{transform:translate(0,181.2px)}
+.f{transform:translate(0,281.2px)}
 .a{fill:#7dd6cf}
 .e{fill:#191919}
-@keyframes ak{4.923682%{visibility:hidden}to{visibility:visible}}
-.ak{animation-name:ak}
-@keyframes z{3.446579%{visibility:visible}}
-.al{animation-delay:0.55s;animation-name:z}
+.g{visibility:visible}
+@keyframes ak{8.370261%{visibility:visible}}
+.al{animation-delay:0.05s;animation-name:ak}
 @keyframes r{0.246185%{visibility:visible}}
 .am{animation-delay:0.9s;animation-name:r}
 @keyframes k{0.285574%{visibility:visible}}
@@ -29,8 +28,8 @@ text { dominant-baseline: alphabetic; }
 .at{animation-delay:1.107s;animation-name:r}
 @keyframes p{0.295421%{visibility:visible}}
 .au{animation-delay:1.132s;animation-name:p}
-@keyframes g{0.334811%{visibility:visible}}
-.av{animation-delay:1.162s;animation-name:g}
+@keyframes h{0.334811%{visibility:visible}}
+.av{animation-delay:1.162s;animation-name:h}
 .aw{animation-delay:1.196s;animation-name:m}
 @keyframes i{0.364353%{visibility:visible}}
 .ax{animation-delay:1.227s;animation-name:i}
@@ -42,8 +41,8 @@ text { dominant-baseline: alphabetic; }
 .a1{animation-delay:1.361s;animation-name:t}
 @keyframes j{0.236337%{visibility:visible}}
 .a2{animation-delay:1.381s;animation-name:j}
-@keyframes ag{0.630232%{visibility:visible}}
-.a3{animation-delay:1.405s;animation-name:ag}
+@keyframes af{0.630232%{visibility:visible}}
+.a3{animation-delay:1.405s;animation-name:af}
 @keyframes u{0.275727%{visibility:visible}}
 .a4{animation-delay:1.469s;animation-name:u}
 .a5{animation-delay:1.497s;animation-name:p}
@@ -58,7 +57,8 @@ text { dominant-baseline: alphabetic; }
 .bb{animation-name:bb}
 @keyframes bc{28.242245%{visibility:hidden}to{visibility:visible}}
 .bc{animation-name:bc}
-.bd{animation-delay:2.918s;animation-name:z}
+@keyframes ag{3.446579%{visibility:visible}}
+.bd{animation-delay:2.918s;animation-name:ag}
 .be{animation-delay:3.268s;animation-name:n}
 .bf{animation-delay:3.304s;animation-name:r}
 .bh{animation-delay:3.329s;animation-name:t}
@@ -67,31 +67,31 @@ text { dominant-baseline: alphabetic; }
 .bj{animation-delay:3.388s;animation-name:j}
 @keyframes ah{0.571148%{visibility:visible}}
 .bk{animation-delay:3.412s;animation-name:ah}
-.bl{animation-delay:3.47s;animation-name:ag}
+.bl{animation-delay:3.47s;animation-name:af}
 .bm{animation-delay:3.534s;animation-name:n}
 .bn{animation-delay:3.57s;animation-name:p}
 @keyframes o{0.265879%{visibility:visible}}
 .bo{animation-delay:3.6s;animation-name:o}
 @keyframes bp{0.915806%{visibility:visible}}
 .bq{animation-delay:3.627s;animation-name:bp}
-@keyframes aa{0.324964%{visibility:visible}}
-.br{animation-delay:3.72s;animation-name:aa}
+@keyframes z{0.324964%{visibility:visible}}
+.br{animation-delay:3.72s;animation-name:z}
 .bs{animation-delay:3.753s;animation-name:j}
 .bt{animation-delay:3.777s;animation-name:n}
-@keyframes ab{0.393895%{visibility:visible}}
-.bu{animation-delay:3.813s;animation-name:ab}
+@keyframes aa{0.393895%{visibility:visible}}
+.bu{animation-delay:3.813s;animation-name:aa}
 @keyframes w{0.256032%{visibility:visible}}
 .bv{animation-delay:3.853s;animation-name:w}
 @keyframes bw{0.738553%{visibility:visible}}
 .bx{animation-delay:3.879s;animation-name:bw}
 .by{animation-delay:3.954s;animation-name:i}
-.bz{animation-delay:3.991s;animation-name:aa}
+.bz{animation-delay:3.991s;animation-name:z}
 .b0{animation-delay:4.024s;animation-name:j}
 .b1{animation-delay:4.048s;animation-name:r}
 @keyframes b2{0.610537%{visibility:visible}}
 .b3{animation-delay:4.073s;animation-name:b2}
 .b4{animation-delay:4.135s;animation-name:v}
-.b5{animation-delay:4.156s;animation-name:g}
+.b5{animation-delay:4.156s;animation-name:h}
 .b6{animation-delay:4.19s;animation-name:o}
 @keyframes b7{1.014279%{visibility:visible}}
 .b8{animation-delay:4.217s;animation-name:b7}
@@ -103,44 +103,44 @@ text { dominant-baseline: alphabetic; }
 .cd{animation-delay:4.45s;animation-name:w}
 @keyframes ce{0.551453%{visibility:visible}}
 .cf{animation-delay:4.476s;animation-name:ce}
-.cg{animation-delay:4.532s;animation-name:g}
+.cg{animation-delay:4.532s;animation-name:h}
 .ch{animation-delay:4.566s;animation-name:x}
-.ci{animation-delay:4.601s;animation-name:g}
+.ci{animation-delay:4.601s;animation-name:h}
 .cj{animation-delay:4.635s;animation-name:t}
 @keyframes ck{0.541606%{visibility:visible}}
 .cl{animation-delay:4.655s;animation-name:ck}
 @keyframes cm{0.216643%{visibility:visible}}
 .cn{animation-delay:4.71s;animation-name:cm}
 .co{animation-delay:4.732s;animation-name:i}
-.cp{animation-delay:4.769s;animation-name:g}
+.cp{animation-delay:4.769s;animation-name:h}
 @keyframes cq{1.152142%{visibility:visible}}
 .cr{animation-delay:4.803s;animation-name:cq}
-.cs{animation-delay:4.92s;animation-name:g}
+.cs{animation-delay:4.92s;animation-name:h}
 .ct{animation-delay:4.954s;animation-name:m}
 .cu{animation-delay:4.985s;animation-name:q}
 .cv{animation-delay:5.024s;animation-name:u}
 .cw{animation-delay:5.052s;animation-name:w}
 @keyframes cx{0.728706%{visibility:visible}}
 .cy{animation-delay:5.078s;animation-name:cx}
-.cz{animation-delay:5.152s;animation-name:aa}
+.cz{animation-delay:5.152s;animation-name:z}
 .c0{animation-delay:5.185s;animation-name:j}
 .c1{animation-delay:5.209s;animation-name:u}
 .c2{animation-delay:5.237s;animation-name:v}
 .c3{animation-delay:5.258s;animation-name:u}
-.c4{animation-delay:5.286s;animation-name:g}
-.c5{animation-delay:5.32s;animation-name:g}
+.c4{animation-delay:5.286s;animation-name:h}
+.c5{animation-delay:5.32s;animation-name:h}
 @keyframes c6{52.722796%{visibility:hidden}to{visibility:visible}}
 .c6{animation-name:c6}
-@keyframes ac{55.066469%{visibility:hidden}to{visibility:visible}}
-.ac{animation-name:ac}
+@keyframes ab{55.066469%{visibility:hidden}to{visibility:visible}}
+.ab{animation-name:ab}
 @keyframes c7{64.923682%{visibility:hidden}to{visibility:visible}}
 .c7{animation-name:c7}
-.c8{animation-delay:6.643s;animation-name:z}
+.c8{animation-delay:6.643s;animation-name:ag}
 .c9{animation-delay:6.993s;animation-name:m}
 .da{animation-delay:7.024s;animation-name:j}
 .ai{animation-delay:7.048s;animation-name:j}
 .db{animation-delay:7.072s;animation-name:ah}
-.aj{animation-delay:7.13s;animation-name:g}
+.aj{animation-delay:7.13s;animation-name:h}
 .dc{animation-delay:7.164s;animation-name:k}
 .dd{animation-delay:7.193s;animation-name:s}
 .de{animation-delay:7.216s;animation-name:q}
@@ -150,57 +150,56 @@ text { dominant-baseline: alphabetic; }
 .dh{animation-name:dh}
 @keyframes di{74.396848%{visibility:hidden}to{visibility:visible}}
 .di{animation-name:di}
-@keyframes ad{0.492369%{visibility:visible}}
-.dj{animation-delay:0.5s;animation-name:ad}
-.dk{animation-delay:0.985s;animation-name:q}
-.dl{animation-delay:1.024s;animation-name:i}
-.dm{animation-delay:1.264s;animation-name:j}
-.dn{animation-delay:1.288s;animation-name:i}
-.do{animation-delay:1.405s;animation-name:i}
-.dp{animation-delay:1.442s;animation-name:o}
-.dq{animation-delay:1.548s;animation-name:t}
-.dr{animation-delay:1.568s;animation-name:i}
-.ds{animation-delay:1.628s;animation-name:ab}
-@keyframes ae{1.969474%{visibility:visible}}
-.dt{animation-delay:1.668s;animation-name:ae}
-@keyframes du{9.847366%{visibility:visible}}
-.dv{animation-delay:1.868s;animation-name:du}
-.dw{animation-delay:2.868s;animation-name:ad}
-.dx{animation-delay:3.412s;animation-name:o}
-.dy{animation-delay:3.439s;animation-name:m}
-.dz{animation-delay:3.47s;animation-name:p}
-.d0{animation-delay:3.5s;animation-name:g}
-.d1{animation-delay:3.627s;animation-name:m}
-.d2{animation-delay:3.658s;animation-name:p}
-@keyframes af{0.315116%{visibility:visible}}
-.d3{animation-delay:3.688s;animation-name:af}
+@keyframes ac{0.492369%{visibility:visible}}
+.ac{animation-name:ac}
+.dj{animation-delay:0.985s;animation-name:q}
+.dk{animation-delay:1.024s;animation-name:i}
+.dl{animation-delay:1.264s;animation-name:j}
+.dm{animation-delay:1.288s;animation-name:i}
+.dn{animation-delay:1.405s;animation-name:i}
+.do{animation-delay:1.442s;animation-name:o}
+.dp{animation-delay:1.548s;animation-name:t}
+.dq{animation-delay:1.568s;animation-name:i}
+.dr{animation-delay:1.628s;animation-name:aa}
+@keyframes ad{1.969474%{visibility:visible}}
+.ds{animation-delay:1.668s;animation-name:ad}
+@keyframes dt{9.847366%{visibility:visible}}
+.du{animation-delay:1.868s;animation-name:dt}
+.dv{animation-delay:2.868s;animation-name:ac}
+.dw{animation-delay:3.412s;animation-name:o}
+.dx{animation-delay:3.439s;animation-name:m}
+.dy{animation-delay:3.47s;animation-name:p}
+.dz{animation-delay:3.5s;animation-name:h}
+.d0{animation-delay:3.627s;animation-name:m}
+.d1{animation-delay:3.658s;animation-name:p}
+@keyframes ae{0.315116%{visibility:visible}}
+.d2{animation-delay:3.688s;animation-name:ae}
 @keyframes y{0.3742%{visibility:visible}}
-.d4{animation-delay:3.879s;animation-name:y}
-.d5{animation-delay:3.917s;animation-name:i}
-.d6{animation-delay:4.073s;animation-name:x}
-.d7{animation-delay:4.108s;animation-name:o}
-.d8{animation-delay:4.217s;animation-name:i}
-.d9{animation-delay:4.254s;animation-name:af}
-.ea{animation-delay:4.286s;animation-name:g}
-.eb{animation-delay:4.476s;animation-name:o}
-.ec{animation-delay:4.503s;animation-name:k}
-.ed{animation-delay:4.655s;animation-name:v}
-.ee{animation-delay:4.676s;animation-name:g}
-.ef{animation-delay:4.803s;animation-name:q}
-.eg{animation-delay:4.842s;animation-name:y}
-.eh{animation-delay:4.88s;animation-name:ab}
-.ei{animation-delay:5.078s;animation-name:n}
-.ej{animation-delay:5.114s;animation-name:y}
-.ek{animation-delay:5.354s;animation-name:y}
-.el{animation-delay:5.392s;animation-name:ae}
-@keyframes em{9.857214%{visibility:visible}}
-.en{animation-delay:5.592s;animation-name:em}
-.eo{animation-delay:6.593s;animation-name:ad}
-.ep{animation-delay:7.072s;animation-name:w}
-.eq{animation-delay:7.098s;animation-name:af}
-.er{animation-delay:7.319s;animation-name:n}
-.es{animation-delay:7.355s;animation-name:ae}
-.h{visibility:visible}
+.d3{animation-delay:3.879s;animation-name:y}
+.d4{animation-delay:3.917s;animation-name:i}
+.d5{animation-delay:4.073s;animation-name:x}
+.d6{animation-delay:4.108s;animation-name:o}
+.d7{animation-delay:4.217s;animation-name:i}
+.d8{animation-delay:4.254s;animation-name:ae}
+.d9{animation-delay:4.286s;animation-name:h}
+.ea{animation-delay:4.476s;animation-name:o}
+.eb{animation-delay:4.503s;animation-name:k}
+.ec{animation-delay:4.655s;animation-name:v}
+.ed{animation-delay:4.676s;animation-name:h}
+.ee{animation-delay:4.803s;animation-name:q}
+.ef{animation-delay:4.842s;animation-name:y}
+.eg{animation-delay:4.88s;animation-name:aa}
+.eh{animation-delay:5.078s;animation-name:n}
+.ei{animation-delay:5.114s;animation-name:y}
+.ej{animation-delay:5.354s;animation-name:y}
+.ek{animation-delay:5.392s;animation-name:ad}
+@keyframes el{9.857214%{visibility:visible}}
+.em{animation-delay:5.592s;animation-name:el}
+.en{animation-delay:6.593s;animation-name:ac}
+.eo{animation-delay:7.072s;animation-name:w}
+.ep{animation-delay:7.098s;animation-name:ae}
+.eq{animation-delay:7.319s;animation-name:n}
+.er{animation-delay:7.355s;animation-name:ad}
 </style>
 <defs>
 <filter id="window-shadow" filterUnits="userSpaceOnUse" x="0" y="0" width="830.24" height="358"><feDropShadow dx="0" dy="10" stdDeviation="14" flood-opacity="0.45"/></filter>
@@ -210,166 +209,166 @@ text { dominant-baseline: alphabetic; }
 <mask id="window-outside-0" maskUnits="userSpaceOnUse" x="0" y="0" width="830.24" height="358"><rect width="830.24" height="358" fill="white"/><rect x="48" y="48" width="734.24" height="262" rx="8" ry="8" fill="black"/></mask>
 <rect id="c" class="c" width="9.92" height="20"/>
 <mask id="viewport-mask" x="0" y="0" width="830.24" height="358" maskUnits="userSpaceOnUse">
-<rect class="l h viewport-mask-0" x="48" y="82" width="734.24" height="228" fill="white"/>
+<path d="M 48,82 H 782.24 V 302 A 8,8 0 0 1 774.24,310 H 56 A 8,8 0 0 1 48,302 Z" class="l g viewport-mask-0" fill="white"/>
 </mask>
 </defs>
 <use href="#desktop-paint"/>
-<use href="#desktop-paint" class="l h" filter="url(#frost)" clip-path="url(#window-clip-0)"/>
-<rect class="l h viewport-chrome-0" x="48" y="48" width="734.24" height="262" rx="8" ry="8" fill="#000" filter="url(#window-shadow)" mask="url(#window-outside-0)"/>
-<rect class="l h viewport-chrome-0" x="48" y="48" width="734.24" height="262" rx="8" ry="8" fill="none" stroke="#1a1a1a" stroke-width="1"/>
-<path class="l h viewport-chrome-0" d="M 56,48 H 774.24 Q 782.24,48 782.24,56 V 82 H 48 V 56 Q 48,48 56,48 Z" fill="#323232" fill-opacity="0.7"/>
-<line class="l h viewport-chrome-0" x1="48" y1="82" x2="782.24" y2="82" stroke="#1a1a1a" stroke-width="1"/>
-<text class="l h viewport-chrome-0" x="415.12" y="69.5" style="font:bold 13px -apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI','Helvetica Neue',Helvetica,Arial,'Noto Sans','DejaVu Sans',sans-serif" text-anchor="middle" fill="#c8c8c8">Translucent window</text>
-<circle class="l h viewport-chrome-0" cx="70" cy="65" r="8" fill="#ff5f57"/>
-<circle class="l h viewport-chrome-0" cx="96" cy="65" r="8" fill="#febc2e"/>
-<circle class="l h viewport-chrome-0" cx="122" cy="65" r="8" fill="#28c840"/>
+<use href="#desktop-paint" class="l g" filter="url(#frost)" clip-path="url(#window-clip-0)"/>
+<rect class="l g viewport-chrome-0" x="48" y="48" width="734.24" height="262" rx="8" ry="8" fill="#000" filter="url(#window-shadow)" mask="url(#window-outside-0)"/>
+<rect class="l g viewport-chrome-0" x="48" y="48" width="734.24" height="262" rx="8" ry="8" fill="none" stroke="#1a1a1a" stroke-width="1"/>
+<path class="l g viewport-chrome-0" d="M 56,48 H 774.24 Q 782.24,48 782.24,56 V 82 H 48 V 56 Q 48,48 56,48 Z" fill="#323232" fill-opacity="0.7"/>
+<line class="l g viewport-chrome-0" x1="48" y1="82" x2="782.24" y2="82" stroke="#1a1a1a" stroke-width="1"/>
+<text class="l g viewport-chrome-0" x="415.12" y="69.5" style="font:bold 13px -apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI','Helvetica Neue',Helvetica,Arial,'Noto Sans','DejaVu Sans',sans-serif" text-anchor="middle" fill="#c8c8c8">Translucent window</text>
+<circle class="l g viewport-chrome-0" cx="70" cy="65" r="8" fill="#ff5f57"/>
+<circle class="l g viewport-chrome-0" cx="96" cy="65" r="8" fill="#febc2e"/>
+<circle class="l g viewport-chrome-0" cx="122" cy="65" r="8" fill="#28c840"/>
 <g mask="url(#viewport-mask)" fill="#d0d0d0">
-<rect class="bg l h viewport-bg-0" x="48" y="82" width="734.24" height="228" fill="#282c34" fill-opacity="0.7" clip-path="url(#window-clip-0)"/>
-<text class="l ak a" x="58" y="98.8" textLength="446.4"># The image shows through the window, blurred</text>
-<g class="l al"><text x="58" y="118.8">$</text><use href="#c" x="77.84" y="106"/></g>
-<g class="l am"><text x="58 77.84" y="118.8">$e</text><use href="#c" x="87.76" y="106"/></g>
-<g class="l an"><text x="58 77.84 87.76" y="118.8">$ec</text><use href="#c" x="97.68" y="106"/></g>
-<g class="l ao"><g id="r4"><text x="58 77.84 87.76 97.68" y="118.8">$ech</text></g><use href="#c" x="107.6" y="106"/></g>
+<rect class="bg l g viewport-bg-0" x="48" y="82" width="734.24" height="228" fill="#282c34" fill-opacity="0.7"/>
+<text class="l g a" x="58" y="101.2" textLength="446.4"># The image shows through the window, blurred</text>
+<g class="l al"><text x="58" y="121.2">$</text><use href="#c" x="77.84" y="106"/></g>
+<g class="l am"><text x="58 77.84" y="121.2">$e</text><use href="#c" x="87.76" y="106"/></g>
+<g class="l an"><text x="58 77.84 87.76" y="121.2">$ec</text><use href="#c" x="97.68" y="106"/></g>
+<g class="l ao"><g id="r4"><text x="58 77.84 87.76 97.68" y="121.2">$ech</text></g><use href="#c" x="107.6" y="106"/></g>
 <text class="l aq b" x="58" textLength="59.52">$ echo</text>
-<g class="l ar b"><g id="r6"><text x="58" textLength="79.36">$ echo &quot;</text></g><use href="#c" x="137.36" y="-12.8"/></g>
-<g class="l as b"><text x="58" textLength="89.28">$ echo &quot;o</text><use href="#c" x="147.28" y="-12.8"/></g>
-<g class="l at b"><text x="58" textLength="99.2">$ echo &quot;op</text><use href="#c" x="157.2" y="-12.8"/></g>
-<g class="l au b"><text x="58" textLength="109.12">$ echo &quot;opa</text><use href="#c" x="167.12" y="-12.8"/></g>
-<g class="l av b"><text x="58" textLength="119.04">$ echo &quot;opac</text><use href="#c" x="177.04" y="-12.8"/></g>
-<g class="l aw b"><text x="58" textLength="128.96">$ echo &quot;opaci</text><use href="#c" x="186.96" y="-12.8"/></g>
-<g class="l ax b"><text x="58" textLength="138.88">$ echo &quot;opacit</text><use href="#c" x="196.88" y="-12.8"/></g>
+<g class="l ar b"><g id="r6"><text x="58" textLength="79.36">$ echo &quot;</text></g><use href="#c" x="137.36" y="-15.2"/></g>
+<g class="l as b"><text x="58" textLength="89.28">$ echo &quot;o</text><use href="#c" x="147.28" y="-15.2"/></g>
+<g class="l at b"><text x="58" textLength="99.2">$ echo &quot;op</text><use href="#c" x="157.2" y="-15.2"/></g>
+<g class="l au b"><text x="58" textLength="109.12">$ echo &quot;opa</text><use href="#c" x="167.12" y="-15.2"/></g>
+<g class="l av b"><text x="58" textLength="119.04">$ echo &quot;opac</text><use href="#c" x="177.04" y="-15.2"/></g>
+<g class="l aw b"><text x="58" textLength="128.96">$ echo &quot;opaci</text><use href="#c" x="186.96" y="-15.2"/></g>
+<g class="l ax b"><text x="58" textLength="138.88">$ echo &quot;opacit</text><use href="#c" x="196.88" y="-15.2"/></g>
 <text class="l az b" x="58" textLength="148.8">$ echo &quot;opacity</text>
-<g class="l a0 b"><text x="58" textLength="168.64">$ echo &quot;opacity 0</text><use href="#c" x="226.64" y="-12.8"/></g>
-<g class="l a1 b"><text x="58" textLength="178.56">$ echo &quot;opacity 0.</text><use href="#c" x="236.56" y="-12.8"/></g>
-<g class="l a2 b"><text x="58" textLength="188.48">$ echo &quot;opacity 0.7</text><use href="#c" x="246.48" y="-12.8"/></g>
+<g class="l a0 b"><text x="58" textLength="168.64">$ echo &quot;opacity 0</text><use href="#c" x="226.64" y="-15.2"/></g>
+<g class="l a1 b"><text x="58" textLength="178.56">$ echo &quot;opacity 0.</text><use href="#c" x="236.56" y="-15.2"/></g>
+<g class="l a2 b"><text x="58" textLength="188.48">$ echo &quot;opacity 0.7</text><use href="#c" x="246.48" y="-15.2"/></g>
 <text class="l a3 b" x="58" textLength="198.4">$ echo &quot;opacity 0.7,</text>
-<g class="l a4 b"><text x="58" textLength="218.24">$ echo &quot;opacity 0.7, b</text><use href="#c" x="276.24" y="-12.8"/></g>
-<g class="l a5 b"><text x="58" textLength="228.16">$ echo &quot;opacity 0.7, bl</text><use href="#c" x="286.16" y="-12.8"/></g>
-<g class="l a6 b"><text x="58" textLength="238.08">$ echo &quot;opacity 0.7, blu</text><use href="#c" x="296.08" y="-12.8"/></g>
+<g class="l a4 b"><text x="58" textLength="218.24">$ echo &quot;opacity 0.7, b</text><use href="#c" x="276.24" y="-15.2"/></g>
+<g class="l a5 b"><text x="58" textLength="228.16">$ echo &quot;opacity 0.7, bl</text><use href="#c" x="286.16" y="-15.2"/></g>
+<g class="l a6 b"><text x="58" textLength="238.08">$ echo &quot;opacity 0.7, blu</text><use href="#c" x="296.08" y="-15.2"/></g>
 <text class="l a8 b" x="58" textLength="248">$ echo &quot;opacity 0.7, blur</text>
-<g class="l a9 b"><text x="58" textLength="267.84">$ echo &quot;opacity 0.7, blur 6</text><use href="#c" x="325.84" y="-12.8"/></g>
+<g class="l a9 b"><text x="58" textLength="267.84">$ echo &quot;opacity 0.7, blur 6</text><use href="#c" x="325.84" y="-15.2"/></g>
 <text class="l ba b" x="58" textLength="277.76">$ echo &quot;opacity 0.7, blur 6&quot;</text>
-<text class="l bb" x="58" y="138.8" textLength="188.48">opacity 0.7, blur 6</text>
-<text class="l bc a" x="58" y="158.8" textLength="357.12"># Text and colored cells stay opaque</text>
-<g class="l bd"><text x="58" y="178.8">$</text><use href="#c" x="77.84" y="166"/></g>
-<g class="l be"><text x="58 77.84" y="178.8">$p</text><use href="#c" x="87.76" y="166"/></g>
-<g class="l bf"><text x="58 77.84 87.76" y="178.8">$pr</text><use href="#c" x="97.68" y="166"/></g>
-<g class="l bh"><text x="58 77.84 87.76 97.68" y="178.8">$pri</text><use href="#c" x="107.6" y="166"/></g>
-<g class="l bi d"><text x="58" textLength="59.52">$ prin</text><use href="#c" x="117.52" y="-12.8"/></g>
-<g class="l bj d"><text x="58" textLength="69.44">$ print</text><use href="#c" x="127.44" y="-12.8"/></g>
+<text class="l bb" x="58" y="141.2" textLength="188.48">opacity 0.7, blur 6</text>
+<text class="l bc a" x="58" y="161.2" textLength="357.12"># Text and colored cells stay opaque</text>
+<g class="l bd"><text x="58" y="181.2">$</text><use href="#c" x="77.84" y="166"/></g>
+<g class="l be"><text x="58 77.84" y="181.2">$p</text><use href="#c" x="87.76" y="166"/></g>
+<g class="l bf"><text x="58 77.84 87.76" y="181.2">$pr</text><use href="#c" x="97.68" y="166"/></g>
+<g class="l bh"><text x="58 77.84 87.76 97.68" y="181.2">$pri</text><use href="#c" x="107.6" y="166"/></g>
+<g class="l bi d"><text x="58" textLength="59.52">$ prin</text><use href="#c" x="117.52" y="-15.2"/></g>
+<g class="l bj d"><text x="58" textLength="69.44">$ print</text><use href="#c" x="127.44" y="-15.2"/></g>
 <text class="l bk d" x="58" textLength="79.36">$ printf</text>
 <text class="l bl d" x="58" textLength="99.2">$ printf '</text>
-<g class="l bm d"><text x="58" textLength="119.04">$ printf ' P</text><use href="#c" x="177.04" y="-12.8"/></g>
-<g class="l bn d"><text x="58" textLength="128.96">$ printf ' PA</text><use href="#c" x="186.96" y="-12.8"/></g>
-<g class="l bo d"><text x="58" textLength="138.88">$ printf ' PAS</text><use href="#c" x="196.88" y="-12.8"/></g>
+<g class="l bm d"><text x="58" textLength="119.04">$ printf ' P</text><use href="#c" x="177.04" y="-15.2"/></g>
+<g class="l bn d"><text x="58" textLength="128.96">$ printf ' PA</text><use href="#c" x="186.96" y="-15.2"/></g>
+<g class="l bo d"><text x="58" textLength="138.88">$ printf ' PAS</text><use href="#c" x="196.88" y="-15.2"/></g>
 <text class="l bq d" x="58" textLength="148.8">$ printf ' PASS</text>
-<g class="l br d"><text x="58" textLength="178.56">$ printf ' PASS  r</text><use href="#c" x="236.56" y="-12.8"/></g>
-<g class="l bs d"><text x="58" textLength="188.48">$ printf ' PASS  re</text><use href="#c" x="246.48" y="-12.8"/></g>
-<g class="l bt d"><text x="58" textLength="198.4">$ printf ' PASS  ren</text><use href="#c" x="256.4" y="-12.8"/></g>
-<g class="l bu d"><text x="58" textLength="208.32">$ printf ' PASS  rend</text><use href="#c" x="266.32" y="-12.8"/></g>
-<g class="l bv d"><text x="58" textLength="218.24">$ printf ' PASS  rende</text><use href="#c" x="276.24" y="-12.8"/></g>
+<g class="l br d"><text x="58" textLength="178.56">$ printf ' PASS  r</text><use href="#c" x="236.56" y="-15.2"/></g>
+<g class="l bs d"><text x="58" textLength="188.48">$ printf ' PASS  re</text><use href="#c" x="246.48" y="-15.2"/></g>
+<g class="l bt d"><text x="58" textLength="198.4">$ printf ' PASS  ren</text><use href="#c" x="256.4" y="-15.2"/></g>
+<g class="l bu d"><text x="58" textLength="208.32">$ printf ' PASS  rend</text><use href="#c" x="266.32" y="-15.2"/></g>
+<g class="l bv d"><text x="58" textLength="218.24">$ printf ' PASS  rende</text><use href="#c" x="276.24" y="-15.2"/></g>
 <text class="l bx d" x="58" textLength="228.16">$ printf ' PASS  render</text>
-<g class="l by d"><text x="58" textLength="248">$ printf ' PASS  render s</text><use href="#c" x="306" y="-12.8"/></g>
-<g class="l bz d"><text x="58" textLength="257.92">$ printf ' PASS  render sv</text><use href="#c" x="315.92" y="-12.8"/></g>
-<g class="l b0 d"><text x="58" textLength="267.84">$ printf ' PASS  render svg</text><use href="#c" x="325.84" y="-12.8"/></g>
-<g class="l b1 d"><text x="58" textLength="277.76">$ printf ' PASS  render svg\</text><use href="#c" x="335.76" y="-12.8"/></g>
+<g class="l by d"><text x="58" textLength="248">$ printf ' PASS  render s</text><use href="#c" x="306" y="-15.2"/></g>
+<g class="l bz d"><text x="58" textLength="257.92">$ printf ' PASS  render sv</text><use href="#c" x="315.92" y="-15.2"/></g>
+<g class="l b0 d"><text x="58" textLength="267.84">$ printf ' PASS  render svg</text><use href="#c" x="325.84" y="-15.2"/></g>
+<g class="l b1 d"><text x="58" textLength="277.76">$ printf ' PASS  render svg\</text><use href="#c" x="335.76" y="-15.2"/></g>
 <text class="l b3 d" x="58" textLength="287.68">$ printf ' PASS  render svg\n</text>
-<g class="l b4 d"><text x="58" textLength="307.52">$ printf ' PASS  render svg\n P</text><use href="#c" x="365.52" y="-12.8"/></g>
-<g class="l b5 d"><text x="58" textLength="317.44">$ printf ' PASS  render svg\n PA</text><use href="#c" x="375.44" y="-12.8"/></g>
-<g class="l b6 d"><text x="58" textLength="327.36">$ printf ' PASS  render svg\n PAS</text><use href="#c" x="385.36" y="-12.8"/></g>
+<g class="l b4 d"><text x="58" textLength="307.52">$ printf ' PASS  render svg\n P</text><use href="#c" x="365.52" y="-15.2"/></g>
+<g class="l b5 d"><text x="58" textLength="317.44">$ printf ' PASS  render svg\n PA</text><use href="#c" x="375.44" y="-15.2"/></g>
+<g class="l b6 d"><text x="58" textLength="327.36">$ printf ' PASS  render svg\n PAS</text><use href="#c" x="385.36" y="-15.2"/></g>
 <text class="l b8 d" x="58" textLength="337.28">$ printf ' PASS  render svg\n PASS</text>
-<g class="l b9 d"><text x="58" textLength="367.04">$ printf ' PASS  render svg\n PASS  r</text><use href="#c" x="425.04" y="-12.8"/></g>
-<g class="l ca d"><text x="58" textLength="376.96">$ printf ' PASS  render svg\n PASS  re</text><use href="#c" x="434.96" y="-12.8"/></g>
-<g class="l cb d"><text x="58" textLength="386.88">$ printf ' PASS  render svg\n PASS  ren</text><use href="#c" x="444.88" y="-12.8"/></g>
-<g class="l cc d"><text x="58" textLength="396.8">$ printf ' PASS  render svg\n PASS  rend</text><use href="#c" x="454.8" y="-12.8"/></g>
-<g class="l cd d"><text x="58" textLength="406.72">$ printf ' PASS  render svg\n PASS  rende</text><use href="#c" x="464.72" y="-12.8"/></g>
+<g class="l b9 d"><text x="58" textLength="367.04">$ printf ' PASS  render svg\n PASS  r</text><use href="#c" x="425.04" y="-15.2"/></g>
+<g class="l ca d"><text x="58" textLength="376.96">$ printf ' PASS  render svg\n PASS  re</text><use href="#c" x="434.96" y="-15.2"/></g>
+<g class="l cb d"><text x="58" textLength="386.88">$ printf ' PASS  render svg\n PASS  ren</text><use href="#c" x="444.88" y="-15.2"/></g>
+<g class="l cc d"><text x="58" textLength="396.8">$ printf ' PASS  render svg\n PASS  rend</text><use href="#c" x="454.8" y="-15.2"/></g>
+<g class="l cd d"><text x="58" textLength="406.72">$ printf ' PASS  render svg\n PASS  rende</text><use href="#c" x="464.72" y="-15.2"/></g>
 <text class="l cf d" x="58" textLength="416.64">$ printf ' PASS  render svg\n PASS  render</text>
-<g class="l cg d"><text x="58" textLength="436.48">$ printf ' PASS  render svg\n PASS  render m</text><use href="#c" x="494.48" y="-12.8"/></g>
-<g class="l ch d"><text x="58" textLength="446.4">$ printf ' PASS  render svg\n PASS  render mp</text><use href="#c" x="504.4" y="-12.8"/></g>
-<g class="l ci d"><text x="58" textLength="456.32">$ printf ' PASS  render svg\n PASS  render mp4</text><use href="#c" x="514.32" y="-12.8"/></g>
-<g class="l cj d"><text x="58" textLength="466.24">$ printf ' PASS  render svg\n PASS  render mp4\</text><use href="#c" x="524.24" y="-12.8"/></g>
+<g class="l cg d"><text x="58" textLength="436.48">$ printf ' PASS  render svg\n PASS  render m</text><use href="#c" x="494.48" y="-15.2"/></g>
+<g class="l ch d"><text x="58" textLength="446.4">$ printf ' PASS  render svg\n PASS  render mp</text><use href="#c" x="504.4" y="-15.2"/></g>
+<g class="l ci d"><text x="58" textLength="456.32">$ printf ' PASS  render svg\n PASS  render mp4</text><use href="#c" x="514.32" y="-15.2"/></g>
+<g class="l cj d"><text x="58" textLength="466.24">$ printf ' PASS  render svg\n PASS  render mp4\</text><use href="#c" x="524.24" y="-15.2"/></g>
 <text class="l cl d" x="58" textLength="476.16">$ printf ' PASS  render svg\n PASS  render mp4\n</text>
-<g class="l cn d"><text x="58" textLength="496">$ printf ' PASS  render svg\n PASS  render mp4\n W</text><use href="#c" x="554" y="-12.8"/></g>
-<g class="l co d"><text x="58" textLength="505.92">$ printf ' PASS  render svg\n PASS  render mp4\n WA</text><use href="#c" x="563.92" y="-12.8"/></g>
-<g class="l cp d"><text x="58" textLength="515.84">$ printf ' PASS  render svg\n PASS  render mp4\n WAR</text><use href="#c" x="573.84" y="-12.8"/></g>
+<g class="l cn d"><text x="58" textLength="496">$ printf ' PASS  render svg\n PASS  render mp4\n W</text><use href="#c" x="554" y="-15.2"/></g>
+<g class="l co d"><text x="58" textLength="505.92">$ printf ' PASS  render svg\n PASS  render mp4\n WA</text><use href="#c" x="563.92" y="-15.2"/></g>
+<g class="l cp d"><text x="58" textLength="515.84">$ printf ' PASS  render svg\n PASS  render mp4\n WAR</text><use href="#c" x="573.84" y="-15.2"/></g>
 <text class="l cr d" x="58" textLength="525.76">$ printf ' PASS  render svg\n PASS  render mp4\n WARN</text>
-<g class="l cs d"><text x="58" textLength="555.52">$ printf ' PASS  render svg\n PASS  render mp4\n WARN  b</text><use href="#c" x="613.52" y="-12.8"/></g>
-<g class="l ct d"><text x="58" textLength="565.44">$ printf ' PASS  render svg\n PASS  render mp4\n WARN  br</text><use href="#c" x="623.44" y="-12.8"/></g>
-<g class="l cu d"><text x="58" textLength="575.36">$ printf ' PASS  render svg\n PASS  render mp4\n WARN  bri</text><use href="#c" x="633.36" y="-12.8"/></g>
-<g class="l cv d"><text x="58" textLength="585.28">$ printf ' PASS  render svg\n PASS  render mp4\n WARN  brig</text><use href="#c" x="643.28" y="-12.8"/></g>
-<g class="l cw d"><text x="58" textLength="595.2">$ printf ' PASS  render svg\n PASS  render mp4\n WARN  brigh</text><use href="#c" x="653.2" y="-12.8"/></g>
+<g class="l cs d"><text x="58" textLength="555.52">$ printf ' PASS  render svg\n PASS  render mp4\n WARN  b</text><use href="#c" x="613.52" y="-15.2"/></g>
+<g class="l ct d"><text x="58" textLength="565.44">$ printf ' PASS  render svg\n PASS  render mp4\n WARN  br</text><use href="#c" x="623.44" y="-15.2"/></g>
+<g class="l cu d"><text x="58" textLength="575.36">$ printf ' PASS  render svg\n PASS  render mp4\n WARN  bri</text><use href="#c" x="633.36" y="-15.2"/></g>
+<g class="l cv d"><text x="58" textLength="585.28">$ printf ' PASS  render svg\n PASS  render mp4\n WARN  brig</text><use href="#c" x="643.28" y="-15.2"/></g>
+<g class="l cw d"><text x="58" textLength="595.2">$ printf ' PASS  render svg\n PASS  render mp4\n WARN  brigh</text><use href="#c" x="653.2" y="-15.2"/></g>
 <text class="l cy d" x="58" textLength="605.12">$ printf ' PASS  render svg\n PASS  render mp4\n WARN  bright</text>
-<g class="l cz d"><text x="58" textLength="624.96">$ printf ' PASS  render svg\n PASS  render mp4\n WARN  bright i</text><use href="#c" x="682.96" y="-12.8"/></g>
-<g class="l c0 d"><text x="58" textLength="634.88">$ printf ' PASS  render svg\n PASS  render mp4\n WARN  bright im</text><use href="#c" x="692.88" y="-12.8"/></g>
-<g class="l c1 d"><text x="58" textLength="644.8">$ printf ' PASS  render svg\n PASS  render mp4\n WARN  bright ima</text><use href="#c" x="702.8" y="-12.8"/></g>
-<g class="l c2 d"><text x="58" textLength="654.72">$ printf ' PASS  render svg\n PASS  render mp4\n WARN  bright imag</text><use href="#c" x="712.72" y="-12.8"/></g>
-<g class="l c3 d"><text x="58" textLength="664.64">$ printf ' PASS  render svg\n PASS  render mp4\n WARN  bright image</text><use href="#c" x="722.64" y="-12.8"/></g>
-<g class="l c4 d"><text x="58" textLength="674.56">$ printf ' PASS  render svg\n PASS  render mp4\n WARN  bright image\</text><use href="#c" x="732.56" y="-12.8"/></g>
-<g class="l c5 d"><text x="58" textLength="684.48">$ printf ' PASS  render svg\n PASS  render mp4\n WARN  bright image\n</text><use href="#c" x="742.48" y="-12.8"/></g>
+<g class="l cz d"><text x="58" textLength="624.96">$ printf ' PASS  render svg\n PASS  render mp4\n WARN  bright i</text><use href="#c" x="682.96" y="-15.2"/></g>
+<g class="l c0 d"><text x="58" textLength="634.88">$ printf ' PASS  render svg\n PASS  render mp4\n WARN  bright im</text><use href="#c" x="692.88" y="-15.2"/></g>
+<g class="l c1 d"><text x="58" textLength="644.8">$ printf ' PASS  render svg\n PASS  render mp4\n WARN  bright ima</text><use href="#c" x="702.8" y="-15.2"/></g>
+<g class="l c2 d"><text x="58" textLength="654.72">$ printf ' PASS  render svg\n PASS  render mp4\n WARN  bright imag</text><use href="#c" x="712.72" y="-15.2"/></g>
+<g class="l c3 d"><text x="58" textLength="664.64">$ printf ' PASS  render svg\n PASS  render mp4\n WARN  bright image</text><use href="#c" x="722.64" y="-15.2"/></g>
+<g class="l c4 d"><text x="58" textLength="674.56">$ printf ' PASS  render svg\n PASS  render mp4\n WARN  bright image\</text><use href="#c" x="732.56" y="-15.2"/></g>
+<g class="l c5 d"><text x="58" textLength="684.48">$ printf ' PASS  render svg\n PASS  render mp4\n WARN  bright image\n</text><use href="#c" x="742.48" y="-15.2"/></g>
 <text class="l c6 d" x="58" textLength="694.4">$ printf ' PASS  render svg\n PASS  render mp4\n WARN  bright image\n'</text>
-<g class="l ac"><rect x="58" y="186" width="59.52" height="20" fill="#7e8e50"/><text class="e" x="58" y="198.8" font-weight="bold" textLength="49.6"> PASS</text><text x="127.44" y="198.8" textLength="99.2">render svg</text></g>
-<g class="l ac"><rect x="58" y="206" width="59.52" height="20" fill="#7e8e50"/><text class="e" x="58" y="218.8" font-weight="bold" textLength="49.6"> PASS</text><text x="127.44" y="218.8" textLength="99.2">render mp4</text></g>
-<g class="l ac"><rect x="58" y="226" width="59.52" height="20" fill="#e5b567"/><text class="e" x="58" y="238.8" font-weight="bold" textLength="49.6"> WARN</text><text x="127.44" y="238.8" textLength="119.04">bright image</text></g>
-<text class="l c7 a" x="58" y="258.8" textLength="476.16"># Try --opacity and --blur in the render options</text>
-<g class="l c8"><text x="58" y="278.8">$</text><use href="#c" x="77.84" y="266"/></g>
-<g class="l c9"><text x="58 77.84" y="278.8">$e</text><use href="#c" x="87.76" y="266"/></g>
-<g class="l da"><text x="58 77.84 87.76" y="278.8">$ec</text><use href="#c" x="97.68" y="266"/></g>
+<g class="l ab"><rect x="58" y="186" width="59.52" height="20" fill="#7e8e50"/><text class="e" x="58" y="201.2" font-weight="bold" textLength="49.6"> PASS</text><text x="127.44" y="201.2" textLength="99.2">render svg</text></g>
+<g class="l ab"><rect x="58" y="206" width="59.52" height="20" fill="#7e8e50"/><text class="e" x="58" y="221.2" font-weight="bold" textLength="49.6"> PASS</text><text x="127.44" y="221.2" textLength="99.2">render mp4</text></g>
+<g class="l ab"><rect x="58" y="226" width="59.52" height="20" fill="#e5b567"/><text class="e" x="58" y="241.2" font-weight="bold" textLength="49.6"> WARN</text><text x="127.44" y="241.2" textLength="119.04">bright image</text></g>
+<text class="l c7 a" x="58" y="261.2" textLength="476.16"># Try --opacity and --blur in the render options</text>
+<g class="l c8"><text x="58" y="281.2">$</text><use href="#c" x="77.84" y="266"/></g>
+<g class="l c9"><text x="58 77.84" y="281.2">$e</text><use href="#c" x="87.76" y="266"/></g>
+<g class="l da"><text x="58 77.84 87.76" y="281.2">$ec</text><use href="#c" x="97.68" y="266"/></g>
 <use href="#r4" y="160" class="l ai"/>
 <text class="l db f" x="58" textLength="59.52">$ echo</text>
 <use href="#r6" class="l aj f"/>
-<g class="l dc f"><text x="58" textLength="89.28">$ echo &quot;D</text><use href="#c" x="147.28" y="-12.8"/></g>
-<g class="l dd f"><text x="58" textLength="99.2">$ echo &quot;Do</text><use href="#c" x="157.2" y="-12.8"/></g>
-<g class="l de f"><text x="58" textLength="109.12">$ echo &quot;Don</text><use href="#c" x="167.12" y="-12.8"/></g>
-<g class="l df f"><text x="58" textLength="119.04">$ echo &quot;Done</text><use href="#c" x="177.04" y="-12.8"/></g>
-<g class="l dg f"><text x="58" textLength="128.96">$ echo &quot;Done!</text><use href="#c" x="186.96" y="-12.8"/></g>
+<g class="l dc f"><text x="58" textLength="89.28">$ echo &quot;D</text><use href="#c" x="147.28" y="-15.2"/></g>
+<g class="l dd f"><text x="58" textLength="99.2">$ echo &quot;Do</text><use href="#c" x="157.2" y="-15.2"/></g>
+<g class="l de f"><text x="58" textLength="109.12">$ echo &quot;Don</text><use href="#c" x="167.12" y="-15.2"/></g>
+<g class="l df f"><text x="58" textLength="119.04">$ echo &quot;Done</text><use href="#c" x="177.04" y="-15.2"/></g>
+<g class="l dg f"><text x="58" textLength="128.96">$ echo &quot;Done!</text><use href="#c" x="186.96" y="-15.2"/></g>
 <text class="l dh f" x="58" textLength="138.88">$ echo &quot;Done!&quot;</text>
-<text class="l di" x="58" y="298.8" textLength="49.6">Done!</text>
-<use href="#c" x="58" y="106" class="l dj"/>
-<use href="#c" x="117.52" y="106" class="l dk"/>
-<use href="#c" x="127.44" y="106" class="l dl"/>
-<use href="#c" x="206.8" y="106" class="l dm"/>
-<use href="#c" x="216.72" y="106" class="l dn"/>
-<use href="#c" x="256.4" y="106" class="l do"/>
-<use href="#c" x="266.32" y="106" class="l dp"/>
-<use href="#c" x="306" y="106" class="l dq"/>
-<use href="#c" x="315.92" y="106" class="l dr"/>
-<use href="#c" x="335.76" y="106" class="l ds"/>
-<use href="#c" x="58" y="126" class="l dt"/>
-<use href="#c" x="58" y="146" class="l dv"/>
-<use href="#c" x="58" y="166" class="l dw"/>
-<use href="#c" x="137.36" y="166" class="l dx"/>
-<use href="#c" x="147.28" y="166" class="l dy"/>
-<use href="#c" x="157.2" y="166" class="l dz"/>
-<use href="#c" x="167.12" y="166" class="l d0"/>
-<use href="#c" x="206.8" y="166" class="l d1"/>
-<use href="#c" x="216.72" y="166" class="l d2"/>
-<use href="#c" x="226.64" y="166" class="l d3"/>
-<use href="#c" x="286.16" y="166" class="l d4"/>
-<use href="#c" x="296.08" y="166" class="l d5"/>
-<use href="#c" x="345.68" y="166" class="l d6"/>
-<use href="#c" x="355.6" y="166" class="l d7"/>
-<use href="#c" x="395.28" y="166" class="l d8"/>
-<use href="#c" x="405.2" y="166" class="l d9"/>
-<use href="#c" x="415.12" y="166" class="l ea"/>
-<use href="#c" x="474.64" y="166" class="l eb"/>
-<use href="#c" x="484.56" y="166" class="l ec"/>
-<use href="#c" x="534.16" y="166" class="l ed"/>
-<use href="#c" x="544.08" y="166" class="l ee"/>
-<use href="#c" x="583.76" y="166" class="l ef"/>
-<use href="#c" x="593.68" y="166" class="l eg"/>
-<use href="#c" x="603.6" y="166" class="l eh"/>
-<use href="#c" x="663.12" y="166" class="l ei"/>
-<use href="#c" x="673.04" y="166" class="l ej"/>
-<use href="#c" x="752.4" y="166" class="l ek"/>
-<use href="#c" x="58" y="186" class="l el"/>
-<use href="#c" x="58" y="246" class="l en"/>
-<use href="#c" x="58" y="266" class="l eo"/>
+<text class="l di" x="58" y="301.2" textLength="49.6">Done!</text>
+<use href="#c" x="58" y="106" class="l ac"/>
+<use href="#c" x="117.52" y="106" class="l dj"/>
+<use href="#c" x="127.44" y="106" class="l dk"/>
+<use href="#c" x="206.8" y="106" class="l dl"/>
+<use href="#c" x="216.72" y="106" class="l dm"/>
+<use href="#c" x="256.4" y="106" class="l dn"/>
+<use href="#c" x="266.32" y="106" class="l do"/>
+<use href="#c" x="306" y="106" class="l dp"/>
+<use href="#c" x="315.92" y="106" class="l dq"/>
+<use href="#c" x="335.76" y="106" class="l dr"/>
+<use href="#c" x="58" y="126" class="l ds"/>
+<use href="#c" x="58" y="146" class="l du"/>
+<use href="#c" x="58" y="166" class="l dv"/>
+<use href="#c" x="137.36" y="166" class="l dw"/>
+<use href="#c" x="147.28" y="166" class="l dx"/>
+<use href="#c" x="157.2" y="166" class="l dy"/>
+<use href="#c" x="167.12" y="166" class="l dz"/>
+<use href="#c" x="206.8" y="166" class="l d0"/>
+<use href="#c" x="216.72" y="166" class="l d1"/>
+<use href="#c" x="226.64" y="166" class="l d2"/>
+<use href="#c" x="286.16" y="166" class="l d3"/>
+<use href="#c" x="296.08" y="166" class="l d4"/>
+<use href="#c" x="345.68" y="166" class="l d5"/>
+<use href="#c" x="355.6" y="166" class="l d6"/>
+<use href="#c" x="395.28" y="166" class="l d7"/>
+<use href="#c" x="405.2" y="166" class="l d8"/>
+<use href="#c" x="415.12" y="166" class="l d9"/>
+<use href="#c" x="474.64" y="166" class="l ea"/>
+<use href="#c" x="484.56" y="166" class="l eb"/>
+<use href="#c" x="534.16" y="166" class="l ec"/>
+<use href="#c" x="544.08" y="166" class="l ed"/>
+<use href="#c" x="583.76" y="166" class="l ee"/>
+<use href="#c" x="593.68" y="166" class="l ef"/>
+<use href="#c" x="603.6" y="166" class="l eg"/>
+<use href="#c" x="663.12" y="166" class="l eh"/>
+<use href="#c" x="673.04" y="166" class="l ei"/>
+<use href="#c" x="752.4" y="166" class="l ej"/>
+<use href="#c" x="58" y="186" class="l ek"/>
+<use href="#c" x="58" y="246" class="l em"/>
+<use href="#c" x="58" y="266" class="l en"/>
 <use href="#c" x="107.6" y="266" class="l ai"/>
-<use href="#c" x="117.52" y="266" class="l ep"/>
-<use href="#c" x="127.44" y="266" class="l eq"/>
+<use href="#c" x="117.52" y="266" class="l eo"/>
+<use href="#c" x="127.44" y="266" class="l ep"/>
 <use href="#c" x="137.36" y="266" class="l aj"/>
-<use href="#c" x="196.88" y="266" class="l er"/>
-<use href="#c" x="58" y="286" class="l es"/>
+<use href="#c" x="196.88" y="266" class="l eq"/>
+<use href="#c" x="58" y="286" class="l er"/>
 </g>
-<rect class="l h viewport-chrome-0" x="48.5" y="48.5" width="733.24" height="261" rx="7.5" ry="7.5" fill="none" stroke="#ffffff" stroke-opacity="0.16"/>
+<rect class="l g viewport-chrome-0" x="48.5" y="48.5" width="733.24" height="261" rx="7.5" ry="7.5" fill="none" stroke="#ffffff" stroke-opacity="0.16"/>
 </svg>

@@ -41,10 +41,7 @@ public sealed class SvgRenderTests
     public async Task ThemePresetsAreValidAndPreviewed() => await Assert.That(SvgRenderCases.ThemePresetsAreValidAndPreviewed()).IsTrue();
 
     [Test]
-    public async Task MatrixTintWhiteNearGreen() => await Assert.That(SvgRenderCases.MatrixTintWhiteNearGreen()).IsTrue();
-
-    [Test]
-    public async Task MatrixTintIgnoresVerticalNeighbors() => await Assert.That(SvgRenderCases.MatrixTintIgnoresVerticalNeighbors()).IsTrue();
+    public async Task ColorsStayInTheirCells() => await Assert.That(SvgRenderCases.ColorsStayInTheirCells()).IsTrue();
 
     [Test]
     public async Task CopilotBannerBlockGlyphs() => await Assert.That(SvgRenderCases.CopilotBannerBlockGlyphs()).IsTrue();
@@ -272,13 +269,13 @@ internal static class SvgRenderCases
     internal static bool SoftFontGlyphsAreUses()
     {
         // The in-box ConPTY form: the font in G1, its characters between SO and SI. Each glyph is one path in
-        // <defs>, in its own pixels, scaled to the 9.92 × 20 cell and lifted by the 12.8 baseline offset. Each
+        // <defs>, in its own pixels, scaled to the 9.92 × 20 cell and lifted by the 15.2 baseline offset. Each
         // cell is a <use> of it in the cell's color. The codes the program wrote (! and ") are not text.
         string[] corner = ["##...", "##...", "....#", ".....", ".....", "....."];
         string[] bar = ["#####", ".....", ".....", ".....", ".....", "....."];
         var svg = RenderInline(10, 2, OutputEvent(0, Decdld("@", corner, bar) + "\u001b)@\u001b[31m\u000E!\"!\u000F\u001b[0mx"));
         var paths = System.Text.RegularExpressions.Regex.Matches(svg,
-            """<path id="([a-z0-9]+)" transform="translate\(0 -12.8\) scale\(1.984 3.33333\)" d="([^"]+)"/>""");
+            """<path id="([a-z0-9]+)" transform="translate\(0 -15.2\) scale\(1.984 3.33333\)" d="([^"]+)"/>""");
         var pathById = paths.ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value);
         var fills = SvgRenderTestPatterns.FillClassPattern.Matches(svg).ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value);
         var uses = SvgRenderTestPatterns.GlyphUsePattern.Matches(svg).ToList();
@@ -617,7 +614,7 @@ internal static class SvgRenderCases
         var fontSize = double.Parse(SvgRenderTestPatterns.FontSizePattern.Match(svg).Groups[1].Value, inv);
         var cellWidth = fontSize * 0.62;
         var lineHeight = fontSize * 1.25;
-        var baselineOffset = fontSize * 0.8;
+        var baselineOffset = fontSize * SvgFrameRenderer.BaselineFactor;
         var terminalTop = double.Parse(SvgRenderTestPatterns.ViewportBackgroundPattern.Match(svg).Groups[1].Value, inv);
         var firstBaseline = terminalTop + Math.Clamp(fontSize * 4 / 16, 2, 8) + baselineOffset;
         var rowRules = SvgRenderTestPatterns.RowClassPattern.Matches(svg).ToDictionary(m => m.Groups[1].Value, m => double.Parse(m.Groups[2].Value, inv));
@@ -950,54 +947,39 @@ internal static class SvgRenderCases
         return ok && RenderSettingsResolver.TryGetPreset("Nord", out _) && !RenderSettingsResolver.TryGetPreset("nord-light", out _);
     }
 
-    internal static bool MatrixTintWhiteNearGreen()
+    internal static bool ColorsStayInTheirCells()
     {
-        const string cast = """
-        {"version":3,"term":{"cols":8,"rows":2,"type":"xterm-256color","theme":{"fg":"#d0d0d0","bg":"#282c34","palette":"#151515:#ac4142:#7e8e50:#e5b567:#6c99bb:#9f4e85:#7dd6cf:#d0d0d0:#505050:#ac4142:#7e8e50:#e5b567:#6c99bb:#9f4e85:#7dd6cf:#f5f5f5"}},"timestamp":0,"title":"matrix-tint","env":{}}
-        [0.0, "o", "\u001b[32mA\u001b[37mB\u001b[39m"]
-        """;
+        // Text beside a colored character keeps its own color, in every theme: a prompt's green sign, a check mark, and a
+        // diff's +12 stand next to default-color text. Themes whose foreground is also their white (dark, dracula, and
+        // github-dark) used to draw that text green. Here A, C, and E are green, B and D have no color, and F is white.
+        var ok = true;
+        foreach (var preset in RenderSettingsResolver.PresetNames)
+        {
+            foreach (var code in (int[])[32, 92])
+            {
+                RenderSettingsResolver.TryGetPreset(preset, out var theme);
+                var cast = "{\"version\":3,\"term\":{\"cols\":16,\"rows\":2}}\n"
+                    + $"[0.0,\"o\",\"\\u001b[{code}mA\\u001b[0mB \\u001b[{code}mC \\u001b[0mD\\u001b[{code}mE\\u001b[37mF\\u001b[0m\"]\n";
+                var recording = CastReader.ReadText(cast);
+                var svg = SvgRender.RenderToString(recording.Events, recording.Width, recording.Height, recording.RenderSettings with { Theme = theme }, recording.LoopDuration);
+                var texts = DecodeTextFills(svg);
+                var palette = theme.Palette.Split(':');
+                foreach (var (letters, expected) in new[] { ("ACE", palette[code == 32 ? 2 : 10]), ("BD", theme.Fg), ("F", palette[7]) })
+                {
+                    foreach (var letter in letters)
+                    {
+                        var fill = texts.First(t => t.Text.Contains(letter, StringComparison.Ordinal)).Fill;
+                        if (string.Equals(fill, expected, StringComparison.OrdinalIgnoreCase))
+                            continue;
+                        Console.Error.WriteLine($"  {preset}, {code}: {letter} is {fill}, expected {expected}");
+                        ok = false;
+                    }
+                }
+            }
+        }
 
-        var path = Path.Combine(Path.GetTempPath(), $"scenetake-matrix-tint-{Guid.NewGuid():N}.cast");
-        try
-        {
-            File.WriteAllText(path, cast);
-            // Both A (green) and B (white next to green) render green, and nothing renders in the theme's foreground.
-            var texts = DecodeTextFills(RenderCast(path));
-            return texts.Count > 0
-                && texts.All(t => string.Equals(t.Fill, "#7e8e50", StringComparison.OrdinalIgnoreCase))
-                && string.Concat(texts.Select(t => t.Text)).Contains('A') && string.Concat(texts.Select(t => t.Text)).Contains('B');
-        }
-        finally
-        {
-            File.Delete(path);
-        }
+        return ok;
     }
-
-    internal static bool MatrixTintIgnoresVerticalNeighbors()
-    {
-        const string cast = """
-        {"version":3,"term":{"cols":16,"rows":3,"type":"xterm-256color","theme":{"fg":"#d0d0d0","bg":"#282c34","palette":"#151515:#ac4142:#7e8e50:#e5b567:#6c99bb:#9f4e85:#7dd6cf:#d0d0d0:#505050:#ac4142:#7e8e50:#e5b567:#6c99bb:#9f4e85:#7dd6cf:#f5f5f5"}},"timestamp":0,"title":"matrix-tint-vertical","env":{}}
-        [0.0, "o", "$ \u001b[1;4;32mdate\u001b[0m\r\nFri, Jul  3, 2026\r\n"]
-        """;
-
-        var path = Path.Combine(Path.GetTempPath(), $"scenetake-matrix-tint-vertical-{Guid.NewGuid():N}.cast");
-        try
-        {
-            File.WriteAllText(path, cast);
-            var svg = RenderCast(path);
-            return DecodeRowLayers(svg).Any(r => r.Text.Contains("Fri, Jul", StringComparison.Ordinal))
-                && !svg.Contains(">i, J<", StringComparison.Ordinal)
-                && CountVisibleGreenDateFragments(svg) == 0;
-        }
-        finally
-        {
-            File.Delete(path);
-        }
-    }
-
-    internal static int CountVisibleGreenDateFragments(string svg) =>
-        DecodeTextFills(svg).Count(t => string.Equals(t.Fill, "#7e8e50", StringComparison.OrdinalIgnoreCase)
-            && (t.Text.Contains("Fri", StringComparison.Ordinal) || t.Text.Contains("Jul", StringComparison.Ordinal)));
 
     internal static bool MaxFpsDoesNotChangeLoopDuration()
     {
@@ -1185,7 +1167,7 @@ internal static class SvgRenderCases
 
         var svg = RenderCast(TestEnv.RepoPath("samples/basic.cast"));
         var rowRules = SvgRenderTestPatterns.RowClassPattern.Matches(svg).ToDictionary(m => m.Groups[1].Value, m => double.Parse(m.Groups[2].Value, inv));
-        var baselineOffset = double.Parse(SvgRenderTestPatterns.FontSizePattern.Match(svg).Groups[1].Value, inv) * 0.8;
+        var baselineOffset = double.Parse(SvgRenderTestPatterns.FontSizePattern.Match(svg).Groups[1].Value, inv) * SvgFrameRenderer.BaselineFactor;
         var checkedLocal = 0;
         var checkedAbsolute = 0;
         foreach (System.Text.RegularExpressions.Match layer in SvgRenderTestPatterns.RowLayerPattern.Matches(svg))

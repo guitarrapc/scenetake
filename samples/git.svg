@@ -6,39 +6,39 @@ text { dominant-baseline: alphabetic; }
 .bg,rect:not([class]) { shape-rendering: crispEdges; }
 .l { visibility: hidden; animation: 15.042s step-start infinite; }
 .c { fill: #d0d0d0; fill-opacity: 0.5; }
-.a{transform:translate(0,24.8px)}
-.e{transform:translate(0,44.8px)}
-.b{transform:translate(0,64.8px)}
-.p{transform:translate(0,84.8px)}
-.q{transform:translate(0,104.8px)}
-.r{transform:translate(0,124.8px)}
-.s{transform:translate(0,144.8px)}
-.t{transform:translate(0,164.8px)}
-.u{transform:translate(0,184.8px)}
-.v{transform:translate(0,204.8px)}
-.w{transform:translate(0,224.8px)}
-.x{transform:translate(0,244.8px)}
-.y{transform:translate(0,264.8px)}
-.z{transform:translate(0,284.8px)}
-.aa{transform:translate(0,304.8px)}
-.ab{transform:translate(0,324.8px)}
-.ac{transform:translate(0,344.8px)}
-.ae{transform:translate(0,364.8px)}
-.af{transform:translate(0,384.8px)}
-.n{transform:translate(0,404.8px)}
-.j{transform:translate(0,424.8px)}
-.ag{transform:translate(0,444.8px)}
-.h{transform:translate(0,464.8px)}
-.g{transform:translate(0,484.8px)}
-.o{transform:translate(0,504.8px)}
-.k{transform:translate(0,524.8px)}
-.m{transform:translate(0,544.8px)}
-.i{transform:translate(0,564.8px)}
-.f{transform:translate(0,584.8px)}
-.d{transform:translate(0,604.8px)}
+.a{transform:translate(0,27.2px)}
+.e{transform:translate(0,47.2px)}
+.b{transform:translate(0,67.2px)}
+.p{transform:translate(0,87.2px)}
+.q{transform:translate(0,107.2px)}
+.r{transform:translate(0,127.2px)}
+.s{transform:translate(0,147.2px)}
+.t{transform:translate(0,167.2px)}
+.u{transform:translate(0,187.2px)}
+.v{transform:translate(0,207.2px)}
+.w{transform:translate(0,227.2px)}
+.x{transform:translate(0,247.2px)}
+.y{transform:translate(0,267.2px)}
+.z{transform:translate(0,287.2px)}
+.aa{transform:translate(0,307.2px)}
+.ab{transform:translate(0,327.2px)}
+.ac{transform:translate(0,347.2px)}
+.ae{transform:translate(0,367.2px)}
+.af{transform:translate(0,387.2px)}
+.n{transform:translate(0,407.2px)}
+.j{transform:translate(0,427.2px)}
+.ag{transform:translate(0,447.2px)}
+.h{transform:translate(0,467.2px)}
+.g{transform:translate(0,487.2px)}
+.o{transform:translate(0,507.2px)}
+.k{transform:translate(0,527.2px)}
+.m{transform:translate(0,547.2px)}
+.i{transform:translate(0,567.2px)}
+.f{transform:translate(0,587.2px)}
+.d{transform:translate(0,607.2px)}
 .ad{fill:#ac4142}
-@keyframes ao{0.332403%{visibility:visible}}
-.bc{animation-delay:0.7s;animation-name:ao}
+@keyframes bc{4.98604%{visibility:visible}}
+.bc{animation-name:bc}
 @keyframes at{0.23933%{visibility:visible}}
 .bd{animation-delay:0.75s;animation-name:at}
 @keyframes au{0.352347%{visibility:visible}}
@@ -54,6 +54,7 @@ text { dominant-baseline: alphabetic; }
 .bm{animation-delay:1.056s;animation-name:au}
 @keyframes av{0.41218%{visibility:visible}}
 .bn{animation-delay:1.109s;animation-name:av}
+@keyframes ao{0.332403%{visibility:visible}}
 .bo{animation-delay:1.171s;animation-name:ao}
 @keyframes aq{0.418828%{visibility:visible}}
 .bp{animation-delay:1.221s;animation-name:aq}
@@ -209,80 +210,80 @@ text { dominant-baseline: alphabetic; }
 <defs>
 <rect id="c" class="c" width="9.92" height="20"/>
 <mask id="viewport-mask" x="0" y="0" width="829.6" height="624" maskUnits="userSpaceOnUse">
-<rect class="l bb viewport-mask-0" x="8" y="8" width="813.6" height="608" fill="white"/>
+<rect x="8" y="8" width="813.6" height="608" class="l bb viewport-mask-0" fill="white"/>
 </mask>
 </defs>
 <g mask="url(#viewport-mask)" fill="#d0d0d0">
 <rect class="bg l bb viewport-bg-0" x="8" y="8" width="813.6" height="608" fill="#282c34"/>
-<g class="l bc"><text x="18" y="24.8">$</text><use href="#c" x="37.84" y="12"/></g>
-<g class="l bd"><text x="18 37.84" y="24.8">$g</text><use href="#c" x="47.76" y="12"/></g>
-<g class="l be"><text x="18 37.84 47.76" y="24.8">$gi</text><use href="#c" x="57.68" y="12"/></g>
-<g class="l bh"><g id="r3"><text x="18 37.84 47.76 57.68" y="24.8">$git</text></g></g>
-<g class="l bj a"><text x="18" textLength="69.44">$ git -</text><use href="#c" x="87.44" y="-12.8"/></g>
-<g class="l bk a"><text x="18" textLength="79.36">$ git --</text><use href="#c" x="97.36" y="-12.8"/></g>
-<g class="l bl a"><text x="18" textLength="89.28">$ git --v</text><use href="#c" x="107.28" y="-12.8"/></g>
-<g class="l bm a"><text x="18" textLength="99.2">$ git --ve</text><use href="#c" x="117.2" y="-12.8"/></g>
-<g class="l bn a"><text x="18" textLength="109.12">$ git --ver</text><use href="#c" x="127.12" y="-12.8"/></g>
-<g class="l bo a"><text x="18" textLength="119.04">$ git --vers</text><use href="#c" x="137.04" y="-12.8"/></g>
-<g class="l bp a"><text x="18" textLength="128.96">$ git --versi</text><use href="#c" x="146.96" y="-12.8"/></g>
-<g class="l bq a"><text x="18" textLength="138.88">$ git --versio</text><use href="#c" x="156.88" y="-12.8"/></g>
+<g class="l bc"><text x="18" y="27.2">$</text><use href="#c" x="37.84" y="12"/></g>
+<g class="l bd"><text x="18 37.84" y="27.2">$g</text><use href="#c" x="47.76" y="12"/></g>
+<g class="l be"><text x="18 37.84 47.76" y="27.2">$gi</text><use href="#c" x="57.68" y="12"/></g>
+<g class="l bh"><g id="r3"><text x="18 37.84 47.76 57.68" y="27.2">$git</text></g></g>
+<g class="l bj a"><text x="18" textLength="69.44">$ git -</text><use href="#c" x="87.44" y="-15.2"/></g>
+<g class="l bk a"><text x="18" textLength="79.36">$ git --</text><use href="#c" x="97.36" y="-15.2"/></g>
+<g class="l bl a"><text x="18" textLength="89.28">$ git --v</text><use href="#c" x="107.28" y="-15.2"/></g>
+<g class="l bm a"><text x="18" textLength="99.2">$ git --ve</text><use href="#c" x="117.2" y="-15.2"/></g>
+<g class="l bn a"><text x="18" textLength="109.12">$ git --ver</text><use href="#c" x="127.12" y="-15.2"/></g>
+<g class="l bo a"><text x="18" textLength="119.04">$ git --vers</text><use href="#c" x="137.04" y="-15.2"/></g>
+<g class="l bp a"><text x="18" textLength="128.96">$ git --versi</text><use href="#c" x="146.96" y="-15.2"/></g>
+<g class="l bq a"><text x="18" textLength="138.88">$ git --versio</text><use href="#c" x="156.88" y="-15.2"/></g>
 <text class="l bs a" x="18" textLength="148.8">$ git --version</text>
-<text class="l bu" x="18" y="44.8" textLength="277.76">git version 2.49.0.windows.1</text>
-<g class="l bv"><text x="18" y="64.8">$</text><use href="#c" x="37.84" y="52"/></g>
-<g class="l bw"><text x="18 37.84" y="64.8">$g</text><use href="#c" x="47.76" y="52"/></g>
-<g class="l bx"><text x="18 37.84 47.76" y="64.8">$gi</text><use href="#c" x="57.68" y="52"/></g>
+<text class="l bu" x="18" y="47.2" textLength="277.76">git version 2.49.0.windows.1</text>
+<g class="l bv"><text x="18" y="67.2">$</text><use href="#c" x="37.84" y="52"/></g>
+<g class="l bw"><text x="18 37.84" y="67.2">$g</text><use href="#c" x="47.76" y="52"/></g>
+<g class="l bx"><text x="18 37.84 47.76" y="67.2">$gi</text><use href="#c" x="57.68" y="52"/></g>
 <use href="#r3" y="40" class="l by"/>
-<g class="l bz b"><text x="18" textLength="69.44">$ git s</text><use href="#c" x="87.44" y="-12.8"/></g>
-<g class="l b0 b"><text x="18" textLength="79.36">$ git st</text><use href="#c" x="97.36" y="-12.8"/></g>
-<g class="l b1 b"><text x="18" textLength="89.28">$ git sta</text><use href="#c" x="107.28" y="-12.8"/></g>
-<g class="l b2 b"><text x="18" textLength="99.2">$ git stat</text><use href="#c" x="117.2" y="-12.8"/></g>
-<g class="l b3 b"><text x="18" textLength="109.12">$ git statu</text><use href="#c" x="127.12" y="-12.8"/></g>
+<g class="l bz b"><text x="18" textLength="69.44">$ git s</text><use href="#c" x="87.44" y="-15.2"/></g>
+<g class="l b0 b"><text x="18" textLength="79.36">$ git st</text><use href="#c" x="97.36" y="-15.2"/></g>
+<g class="l b1 b"><text x="18" textLength="89.28">$ git sta</text><use href="#c" x="107.28" y="-15.2"/></g>
+<g class="l b2 b"><text x="18" textLength="99.2">$ git stat</text><use href="#c" x="117.2" y="-15.2"/></g>
+<g class="l b3 b"><text x="18" textLength="109.12">$ git statu</text><use href="#c" x="127.12" y="-15.2"/></g>
 <text class="l b5 b" x="18" textLength="119.04">$ git status</text>
 <text class="l am a" x="18" textLength="158.72">On branch stream</text>
-<g class="l am"><g id="r25"><text x="18" y="44.8" textLength="525.76">Your branch is ahead of 'origin/stream' by 6 commits.</text></g></g>
+<g class="l am"><g id="r25"><text x="18" y="47.2" textLength="525.76">Your branch is ahead of 'origin/stream' by 6 commits.</text></g></g>
 <g class="l am b"><g id="r26"><text x="37.84" textLength="456.32">(use &quot;git push&quot; to publish your local commits)</text></g></g>
-<g class="l am"><g id="r27"><text x="18" y="104.8" textLength="297.6">Changes not staged for commit:</text></g></g>
-<g class="l am"><g id="r28"><text x="37.84" y="124.8" textLength="605.12">(use &quot;git add/rm &lt;file&gt;...&quot; to update what will be committed)</text></g></g>
-<g class="l am"><g id="r29"><text x="37.84" y="144.8" textLength="684.48">(use &quot;git restore &lt;file&gt;...&quot; to discard changes in working directory)</text></g></g>
-<g class="l am"><g id="r30"><text x="97.36" y="164.8" textLength="337.28">deleted:    samples/basic-test.gif</text></g></g>
-<g class="l am"><g id="r31"><text x="97.36" y="184.8" textLength="297.6">modified:   samples/basic.cast</text></g></g>
-<g class="l am"><g id="r32"><text x="97.36" y="204.8" textLength="287.68">modified:   samples/basic.gif</text></g></g>
-<g class="l am"><g id="r33"><text x="97.36" y="224.8" textLength="287.68">modified:   samples/basic.svg</text></g></g>
-<g class="l am"><g id="r34"><text x="97.36" y="244.8" textLength="287.68">modified:   samples/demo.cast</text></g></g>
-<g class="l am"><g id="r35"><text x="97.36" y="264.8" textLength="277.76">modified:   samples/demo.gif</text></g></g>
-<g class="l am"><g id="r36"><text x="97.36" y="284.8" textLength="277.76">modified:   samples/demo.svg</text></g></g>
-<g class="l am"><g id="r37"><text x="97.36" y="304.8" textLength="277.76">modified:   samples/git.cast</text></g></g>
-<g class="l am"><g id="r38"><text x="97.36" y="324.8" textLength="267.84">modified:   samples/git.gif</text></g></g>
-<g class="l am"><g id="r39"><text x="97.36" y="344.8" textLength="267.84">modified:   samples/git.svg</text></g></g>
-<g class="l am"><g id="r40"><text x="97.36" y="364.8" textLength="337.28">modified:   samples/highlight.cast</text></g></g>
-<g class="l am"><g id="r41"><text x="97.36" y="384.8" textLength="327.36">modified:   samples/highlight.gif</text></g></g>
-<g class="l am"><g id="r42"><text x="97.36" y="404.8" textLength="327.36">modified:   samples/highlight.svg</text></g></g>
-<g class="l am"><g id="r43"><text x="97.36" y="424.8" textLength="277.76">modified:   samples/pty.cast</text></g></g>
-<g class="l am"><g id="r44"><text x="97.36" y="444.8" textLength="267.84">modified:   samples/pty.gif</text></g></g>
-<g class="l am"><g id="r45"><text x="97.36" y="464.8" textLength="267.84">modified:   samples/pty.svg</text></g></g>
-<g class="l am"><g id="r46"><text x="97.36" y="484.8" textLength="337.28">modified:   samples/quickstart.gif</text></g></g>
-<g class="l am"><g id="r47"><text x="97.36" y="504.8" textLength="396.8">modified:   samples/scenario_format.cast</text></g></g>
-<g class="l am"><g id="r48"><text x="97.36" y="524.8" textLength="386.88">modified:   samples/scenario_format.gif</text></g></g>
-<g class="l am"><g id="r49"><text x="97.36" y="544.8" textLength="386.88">modified:   samples/scenario_format.svg</text></g></g>
-<g class="l am"><g id="r50"><text x="18" y="584.8" textLength="644.8">no changes added to commit (use &quot;git add&quot; and/or &quot;git commit -a&quot;)</text></g></g>
-<g class="l b7"><text x="18" y="604.8">$</text><use href="#c" x="37.84" y="592"/></g>
-<g class="l b8"><text x="18 37.84" y="604.8">$g</text><use href="#c" x="47.76" y="592"/></g>
-<g class="l b9"><text x="18 37.84 47.76" y="604.8">$gi</text><use href="#c" x="57.68" y="592"/></g>
+<g class="l am"><g id="r27"><text x="18" y="107.2" textLength="297.6">Changes not staged for commit:</text></g></g>
+<g class="l am"><g id="r28"><text x="37.84" y="127.2" textLength="605.12">(use &quot;git add/rm &lt;file&gt;...&quot; to update what will be committed)</text></g></g>
+<g class="l am"><g id="r29"><text x="37.84" y="147.2" textLength="684.48">(use &quot;git restore &lt;file&gt;...&quot; to discard changes in working directory)</text></g></g>
+<g class="l am"><g id="r30"><text x="97.36" y="167.2" textLength="337.28">deleted:    samples/basic-test.gif</text></g></g>
+<g class="l am"><g id="r31"><text x="97.36" y="187.2" textLength="297.6">modified:   samples/basic.cast</text></g></g>
+<g class="l am"><g id="r32"><text x="97.36" y="207.2" textLength="287.68">modified:   samples/basic.gif</text></g></g>
+<g class="l am"><g id="r33"><text x="97.36" y="227.2" textLength="287.68">modified:   samples/basic.svg</text></g></g>
+<g class="l am"><g id="r34"><text x="97.36" y="247.2" textLength="287.68">modified:   samples/demo.cast</text></g></g>
+<g class="l am"><g id="r35"><text x="97.36" y="267.2" textLength="277.76">modified:   samples/demo.gif</text></g></g>
+<g class="l am"><g id="r36"><text x="97.36" y="287.2" textLength="277.76">modified:   samples/demo.svg</text></g></g>
+<g class="l am"><g id="r37"><text x="97.36" y="307.2" textLength="277.76">modified:   samples/git.cast</text></g></g>
+<g class="l am"><g id="r38"><text x="97.36" y="327.2" textLength="267.84">modified:   samples/git.gif</text></g></g>
+<g class="l am"><g id="r39"><text x="97.36" y="347.2" textLength="267.84">modified:   samples/git.svg</text></g></g>
+<g class="l am"><g id="r40"><text x="97.36" y="367.2" textLength="337.28">modified:   samples/highlight.cast</text></g></g>
+<g class="l am"><g id="r41"><text x="97.36" y="387.2" textLength="327.36">modified:   samples/highlight.gif</text></g></g>
+<g class="l am"><g id="r42"><text x="97.36" y="407.2" textLength="327.36">modified:   samples/highlight.svg</text></g></g>
+<g class="l am"><g id="r43"><text x="97.36" y="427.2" textLength="277.76">modified:   samples/pty.cast</text></g></g>
+<g class="l am"><g id="r44"><text x="97.36" y="447.2" textLength="267.84">modified:   samples/pty.gif</text></g></g>
+<g class="l am"><g id="r45"><text x="97.36" y="467.2" textLength="267.84">modified:   samples/pty.svg</text></g></g>
+<g class="l am"><g id="r46"><text x="97.36" y="487.2" textLength="337.28">modified:   samples/quickstart.gif</text></g></g>
+<g class="l am"><g id="r47"><text x="97.36" y="507.2" textLength="396.8">modified:   samples/scenario_format.cast</text></g></g>
+<g class="l am"><g id="r48"><text x="97.36" y="527.2" textLength="386.88">modified:   samples/scenario_format.gif</text></g></g>
+<g class="l am"><g id="r49"><text x="97.36" y="547.2" textLength="386.88">modified:   samples/scenario_format.svg</text></g></g>
+<g class="l am"><g id="r50"><text x="18" y="587.2" textLength="644.8">no changes added to commit (use &quot;git add&quot; and/or &quot;git commit -a&quot;)</text></g></g>
+<g class="l b7"><text x="18" y="607.2">$</text><use href="#c" x="37.84" y="592"/></g>
+<g class="l b8"><text x="18 37.84" y="607.2">$g</text><use href="#c" x="47.76" y="592"/></g>
+<g class="l b9"><text x="18 37.84 47.76" y="607.2">$gi</text><use href="#c" x="57.68" y="592"/></g>
 <use href="#r3" y="580" class="l cb"/>
-<g class="l cd d"><text x="18" textLength="69.44">$ git l</text><use href="#c" x="87.44" y="-12.8"/></g>
-<g class="l ce d"><text x="18" textLength="79.36">$ git lo</text><use href="#c" x="97.36" y="-12.8"/></g>
+<g class="l cd d"><text x="18" textLength="69.44">$ git l</text><use href="#c" x="87.44" y="-15.2"/></g>
+<g class="l ce d"><text x="18" textLength="79.36">$ git lo</text><use href="#c" x="97.36" y="-15.2"/></g>
 <text class="l cg d" x="18" textLength="89.28">$ git log</text>
-<g class="l ci d"><text x="18" textLength="109.12">$ git log -</text><use href="#c" x="127.12" y="-12.8"/></g>
-<g class="l cj d"><text x="18" textLength="119.04">$ git log --</text><use href="#c" x="137.04" y="-12.8"/></g>
-<g class="l cl d"><text x="18" textLength="128.96">$ git log --o</text><use href="#c" x="146.96" y="-12.8"/></g>
-<g class="l cm d"><text x="18" textLength="138.88">$ git log --on</text><use href="#c" x="156.88" y="-12.8"/></g>
-<g class="l cn d"><text x="18" textLength="148.8">$ git log --one</text><use href="#c" x="166.8" y="-12.8"/></g>
-<g class="l co d"><text x="18" textLength="158.72">$ git log --onel</text><use href="#c" x="176.72" y="-12.8"/></g>
-<g class="l cp d"><text x="18" textLength="168.64">$ git log --oneli</text><use href="#c" x="186.64" y="-12.8"/></g>
-<g class="l cq d"><text x="18" textLength="178.56">$ git log --onelin</text><use href="#c" x="196.56" y="-12.8"/></g>
+<g class="l ci d"><text x="18" textLength="109.12">$ git log -</text><use href="#c" x="127.12" y="-15.2"/></g>
+<g class="l cj d"><text x="18" textLength="119.04">$ git log --</text><use href="#c" x="137.04" y="-15.2"/></g>
+<g class="l cl d"><text x="18" textLength="128.96">$ git log --o</text><use href="#c" x="146.96" y="-15.2"/></g>
+<g class="l cm d"><text x="18" textLength="138.88">$ git log --on</text><use href="#c" x="156.88" y="-15.2"/></g>
+<g class="l cn d"><text x="18" textLength="148.8">$ git log --one</text><use href="#c" x="166.8" y="-15.2"/></g>
+<g class="l co d"><text x="18" textLength="158.72">$ git log --onel</text><use href="#c" x="176.72" y="-15.2"/></g>
+<g class="l cp d"><text x="18" textLength="168.64">$ git log --oneli</text><use href="#c" x="186.64" y="-15.2"/></g>
+<g class="l cq d"><text x="18" textLength="178.56">$ git log --onelin</text><use href="#c" x="196.56" y="-15.2"/></g>
 <text class="l cs d" x="18" textLength="188.48">$ git log --oneline</text>
-<g class="l ct d"><text x="18" textLength="208.32">$ git log --oneline -</text><use href="#c" x="226.32" y="-12.8"/></g>
-<g class="l cu d"><g id="r68"><text x="18" textLength="218.24">$ git log --oneline -5</text></g><use href="#c" x="236.24" y="-12.8"/></g>
+<g class="l ct d"><text x="18" textLength="208.32">$ git log --oneline -</text><use href="#c" x="226.32" y="-15.2"/></g>
+<g class="l cu d"><g id="r68"><text x="18" textLength="218.24">$ git log --oneline -5</text></g><use href="#c" x="236.24" y="-15.2"/></g>
 <use href="#r25" y="-20" class="l an"/>
 <use href="#r26" class="l an e"/>
 <use href="#r27" y="-20" class="l an"/>
@@ -333,21 +334,21 @@ text { dominant-baseline: alphabetic; }
 <use href="#r49" y="-120" class="l ai"/>
 <use href="#r50" y="-120" class="l ai"/>
 <use href="#r68" class="l ai g"/>
-<g class="l ai"><g id="r119"><text x="18" y="504.8" textLength="416.64">2b6f6ac chore: remove unnecessary handling</text></g></g>
-<g class="l ai"><g id="r120"><text x="18" y="524.8" textLength="535.68">67875bc fix: streaming output order, remove NUL stdout</text></g></g>
-<g class="l ai"><g id="r121"><text x="18" y="544.8" textLength="228.16">0eeb06b fix: svg render</text></g></g>
-<g class="l ai"><g id="r122"><text x="18" y="564.8" textLength="188.48">6f1afe8 fix: stream</text></g></g>
+<g class="l ai"><g id="r119"><text x="18" y="507.2" textLength="416.64">2b6f6ac chore: remove unnecessary handling</text></g></g>
+<g class="l ai"><g id="r120"><text x="18" y="527.2" textLength="535.68">67875bc fix: streaming output order, remove NUL stdout</text></g></g>
+<g class="l ai"><g id="r121"><text x="18" y="547.2" textLength="228.16">0eeb06b fix: svg render</text></g></g>
+<g class="l ai"><g id="r122"><text x="18" y="567.2" textLength="188.48">6f1afe8 fix: stream</text></g></g>
 <g class="l ai f"><g id="r123"><text x="18" textLength="357.12">8f047a1 fix: instant emit regression</text></g></g>
-<g class="l cw d"><text x="18">$</text><use href="#c" x="37.84" y="-12.8"/></g>
-<g class="l cx d"><text x="18 37.84">$g</text><use href="#c" x="47.76" y="-12.8"/></g>
-<g class="l cy d"><text x="18 37.84 47.76">$gi</text><use href="#c" x="57.68" y="-12.8"/></g>
+<g class="l cw d"><text x="18">$</text><use href="#c" x="37.84" y="-15.2"/></g>
+<g class="l cx d"><text x="18 37.84">$g</text><use href="#c" x="47.76" y="-15.2"/></g>
+<g class="l cy d"><text x="18 37.84 47.76">$gi</text><use href="#c" x="57.68" y="-15.2"/></g>
 <text class="l c0 d" x="18 37.84 47.76 57.68">$git</text>
-<g class="l c1 d"><text x="18" textLength="69.44">$ git b</text><use href="#c" x="87.44" y="-12.8"/></g>
-<g class="l c2 d"><text x="18" textLength="79.36">$ git br</text><use href="#c" x="97.36" y="-12.8"/></g>
-<g class="l c3 d"><text x="18" textLength="89.28">$ git bra</text><use href="#c" x="107.28" y="-12.8"/></g>
-<g class="l c4 d"><text x="18" textLength="99.2">$ git bran</text><use href="#c" x="117.2" y="-12.8"/></g>
-<g class="l c5 d"><text x="18" textLength="109.12">$ git branc</text><use href="#c" x="127.12" y="-12.8"/></g>
-<g class="l c6 d"><g id="r133"><text x="18" textLength="119.04">$ git branch</text></g><use href="#c" x="137.04" y="-12.8"/></g>
+<g class="l c1 d"><text x="18" textLength="69.44">$ git b</text><use href="#c" x="87.44" y="-15.2"/></g>
+<g class="l c2 d"><text x="18" textLength="79.36">$ git br</text><use href="#c" x="97.36" y="-15.2"/></g>
+<g class="l c3 d"><text x="18" textLength="89.28">$ git bra</text><use href="#c" x="107.28" y="-15.2"/></g>
+<g class="l c4 d"><text x="18" textLength="99.2">$ git bran</text><use href="#c" x="117.2" y="-15.2"/></g>
+<g class="l c5 d"><text x="18" textLength="109.12">$ git branc</text><use href="#c" x="127.12" y="-15.2"/></g>
+<g class="l c6 d"><g id="r133"><text x="18" textLength="119.04">$ git branch</text></g><use href="#c" x="137.04" y="-15.2"/></g>
 <use href="#r30" y="-140" class="l aj"/>
 <use href="#r31" y="-140" class="l aj"/>
 <use href="#r32" y="-140" class="l aj"/>
@@ -404,26 +405,26 @@ text { dominant-baseline: alphabetic; }
 <use href="#r133" class="l ak m"/>
 <text class="l ak i" x="18" textLength="79.36">* stream</text>
 <text class="l ak f" x="37.84 47.76 57.68 67.6">main</text>
-<g class="l c8 d"><text x="18">$</text><use href="#c" x="37.84" y="-12.8"/></g>
-<g class="l c9 d"><text x="18 37.84">$g</text><use href="#c" x="47.76" y="-12.8"/></g>
-<g class="l da d"><text x="18 37.84 47.76">$gi</text><use href="#c" x="57.68" y="-12.8"/></g>
+<g class="l c8 d"><text x="18">$</text><use href="#c" x="37.84" y="-15.2"/></g>
+<g class="l c9 d"><text x="18 37.84">$g</text><use href="#c" x="47.76" y="-15.2"/></g>
+<g class="l da d"><text x="18 37.84 47.76">$gi</text><use href="#c" x="57.68" y="-15.2"/></g>
 <text class="l dc d" x="18 37.84 47.76 57.68">$git</text>
-<g class="l de d"><text x="18" textLength="69.44">$ git d</text><use href="#c" x="87.44" y="-12.8"/></g>
-<g class="l dg d"><text x="18" textLength="79.36">$ git di</text><use href="#c" x="97.36" y="-12.8"/></g>
-<g class="l dh d"><text x="18" textLength="89.28">$ git dif</text><use href="#c" x="107.28" y="-12.8"/></g>
+<g class="l de d"><text x="18" textLength="69.44">$ git d</text><use href="#c" x="87.44" y="-15.2"/></g>
+<g class="l dg d"><text x="18" textLength="79.36">$ git di</text><use href="#c" x="97.36" y="-15.2"/></g>
+<g class="l dh d"><text x="18" textLength="89.28">$ git dif</text><use href="#c" x="107.28" y="-15.2"/></g>
 <text class="l dj d" x="18" textLength="99.2">$ git diff</text>
-<g class="l dl d"><text x="18" textLength="119.04">$ git diff -</text><use href="#c" x="137.04" y="-12.8"/></g>
-<g class="l dn d"><text x="18" textLength="128.96">$ git diff --</text><use href="#c" x="146.96" y="-12.8"/></g>
-<g class="l do d"><text x="18" textLength="138.88">$ git diff --s</text><use href="#c" x="156.88" y="-12.8"/></g>
-<g class="l dq d"><text x="18" textLength="148.8">$ git diff --st</text><use href="#c" x="166.8" y="-12.8"/></g>
-<g class="l ds d"><text x="18" textLength="158.72">$ git diff --sta</text><use href="#c" x="176.72" y="-12.8"/></g>
+<g class="l dl d"><text x="18" textLength="119.04">$ git diff -</text><use href="#c" x="137.04" y="-15.2"/></g>
+<g class="l dn d"><text x="18" textLength="128.96">$ git diff --</text><use href="#c" x="146.96" y="-15.2"/></g>
+<g class="l do d"><text x="18" textLength="138.88">$ git diff --s</text><use href="#c" x="156.88" y="-15.2"/></g>
+<g class="l dq d"><text x="18" textLength="148.8">$ git diff --st</text><use href="#c" x="166.8" y="-15.2"/></g>
+<g class="l ds d"><text x="18" textLength="158.72">$ git diff --sta</text><use href="#c" x="176.72" y="-15.2"/></g>
 <text class="l du d" x="18" textLength="168.64">$ git diff --stat</text>
-<g class="l dv d"><text x="18" textLength="188.48">$ git diff --stat H</text><use href="#c" x="206.48" y="-12.8"/></g>
-<g class="l dw d"><text x="18" textLength="198.4">$ git diff --stat HE</text><use href="#c" x="216.4" y="-12.8"/></g>
-<g class="l dy d"><text x="18" textLength="208.32">$ git diff --stat HEA</text><use href="#c" x="226.32" y="-12.8"/></g>
-<g class="l d0 d"><text x="18" textLength="218.24">$ git diff --stat HEAD</text><use href="#c" x="236.24" y="-12.8"/></g>
-<g class="l d2 d"><text x="18" textLength="228.16">$ git diff --stat HEAD~</text><use href="#c" x="246.16" y="-12.8"/></g>
-<g class="l d3 d"><g id="r209"><text x="18" textLength="238.08">$ git diff --stat HEAD~1</text></g><use href="#c" x="256.08" y="-12.8"/></g>
+<g class="l dv d"><text x="18" textLength="188.48">$ git diff --stat H</text><use href="#c" x="206.48" y="-15.2"/></g>
+<g class="l dw d"><text x="18" textLength="198.4">$ git diff --stat HE</text><use href="#c" x="216.4" y="-15.2"/></g>
+<g class="l dy d"><text x="18" textLength="208.32">$ git diff --stat HEA</text><use href="#c" x="226.32" y="-15.2"/></g>
+<g class="l d0 d"><text x="18" textLength="218.24">$ git diff --stat HEAD</text><use href="#c" x="236.24" y="-15.2"/></g>
+<g class="l d2 d"><text x="18" textLength="228.16">$ git diff --stat HEAD~</text><use href="#c" x="246.16" y="-15.2"/></g>
+<g class="l d3 d"><g id="r209"><text x="18" textLength="238.08">$ git diff --stat HEAD~1</text></g><use href="#c" x="256.08" y="-15.2"/></g>
 <use href="#r33" y="-200" class="l al"/>
 <use href="#r34" y="-200" class="l al"/>
 <use href="#r35" y="-200" class="l al"/>
@@ -481,7 +482,7 @@ text { dominant-baseline: alphabetic; }
 <use href="#r260" class="l ah m"/>
 <text class="l ah i ad" x="18" textLength="793.6">warning: in the working copy of 'samples/scenario_format.svg', CRLF will be repl</text>
 <text class="l ah f ad" x="18" textLength="386.88">aced by LF the next time Git touches it</text>
-<g class="l d4 d"><text x="18">$</text><use href="#c" x="37.84" y="-12.8"/></g>
+<g class="l d4 d"><text x="18">$</text><use href="#c" x="37.84" y="-15.2"/></g>
 <use href="#c" x="67.6" y="12" class="l d5"/>
 <use href="#c" x="77.52" y="12" class="l d7"/>
 <use href="#c" x="166.8" y="12" class="l d8"/>

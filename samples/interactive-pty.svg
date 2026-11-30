@@ -6,28 +6,28 @@ text { dominant-baseline: alphabetic; }
 .bg,rect:not([class]) { shape-rendering: crispEdges; }
 .l { visibility: hidden; animation: 30.716s step-start infinite; }
 .c { fill: #d0d0d0; fill-opacity: 0.5; }
-.f{transform:translate(0,24.8px)}
-.b{transform:translate(0,44.8px)}
-.s{transform:translate(0,64.8px)}
-.t{transform:translate(0,84.8px)}
-.u{transform:translate(0,104.8px)}
-.n{transform:translate(0,124.8px)}
-.o{transform:translate(0,144.8px)}
-.p{transform:translate(0,164.8px)}
-.w{transform:translate(0,184.8px)}
-.ae{transform:translate(0,204.8px)}
-.af{transform:translate(0,244.8px)}
-.x{transform:translate(0,264.8px)}
-.ai{transform:translate(0,284.8px)}
-.y{transform:translate(0,304.8px)}
-.z{transform:translate(0,324.8px)}
-.aa{transform:translate(0,344.8px)}
-.v{transform:translate(0,364.8px)}
-.ab{transform:translate(0,384.8px)}
-.i{transform:translate(0,404.8px)}
-.aj{transform:translate(0,424.8px)}
-.r{transform:translate(0,444.8px)}
-.j{transform:translate(0,484.8px)}
+.f{transform:translate(0,27.2px)}
+.b{transform:translate(0,47.2px)}
+.s{transform:translate(0,67.2px)}
+.t{transform:translate(0,87.2px)}
+.u{transform:translate(0,107.2px)}
+.n{transform:translate(0,127.2px)}
+.o{transform:translate(0,147.2px)}
+.p{transform:translate(0,167.2px)}
+.w{transform:translate(0,187.2px)}
+.ae{transform:translate(0,207.2px)}
+.af{transform:translate(0,247.2px)}
+.x{transform:translate(0,267.2px)}
+.ai{transform:translate(0,287.2px)}
+.y{transform:translate(0,307.2px)}
+.z{transform:translate(0,327.2px)}
+.aa{transform:translate(0,347.2px)}
+.v{transform:translate(0,367.2px)}
+.ab{transform:translate(0,387.2px)}
+.i{transform:translate(0,407.2px)}
+.aj{transform:translate(0,427.2px)}
+.r{transform:translate(0,447.2px)}
+.j{transform:translate(0,487.2px)}
 .a{fill:#7dd6cf}
 .d{fill:#ffffff}
 .e{fill:#9c9c9c}
@@ -40,10 +40,10 @@ text { dominant-baseline: alphabetic; }
 .ad{fill:#ac4142}
 .ag{fill:#9f4e85}
 .ah{fill:#f5f5f5}
-@keyframes dq{6.550333%{visibility:visible}}
-.dr{animation-delay:0.9s;animation-name:dq}
-@keyframes ak{0.162782%{visibility:visible}}
-.ds{animation-delay:0.95s;animation-name:ak}
+@keyframes dq{9.480402%{visibility:visible}}
+.dq{animation-name:dq}
+@keyframes dr{3.092851%{visibility:visible}}
+.ds{animation-delay:0.05s;animation-name:dr}
 @keyframes bo{0.175805%{visibility:visible}}
 .dt{animation-delay:1s;animation-name:bo}
 @keyframes bc{0.182316%{visibility:visible}}
@@ -58,6 +58,7 @@ text { dominant-baseline: alphabetic; }
 .d0{animation-delay:1.262s;animation-name:a5}
 @keyframes b5{0.338586%{visibility:visible}}
 .d1{animation-delay:1.327s;animation-name:b5}
+@keyframes ak{0.162782%{visibility:visible}}
 .d2{animation-delay:1.431s;animation-name:ak}
 @keyframes d3{0.20185%{visibility:visible}}
 .d4{animation-delay:1.481s;animation-name:d3}
@@ -421,97 +422,97 @@ text { dominant-baseline: alphabetic; }
 .k4{animation-name:k4}
 @keyframes k5{95.442114%{visibility:hidden}to{visibility:visible}}
 .k5{animation-name:k5}
-.k6{animation-delay:0.9s;animation-name:ak}
-.k7{animation-delay:1.327s;animation-name:ak}
-.k8{animation-delay:1.377s;animation-name:bo}
-.k9{animation-delay:1.777s;animation-name:cj}
-@keyframes la{3.558407%{visibility:visible}}
-.lb{animation-delay:1.819s;animation-name:la}
-.lc{animation-delay:2.912s;animation-name:c0}
-@keyframes ld{1.468291%{visibility:visible}}
-.le{animation-delay:6.598s;animation-name:ld}
-@keyframes lf{0.393932%{visibility:visible}}
-.lg{animation-delay:7.049s;animation-name:lf}
-@keyframes lh{0.387421%{visibility:visible}}
-.li{animation-delay:7.405s;animation-name:lh}
-.lj{animation-delay:7.524s;animation-name:ak}
-.lk{animation-delay:7.674s;animation-name:ak}
-.ll{animation-delay:7.724s;animation-name:ak}
-.lm{animation-delay:14.305s;animation-name:bp}
-.ln{animation-delay:15.754s;animation-name:ak}
-.lo{animation-delay:15.98s;animation-name:be}
-.lp{animation-delay:16.018s;animation-name:dn}
-.lq{animation-delay:16.494s;animation-name:b2}
-@keyframes lr{1.699441%{visibility:visible}}
-.ls{animation-delay:16.554s;animation-name:lr}
-.lt{animation-delay:17.076s;animation-name:bp}
-@keyframes lu{4.020706%{visibility:visible}}
-.lv{animation-delay:17.166s;animation-name:lu}
-.lw{animation-delay:18.409s;animation-name:cw}
-@keyframes lx{2.093372%{visibility:visible}}
-.ly{animation-delay:18.561s;animation-name:lx}
-@keyframes lz{2.252898%{visibility:visible}}
-.l0{animation-delay:19.213s;animation-name:lz}
-.l1{animation-delay:19.913s;animation-name:b1}
+.ak{animation-name:ak}
+.k6{animation-delay:1.327s;animation-name:ak}
+.k7{animation-delay:1.377s;animation-name:bo}
+.k8{animation-delay:1.777s;animation-name:cj}
+@keyframes k9{3.558407%{visibility:visible}}
+.la{animation-delay:1.819s;animation-name:k9}
+.lb{animation-delay:2.912s;animation-name:c0}
+@keyframes lc{1.468291%{visibility:visible}}
+.ld{animation-delay:6.598s;animation-name:lc}
+@keyframes le{0.393932%{visibility:visible}}
+.lf{animation-delay:7.049s;animation-name:le}
+@keyframes lg{0.387421%{visibility:visible}}
+.lh{animation-delay:7.405s;animation-name:lg}
+.li{animation-delay:7.524s;animation-name:ak}
+.lj{animation-delay:7.674s;animation-name:ak}
+.lk{animation-delay:7.724s;animation-name:ak}
+.ll{animation-delay:14.305s;animation-name:bp}
+.lm{animation-delay:15.754s;animation-name:ak}
+.ln{animation-delay:15.98s;animation-name:be}
+.lo{animation-delay:16.018s;animation-name:dn}
+.lp{animation-delay:16.494s;animation-name:b2}
+@keyframes lq{1.699441%{visibility:visible}}
+.lr{animation-delay:16.554s;animation-name:lq}
+.ls{animation-delay:17.076s;animation-name:bp}
+@keyframes lt{4.020706%{visibility:visible}}
+.lu{animation-delay:17.166s;animation-name:lt}
+.lv{animation-delay:18.409s;animation-name:cw}
+@keyframes lw{2.093372%{visibility:visible}}
+.lx{animation-delay:18.561s;animation-name:lw}
+@keyframes ly{2.252898%{visibility:visible}}
+.lz{animation-delay:19.213s;animation-name:ly}
+.l0{animation-delay:19.913s;animation-name:b1}
 @keyframes b4{0.270218%{visibility:visible}}
-.l2{animation-delay:20.016s;animation-name:b4}
-.l3{animation-delay:20.107s;animation-name:b4}
-.l4{animation-delay:20.199s;animation-name:bu}
+.l1{animation-delay:20.016s;animation-name:b4}
+.l2{animation-delay:20.107s;animation-name:b4}
+.l3{animation-delay:20.199s;animation-name:bu}
 @keyframes do{0.30603%{visibility:visible}}
-.l5{animation-delay:20.289s;animation-name:do}
+.l4{animation-delay:20.289s;animation-name:do}
 @keyframes aq{0.266962%{visibility:visible}}
-.l6{animation-delay:20.392s;animation-name:aq}
-.l7{animation-delay:20.482s;animation-name:aq}
-.l8{animation-delay:20.572s;animation-name:aq}
-.l9{animation-delay:20.662s;animation-name:b1}
-.ma{animation-delay:20.765s;animation-name:aq}
-.mb{animation-delay:20.855s;animation-name:aq}
-.mc{animation-delay:20.946s;animation-name:bw}
-.md{animation-delay:21.047s;animation-name:aq}
-.me{animation-delay:21.137s;animation-name:aq}
-.mf{animation-delay:21.228s;animation-name:bu}
-.mg{animation-delay:21.318s;animation-name:bw}
-.mh{animation-delay:21.419s;animation-name:aq}
-.mi{animation-delay:21.51s;animation-name:aq}
-.mj{animation-delay:21.601s;animation-name:do}
-.mk{animation-delay:21.703s;animation-name:aq}
-.ml{animation-delay:21.793s;animation-name:aq}
-.mm{animation-delay:21.883s;animation-name:b4}
-.mn{animation-delay:21.974s;animation-name:bi}
-@keyframes mo{3.236099%{visibility:visible}}
-.mp{animation-delay:22.871s;animation-name:mo}
-@keyframes mq{0.429744%{visibility:visible}}
-.mr{animation-delay:24.155s;animation-name:mq}
-@keyframes ms{0.026046%{visibility:visible}}
-.mt{animation-delay:24.287s;animation-name:ms}
+.l5{animation-delay:20.392s;animation-name:aq}
+.l6{animation-delay:20.482s;animation-name:aq}
+.l7{animation-delay:20.572s;animation-name:aq}
+.l8{animation-delay:20.662s;animation-name:b1}
+.l9{animation-delay:20.765s;animation-name:aq}
+.ma{animation-delay:20.855s;animation-name:aq}
+.mb{animation-delay:20.946s;animation-name:bw}
+.mc{animation-delay:21.047s;animation-name:aq}
+.md{animation-delay:21.137s;animation-name:aq}
+.me{animation-delay:21.228s;animation-name:bu}
+.mf{animation-delay:21.318s;animation-name:bw}
+.mg{animation-delay:21.419s;animation-name:aq}
+.mh{animation-delay:21.51s;animation-name:aq}
+.mi{animation-delay:21.601s;animation-name:do}
+.mj{animation-delay:21.703s;animation-name:aq}
+.mk{animation-delay:21.793s;animation-name:aq}
+.ml{animation-delay:21.883s;animation-name:b4}
+.mm{animation-delay:21.974s;animation-name:bi}
+@keyframes mn{3.236099%{visibility:visible}}
+.mo{animation-delay:22.871s;animation-name:mn}
+@keyframes mp{0.429744%{visibility:visible}}
+.mq{animation-delay:24.155s;animation-name:mp}
+@keyframes mr{0.026046%{visibility:visible}}
+.ms{animation-delay:24.287s;animation-name:mr}
 .dp{visibility:visible}
 </style>
 <defs>
 <rect id="c" class="c" width="9.92" height="20"/>
 <mask id="viewport-mask" x="0" y="0" width="829.6" height="504" maskUnits="userSpaceOnUse">
-<rect class="l dp viewport-mask-0" x="8" y="8" width="813.6" height="488" fill="white"/>
+<rect x="8" y="8" width="813.6" height="488" class="l dp viewport-mask-0" fill="white"/>
 </mask>
 </defs>
 <g mask="url(#viewport-mask)" fill="#d0d0d0">
 <rect class="bg l dp viewport-bg-0" x="8" y="8" width="813.6" height="488" fill="#282c34"/>
-<g class="l dr"><g id="r0"><text class="a" x="18" y="24.8" textLength="248"># Copilot CLI with banner</text></g></g>
-<g class="l ds"><text x="18" y="44.8">$</text><use href="#c" x="37.84" y="32"/></g>
-<g class="l dt"><text x="18 37.84" y="44.8">$c</text><use href="#c" x="47.76" y="32"/></g>
-<g class="l du"><text x="18 37.84 47.76" y="44.8">$co</text><use href="#c" x="57.68" y="32"/></g>
-<g class="l dw"><text x="18 37.84 47.76 57.68" y="44.8">$cop</text><use href="#c" x="67.6" y="32"/></g>
-<g class="l dx b"><text x="18" textLength="59.52">$ copi</text><use href="#c" x="77.52" y="-12.8"/></g>
-<g class="l dz b"><text x="18" textLength="69.44">$ copil</text><use href="#c" x="87.44" y="-12.8"/></g>
-<g class="l d0 b"><text x="18" textLength="79.36">$ copilo</text><use href="#c" x="97.36" y="-12.8"/></g>
+<g class="l dq"><g id="r0"><text class="a" x="18" y="27.2" textLength="248"># Copilot CLI with banner</text></g></g>
+<g class="l ds"><text x="18" y="47.2">$</text><use href="#c" x="37.84" y="32"/></g>
+<g class="l dt"><text x="18 37.84" y="47.2">$c</text><use href="#c" x="47.76" y="32"/></g>
+<g class="l du"><text x="18 37.84 47.76" y="47.2">$co</text><use href="#c" x="57.68" y="32"/></g>
+<g class="l dw"><text x="18 37.84 47.76 57.68" y="47.2">$cop</text><use href="#c" x="67.6" y="32"/></g>
+<g class="l dx b"><text x="18" textLength="59.52">$ copi</text><use href="#c" x="77.52" y="-15.2"/></g>
+<g class="l dz b"><text x="18" textLength="69.44">$ copil</text><use href="#c" x="87.44" y="-15.2"/></g>
+<g class="l d0 b"><text x="18" textLength="79.36">$ copilo</text><use href="#c" x="97.36" y="-15.2"/></g>
 <text class="l d1 b" x="18" textLength="89.28">$ copilot</text>
-<g class="l d2 b"><text x="18" textLength="109.12">$ copilot -</text><use href="#c" x="127.12" y="-12.8"/></g>
-<g class="l d4 b"><text x="18" textLength="119.04">$ copilot --</text><use href="#c" x="137.04" y="-12.8"/></g>
-<g class="l d6 b"><text x="18" textLength="128.96">$ copilot --b</text><use href="#c" x="146.96" y="-12.8"/></g>
-<g class="l d7 b"><text x="18" textLength="138.88">$ copilot --ba</text><use href="#c" x="156.88" y="-12.8"/></g>
-<g class="l d8 b"><text x="18" textLength="148.8">$ copilot --ban</text><use href="#c" x="166.8" y="-12.8"/></g>
-<g class="l ea b"><text x="18" textLength="158.72">$ copilot --bann</text><use href="#c" x="176.72" y="-12.8"/></g>
-<g class="l eb b"><text x="18" textLength="168.64">$ copilot --banne</text><use href="#c" x="186.64" y="-12.8"/></g>
+<g class="l d2 b"><text x="18" textLength="109.12">$ copilot -</text><use href="#c" x="127.12" y="-15.2"/></g>
+<g class="l d4 b"><text x="18" textLength="119.04">$ copilot --</text><use href="#c" x="137.04" y="-15.2"/></g>
+<g class="l d6 b"><text x="18" textLength="128.96">$ copilot --b</text><use href="#c" x="146.96" y="-15.2"/></g>
+<g class="l d7 b"><text x="18" textLength="138.88">$ copilot --ba</text><use href="#c" x="156.88" y="-15.2"/></g>
+<g class="l d8 b"><text x="18" textLength="148.8">$ copilot --ban</text><use href="#c" x="166.8" y="-15.2"/></g>
+<g class="l ea b"><text x="18" textLength="158.72">$ copilot --bann</text><use href="#c" x="176.72" y="-15.2"/></g>
+<g class="l eb b"><text x="18" textLength="168.64">$ copilot --banne</text><use href="#c" x="186.64" y="-15.2"/></g>
 <g class="l ed b"><g id="r16"><text x="18" textLength="178.56">$ copilot --banner</text></g></g>
-<g class="l ef f"><rect x="27.92" y="-12.8" width="89.28" height="20" fill="#6c99bb"/><text class="d" x="27.92" font-weight="bold" textLength="89.28">[Current]</text><text x="137.04" textLength="79.36">Sessions</text><text class="e" x="246.16" textLength="59.52">Issues</text><text class="e" x="335.44" textLength="128.96">Pull requests</text><text x="494.16" textLength="49.6">Gists</text></g>
+<g class="l ef f"><rect x="27.92" y="-15.2" width="89.28" height="20" fill="#6c99bb"/><text class="d" x="27.92" font-weight="bold" textLength="89.28">[Current]</text><text x="137.04" textLength="79.36">Sessions</text><text class="e" x="246.16" textLength="59.52">Issues</text><text class="e" x="335.44" textLength="128.96">Pull requests</text><text x="494.16" textLength="49.6">Gists</text></g>
 <g class="l ar"><rect x="642.96" y="202" width="9.92" height="10" fill="#0366D6"/><rect x="732.24" y="202" width="9.92" height="10" fill="#0366D6"/><rect x="633.04" y="202" width="9.92" height="10" fill="#044289"/><rect x="722.32" y="202" width="9.92" height="10" fill="#044289"/></g>
 <g class="l ar"><rect x="633.04" y="212" width="29.76" height="20" fill="#044289"/><rect x="712.4" y="212" width="39.68" height="20" fill="#044289"/><rect x="652.88" y="212" width="9.92" height="10" fill="#0366D6"/><rect x="742.16" y="212" width="9.92" height="10" fill="#0366D6"/><rect x="623.12" y="222" width="9.92" height="10" fill="#0366D6"/><rect x="682.64" y="222" width="29.76" height="10" fill="#0366D6"/><rect x="633.04" y="212" width="19.84" height="10" fill="#044289"/><rect x="712.4" y="212" width="29.76" height="10" fill="#044289"/><rect x="662.8" y="222" width="19.84" height="10" fill="#044289"/></g>
 <g class="l ar"><rect x="623.12" y="232" width="138.88" height="20" fill="#044289"/><rect x="752.08" y="232" width="9.92" height="10" fill="#0366D6"/><rect x="623.12" y="232" width="128.96" height="10" fill="#044289"/></g>
@@ -522,11 +523,11 @@ text { dominant-baseline: alphabetic; }
 <g class="l ar"><rect x="662.8" y="332" width="69.44" height="20" fill="#044289"/><rect x="722.32" y="332" width="9.92" height="10" fill="#0366D6"/><rect x="732.24" y="342" width="9.92" height="10" fill="#0366D6"/><rect x="662.8" y="332" width="59.52" height="10" fill="#044289"/><rect x="652.88" y="342" width="9.92" height="10" fill="#044289"/></g>
 <g class="l ar"><rect x="642.96" y="352" width="19.84" height="20" fill="#044289"/><rect x="662.8" y="352" width="9.92" height="20" fill="#0366D6"/><rect x="672.72" y="352" width="29.76" height="20" fill="#044289"/><rect x="702.48" y="352" width="9.92" height="20" fill="#05264C"/><rect x="712.4" y="352" width="39.68" height="20" fill="#044289"/><rect x="742.16" y="352" width="9.92" height="10" fill="#0366D6"/><rect x="633.04" y="362" width="9.92" height="10" fill="#0366D6"/><rect x="752.08" y="362" width="9.92" height="10" fill="#0366D6"/><rect x="642.96" y="352" width="59.52" height="10" fill="#044289"/><rect x="712.4" y="352" width="29.76" height="10" fill="#044289"/><rect x="702.48" y="352" width="9.92" height="10" fill="#05264C"/></g>
 <g class="l ar"><rect x="642.96" y="372" width="19.84" height="10" fill="#0366D6"/><rect x="633.04" y="372" width="9.92" height="10" fill="#044289"/><rect x="662.8" y="372" width="29.76" height="10" fill="#044289"/><rect x="732.24" y="372" width="29.76" height="10" fill="#044289"/><rect x="692.56" y="372" width="39.68" height="10" fill="#05264C"/></g>
-<g class="l b7"><text x="27.92" y="404.8" textLength="515.84">D:\demo\scenetake              Run on: This computer</text><text class="g" x="553.68" y="404.8" font-weight="bold" textLength="59.52">ctrl+e</text><text x="623.12" y="404.8" textLength="178.56">change environment</text></g>
-<g class="l b8"><g id="r29"><text class="e" x="18" y="424.8" textLength="793.6">────────────────────────────────────────────────────────────────────────────────</text></g></g>
-<g class="l ek"><text x="18" y="444.8">❯</text><use href="#c" x="37.84" y="432"/></g>
+<g class="l b7"><text x="27.92" y="407.2" textLength="515.84">D:\demo\scenetake              Run on: This computer</text><text class="g" x="553.68" y="407.2" font-weight="bold" textLength="59.52">ctrl+e</text><text x="623.12" y="407.2" textLength="178.56">change environment</text></g>
+<g class="l b8"><g id="r29"><text class="e" x="18" y="427.2" textLength="793.6">────────────────────────────────────────────────────────────────────────────────</text></g></g>
+<g class="l ek"><text x="18" y="447.2">❯</text><use href="#c" x="37.84" y="432"/></g>
 <use href="#r29" y="40" class="l b8"/>
-<text class="l b7 h" x="27.92" y="484.8" textLength="99.2">● Loading:</text>
+<text class="l b7 h" x="27.92" y="487.2" textLength="99.2">● Loading:</text>
 <g class="l as"><rect x="553.68" y="202" width="9.92" height="10" fill="#0366D6"/><rect x="642.96" y="202" width="9.92" height="10" fill="#0366D6"/><rect x="543.76" y="202" width="9.92" height="10" fill="#044289"/><rect x="633.04" y="202" width="9.92" height="10" fill="#044289"/></g>
 <g class="l as"><rect x="543.76" y="212" width="29.76" height="20" fill="#044289"/><rect x="623.12" y="212" width="39.68" height="20" fill="#044289"/><rect x="563.6" y="212" width="9.92" height="10" fill="#0366D6"/><rect x="652.88" y="212" width="9.92" height="10" fill="#0366D6"/><rect x="533.84" y="222" width="9.92" height="10" fill="#0366D6"/><rect x="593.36" y="222" width="29.76" height="10" fill="#0366D6"/><rect x="543.76" y="212" width="19.84" height="10" fill="#044289"/><rect x="623.12" y="212" width="29.76" height="10" fill="#044289"/><rect x="573.52" y="222" width="19.84" height="10" fill="#044289"/></g>
 <g class="l as"><rect x="533.84" y="232" width="138.88" height="20" fill="#044289"/><rect x="662.8" y="232" width="9.92" height="10" fill="#0366D6"/><rect x="533.84" y="232" width="128.96" height="10" fill="#044289"/></g>
@@ -548,7 +549,7 @@ text { dominant-baseline: alphabetic; }
 <g class="l at"><rect x="18" y="352" width="19.84" height="20" fill="#044289"/><rect x="37.84" y="352" width="9.92" height="20" fill="#0366D6"/><rect x="47.76" y="352" width="19.84" height="20" fill="#044289"/><rect x="484.24" y="352" width="19.84" height="20" fill="#044289"/><rect x="504.08" y="352" width="9.92" height="20" fill="#0366D6"/><rect x="514" y="352" width="29.76" height="20" fill="#044289"/><rect x="543.76" y="352" width="9.92" height="20" fill="#05264C"/><rect x="553.68" y="352" width="39.68" height="20" fill="#044289"/><rect x="57.68" y="352" width="9.92" height="10" fill="#0366D6"/><rect x="583.44" y="352" width="9.92" height="10" fill="#0366D6"/><rect x="67.6" y="362" width="9.92" height="10" fill="#0366D6"/><rect x="474.32" y="362" width="9.92" height="10" fill="#0366D6"/><rect x="593.36" y="362" width="9.92" height="10" fill="#0366D6"/><rect x="18" y="352" width="39.68" height="10" fill="#044289"/><rect x="484.24" y="352" width="59.52" height="10" fill="#044289"/><rect x="553.68" y="352" width="29.76" height="10" fill="#044289"/><rect x="543.76" y="352" width="9.92" height="10" fill="#05264C"/></g>
 <g class="l at"><rect x="47.76" y="372" width="19.84" height="10" fill="#0366D6"/><rect x="484.24" y="372" width="19.84" height="10" fill="#0366D6"/><rect x="18" y="372" width="29.76" height="10" fill="#044289"/><rect x="67.6" y="372" width="9.92" height="10" fill="#044289"/><rect x="474.32" y="372" width="9.92" height="10" fill="#044289"/><rect x="504.08" y="372" width="29.76" height="10" fill="#044289"/><rect x="573.52" y="372" width="29.76" height="10" fill="#044289"/><rect x="533.84" y="372" width="39.68" height="10" fill="#05264C"/></g>
 <g class="l em i"><text x="27.92" textLength="515.84">D:\demo\scenetake [⎇ main*]    Run on: This computer</text><text class="g" x="553.68" font-weight="bold" textLength="59.52">ctrl+e</text><text x="623.12" textLength="178.56">change environment</text></g>
-<g class="l en"><g id="r54"><text class="h" x="27.92" y="484.8" textLength="198.4">● Loading: 27 skills</text></g></g>
+<g class="l en"><g id="r54"><text class="h" x="27.92" y="487.2" textLength="198.4">● Loading: 27 skills</text></g></g>
 <g class="l au"><rect x="27.92" y="202" width="19.84" height="10" fill="#0366D6"/><rect x="127.12" y="202" width="9.92" height="10" fill="#0366D6"/><rect x="424.72" y="202" width="9.92" height="10" fill="#0366D6"/><rect x="514" y="202" width="9.92" height="10" fill="#0366D6"/><rect x="117.2" y="202" width="9.92" height="10" fill="#044289"/><rect x="414.8" y="202" width="9.92" height="10" fill="#044289"/><rect x="504.08" y="202" width="9.92" height="10" fill="#044289"/></g>
 <g class="l au"><rect x="18" y="212" width="39.68" height="20" fill="#044289"/><rect x="107.28" y="212" width="9.92" height="20" fill="#0366D6"/><rect x="117.2" y="212" width="19.84" height="20" fill="#044289"/><rect x="414.8" y="212" width="29.76" height="20" fill="#044289"/><rect x="494.16" y="212" width="39.68" height="20" fill="#044289"/><rect x="47.76" y="212" width="9.92" height="10" fill="#0366D6"/><rect x="434.64" y="212" width="9.92" height="10" fill="#0366D6"/><rect x="523.92" y="212" width="9.92" height="10" fill="#0366D6"/><rect x="57.68" y="222" width="49.6" height="10" fill="#0366D6"/><rect x="137.04" y="222" width="9.92" height="10" fill="#0366D6"/><rect x="404.88" y="222" width="9.92" height="10" fill="#0366D6"/><rect x="464.4" y="222" width="29.76" height="10" fill="#0366D6"/><rect x="18" y="212" width="29.76" height="10" fill="#044289"/><rect x="107.28" y="212" width="29.76" height="10" fill="#044289"/><rect x="414.8" y="212" width="19.84" height="10" fill="#044289"/><rect x="494.16" y="212" width="29.76" height="10" fill="#044289"/><rect x="444.56" y="222" width="19.84" height="10" fill="#044289"/></g>
 <g class="l au"><rect x="18" y="232" width="128.96" height="20" fill="#044289"/><rect x="404.88" y="232" width="138.88" height="20" fill="#044289"/><rect x="533.84" y="232" width="9.92" height="10" fill="#0366D6"/><rect x="18" y="232" width="128.96" height="10" fill="#044289"/><rect x="404.88" y="232" width="128.96" height="10" fill="#044289"/></g>
@@ -579,8 +580,8 @@ text { dominant-baseline: alphabetic; }
 <g class="l aw"><rect x="77.52" y="332" width="69.44" height="20" fill="#044289"/><rect x="404.88" y="332" width="69.44" height="20" fill="#044289"/><rect x="127.12" y="332" width="19.84" height="10" fill="#0366D6"/><rect x="464.4" y="332" width="9.92" height="10" fill="#0366D6"/><rect x="146.96" y="342" width="9.92" height="10" fill="#0366D6"/><rect x="474.32" y="342" width="9.92" height="10" fill="#0366D6"/><rect x="77.52" y="332" width="49.6" height="10" fill="#044289"/><rect x="404.88" y="332" width="59.52" height="10" fill="#044289"/><rect x="67.6" y="342" width="9.92" height="10" fill="#044289"/><rect x="394.96" y="342" width="9.92" height="10" fill="#044289"/></g>
 <g class="l aw"><rect x="57.68" y="352" width="39.68" height="20" fill="#044289"/><rect x="97.36" y="352" width="9.92" height="20" fill="#05264C"/><rect x="107.28" y="352" width="29.76" height="20" fill="#044289"/><rect x="137.04" y="352" width="9.92" height="20" fill="#0366D6"/><rect x="146.96" y="352" width="19.84" height="20" fill="#044289"/><rect x="385.04" y="352" width="19.84" height="20" fill="#044289"/><rect x="404.88" y="352" width="9.92" height="20" fill="#0366D6"/><rect x="414.8" y="352" width="29.76" height="20" fill="#044289"/><rect x="444.56" y="352" width="9.92" height="20" fill="#05264C"/><rect x="454.48" y="352" width="39.68" height="20" fill="#044289"/><rect x="156.88" y="352" width="9.92" height="10" fill="#0366D6"/><rect x="484.24" y="352" width="9.92" height="10" fill="#0366D6"/><rect x="166.8" y="362" width="9.92" height="10" fill="#0366D6"/><rect x="375.12" y="362" width="9.92" height="10" fill="#0366D6"/><rect x="494.16" y="362" width="9.92" height="10" fill="#0366D6"/><rect x="57.68" y="352" width="39.68" height="10" fill="#044289"/><rect x="107.28" y="352" width="49.6" height="10" fill="#044289"/><rect x="385.04" y="352" width="59.52" height="10" fill="#044289"/><rect x="454.48" y="352" width="29.76" height="10" fill="#044289"/><rect x="47.76" y="362" width="9.92" height="10" fill="#044289"/><rect x="97.36" y="352" width="9.92" height="10" fill="#05264C"/><rect x="444.56" y="352" width="9.92" height="10" fill="#05264C"/></g>
 <g class="l aw"><rect x="146.96" y="372" width="19.84" height="10" fill="#0366D6"/><rect x="385.04" y="372" width="19.84" height="10" fill="#0366D6"/><rect x="47.76" y="372" width="29.76" height="10" fill="#044289"/><rect x="117.2" y="372" width="29.76" height="10" fill="#044289"/><rect x="166.8" y="372" width="9.92" height="10" fill="#044289"/><rect x="375.12" y="372" width="9.92" height="10" fill="#044289"/><rect x="404.88" y="372" width="29.76" height="10" fill="#044289"/><rect x="474.32" y="372" width="29.76" height="10" fill="#044289"/><rect x="77.52" y="372" width="39.68" height="10" fill="#05264C"/><rect x="434.64" y="372" width="39.68" height="10" fill="#05264C"/></g>
-<g class="l eq"><g id="r85"><text class="h" x="27.92" y="484.8" textLength="198.4">◉ Loading: 27 skills</text></g></g>
-<g class="l es"><g id="r86"><text class="h" x="27.92" y="484.8" textLength="198.4">◎ Loading: 27 skills</text></g></g>
+<g class="l eq"><g id="r85"><text class="h" x="27.92" y="487.2" textLength="198.4">◉ Loading: 27 skills</text></g></g>
+<g class="l es"><g id="r86"><text class="h" x="27.92" y="487.2" textLength="198.4">◎ Loading: 27 skills</text></g></g>
 <g class="l a1"><rect x="77.52" y="212" width="19.84" height="20" fill="#044289"/><rect x="166.8" y="212" width="19.84" height="20" fill="#044289"/><rect x="365.2" y="212" width="19.84" height="20" fill="#044289"/><rect x="454.48" y="212" width="19.84" height="20" fill="#044289"/><rect x="77.52" y="212" width="19.84" height="10" fill="#0366D6"/><rect x="176.72" y="212" width="9.92" height="10" fill="#0366D6"/><rect x="375.12" y="212" width="9.92" height="10" fill="#0366D6"/><rect x="464.4" y="212" width="9.92" height="10" fill="#0366D6"/><rect x="97.36" y="222" width="9.92" height="10" fill="#0366D6"/><rect x="385.04" y="222" width="9.92" height="10" fill="#0366D6"/><rect x="474.32" y="222" width="9.92" height="10" fill="#0366D6"/><rect x="166.8" y="212" width="9.92" height="10" fill="#044289"/><rect x="365.2" y="212" width="9.92" height="10" fill="#044289"/><rect x="454.48" y="212" width="9.92" height="10" fill="#044289"/><rect x="67.6" y="222" width="9.92" height="10" fill="#044289"/><rect x="156.88" y="222" width="9.92" height="10" fill="#044289"/><rect x="444.56" y="222" width="9.92" height="10" fill="#044289"/></g>
 <g class="l a1"><rect x="67.6" y="232" width="128.96" height="20" fill="#044289"/><rect x="355.28" y="232" width="128.96" height="20" fill="#044289"/><rect x="107.28" y="232" width="59.52" height="10" fill="#0366D6"/><rect x="186.64" y="232" width="9.92" height="10" fill="#0366D6"/><rect x="355.28" y="232" width="9.92" height="10" fill="#0366D6"/><rect x="404.88" y="232" width="39.68" height="10" fill="#0366D6"/><rect x="484.24" y="242" width="9.92" height="10" fill="#0366D6"/><rect x="67.6" y="232" width="39.68" height="10" fill="#044289"/><rect x="166.8" y="232" width="19.84" height="10" fill="#044289"/><rect x="365.2" y="232" width="39.68" height="10" fill="#044289"/><rect x="444.56" y="232" width="39.68" height="10" fill="#044289"/><rect x="57.68" y="242" width="9.92" height="10" fill="#044289"/></g>
 <g class="l a1"><rect x="57.68" y="252" width="29.76" height="20" fill="#044289"/><rect x="87.44" y="252" width="39.68" height="20" fill="#FFF8F2"/><rect x="127.12" y="252" width="19.84" height="20" fill="#044289"/><rect x="146.96" y="252" width="29.76" height="20" fill="#FFF8F2"/><rect x="176.72" y="252" width="19.84" height="20" fill="#044289"/><rect x="355.28" y="252" width="19.84" height="20" fill="#044289"/><rect x="375.12" y="252" width="29.76" height="20" fill="#FFF8F2"/><rect x="404.88" y="252" width="19.84" height="20" fill="#044289"/><rect x="424.72" y="252" width="39.68" height="20" fill="#FFF8F2"/><rect x="464.4" y="252" width="29.76" height="20" fill="#044289"/><rect x="196.56" y="262" width="9.92" height="10" fill="#0366D6"/><rect x="345.36" y="262" width="9.92" height="10" fill="#0366D6"/><rect x="494.16" y="262" width="9.92" height="10" fill="#0366D6"/><rect x="57.68" y="252" width="138.88" height="10" fill="#044289"/><rect x="355.28" y="252" width="138.88" height="10" fill="#044289"/><rect x="47.76" y="262" width="9.92" height="10" fill="#044289"/></g>
@@ -666,51 +667,51 @@ text { dominant-baseline: alphabetic; }
 <g class="l fp j"><text x="27.92" textLength="307.52">Interactive · Manual Approval ·</text><text class="g" x="345.36" font-weight="bold" textLength="9.92">/</text><text x="365.2" textLength="436.48">commands          Claude Sonnet 5.5 · Medium</text></g>
 <g class="l ch"><rect x="107.28" y="272" width="9.92" height="20" fill="#05264C"/><rect x="117.2" y="272" width="9.92" height="20" fill="#044289"/><rect x="127.12" y="272" width="59.52" height="20" fill="#FFF8F2"/><rect x="186.64" y="272" width="29.76" height="20" fill="#05264C"/><rect x="216.4" y="272" width="9.92" height="20" fill="#FFF8F2"/><rect x="226.32" y="272" width="9.92" height="20" fill="#05264C"/><rect x="236.24" y="272" width="19.84" height="20" fill="#FFF8F2"/><rect x="256.08" y="272" width="9.92" height="20" fill="#044289"/><rect x="295.76" y="272" width="9.92" height="20" fill="#044289"/><rect x="305.68" y="272" width="128.96" height="20" fill="#FFF8F2"/><rect x="434.64" y="272" width="19.84" height="20" fill="#044289"/><rect x="107.28" y="272" width="19.84" height="10" fill="#044289"/><rect x="256.08" y="272" width="9.92" height="10" fill="#044289"/><rect x="295.76" y="272" width="19.84" height="10" fill="#044289"/><rect x="424.72" y="272" width="29.76" height="10" fill="#044289"/><rect x="146.96" y="272" width="29.76" height="10" fill="#05264C"/><rect x="226.32" y="272" width="9.92" height="10" fill="#05264C"/><rect x="87.44" y="282" width="19.84" height="10" fill="#05264C"/><rect x="266" y="282" width="29.76" height="10" fill="#05264C"/><rect x="57.68" y="282" width="9.92" height="10" fill="#FFD33D"/><rect x="484.24" y="282" width="9.92" height="10" fill="#FFD33D"/><rect x="127.12" y="272" width="19.84" height="10" fill="#FFF8F2"/><rect x="176.72" y="272" width="49.6" height="10" fill="#FFF8F2"/><rect x="236.24" y="272" width="19.84" height="10" fill="#FFF8F2"/><rect x="315.6" y="272" width="109.12" height="10" fill="#FFF8F2"/></g>
 <g class="l ch"><rect x="107.28" y="292" width="19.84" height="20" fill="#05264C"/><rect x="127.12" y="292" width="9.92" height="20" fill="#FFD1AC"/><rect x="137.04" y="292" width="109.12" height="20" fill="#FFF8F2"/><rect x="246.16" y="292" width="9.92" height="20" fill="#FFD1AC"/><rect x="256.08" y="292" width="29.76" height="20" fill="#05264C"/><rect x="295.76" y="292" width="19.84" height="20" fill="#F9B3DD"/><rect x="315.6" y="292" width="39.68" height="20" fill="#FFF8F2"/><rect x="355.28" y="292" width="19.84" height="20" fill="#05264C"/><rect x="375.12" y="292" width="39.68" height="20" fill="#FFF8F2"/><rect x="414.8" y="292" width="19.84" height="20" fill="#F9B3DD"/><rect x="434.64" y="292" width="9.92" height="20" fill="#044289"/><rect x="444.56" y="292" width="9.92" height="20" fill="#05264C"/><rect x="117.2" y="292" width="9.92" height="10" fill="#044289"/><rect x="295.76" y="292" width="9.92" height="10" fill="#044289"/><rect x="434.64" y="292" width="9.92" height="10" fill="#044289"/><rect x="107.28" y="292" width="9.92" height="10" fill="#05264C"/><rect x="186.64" y="292" width="19.84" height="10" fill="#05264C"/><rect x="266" y="292" width="19.84" height="10" fill="#05264C"/><rect x="315.6" y="292" width="19.84" height="10" fill="#05264C"/><rect x="345.36" y="292" width="29.76" height="10" fill="#05264C"/><rect x="385.04" y="292" width="39.68" height="10" fill="#05264C"/><rect x="444.56" y="292" width="29.76" height="10" fill="#05264C"/><rect x="97.36" y="302" width="9.92" height="10" fill="#05264C"/><rect x="127.12" y="292" width="19.84" height="10" fill="#F9B3DD"/><rect x="246.16" y="292" width="19.84" height="10" fill="#F9B3DD"/><rect x="285.84" y="292" width="9.92" height="10" fill="#FFD33D"/><rect x="146.96" y="292" width="39.68" height="10" fill="#FFF8F2"/><rect x="206.48" y="292" width="39.68" height="10" fill="#FFF8F2"/><rect x="305.68" y="292" width="9.92" height="10" fill="#FFF8F2"/><rect x="335.44" y="292" width="9.92" height="10" fill="#FFF8F2"/><rect x="375.12" y="292" width="9.92" height="10" fill="#FFF8F2"/><rect x="424.72" y="292" width="9.92" height="10" fill="#FFF8F2"/></g>
-<text class="l ap k" x="18" y="64.8" textLength="773.76">╭────────────────────────────────────────────────────────────────────────────╮</text>
-<g class="l ap"><g id="r173"><text class="k" x="18 781.84" y="84.8">││</text></g></g>
-<g class="l ap"><text class="k" x="18 394.96 781.84" y="104.8">│││</text><text class="h" x="47.76 57.68 67.6 77.52 87.44 97.36" y="104.8">╭─╮╭─╮</text><text class="m" x="424.72 434.64 444.56 454.48 464.4 474.32 484.24 504.08 514 523.92 533.84 543.76 553.68 563.6" y="104.8" font-weight="bold">Gettingstarted</text></g>
+<text class="l ap k" x="18" y="67.2" textLength="773.76">╭────────────────────────────────────────────────────────────────────────────╮</text>
+<g class="l ap"><g id="r173"><text class="k" x="18 781.84" y="87.2">││</text></g></g>
+<g class="l ap"><text class="k" x="18 394.96 781.84" y="107.2">│││</text><text class="h" x="47.76 57.68 67.6 77.52 87.44 97.36" y="107.2">╭─╮╭─╮</text><text class="m" x="424.72 434.64 444.56 454.48 464.4 474.32 484.24 504.08 514 523.92 533.84 543.76 553.68 563.6" y="107.2" font-weight="bold">Gettingstarted</text></g>
 <g class="l ap n"><text class="k" x="18" textLength="9.92">│</text><text class="h" x="47.76" textLength="59.52">╰─╯╰─╯</text><text x="127.12" textLength="248">Copilot v1.0.114 uses AI.</text><text class="k" x="394.96" textLength="9.92">│</text><text x="424.72" textLength="347.2">Use the tabs above to explore your…</text><text class="k" x="781.84" textLength="9.92">│</text></g>
-<g class="l ft o"><g id="r176"><rect x="67.6" y="-12.8" width="4.96" height="10" fill="#7dd6cf"/><rect x="82.48" y="-12.8" width="4.96" height="10" fill="#7dd6cf"/><rect x="47.76" y="-12.8" width="9.92" height="20" fill="#9f4e85"/><rect x="97.36" y="-12.8" width="9.92" height="20" fill="#9f4e85"/><text class="k" x="18" textLength="9.92">│</text><text x="127.12" textLength="188.48">Check for mistakes.</text><text class="k" x="394.96" textLength="9.92">│</text><text x="424.72" textLength="347.2">/init — Initialize Copilot instruc…</text><text class="k" x="781.84" textLength="9.92">│</text></g></g>
-<g class="l ap p"><rect x="57.68" y="-12.8" width="39.68" height="2.5" fill="#9f4e85"/><text class="k" x="18" textLength="9.92">│</text><text class="k" x="394.96" textLength="9.92">│</text><text x="424.72" textLength="347.2">/model — Switch models across prov…</text><text class="k" x="781.84" textLength="9.92">│</text></g>
+<g class="l ft o"><g id="r176"><rect x="67.6" y="-15.2" width="4.96" height="10" fill="#7dd6cf"/><rect x="82.48" y="-15.2" width="4.96" height="10" fill="#7dd6cf"/><rect x="47.76" y="-15.2" width="9.92" height="20" fill="#9f4e85"/><rect x="97.36" y="-15.2" width="9.92" height="20" fill="#9f4e85"/><text class="k" x="18" textLength="9.92">│</text><text x="127.12" textLength="188.48">Check for mistakes.</text><text class="k" x="394.96" textLength="9.92">│</text><text x="424.72" textLength="347.2">/init — Initialize Copilot instruc…</text><text class="k" x="781.84" textLength="9.92">│</text></g></g>
+<g class="l ap p"><rect x="57.68" y="-15.2" width="39.68" height="2.5" fill="#9f4e85"/><text class="k" x="18" textLength="9.92">│</text><text class="k" x="394.96" textLength="9.92">│</text><text x="424.72" textLength="347.2">/model — Switch models across prov…</text><text class="k" x="781.84" textLength="9.92">│</text></g>
 <use href="#r173" y="100" class="l ap"/>
-<text class="l ap k" x="18" y="204.8" textLength="773.76">╰────────────────────────────────────────────────────────────────────────────╯</text>
-<g class="l ap"><text class="h" x="27.92" y="244.8" textLength="9.92">●</text><text x="47.76" y="244.8" textLength="714.24">No Copilot instructions found for this repository. Run /init to generate</text></g>
-<text class="l ap" x="47.76" y="264.8" textLength="49.6">them.</text>
-<g class="l ap"><text class="q" x="27.92" y="304.8" textLength="9.92">!</text><text x="47.76" y="304.8" textLength="714.24">Connected Connectors could not be loaded; existing local and self-hosted</text></g>
-<text class="l ap" x="47.76" y="324.8" textLength="287.68">MCP servers remain available.</text>
-<g class="l fu o"><g id="r184"><rect x="47.76" y="-12.8" width="9.92" height="20" fill="#9f4e85"/><rect x="97.36" y="-12.8" width="9.92" height="20" fill="#9f4e85"/><text class="k" x="18" textLength="9.92">│</text><text class="a" x="67.6" textLength="19.84">╴╶</text><text x="127.12" textLength="188.48">Check for mistakes.</text><text class="k" x="394.96" textLength="9.92">│</text><text x="424.72" textLength="347.2">/init — Initialize Copilot instruc…</text><text class="k" x="781.84" textLength="9.92">│</text></g></g>
-<g class="l fw o"><g id="r185"><rect x="47.76" y="-12.8" width="9.92" height="20" fill="#9f4e85"/><rect x="97.36" y="-12.8" width="9.92" height="20" fill="#9f4e85"/><text class="k" x="18" textLength="9.92">│</text><text x="127.12" textLength="188.48">Check for mistakes.</text><text class="k" x="394.96" textLength="9.92">│</text><text x="424.72" textLength="347.2">/init — Initialize Copilot instruc…</text><text class="k" x="781.84" textLength="9.92">│</text></g></g>
+<text class="l ap k" x="18" y="207.2" textLength="773.76">╰────────────────────────────────────────────────────────────────────────────╯</text>
+<g class="l ap"><text class="h" x="27.92" y="247.2" textLength="9.92">●</text><text x="47.76" y="247.2" textLength="714.24">No Copilot instructions found for this repository. Run /init to generate</text></g>
+<text class="l ap" x="47.76" y="267.2" textLength="49.6">them.</text>
+<g class="l ap"><text class="q" x="27.92" y="307.2" textLength="9.92">!</text><text x="47.76" y="307.2" textLength="714.24">Connected Connectors could not be loaded; existing local and self-hosted</text></g>
+<text class="l ap" x="47.76" y="327.2" textLength="287.68">MCP servers remain available.</text>
+<g class="l fu o"><g id="r184"><rect x="47.76" y="-15.2" width="9.92" height="20" fill="#9f4e85"/><rect x="97.36" y="-15.2" width="9.92" height="20" fill="#9f4e85"/><text class="k" x="18" textLength="9.92">│</text><text class="a" x="67.6" textLength="19.84">╴╶</text><text x="127.12" textLength="188.48">Check for mistakes.</text><text class="k" x="394.96" textLength="9.92">│</text><text x="424.72" textLength="347.2">/init — Initialize Copilot instruc…</text><text class="k" x="781.84" textLength="9.92">│</text></g></g>
+<g class="l fw o"><g id="r185"><rect x="47.76" y="-15.2" width="9.92" height="20" fill="#9f4e85"/><rect x="97.36" y="-15.2" width="9.92" height="20" fill="#9f4e85"/><text class="k" x="18" textLength="9.92">│</text><text x="127.12" textLength="188.48">Check for mistakes.</text><text class="k" x="394.96" textLength="9.92">│</text><text x="424.72" textLength="347.2">/init — Initialize Copilot instruc…</text><text class="k" x="781.84" textLength="9.92">│</text></g></g>
 <use href="#r184" class="l fx o"/>
-<g class="l fy"><text x="18 37.84" y="444.8">❯h</text><use href="#c" x="47.76" y="432"/></g>
+<g class="l fy"><text x="18 37.84" y="447.2">❯h</text><use href="#c" x="47.76" y="432"/></g>
 <g class="l f0 j"><text x="27.92" textLength="307.52">Interactive · Manual Approval ·</text><text class="g" x="345.36" font-weight="bold" textLength="9.92">@</text><text x="365.2" textLength="436.48">files/sessions ·… Claude Sonnet 5.5 · Medium</text></g>
 <use href="#r176" class="l f2 o"/>
-<g class="l f3"><text x="18 37.84 47.76" y="444.8">❯he</text><use href="#c" x="57.68" y="432"/></g>
-<g class="l f4"><text x="18 37.84 47.76 57.68" y="444.8">❯hel</text><use href="#c" x="67.6" y="432"/></g>
-<g class="l f5 r"><text x="18" textLength="59.52">❯ hell</text><use href="#c" x="77.52" y="-12.8"/></g>
-<g class="l f6 r"><text x="18" textLength="69.44">❯ hello</text><use href="#c" x="87.44" y="-12.8"/></g>
+<g class="l f3"><text x="18 37.84 47.76" y="447.2">❯he</text><use href="#c" x="57.68" y="432"/></g>
+<g class="l f4"><text x="18 37.84 47.76 57.68" y="447.2">❯hel</text><use href="#c" x="67.6" y="432"/></g>
+<g class="l f5 r"><text x="18" textLength="59.52">❯ hell</text><use href="#c" x="77.52" y="-15.2"/></g>
+<g class="l f6 r"><text x="18" textLength="69.44">❯ hello</text><use href="#c" x="87.44" y="-15.2"/></g>
 <text class="l f8 r" x="18" textLength="79.36">❯ hello,</text>
 <use href="#r184" class="l f9 o"/>
 <use href="#r185" class="l ga o"/>
 <use href="#r184" class="l gb o"/>
 <use href="#r176" class="l ck o"/>
-<g class="l ck r"><text x="18" textLength="99.2">❯ hello, h</text><use href="#c" x="117.2" y="-12.8"/></g>
+<g class="l ck r"><text x="18" textLength="99.2">❯ hello, h</text><use href="#c" x="117.2" y="-15.2"/></g>
 <use href="#r184" class="l gd o"/>
-<g class="l ge r"><text x="18" textLength="109.12">❯ hello, ho</text><use href="#c" x="127.12" y="-12.8"/></g>
+<g class="l ge r"><text x="18" textLength="109.12">❯ hello, ho</text><use href="#c" x="127.12" y="-15.2"/></g>
 <use href="#r185" class="l gg o"/>
 <text class="l gi r" x="18" textLength="119.04">❯ hello, how</text>
 <use href="#r184" class="l gk o"/>
 <use href="#r176" class="l gm o"/>
-<g class="l gn r"><text x="18" textLength="138.88">❯ hello, how a</text><use href="#c" x="156.88" y="-12.8"/></g>
-<g class="l go r"><text x="18" textLength="148.8">❯ hello, how ar</text><use href="#c" x="166.8" y="-12.8"/></g>
+<g class="l gn r"><text x="18" textLength="138.88">❯ hello, how a</text><use href="#c" x="156.88" y="-15.2"/></g>
+<g class="l go r"><text x="18" textLength="148.8">❯ hello, how ar</text><use href="#c" x="166.8" y="-15.2"/></g>
 <text class="l gp r" x="18" textLength="158.72">❯ hello, how are</text>
-<g class="l gq r"><text x="18" textLength="178.56">❯ hello, how are y</text><use href="#c" x="196.56" y="-12.8"/></g>
-<g class="l gr r"><text x="18" textLength="188.48">❯ hello, how are yo</text><use href="#c" x="206.48" y="-12.8"/></g>
-<g class="l gs r"><text x="18" textLength="198.4">❯ hello, how are you</text><use href="#c" x="216.4" y="-12.8"/></g>
-<g class="l gu r"><text x="18" textLength="208.32">❯ hello, how are you?</text><use href="#c" x="226.32" y="-12.8"/></g>
+<g class="l gq r"><text x="18" textLength="178.56">❯ hello, how are y</text><use href="#c" x="196.56" y="-15.2"/></g>
+<g class="l gr r"><text x="18" textLength="188.48">❯ hello, how are yo</text><use href="#c" x="206.48" y="-15.2"/></g>
+<g class="l gs r"><text x="18" textLength="198.4">❯ hello, how are you</text><use href="#c" x="216.4" y="-15.2"/></g>
+<g class="l gu r"><text x="18" textLength="208.32">❯ hello, how are you?</text><use href="#c" x="226.32" y="-15.2"/></g>
 <text class="l gv i" x="27.92" textLength="515.84">D:\demo\scenetake [⎇ main*]    Run on: This computer</text>
-<g class="l gx r"><text x="18">❯</text><use href="#c" x="37.84" y="-12.8"/></g>
+<g class="l gx r"><text x="18">❯</text><use href="#c" x="37.84" y="-15.2"/></g>
 <g class="l gy j"><text class="h" x="27.92" textLength="89.28">● Working</text><text class="g" x="127.12" font-weight="bold" textLength="59.52">ctrl+c</text><text x="196.56" textLength="605.12">interrupt                          Claude Sonnet 5.5 · Medium</text></g>
-<text class="l g0" x="27.92" y="364.8" textLength="763.84">❯ hello, how are you?                                                   03:29</text>
+<text class="l g0" x="27.92" y="367.2" textLength="763.84">❯ hello, how are you?                                                   03:29</text>
 <text class="l g2 i" x="27.92" textLength="773.76">D:\demo\scenetake [⎇ main*]                                Session: 0 AIC used</text>
 <g class="l g3 j"><g id="r218"><text class="h" x="27.92" textLength="89.28">◉ Working</text><text class="g" x="127.12" font-weight="bold" textLength="59.52">ctrl+c</text><text x="196.56" textLength="605.12">interrupt                          Claude Sonnet 5.5 · Medium</text></g></g>
 <g class="l g4 j"><g id="r219"><text class="h" x="27.92" textLength="89.28">◎ Working</text><text class="g" x="127.12" font-weight="bold" textLength="59.52">ctrl+c</text><text x="196.56" textLength="605.12">interrupt                          Claude Sonnet 5.5 · Medium</text></g></g>
@@ -730,21 +731,21 @@ text { dominant-baseline: alphabetic; }
 <g class="l hl j"><text class="h" x="27.92" textLength="89.28">◎ Working</text><text x="127.12" textLength="49.6">· 1 B</text><text class="g" x="186.64" font-weight="bold" textLength="59.52">ctrl+c</text><text x="256.08" textLength="545.6">interrupt                             Claude Sonnet 5.5</text></g>
 <g class="l al s"><text class="k" x="18 394.96 781.84">│││</text><text class="h" x="47.76 57.68 67.6 77.52 87.44 97.36">╭─╮╭─╮</text><text class="m" x="424.72 434.64 444.56 454.48 464.4 474.32 484.24 504.08 514 523.92 533.84 543.76 553.68 563.6" font-weight="bold">Gettingstarted</text><text x="801.68">┃</text></g>
 <g class="l al t"><text class="k" x="18" textLength="9.92">│</text><text class="h" x="47.76" textLength="59.52">╰─╯╰─╯</text><text x="127.12" textLength="248">Copilot v1.0.114 uses AI.</text><text class="k" x="394.96" textLength="9.92">│</text><text x="424.72" textLength="347.2">Use the tabs above to explore your…</text><text class="k" x="781.84" textLength="9.92">│</text><text x="801.68" textLength="9.92">┃</text></g>
-<g class="l al u"><rect x="67.6" y="-12.8" width="4.96" height="10" fill="#7dd6cf"/><rect x="82.48" y="-12.8" width="4.96" height="10" fill="#7dd6cf"/><rect x="47.76" y="-12.8" width="9.92" height="20" fill="#9f4e85"/><rect x="97.36" y="-12.8" width="9.92" height="20" fill="#9f4e85"/><text class="k" x="18" textLength="9.92">│</text><text x="127.12" textLength="188.48">Check for mistakes.</text><text class="k" x="394.96" textLength="9.92">│</text><text x="424.72" textLength="347.2">/init — Initialize Copilot instruc…</text><text class="k" x="781.84" textLength="9.92">│</text><text x="801.68" textLength="9.92">┃</text></g>
-<g class="l al n"><rect x="57.68" y="-12.8" width="39.68" height="2.5" fill="#9f4e85"/><text class="k" x="18" textLength="9.92">│</text><text class="k" x="394.96" textLength="9.92">│</text><text x="424.72" textLength="347.2">/model — Switch models across prov…</text><text class="k" x="781.84" textLength="9.92">│</text><text x="801.68" textLength="9.92">┃</text></g>
+<g class="l al u"><rect x="67.6" y="-15.2" width="4.96" height="10" fill="#7dd6cf"/><rect x="82.48" y="-15.2" width="4.96" height="10" fill="#7dd6cf"/><rect x="47.76" y="-15.2" width="9.92" height="20" fill="#9f4e85"/><rect x="97.36" y="-15.2" width="9.92" height="20" fill="#9f4e85"/><text class="k" x="18" textLength="9.92">│</text><text x="127.12" textLength="188.48">Check for mistakes.</text><text class="k" x="394.96" textLength="9.92">│</text><text x="424.72" textLength="347.2">/init — Initialize Copilot instruc…</text><text class="k" x="781.84" textLength="9.92">│</text><text x="801.68" textLength="9.92">┃</text></g>
+<g class="l al n"><rect x="57.68" y="-15.2" width="39.68" height="2.5" fill="#9f4e85"/><text class="k" x="18" textLength="9.92">│</text><text class="k" x="394.96" textLength="9.92">│</text><text x="424.72" textLength="347.2">/model — Switch models across prov…</text><text class="k" x="781.84" textLength="9.92">│</text><text x="801.68" textLength="9.92">┃</text></g>
 <g class="l al o"><g id="r238"><text class="k" x="18 781.84">││</text><text x="801.68">┃</text></g></g>
 <g class="l al p"><g id="r239"><text class="k" x="18" textLength="773.76">╰────────────────────────────────────────────────────────────────────────────╯</text><text x="801.68" textLength="9.92">┃</text></g></g>
-<text class="l al" x="801.68" y="184.8">┃</text>
-<g class="l al"><g id="r241"><text class="h" x="27.92" y="204.8" textLength="9.92">●</text><text x="47.76" y="204.8" textLength="763.84">No Copilot instructions found for this repository. Run /init to generate    ┃</text></g></g>
-<g class="l al"><g id="r242"><text x="47.76 57.68 67.6 77.52 87.44 801.68" y="224.8">them.┃</text></g></g>
-<text class="l al" x="801.68" y="244.8">┃</text>
-<g class="l al"><g id="r244"><text class="q" x="27.92" y="264.8" textLength="9.92">!</text><text x="47.76" y="264.8" textLength="763.84">Connected Connectors could not be loaded; existing local and self-hosted    ┃</text></g></g>
-<g class="l al"><g id="r245"><text x="47.76" y="284.8" textLength="763.84">MCP servers remain available.                                               ┃</text></g></g>
-<text class="l al" x="801.68" y="304.8">┃</text>
-<g class="l al"><g id="r247"><text x="27.92" y="324.8" textLength="783.68">❯ hello, how are you?                                                   03:29 ┃</text></g></g>
-<text class="l al" x="801.68" y="344.8">┃</text>
-<g class="l ho"><text class="h" x="27.92" y="364.8">●</text><text x="47.76 801.68" y="364.8">I┃</text></g>
-<text class="l hq" x="801.68" y="384.8">┃</text>
+<text class="l al" x="801.68" y="187.2">┃</text>
+<g class="l al"><g id="r241"><text class="h" x="27.92" y="207.2" textLength="9.92">●</text><text x="47.76" y="207.2" textLength="763.84">No Copilot instructions found for this repository. Run /init to generate    ┃</text></g></g>
+<g class="l al"><g id="r242"><text x="47.76 57.68 67.6 77.52 87.44 801.68" y="227.2">them.┃</text></g></g>
+<text class="l al" x="801.68" y="247.2">┃</text>
+<g class="l al"><g id="r244"><text class="q" x="27.92" y="267.2" textLength="9.92">!</text><text x="47.76" y="267.2" textLength="763.84">Connected Connectors could not be loaded; existing local and self-hosted    ┃</text></g></g>
+<g class="l al"><g id="r245"><text x="47.76" y="287.2" textLength="763.84">MCP servers remain available.                                               ┃</text></g></g>
+<text class="l al" x="801.68" y="307.2">┃</text>
+<g class="l al"><g id="r247"><text x="27.92" y="327.2" textLength="783.68">❯ hello, how are you?                                                   03:29 ┃</text></g></g>
+<text class="l al" x="801.68" y="347.2">┃</text>
+<g class="l ho"><text class="h" x="27.92" y="367.2">●</text><text x="47.76 801.68" y="367.2">I┃</text></g>
+<text class="l hq" x="801.68" y="387.2">┃</text>
 <g class="l hr j"><text class="h" x="27.92" textLength="89.28">○ Working</text><text x="127.12" textLength="59.52">· 18 B</text><text class="g" x="196.56" font-weight="bold" textLength="59.52">ctrl+c</text><text x="266" textLength="535.68">interrupt                            Claude Sonnet 5.5</text></g>
 <g class="l co v"><text class="h" x="27.92">●</text><text x="47.76 57.68 67.6 87.44 801.68">I'md┃</text></g>
 <g class="l co j"><text class="h" x="27.92" textLength="89.28">○ Working</text><text x="127.12" textLength="59.52">· 23 B</text><text class="g" x="196.56" font-weight="bold" textLength="59.52">ctrl+c</text><text x="266" textLength="535.68">interrupt                            Claude Sonnet 5.5</text></g>
@@ -761,20 +762,20 @@ text { dominant-baseline: alphabetic; }
 <g class="l ct i"><g id="r264"><text x="27.92" textLength="773.76">D:\demo\scenetake [⎇ main*]                             Session: 8.88 AIC used</text></g></g>
 <g class="l ct j"><g id="r265"><text class="g" x="27.92" font-weight="bold" textLength="9.92">←</text><text x="47.76" textLength="456.32">open sidebar · Interactive · Manual Approval ·</text><text class="g" x="514" font-weight="bold" textLength="9.92">/</text><text x="533.84" textLength="267.84">commands  Claude Sonnet 5.5</text></g></g>
 <g class="l am s"><g id="r266"><text class="k" x="18" textLength="9.92">│</text><text class="h" x="47.76" textLength="59.52">╰─╯╰─╯</text><text x="127.12" textLength="248">Copilot v1.0.114 uses AI.</text><text class="k" x="394.96" textLength="9.92">│</text><text x="424.72" textLength="347.2">Use the tabs above to explore your…</text><text class="k" x="781.84" textLength="9.92">│</text><text x="801.68" textLength="9.92">┃</text></g></g>
-<g class="l am t"><g id="r267"><rect x="67.6" y="-12.8" width="4.96" height="10" fill="#7dd6cf"/><rect x="82.48" y="-12.8" width="4.96" height="10" fill="#7dd6cf"/><rect x="47.76" y="-12.8" width="9.92" height="20" fill="#9f4e85"/><rect x="97.36" y="-12.8" width="9.92" height="20" fill="#9f4e85"/><text class="k" x="18" textLength="9.92">│</text><text x="127.12" textLength="188.48">Check for mistakes.</text><text class="k" x="394.96" textLength="9.92">│</text><text x="424.72" textLength="347.2">/init — Initialize Copilot instruc…</text><text class="k" x="781.84" textLength="9.92">│</text><text x="801.68" textLength="9.92">┃</text></g></g>
-<g class="l am u"><rect x="57.68" y="-12.8" width="39.68" height="2.5" fill="#9f4e85"/><text class="k" x="18" textLength="9.92">│</text><text class="k" x="394.96" textLength="9.92">│</text><text x="424.72" textLength="347.2">/model — Switch models across prov…</text><text class="k" x="781.84" textLength="9.92">│</text><text x="801.68" textLength="9.92">┃</text></g>
+<g class="l am t"><g id="r267"><rect x="67.6" y="-15.2" width="4.96" height="10" fill="#7dd6cf"/><rect x="82.48" y="-15.2" width="4.96" height="10" fill="#7dd6cf"/><rect x="47.76" y="-15.2" width="9.92" height="20" fill="#9f4e85"/><rect x="97.36" y="-15.2" width="9.92" height="20" fill="#9f4e85"/><text class="k" x="18" textLength="9.92">│</text><text x="127.12" textLength="188.48">Check for mistakes.</text><text class="k" x="394.96" textLength="9.92">│</text><text x="424.72" textLength="347.2">/init — Initialize Copilot instruc…</text><text class="k" x="781.84" textLength="9.92">│</text><text x="801.68" textLength="9.92">┃</text></g></g>
+<g class="l am u"><rect x="57.68" y="-15.2" width="39.68" height="2.5" fill="#9f4e85"/><text class="k" x="18" textLength="9.92">│</text><text class="k" x="394.96" textLength="9.92">│</text><text x="424.72" textLength="347.2">/model — Switch models across prov…</text><text class="k" x="781.84" textLength="9.92">│</text><text x="801.68" textLength="9.92">┃</text></g>
 <use href="#r238" class="l am n"/>
 <use href="#r239" class="l am o"/>
 <text class="l am p" x="801.68">┃</text>
 <use href="#r241" y="-20" class="l am"/>
 <use href="#r242" y="-20" class="l am"/>
-<text class="l cu" x="801.68" y="224.8">┃</text>
+<text class="l cu" x="801.68" y="227.2">┃</text>
 <use href="#r244" y="-20" class="l am"/>
 <use href="#r245" y="-20" class="l am"/>
-<text class="l cu" x="801.68" y="284.8">┃</text>
+<text class="l cu" x="801.68" y="287.2">┃</text>
 <use href="#r247" y="-20" class="l am"/>
-<text class="l am" x="801.68" y="324.8">┃</text>
-<g class="l am"><g id="r280"><text class="h" x="27.92" y="344.8" textLength="9.92">●</text><text x="47.76" y="344.8" textLength="763.84">I'm doing well, thanks! Ready to help with your  scenetake  project. What   ┃</text></g></g>
+<text class="l am" x="801.68" y="327.2">┃</text>
+<g class="l am"><g id="r280"><text class="h" x="27.92" y="347.2" textLength="9.92">●</text><text x="47.76" y="347.2" textLength="763.84">I'm doing well, thanks! Ready to help with your  scenetake  project. What   ┃</text></g></g>
 <g class="l am v"><g id="r281"><text x="47.76" textLength="763.84">would you like to work on?                                                  ┃</text></g></g>
 <text class="l a0 s" x="801.68">┃</text>
 <use href="#r241" y="-120" class="l a0"/>
@@ -787,12 +788,12 @@ text { dominant-baseline: alphabetic; }
 <use href="#r280" y="-100" class="l a0"/>
 <use href="#r281" class="l a0 x"/>
 <g class="l a7 y"><text class="a" x="18" textLength="9.92">┃</text><text x="37.84" textLength="773.76">❯ /add-dir                            Allow file access to a directory and lo…</text></g>
-<text class="l a7" x="18" y="324.8" textLength="783.68">┃   /agent                              Browse and select agents: /agent [name]</text>
-<text class="l a7" x="18" y="344.8" textLength="793.6">┃   /ahp                                Agent Host Protocol: manage the hosts y…</text>
+<text class="l a7" x="18" y="327.2" textLength="783.68">┃   /agent                              Browse and select agents: /agent [name]</text>
+<text class="l a7" x="18" y="347.2" textLength="793.6">┃   /ahp                                Agent Host Protocol: manage the hosts y…</text>
 <text class="l a7 v" x="18" textLength="793.6">┃   /allow-all                          Enable all permissions (tools, paths, a…</text>
-<text class="l a7" x="18" y="384.8" textLength="793.6">┃   /app                                Prefer a visual workspace? Try out the …</text>
+<text class="l a7" x="18" y="387.2" textLength="793.6">┃   /app                                Prefer a visual workspace? Try out the …</text>
 <text class="l a7 i" x="18" textLength="793.6">┃   /ask                                Ask a side question or reopen a recentl…</text>
-<g class="l a7 r"><text x="18" textLength="99.2">❯ /add-dir</text><use href="#c" x="47.76" y="-12.8"/></g>
+<g class="l a7 r"><text x="18" textLength="99.2">❯ /add-dir</text><use href="#c" x="47.76" y="-15.2"/></g>
 <g class="l hz j"><text x="27.92" textLength="307.52">Interactive · Manual Approval ·</text><text class="g" x="345.36" font-weight="bold" textLength="49.6">/help</text><text x="404.88" textLength="396.8">show help              Claude Sonnet 5.5</text></g>
 <g class="l a8 y"><text class="a" x="18" textLength="9.92">┃</text><text x="37.84" textLength="29.76">❯ /</text><text x="67.6" text-decoration="underline" textLength="9.92">e</text><text x="77.52" textLength="734.08">nv                                Show loaded environment details (instru…</text></g>
 <g class="l a8 z"><text x="18" textLength="49.6">┃   /</text><text x="67.6" text-decoration="underline" textLength="9.92">e</text><text x="77.52" textLength="734.08">nvironments                       Open the Environments screen to manage …</text></g>
@@ -800,7 +801,7 @@ text { dominant-baseline: alphabetic; }
 <g class="l a8 v"><text x="18" textLength="49.6">┃   /</text><text x="67.6" text-decoration="underline" textLength="9.92">e</text><text x="77.52" textLength="734.08">xperimental                       Show available experimental features. /…</text></g>
 <g class="l a8 ab"><text x="18" textLength="49.6">┃   /</text><text x="67.6" text-decoration="underline" textLength="9.92">e</text><text x="77.52" textLength="734.08">xport                             Open sharing actions for this session, …</text></g>
 <g class="l a8 i"><text x="18" textLength="49.6">┃   /</text><text x="67.6" text-decoration="underline" textLength="9.92">e</text><text x="77.52" textLength="386.88">mpirical-prompt-tuning            agent</text><text x="474.32" textLength="19.84">向</text><text x="494.16" textLength="19.84">け</text><text x="514" textLength="19.84">テ</text><text x="533.84" textLength="19.84">キ</text><text x="553.68" textLength="19.84">ス</text><text x="573.52" textLength="19.84">ト</text><text x="593.36" textLength="19.84">指</text><text x="613.2" textLength="19.84">示</text><text x="633.04" textLength="19.84">（</text><text x="652.88" textLength="158.72">skill / slash c…</text></g>
-<g class="l a8 r"><text x="18" textLength="59.52">❯ /env</text><use href="#c" x="57.68" y="-12.8"/></g>
+<g class="l a8 r"><text x="18" textLength="59.52">❯ /env</text><use href="#c" x="57.68" y="-15.2"/></g>
 <g class="l a9 y"><text class="a" x="18" textLength="9.92">┃</text><text x="37.84" textLength="29.76">❯ /</text><text x="67.6" text-decoration="underline" textLength="19.84">ex</text><text x="87.44" textLength="724.16">it                               Exit the CLI; use 'print' to print the …</text></g>
 <g class="l a9 z"><text class="a" x="18" textLength="9.92">┃</text><text x="57.68" textLength="9.92">/</text><text x="67.6" text-decoration="underline" textLength="19.84">ex</text><text x="87.44" textLength="724.16">perimental                       Show available experimental features. /…</text></g>
 <g class="l a9 aa"><text class="a" x="18" textLength="9.92">┃</text><text x="57.68" textLength="9.92">/</text><text x="67.6" text-decoration="underline" textLength="19.84">ex</text><text x="87.44" textLength="724.16">port                             Open sharing actions for this session, …</text></g>
@@ -815,11 +816,11 @@ text { dominant-baseline: alphabetic; }
 <text class="l bd ab" x="57.68" textLength="753.92">/turnstile-spin                     Set up, repair, or migrate to Cloudflar…</text>
 <text class="l bk y" x="37.84" textLength="69.44">❯ /exit</text>
 <text class="l bk z" x="57.68" textLength="436.48">/exit print  Print the session after exiting</text>
-<g class="l bk r"><text x="18" textLength="148.8">❯ /exit [print]</text><use href="#c" x="87.44" y="-12.8"/></g>
+<g class="l bk r"><text x="18" textLength="148.8">❯ /exit [print]</text><use href="#c" x="87.44" y="-15.2"/></g>
 <g class="l bk j"><text x="27.92" textLength="307.52">Interactive · Manual Approval ·</text><text class="g" x="345.36" font-weight="bold" textLength="9.92">@</text><text x="365.2" textLength="158.72">files/sessions ·</text><text class="g" x="533.84" font-weight="bold" textLength="9.92">#</text><text x="553.68" textLength="248">issues  Claude Sonnet 5.5</text></g>
 <use href="#r266" class="l bx s"/>
 <use href="#r267" class="l bx t"/>
-<g class="l bx u"><rect x="57.68" y="-12.8" width="39.68" height="2.5" fill="#9f4e85"/><text class="k" x="18" textLength="9.92">│</text><text class="k" x="394.96" textLength="9.92">│</text><text x="424.72" textLength="347.2">/model — Switch models across prov…</text><text class="k" x="781.84" textLength="9.92">│</text><text x="801.68" textLength="9.92">┃</text></g>
+<g class="l bx u"><rect x="57.68" y="-15.2" width="39.68" height="2.5" fill="#9f4e85"/><text class="k" x="18" textLength="9.92">│</text><text class="k" x="394.96" textLength="9.92">│</text><text x="424.72" textLength="347.2">/model — Switch models across prov…</text><text class="k" x="781.84" textLength="9.92">│</text><text x="801.68" textLength="9.92">┃</text></g>
 <use href="#r238" class="l ao n"/>
 <use href="#r239" class="l ao o"/>
 <text class="l ao p" x="801.68">┃</text>
@@ -833,44 +834,44 @@ text { dominant-baseline: alphabetic; }
 <use href="#r281" class="l ao v"/>
 <text class="l ao ab" x="801.68">┃</text>
 <use href="#r264" class="l by i"/>
-<g class="l by r"><text x="18">❯</text><use href="#c" x="37.84" y="-12.8"/></g>
+<g class="l by r"><text x="18">❯</text><use href="#c" x="37.84" y="-15.2"/></g>
 <use href="#r265" class="l by j"/>
-<g class="l bz"><text x="18" y="424.8" textLength="158.72">╭─╮╭─╮   Changes</text><text class="ac" x="216.4" y="424.8" textLength="19.84">+0</text><text class="ad" x="246.16" y="424.8" textLength="19.84">-0</text></g>
+<g class="l bz"><text x="18" y="427.2" textLength="158.72">╭─╮╭─╮   Changes</text><text class="ac" x="216.4" y="427.2" textLength="19.84">+0</text><text class="ad" x="246.16" y="427.2" textLength="19.84">-0</text></g>
 <text class="l h9 r" x="18" textLength="297.6">╰─╯╰─╯   AI Credits 8.88 (10s)</text>
-<g class="l bz"><rect x="37.84" y="452" width="4.96" height="10" fill="#d0d0d0"/><rect x="52.72" y="452" width="4.96" height="10" fill="#d0d0d0"/><rect x="18" y="452" width="9.92" height="20" fill="#d0d0d0"/><rect x="67.6" y="452" width="9.92" height="20" fill="#d0d0d0"/><text x="107.28" y="464.8" textLength="406.72">Tokens     ↑ 35.4k (35.4k written) • ↓ 36</text></g>
-<g class="l bz j"><rect x="27.92" y="-12.8" width="39.68" height="2.5" fill="#d0d0d0"/><text x="107.28" textLength="634.88">Resume     copilot --resume=03d431ce-9ca8-4ac6-9f59-38c78ca2a33d</text></g>
+<g class="l bz"><rect x="37.84" y="452" width="4.96" height="10" fill="#d0d0d0"/><rect x="52.72" y="452" width="4.96" height="10" fill="#d0d0d0"/><rect x="18" y="452" width="9.92" height="20" fill="#d0d0d0"/><rect x="67.6" y="452" width="9.92" height="20" fill="#d0d0d0"/><text x="107.28" y="467.2" textLength="406.72">Tokens     ↑ 35.4k (35.4k written) • ↓ 36</text></g>
+<g class="l bz j"><rect x="27.92" y="-15.2" width="39.68" height="2.5" fill="#d0d0d0"/><text x="107.28" textLength="634.88">Resume     copilot --resume=03d431ce-9ca8-4ac6-9f59-38c78ca2a33d</text></g>
 <text class="l ib r" x="18" textLength="297.6">╰─╯╰─╯   AI Credits 8.88 (11s)</text>
 <g class="l b0 s"><text class="k" x="18" textLength="9.92">│</text><text class="h" x="47.76" textLength="59.52">╰──╯╰╯</text><text x="127.12" textLength="248">Copilot v1.0.114 uses AI.</text><text class="k" x="394.96" textLength="9.92">│</text><text x="424.72" textLength="347.2">Use the tabs above to explore your…</text><text class="k" x="781.84" textLength="9.92">│</text><text x="801.68" textLength="9.92">┃</text></g>
-<g class="l b0 t"><rect x="77.52" y="-12.8" width="4.96" height="10" fill="#7dd6cf"/><rect x="92.4" y="-12.8" width="4.96" height="10" fill="#7dd6cf"/><rect x="47.76" y="-12.8" width="19.84" height="20" fill="#9f4e85"/><rect x="102.32" y="-12.8" width="4.96" height="20" fill="#9f4e85"/><text class="k" x="18" textLength="9.92">│</text><text x="127.12" textLength="188.48">Check for mistakes.</text><text class="k" x="394.96" textLength="9.92">│</text><text x="424.72" textLength="347.2">/init — Initialize Copilot instruc…</text><text class="k" x="781.84" textLength="9.92">│</text><text x="801.68" textLength="9.92">┃</text></g>
-<g class="l b0 u"><rect x="67.6" y="-12.8" width="29.76" height="2.5" fill="#9f4e85"/><text class="k" x="18" textLength="9.92">│</text><text class="k" x="394.96" textLength="9.92">│</text><text x="424.72" textLength="347.2">/model — Switch models across prov…</text><text class="k" x="781.84" textLength="9.92">│</text><text x="801.68" textLength="9.92">┃</text></g>
+<g class="l b0 t"><rect x="77.52" y="-15.2" width="4.96" height="10" fill="#7dd6cf"/><rect x="92.4" y="-15.2" width="4.96" height="10" fill="#7dd6cf"/><rect x="47.76" y="-15.2" width="19.84" height="20" fill="#9f4e85"/><rect x="102.32" y="-15.2" width="4.96" height="20" fill="#9f4e85"/><text class="k" x="18" textLength="9.92">│</text><text x="127.12" textLength="188.48">Check for mistakes.</text><text class="k" x="394.96" textLength="9.92">│</text><text x="424.72" textLength="347.2">/init — Initialize Copilot instruc…</text><text class="k" x="781.84" textLength="9.92">│</text><text x="801.68" textLength="9.92">┃</text></g>
+<g class="l b0 u"><rect x="67.6" y="-15.2" width="29.76" height="2.5" fill="#9f4e85"/><text class="k" x="18" textLength="9.92">│</text><text class="k" x="394.96" textLength="9.92">│</text><text x="424.72" textLength="347.2">/model — Switch models across prov…</text><text class="k" x="781.84" textLength="9.92">│</text><text x="801.68" textLength="9.92">┃</text></g>
 <use href="#r0" y="0" class="l cx"/>
 <use href="#r16" class="l cx b"/>
 <g class="l ih t"><g id="r372"><text class="a" x="18" textLength="128.96"># edit in vim</text></g></g>
-<g class="l ii u"><text x="18">$</text><use href="#c" x="37.84" y="-12.8"/></g>
-<g class="l ij u"><text x="18 37.84">$v</text><use href="#c" x="47.76" y="-12.8"/></g>
-<g class="l il u"><text x="18 37.84 47.76">$vi</text><use href="#c" x="57.68" y="-12.8"/></g>
+<g class="l ii u"><text x="18">$</text><use href="#c" x="37.84" y="-15.2"/></g>
+<g class="l ij u"><text x="18 37.84">$v</text><use href="#c" x="47.76" y="-15.2"/></g>
+<g class="l il u"><text x="18 37.84 47.76">$vi</text><use href="#c" x="57.68" y="-15.2"/></g>
 <text class="l im u" x="18 37.84 47.76 57.68">$vim</text>
-<g class="l in u"><text x="18" textLength="69.44">$ vim R</text><use href="#c" x="87.44" y="-12.8"/></g>
-<g class="l io u"><text x="18" textLength="79.36">$ vim RE</text><use href="#c" x="97.36" y="-12.8"/></g>
-<g class="l ip u"><text x="18" textLength="89.28">$ vim REA</text><use href="#c" x="107.28" y="-12.8"/></g>
-<g class="l iq u"><text x="18" textLength="99.2">$ vim READ</text><use href="#c" x="117.2" y="-12.8"/></g>
-<g class="l ir u"><text x="18" textLength="109.12">$ vim READM</text><use href="#c" x="127.12" y="-12.8"/></g>
-<g class="l it u"><text x="18" textLength="119.04">$ vim README</text><use href="#c" x="137.04" y="-12.8"/></g>
-<g class="l iu u"><text x="18" textLength="128.96">$ vim README.</text><use href="#c" x="146.96" y="-12.8"/></g>
-<g class="l iv u"><text x="18" textLength="138.88">$ vim README.m</text><use href="#c" x="156.88" y="-12.8"/></g>
+<g class="l in u"><text x="18" textLength="69.44">$ vim R</text><use href="#c" x="87.44" y="-15.2"/></g>
+<g class="l io u"><text x="18" textLength="79.36">$ vim RE</text><use href="#c" x="97.36" y="-15.2"/></g>
+<g class="l ip u"><text x="18" textLength="89.28">$ vim REA</text><use href="#c" x="107.28" y="-15.2"/></g>
+<g class="l iq u"><text x="18" textLength="99.2">$ vim READ</text><use href="#c" x="117.2" y="-15.2"/></g>
+<g class="l ir u"><text x="18" textLength="109.12">$ vim READM</text><use href="#c" x="127.12" y="-15.2"/></g>
+<g class="l it u"><text x="18" textLength="119.04">$ vim README</text><use href="#c" x="137.04" y="-15.2"/></g>
+<g class="l iu u"><text x="18" textLength="128.96">$ vim README.</text><use href="#c" x="146.96" y="-15.2"/></g>
+<g class="l iv u"><text x="18" textLength="138.88">$ vim README.m</text><use href="#c" x="156.88" y="-15.2"/></g>
 <g class="l ix u"><g id="r385"><text x="18" textLength="148.8">$ vim README.md</text></g></g>
 <text class="l iy j" x="18" textLength="307.52">&quot;README.md&quot; [unix] 496L, 25089B</text>
-<g class="l a4 f"><rect x="47.76" y="-12.8" width="49.6" height="20" fill="#ac4142"/><text x="18" textLength="29.76">[![</text><text class="h" x="47.76" textLength="49.6">Build</text><text x="97.36" textLength="19.84">](</text><text class="ag" x="117.2" textLength="694.4">https://github.com/guitarrapc/scenetake/actions/workflows/build.yaml/b</text></g>
+<g class="l a4 f"><rect x="47.76" y="-15.2" width="49.6" height="20" fill="#ac4142"/><text x="18" textLength="29.76">[![</text><text class="h" x="47.76" textLength="49.6">Build</text><text x="97.36" textLength="19.84">](</text><text class="ag" x="117.2" textLength="694.4">https://github.com/guitarrapc/scenetake/actions/workflows/build.yaml/b</text></g>
 <g class="l a4 b"><text class="ag" x="18" textLength="79.36">adge.svg</text><text x="97.36" textLength="29.76">)](</text><text class="ag" x="127.12" textLength="674.56">https://github.com/guitarrapc/scenetake/actions/workflows/build.yaml</text><text x="801.68" textLength="9.92">)</text></g>
-<g class="l a4 t"><rect x="47.76" y="-12.8" width="119.04" height="20" fill="#ac4142"/><text x="18" textLength="29.76">[![</text><text class="h" x="47.76" textLength="119.04">License: MIT</text><text x="166.8" textLength="19.84">](</text><text class="ag" x="186.64" textLength="486.08">https://img.shields.io/badge/License-MIT-blue.svg</text><text x="672.72" textLength="29.76">)](</text><text class="ag" x="702.48" textLength="69.44">LICENSE</text><text x="771.92" textLength="9.92">)</text></g>
-<g class="l a4 u"><rect x="47.76" y="-12.8" width="49.6" height="20" fill="#ac4142"/><text x="18" textLength="29.76">[![</text><text class="h" x="47.76" textLength="49.6">NuGet</text><text x="97.36" textLength="19.84">](</text><text class="ag" x="117.2" textLength="674.56">https://img.shields.io/nuget/v/scenetake.svg?label=scenetake%20nuget</text><text x="791.76" textLength="19.84">)]</text></g>
+<g class="l a4 t"><rect x="47.76" y="-15.2" width="119.04" height="20" fill="#ac4142"/><text x="18" textLength="29.76">[![</text><text class="h" x="47.76" textLength="119.04">License: MIT</text><text x="166.8" textLength="19.84">](</text><text class="ag" x="186.64" textLength="486.08">https://img.shields.io/badge/License-MIT-blue.svg</text><text x="672.72" textLength="29.76">)](</text><text class="ag" x="702.48" textLength="69.44">LICENSE</text><text x="771.92" textLength="9.92">)</text></g>
+<g class="l a4 u"><rect x="47.76" y="-15.2" width="49.6" height="20" fill="#ac4142"/><text x="18" textLength="29.76">[![</text><text class="h" x="47.76" textLength="49.6">NuGet</text><text x="97.36" textLength="19.84">](</text><text class="ag" x="117.2" textLength="674.56">https://img.shields.io/nuget/v/scenetake.svg?label=scenetake%20nuget</text><text x="791.76" textLength="19.84">)]</text></g>
 <g class="l a4 n"><text x="18" textLength="9.92">(</text><text class="ag" x="27.92" textLength="396.8">https://www.nuget.org/packages/scenetake</text><text x="424.72" textLength="9.92">)</text></g>
-<g class="l a4 o"><rect x="47.76" y="-12.8" width="29.76" height="20" fill="#ac4142"/><text x="18" textLength="29.76">[![</text><text class="h" x="47.76" textLength="29.76">npm</text><text x="77.52" textLength="19.84">](</text><text class="ag" x="97.36" textLength="634.88">https://img.shields.io/npm/v/scenetake.svg?label=scenetake%20npm</text><text x="732.24" textLength="29.76">)](</text><text class="ag" x="762" textLength="49.6">https</text></g>
+<g class="l a4 o"><rect x="47.76" y="-15.2" width="29.76" height="20" fill="#ac4142"/><text x="18" textLength="29.76">[![</text><text class="h" x="47.76" textLength="29.76">npm</text><text x="77.52" textLength="19.84">](</text><text class="ag" x="97.36" textLength="634.88">https://img.shields.io/npm/v/scenetake.svg?label=scenetake%20npm</text><text x="732.24" textLength="29.76">)](</text><text class="ag" x="762" textLength="49.6">https</text></g>
 <g class="l a4 p"><text class="ag" x="18" textLength="337.28">://www.npmjs.com/package/scenetake</text><text x="355.28" textLength="9.92">)</text></g>
 <g class="l a4 ae"><text class="ad" x="18" textLength="9.92">#</text><text class="ag" x="37.84" textLength="89.28">scenetake</text></g>
-<g class="l a4 af"><rect x="127.12" y="-12.8" width="59.52" height="20" fill="#ac4142"/><text x="18 27.92 37.84 47.76 57.68 67.6 77.52 97.36 117.2 186.64 196.56 325.52">English|[]()</text><text class="h" x="127.12 146.96 166.8">日本語</text><text class="ag" x="206.48 216.4 226.32 236.24 246.16 256.08 266 275.92 285.84 295.76 305.68 315.6">README-ja.md</text></g>
+<g class="l a4 af"><rect x="127.12" y="-15.2" width="59.52" height="20" fill="#ac4142"/><text x="18 27.92 37.84 47.76 57.68 67.6 77.52 97.36 117.2 186.64 196.56 325.52">English|[]()</text><text class="h" x="127.12 146.96 166.8">日本語</text><text class="ag" x="206.48 216.4 226.32 236.24 246.16 256.08 266 275.92 285.84 295.76 305.68 315.6">README-ja.md</text></g>
 <g class="l ba x"><g id="r396"><text x="18" textLength="238.08">Recorded with scenetake.</text></g></g>
-<g class="l ba y"><g id="r397"><rect x="593.36" y="-12.8" width="128.96" height="20" fill="#ac4142"/><text x="18" textLength="99.2">Run a YAML</text><text class="ah" x="127.12" textLength="119.04">**scenario**</text><text x="256.08" textLength="337.28">and record a terminal scene take [</text><text class="h" x="593.36" textLength="119.04">asciinema v3</text><text class="ad" x="722.32" textLength="9.92">`</text><text x="732.24" textLength="49.6">.cast</text><text class="ad" x="781.84" textLength="9.92">`</text><text x="791.76" textLength="19.84">](</text></g></g>
+<g class="l ba y"><g id="r397"><rect x="593.36" y="-15.2" width="128.96" height="20" fill="#ac4142"/><text x="18" textLength="99.2">Run a YAML</text><text class="ah" x="127.12" textLength="119.04">**scenario**</text><text x="256.08" textLength="337.28">and record a terminal scene take [</text><text class="h" x="593.36" textLength="119.04">asciinema v3</text><text class="ad" x="722.32" textLength="9.92">`</text><text x="732.24" textLength="49.6">.cast</text><text class="ad" x="781.84" textLength="9.92">`</text><text x="791.76" textLength="19.84">](</text></g></g>
 <g class="l ba z"><g id="r398"><text class="ag" x="18" textLength="466.24">https://docs.asciinema.org/manual/asciicast/v3/</text><text x="484.24" textLength="109.12">), animated</text><text class="ad" x="603.28" textLength="9.92">`</text><text x="613.2" textLength="39.68">.svg</text><text class="ad" x="652.88" textLength="9.92">`</text><text x="662.8" textLength="148.8">. You do not ne</text></g></g>
 <g class="l ba aa"><g id="r399"><text x="18" textLength="228.16">ed to install or launch</text><text class="ad" x="256.08" textLength="9.92">`</text><text x="266" textLength="89.28">asciinema</text><text class="ad" x="355.28" textLength="9.92">`</text><text x="375.12" textLength="436.48">to record. Write a YAML scenario with steps,</text></g></g>
 <g class="l ba v"><g id="r400"><text x="27.92" textLength="595.2">and this tool executes those steps and records the output as</text><text class="ad" x="633.04" textLength="9.92">`</text><text x="642.96" textLength="49.6">.cast</text><text class="ad" x="692.56" textLength="9.92">`</text><text x="712.4" textLength="99.2">(and optio</text></g></g>
@@ -878,7 +879,7 @@ text { dominant-baseline: alphabetic; }
 <g class="l ba i"><g id="r402"><text x="18" textLength="347.2">e the terminal stream in real time.</text></g></g>
 <g class="l i1 r"><text x="18" textLength="148.8">Sample scenario</text><text class="ad" x="176.72" textLength="9.92">`</text><text x="186.64" textLength="178.56">samples/basic.yaml</text><text class="ad" x="365.2" textLength="9.92">`</text><text x="385.04" textLength="89.28">generates</text></g>
 <g class="l i3 r"><text x="18 27.92 37.84 47.76 57.68 67.6 87.44 97.36 107.28 117.2 127.12 137.04 146.96 156.88 186.64 196.56 206.48 216.4 226.32 236.24 246.16 256.08 266 275.92 285.84 295.76 305.68 315.6 325.52 335.44 345.36 355.28 385.04 394.96 404.88 414.8 424.72 434.64 444.56 454.48 464.4 494.16 504.08 514 523.92 533.84 563.6 573.52 583.44 613.2 623.12 633.04 642.96 672.72 682.64 692.56 702.48 712.4 722.32 742.16 752.08 762 771.92 791.76 801.68">Samplescenariosamples/basic.yamlgenerates.castand.svgoutputlikebe</text><text class="ad" x="176.72 365.2 484.24 543.76 603.28 652.88">``````</text></g>
-<text class="l i5 h" x="18 27.92 37.84" y="464.8">@@@</text>
+<text class="l i5 h" x="18 27.92 37.84" y="467.2">@@@</text>
 <text class="l i7 j" x="18" textLength="783.68">&quot;README.md&quot; [unix] 496L, 25089B                               10,24         Top</text>
 <text class="l i9 j" x="18" textLength="783.68">&quot;README.md&quot; [unix] 496L, 25089B                     9         10,24         Top</text>
 <text class="l jb j" x="18" textLength="783.68">&quot;README.md&quot; [unix] 496L, 25089B                               9,1           Top</text>
@@ -937,8 +938,8 @@ text { dominant-baseline: alphabetic; }
 <use href="#r396" class="l jr x"/>
 <g class="l dk j"><text class="ah" x="18" textLength="119.04">-- INSERT --</text><text x="633.04" textLength="168.64">10,25         Top</text></g>
 <text class="l ju j" x="633.04" textLength="168.64">10,24         Top</text>
-<g class="l jv j"><text x="18">:</text><use href="#c" x="27.92" y="-12.8"/></g>
-<g class="l jw j"><text x="18 27.92">:w</text><use href="#c" x="37.84" y="-12.8"/></g>
+<g class="l jv j"><text x="18">:</text><use href="#c" x="27.92" y="-15.2"/></g>
+<g class="l jw j"><text x="18 27.92">:w</text><use href="#c" x="37.84" y="-15.2"/></g>
 <text class="l jx j" x="18 27.92 37.84">:wq</text>
 <text class="l jz j" x="18" textLength="386.88">&quot;README.md&quot; [unix] 497L, 25114B written</text>
 <use href="#r0" y="0" class="l bl"/>
@@ -983,58 +984,58 @@ text { dominant-baseline: alphabetic; }
 <text class="l k3 n" x="18" textLength="406.72">$ echo &quot;continued after interactive step&quot;</text>
 <text class="l k4 o" x="18" textLength="317.44">continued after interactive step</text>
 <text class="l k5 p" x="18">$</text>
-<use href="#c" x="18" y="32" class="l k6"/>
-<use href="#c" x="107.28" y="32" class="l k7"/>
-<use href="#c" x="117.2" y="32" class="l k8"/>
-<use href="#c" x="196.56" y="32" class="l k9"/>
-<use href="#c" x="18" y="52" class="l lb"/>
-<use href="#c" x="18" y="12" class="l lc"/>
-<use href="#c" x="97.36" y="432" class="l le"/>
-<use href="#c" x="107.28" y="432" class="l lg"/>
-<use href="#c" x="137.04" y="432" class="l li"/>
-<use href="#c" x="146.96" y="432" class="l lj"/>
-<use href="#c" x="176.72" y="432" class="l lk"/>
-<use href="#c" x="186.64" y="432" class="l ll"/>
+<use href="#c" x="18" y="32" class="l ak"/>
+<use href="#c" x="107.28" y="32" class="l k6"/>
+<use href="#c" x="117.2" y="32" class="l k7"/>
+<use href="#c" x="196.56" y="32" class="l k8"/>
+<use href="#c" x="18" y="52" class="l la"/>
+<use href="#c" x="18" y="12" class="l lb"/>
+<use href="#c" x="97.36" y="432" class="l ld"/>
+<use href="#c" x="107.28" y="432" class="l lf"/>
+<use href="#c" x="137.04" y="432" class="l lh"/>
+<use href="#c" x="146.96" y="432" class="l li"/>
+<use href="#c" x="176.72" y="432" class="l lj"/>
+<use href="#c" x="186.64" y="432" class="l lk"/>
 <use href="#c" x="67.6" y="432" class="l a9"/>
 <use href="#c" x="77.52" y="432" class="l bd"/>
-<use href="#c" x="67.6" y="92" class="l lm"/>
+<use href="#c" x="67.6" y="92" class="l ll"/>
 <use href="#c" x="18" y="52" class="l if"/>
-<use href="#c" x="18" y="92" class="l ln"/>
-<use href="#c" x="67.6" y="92" class="l lo"/>
-<use href="#c" x="77.52" y="92" class="l lp"/>
-<use href="#c" x="166.8" y="92" class="l lq"/>
-<use href="#c" x="18" y="112" class="l ls"/>
-<use href="#c" x="18" y="12" class="l lt"/>
+<use href="#c" x="18" y="92" class="l lm"/>
+<use href="#c" x="67.6" y="92" class="l ln"/>
+<use href="#c" x="77.52" y="92" class="l lo"/>
+<use href="#c" x="166.8" y="92" class="l lp"/>
+<use href="#c" x="18" y="112" class="l lr"/>
+<use href="#c" x="18" y="12" class="l ls"/>
+<use href="#c" x="246.16" y="252" class="l lu"/>
 <use href="#c" x="246.16" y="252" class="l lv"/>
-<use href="#c" x="246.16" y="252" class="l lw"/>
-<use href="#c" x="18" y="232" class="l ly"/>
-<use href="#c" x="18" y="252" class="l l0"/>
-<use href="#c" x="27.92" y="252" class="l l1"/>
-<use href="#c" x="37.84" y="252" class="l l2"/>
-<use href="#c" x="47.76" y="252" class="l l3"/>
-<use href="#c" x="57.68" y="252" class="l l4"/>
-<use href="#c" x="67.6" y="252" class="l l5"/>
-<use href="#c" x="77.52" y="252" class="l l6"/>
-<use href="#c" x="87.44" y="252" class="l l7"/>
-<use href="#c" x="97.36" y="252" class="l l8"/>
-<use href="#c" x="107.28" y="252" class="l l9"/>
-<use href="#c" x="117.2" y="252" class="l ma"/>
-<use href="#c" x="127.12" y="252" class="l mb"/>
-<use href="#c" x="137.04" y="252" class="l mc"/>
-<use href="#c" x="146.96" y="252" class="l md"/>
-<use href="#c" x="156.88" y="252" class="l me"/>
-<use href="#c" x="166.8" y="252" class="l mf"/>
-<use href="#c" x="176.72" y="252" class="l mg"/>
-<use href="#c" x="186.64" y="252" class="l mh"/>
-<use href="#c" x="196.56" y="252" class="l mi"/>
-<use href="#c" x="206.48" y="252" class="l mj"/>
-<use href="#c" x="216.4" y="252" class="l mk"/>
-<use href="#c" x="226.32" y="252" class="l ml"/>
-<use href="#c" x="236.24" y="252" class="l mm"/>
-<use href="#c" x="246.16" y="252" class="l mn"/>
+<use href="#c" x="18" y="232" class="l lx"/>
+<use href="#c" x="18" y="252" class="l lz"/>
+<use href="#c" x="27.92" y="252" class="l l0"/>
+<use href="#c" x="37.84" y="252" class="l l1"/>
+<use href="#c" x="47.76" y="252" class="l l2"/>
+<use href="#c" x="57.68" y="252" class="l l3"/>
+<use href="#c" x="67.6" y="252" class="l l4"/>
+<use href="#c" x="77.52" y="252" class="l l5"/>
+<use href="#c" x="87.44" y="252" class="l l6"/>
+<use href="#c" x="97.36" y="252" class="l l7"/>
+<use href="#c" x="107.28" y="252" class="l l8"/>
+<use href="#c" x="117.2" y="252" class="l l9"/>
+<use href="#c" x="127.12" y="252" class="l ma"/>
+<use href="#c" x="137.04" y="252" class="l mb"/>
+<use href="#c" x="146.96" y="252" class="l mc"/>
+<use href="#c" x="156.88" y="252" class="l md"/>
+<use href="#c" x="166.8" y="252" class="l me"/>
+<use href="#c" x="176.72" y="252" class="l mf"/>
+<use href="#c" x="186.64" y="252" class="l mg"/>
+<use href="#c" x="196.56" y="252" class="l mh"/>
+<use href="#c" x="206.48" y="252" class="l mi"/>
+<use href="#c" x="216.4" y="252" class="l mj"/>
+<use href="#c" x="226.32" y="252" class="l mk"/>
+<use href="#c" x="236.24" y="252" class="l ml"/>
+<use href="#c" x="246.16" y="252" class="l mm"/>
 <use href="#c" x="256.08" y="252" class="l dk"/>
-<use href="#c" x="246.16" y="252" class="l mp"/>
-<use href="#c" x="47.76" y="472" class="l mr"/>
-<use href="#c" x="18" y="472" class="l mt"/>
+<use href="#c" x="246.16" y="252" class="l mo"/>
+<use href="#c" x="47.76" y="472" class="l mq"/>
+<use href="#c" x="18" y="472" class="l ms"/>
 </g>
 </svg>

@@ -2145,7 +2145,7 @@ internal sealed class FrameRasterizer
             var x = _layout.CellX(col);
             var glyph = cell.Glyph is { } soft ? _glyphs.GetSoft(soft) : _glyphs.Get(cell.Text, cell.Bold, cell.Italic, span);
             var fg = glyph.Width != 0 || (cell.Underline && col <= lastUnderlined)
-                ? Color(CellColors.ResolveTintedForeground(view, row, col, cell, _theme))
+                ? Color(CellColors.ResolveForeground(cell))
                 : default;
             if (glyph.Width != 0)
                 Blit(glyph, x, top + _layout.Baseline, top, top + height, fg);

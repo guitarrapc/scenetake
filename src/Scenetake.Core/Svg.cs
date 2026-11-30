@@ -1589,7 +1589,9 @@ internal static class SvgFrameRenderer
     // Cell metrics in units of font-size. The mp4 rasterizer rounds the same values to whole pixels.
     internal const double LineHeightFactor = 1.25;
     internal const double CharWidthFactor = 0.62;
-    internal const double BaselineFactor = 0.8;
+    // The letters of the usual monospace fonts reach from 0.93 above the baseline (an accent on a capital) to 0.24 below
+    // it, so this centers them in the row: nothing sticks out of a background color, the cursor, or a table's row.
+    internal const double BaselineFactor = 0.95;
     private const double Padding = 8.0;
     private const double InnerPaddingHorizontalMin = 4.0;
     private const double InnerPaddingHorizontalMax = 16.0;
@@ -2140,9 +2142,6 @@ internal static class SvgFrameRenderer
         var windowBlur = render.WindowBlur;
         var fillOpacity = FillOpacityAttribute(windowOpacity);
 
-        // A translucent window clips its background, and its blurred copy of the background, to the window's shape.
-        var clipsWindow = windowOpacity < 1 && (metrics.HasChrome || windowBlur > 0);
-
         // With chrome on a background, the window casts a shape's shadow; a translucent window keeps it outside.
         var chrome = metrics.HasChrome ? ResolveChromePalette(render.Window, render.Theme.Bg) : default;
         var castsShadow = metrics.HasChrome && render.Background is not null;
@@ -2207,7 +2206,7 @@ internal static class SvgFrameRenderer
             AppendShadowFilter(sb, metrics, castsShadow);
         if (render.Background is { } backgroundDefs)
             AppendBackgroundDefs(sb, metrics, backgroundDefs, windowBlur);
-        if (clipsWindow)
+        if (windowBlur > 0)
         {
             for (var i = 0; i < viewportLayers.Count; i++)
                 AppendWindowClip(sb, metrics, viewportLayers[i].P0, viewportLayers[i].P1, i);
@@ -2232,10 +2231,8 @@ internal static class SvgFrameRenderer
         for (var i = 0; i < viewportLayers.Count; i++)
         {
             var viewport = viewportLayers[i];
-            var viewportWidth = metrics.ViewportPixelWidth(viewport.P0);
-            var viewportHeight = metrics.ViewportPixelHeight(viewport.P1);
             sb.AppendLf(CultureInfo.InvariantCulture,
-                $"<rect class=\"l {keyframes.Name(viewportKeyframeIds[i])} viewport-mask-{i}\" x=\"{metrics.TerminalOriginX:0.##}\" y=\"{metrics.TerminalOriginY:0.##}\" width=\"{viewportWidth:0.##}\" height=\"{viewportHeight:0.##}\" fill=\"white\"/>");
+                $"<{TerminalShape(metrics, viewport.P0, viewport.P1)} class=\"l {keyframes.Name(viewportKeyframeIds[i])} viewport-mask-{i}\" fill=\"white\"/>");
         }
 
         sb.AppendLf("</mask>");
@@ -2267,7 +2264,7 @@ internal static class SvgFrameRenderer
             var viewportWidth = metrics.ViewportPixelWidth(viewport.P0);
             var viewportHeight = metrics.ViewportPixelHeight(viewport.P1);
             sb.AppendLf(CultureInfo.InvariantCulture,
-                $"<rect class=\"bg l {keyframes.Name(viewportKeyframeIds[i])} viewport-bg-{i}\" x=\"{metrics.TerminalOriginX:0.##}\" y=\"{metrics.TerminalOriginY:0.##}\" width=\"{viewportWidth:0.##}\" height=\"{viewportHeight:0.##}\" fill=\"{render.Theme.Bg}\"{fillOpacity}{(clipsWindow && metrics.HasChrome ? $" clip-path=\"url(#window-clip-{i})\"" : "")}/>");
+                $"<rect class=\"bg l {keyframes.Name(viewportKeyframeIds[i])} viewport-bg-{i}\" x=\"{metrics.TerminalOriginX:0.##}\" y=\"{metrics.TerminalOriginY:0.##}\" width=\"{viewportWidth:0.##}\" height=\"{viewportHeight:0.##}\" fill=\"{render.Theme.Bg}\"{fillOpacity}/>");
         }
 
         // The rows and cursors go in the fade group, over the terminal's background, which does not fade.
@@ -2837,6 +2834,24 @@ internal static class SvgFrameRenderer
             $"<rect{id} x=\"0\" y=\"0\" width=\"{metrics.SvgWidth:0.##}\" height=\"{metrics.SvgHeight:0.##}\" fill=\"{fill}\"/>");
     }
 
+    /// <summary>
+    /// A viewport layer's terminal, under the title bar, as the start of an element: the window's bottom corners round
+    /// it off. Masked to it, the terminal's background and the cells in its corners stay inside the window's border.
+    /// </summary>
+    private static string TerminalShape(SvgMetrics metrics, int cols, int rows)
+    {
+        var (x, y, width, height) = metrics.TerminalBackgroundRect(cols, rows);
+        var rx = metrics.CornerRadius;
+        if (rx <= 0)
+            return string.Create(CultureInfo.InvariantCulture, $"rect x=\"{x:0.##}\" y=\"{y:0.##}\" width=\"{width:0.##}\" height=\"{height:0.##}\"");
+
+        var right = x + width;
+        var bottom = y + height;
+        return string.Create(
+            CultureInfo.InvariantCulture,
+            $"path d=\"M {x:0.##},{y:0.##} H {right:0.##} V {bottom - rx:0.##} A {rx:0.##},{rx:0.##} 0 0 1 {right - rx:0.##},{bottom:0.##} H {x + rx:0.##} A {rx:0.##},{rx:0.##} 0 0 1 {x:0.##},{bottom - rx:0.##} Z\"");
+    }
+
     /// <summary>The shape of a viewport layer's window: the title bar and terminal, with the window's corners.</summary>
     private static void AppendWindowClip(StringBuilder sb, SvgMetrics metrics, int cols, int rows, int layerIndex)
     {
@@ -3053,7 +3068,6 @@ internal static class SvgFrameRenderer
         var metrics = CreateMetrics(render, width, height);
         var windowBlur = render.WindowBlur;
         var fillOpacity = FillOpacityAttribute(render.WindowOpacity);
-        var clipsWindow = render.WindowOpacity < 1 && (metrics.HasChrome || windowBlur > 0);
         var castsShadow = metrics.HasChrome && render.Background is not null;
         var masksShadow = castsShadow && render.WindowOpacity < 1;
         var sb = new StringBuilder();
@@ -3068,7 +3082,7 @@ internal static class SvgFrameRenderer
                 AppendShadowFilter(sb, metrics, castsShadow);
             if (render.Background is { } backgroundDefs)
                 AppendBackgroundDefs(sb, metrics, backgroundDefs, windowBlur);
-            if (clipsWindow)
+            if (windowBlur > 0)
                 AppendWindowClip(sb, metrics, width, height, 0);
             if (masksShadow)
                 AppendOutsideWindowMask(sb, metrics, width, height, 0);
@@ -3084,9 +3098,8 @@ internal static class SvgFrameRenderer
         {
             var chrome = ResolveChromePalette(render.Window, render.Theme.Bg);
             AppendWindowChrome(sb, metrics, chrome, render.Window, render.WindowTitle, width, height, 0, keyframe: null, fillOpacity, castsShadow, masksShadow, render.Theme.Bg);
-            var bgRect = metrics.TerminalBackgroundRect(width, height);
             sb.AppendLf(CultureInfo.InvariantCulture,
-                $"<rect x=\"{bgRect.X:0.##}\" y=\"{bgRect.Y:0.##}\" width=\"{bgRect.Width:0.##}\" height=\"{bgRect.Height:0.##}\" fill=\"{render.Theme.Bg}\"{fillOpacity}{(clipsWindow ? " clip-path=\"url(#window-clip-0)\"" : "")}/>");
+                $"<{TerminalShape(metrics, width, height)} fill=\"{render.Theme.Bg}\"{fillOpacity}/>");
             if (chrome.EdgeHighlight > 0)
                 AppendEdgeHighlight(sb, metrics, chrome, width, height, 0, keyframe: null);
         }
@@ -3133,12 +3146,11 @@ internal static class SvgFrameRenderer
         double absoluteRowTop)
     {
         var metrics = context.Metrics;
-        var theme = context.Theme;
         var start = sb.Length;
         var absoluteTextY = string.Create(CultureInfo.InvariantCulture, $" y=\"{absoluteRowTop + metrics.BaselineOffset:0.##}\"");
         var textYAttribute = rowLocal ? "" : absoluteTextY;
         // Each cell's foreground, resolved once for the forms below, which each looked it up again.
-        var foregrounds = ResolveRowForegrounds(buffer, row, theme);
+        var foregrounds = ResolveRowForegrounds(buffer, row);
         // What AppendRowAt needs to make the absolute encodings of this row from this one.
         var parts = t_rowParts ??= new RowParts();
         parts.Clear(foregrounds);
@@ -3268,10 +3280,10 @@ internal static class SvgFrameRenderer
     private static string Format(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
 
     /// <summary>
-    /// Each cell's foreground as <see cref="CellColors.ResolveTintedForeground"/> gives it, in a buffer that the next
+    /// Each cell's foreground as <see cref="CellColors.ResolveForeground"/> gives it, in a buffer that the next
     /// call fills again. A wide cell's continuation gets null: no form draws one.
     /// </summary>
-    private static string?[] ResolveRowForegrounds(ScreenBuffer buffer, int row, TerminalTheme theme)
+    private static string?[] ResolveRowForegrounds(ScreenBuffer buffer, int row)
     {
         var foregrounds = t_rowForegrounds;
         if (foregrounds is null || foregrounds.Length < buffer.Width)
@@ -3279,7 +3291,7 @@ internal static class SvgFrameRenderer
         for (var col = 0; col < buffer.Width; col++)
         {
             var cell = buffer.GetCell(row, col);
-            foregrounds[col] = cell.IsWideContinuation ? null : CellColors.ResolveTintedForeground(buffer, row, col, cell, theme);
+            foregrounds[col] = cell.IsWideContinuation ? null : CellColors.ResolveForeground(cell);
         }
 
         return foregrounds;
@@ -3451,7 +3463,7 @@ internal static class SvgFrameRenderer
                 continue;
 
             // A soft glyph's cell may be a wide continuation, which ResolveRowForegrounds leaves out.
-            var fill = foregrounds[col] ?? CellColors.ResolveTintedForeground(buffer, row, col, cell, context.Theme);
+            var fill = foregrounds[col] ?? CellColors.ResolveForeground(cell);
             sb.Append("<use href=\"#").Append(context.Glyphs.IdFor(glyph)).Append('"')
                 .Append(" x=\"").Append(context.ColumnX(originX, col)).Append('"');
             ys.Add(sb.Length);

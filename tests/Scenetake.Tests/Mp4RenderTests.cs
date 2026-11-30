@@ -36,6 +36,9 @@ public sealed class Mp4RenderTests
     public async Task SizeShapePadsAtTheTerminalsOwnSize() => await Assert.That(Skipping.Run(() => Mp4RenderCases.SizeShapePadsAtTheTerminalsOwnSize())).IsTrue();
 
     [Test]
+    public async Task LettersStayInsideTheirRow() => await Assert.That(Mp4RenderCases.LettersStayInsideTheirRow()).IsTrue();
+
+    [Test]
     public async Task BackgroundPlacesWindowInMargin() => await Assert.That(Skipping.Run(() => Mp4RenderCases.BackgroundPlacesWindowInMargin())).IsTrue();
 
     [Test]
@@ -111,7 +114,7 @@ public sealed class Mp4RenderTests
     public async Task ForcedKeyframesAreSpacedAndCapped() => await Assert.That(Skipping.Run(() => Mp4RenderCases.ForcedKeyframesAreSpacedAndCapped())).IsTrue();
 
     [Test]
-    public async Task MatrixTintMatchesSvg() => await Assert.That(Skipping.Run(() => Mp4RenderCases.MatrixTintMatchesSvg())).IsTrue();
+    public async Task ColorsStayInTheirCells() => await Assert.That(Skipping.Run(() => Mp4RenderCases.ColorsStayInTheirCells())).IsTrue();
 
     [Test]
     public async Task MacosChromeDrawsTrafficLights() => await Assert.That(Skipping.Run(() => Mp4RenderCases.MacosChromeDrawsTrafficLights())).IsTrue();
@@ -197,15 +200,37 @@ internal static class Mp4RenderCases
 
     internal static bool LayoutRoundsSvgMetrics()
     {
-        // 16px: cell 9.92 × 20 → 10 × 20, baseline 12.8 → 13, padding 10 × 4 (SVG inner padding).
+        // 16px: cell 9.92 × 20 → 10 × 20, baseline 15.2 → 15, padding 10 × 4 (SVG inner padding).
         var layout = RasterLayout.Create(16, 200, 60);
         var odd = RasterLayout.Create(16, 3, 1); // 3*10+20 = 50 wide, 20+8 = 28 high
         var tiny = RasterLayout.Create(13, 1, 1); // 8.06 → 8 wide, 16.25 → 16 high; 8+16=24, 16+8=24 (pad clamps)
         var chrome = RasterLayout.Create(16, 10, 3, WindowStyle.Macos); // 34px title bar + 3*20 + 2*4 = 102
-        return layout is { CellWidth: 10, CellHeight: 20, Baseline: 13, PadX: 10, PadY: 4, Width: 2020, Height: 1208, TitleBarHeight: 0 }
+        return layout is { CellWidth: 10, CellHeight: 20, Baseline: 15, PadX: 10, PadY: 4, Width: 2020, Height: 1208, TitleBarHeight: 0 }
             && odd.Width % 2 == 0 && odd.Height % 2 == 0
             && tiny is { CellWidth: 8, CellHeight: 16 } && tiny.Width % 2 == 0
             && chrome is { TitleBarHeight: 34, Height: 102 } && chrome.RowY(0) == 38 && layout.RowY(0) == 4;
+    }
+
+    internal static bool LettersStayInsideTheirRow()
+    {
+        // The letters of the usual monospace fonts reach from 0.93 of the font size above the baseline (an accent on a
+        // capital) to 0.24 below it. At a baseline of 0.8 the accents were cut at the top of a colored row, and the other
+        // letters sat high in it. Whole pixels may take a part of a pixel.
+        var ok = true;
+        for (var size = 8; size <= 64; size++)
+        {
+            var layout = RasterLayout.Create(size, 10, 1);
+            var above = layout.Baseline - 0.93 * size;
+            var below = layout.CellHeight - layout.Baseline - 0.24 * size;
+            if (above >= -0.5 && below >= -0.5)
+                continue;
+            Console.Error.WriteLine($"  {size}px: the baseline at {layout.Baseline} of {layout.CellHeight} leaves {above:F2} above and {below:F2} below");
+            ok = false;
+        }
+
+        return ok
+            && SvgFrameRenderer.BaselineFactor >= 0.93
+            && SvgFrameRenderer.LineHeightFactor - SvgFrameRenderer.BaselineFactor >= 0.24;
     }
 
     internal static bool BackgroundPlacesWindowInMargin()
@@ -903,11 +928,21 @@ internal static class Mp4RenderCases
         }
     }
 
-    internal static bool MatrixTintMatchesSvg()
+    internal static bool ColorsStayInTheirCells()
     {
-        // White next to green draws as bright green (palette 10 #7e8e50), as in the SVG.
-        var (frames, layout) = Render("""[0.0,"o","\u001b[32m█\u001b[37m█\u001b[0m\u001b[?25l"]""", fps: 10);
-        return CellPixel(frames[^1], layout, 0, 1) == (0x7e, 0x8e, 0x50);
+        // As in the SVG, the default color and white next to green, also across a space, keep their own color.
+        var (frames, layout) = Render("""[0.0,"o","\u001b[32m█\u001b[0m█ \u001b[32m█ \u001b[0m█\u001b[32m█\u001b[37m█\u001b[0m\u001b[?25l"]""", fps: 10);
+        (byte, byte, byte) green = (0x7e, 0x8e, 0x50), text = (0xd0, 0xd0, 0xd0), empty = (0x28, 0x2c, 0x34);
+        var ok = true;
+        foreach (var (col, expected) in new[] { green, text, empty, green, empty, text, green, text }.Index())
+        {
+            if (CellPixel(frames[^1], layout, 0, col) == expected)
+                continue;
+            Console.Error.WriteLine($"  column {col} is {CellPixel(frames[^1], layout, 0, col)}, expected {expected}");
+            ok = false;
+        }
+
+        return ok;
     }
 
     internal static bool MacosChromeDrawsTrafficLights()
