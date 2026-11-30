@@ -121,7 +121,7 @@ Only `steps` is required. The editor schema, https://raw.githubusercontent.com/g
 | --- | --- | --- |
 | GitHub README | animated SVG | A dark and a light SVG in `outputs` make scenetake print a `<picture>` that follows the reader's theme |
 | Zenn, a blog | GIF | Zenn takes up to 3 MB. scenetake warns above it. A smaller `font-size` and `fps: 10` make it smaller |
-| X, Reddit | mp4 or GIF | X takes an mp4 up to 140 seconds on a free account and a GIF up to 15 MB. `max-size: 1280x1024` fits X and only scales down. An mp4 wider than 3:1, the widest X takes, gets space above and below up to 3:1, and `size: 16:9` makes it 16:9 at the terminal's own size. A phone shows the video narrow, so a narrower terminal (`width: 60`) keeps the text larger |
+| X, Reddit | mp4 or GIF | X takes an mp4 up to 140 seconds on a free account and a GIF up to 15 MB. `max-size: 1280x1024` fits X and only scales down. An mp4 wider than 3:1, the widest X takes, gets space above and below up to 3:1, and `size: 16:9` makes it 16:9 at the terminal's own size. `size: 1920x1080` makes it that size, with the text and the window drawn as large as they fit. A phone shows the video narrow, so a narrower terminal (`width: 60`) keeps the text larger |
 | A preview image | PNG | `at: 1` in an outputs entry, such as the title card |
 
 ## When something goes wrong

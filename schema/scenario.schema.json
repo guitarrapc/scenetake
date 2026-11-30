@@ -471,7 +471,7 @@
           "pattern": "^\\s*[0-9]+[xX][0-9]+\\s*$"
         },
         "size": {
-          "description": "mp4 and gif: WxH makes the video exactly that size (both even), the terminal centered on the theme's background. W:H, such as 16:9, pads it to that shape at the terminal's own size, which max-size can then scale down.",
+          "description": "mp4 and gif: WxH makes the video exactly that size (both even), with the text, the title bar, and the space around them drawn as large as they fit. W:H, such as 16:9, pads it to that shape at the terminal's own size, which max-size can then scale down.",
           "type": "string",
           "pattern": "^\\s*([0-9]+[xX][0-9]+|[0-9]+:[0-9]+)\\s*$"
         },

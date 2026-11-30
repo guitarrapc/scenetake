@@ -2,7 +2,8 @@ using System.Globalization;
 
 namespace Scenetake;
 
-internal sealed record GifResult(int Width, int Height, int Fps, int Frames, long Bytes, FontFaceInfo Font);
+/// <param name="Sized">Whether <c>--size WxH</c> set the size, which the font size then does not change.</param>
+internal sealed record GifResult(int Width, int Height, int Fps, int Frames, long Bytes, FontFaceInfo Font, bool Sized);
 
 /// <summary>
 /// An animated GIF of a recording: the mp4's frames, at a GIF frame rate, turned into a GIF by ffmpeg with one palette
@@ -126,7 +127,7 @@ internal static class GifRender
             Mp4Render.TryDelete(palettePath);
         }
 
-        return new GifResult(outputWidth, outputHeight, settings.Fps, renderer.FrameCount, new FileInfo(outputPath).Length, renderer.Glyphs.Primary);
+        return new GifResult(outputWidth, outputHeight, settings.Fps, renderer.FrameCount, new FileInfo(outputPath).Length, renderer.Glyphs.Primary, settings.FrameWidth > 0);
     }
 
     /// <summary>

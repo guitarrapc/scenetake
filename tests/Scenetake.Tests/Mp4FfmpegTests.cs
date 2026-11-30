@@ -376,10 +376,13 @@ internal static class Mp4FfmpegCases
         var cast = Path.Combine(work, "noise.cast");
         File.WriteAllText(cast, "{\"version\":3,\"term\":{\"cols\":80,\"rows\":24,\"type\":\"xterm-256color\"}}\n" + events);
         var (exit, stderr) = Exec(scenetake, repoRoot, ["gif", cast, Path.Combine(work, "noise.gif")]);
+        // With --size WxH the frame sets the size of the text, so the warning names --size.
+        var (sizedExit, sizedStderr) = Exec(scenetake, repoRoot, ["gif", "--size", "960x540", cast, Path.Combine(work, "noise-sized.gif")]);
         var ok = exit == 0 && stderr.Contains("over the 3MB that Zenn takes. A smaller --font-size makes it smaller", StringComparison.Ordinal)
-            && stderr.Contains("scenetake mp4 <cast>", StringComparison.Ordinal);
+            && stderr.Contains("scenetake mp4 <cast>", StringComparison.Ordinal)
+            && sizedExit == 0 && sizedStderr.Contains("over the 3MB that Zenn takes. A smaller --size makes it smaller", StringComparison.Ordinal);
         if (!ok)
-            Console.Error.WriteLine(stderr);
+            Console.Error.WriteLine(stderr + sizedStderr);
         return ok;
     }
 
@@ -519,8 +522,8 @@ internal static class Mp4FfmpegCases
 
     internal static bool SizeEncodesExactFrame(string scenetake, string repoRoot, string work)
     {
-        // pty.cast is 60×14, 620×288 at 16px. 640×360 pads it; 320×180 pads it to 16:9 and scales it down.
-        // The scenario path takes --size too: its 40×6 terminal is 420×128.
+        // pty.cast is 60×14, 620×288 at 16px. 640×360 pads it. 320×180 pads it to 16:9 and scales it down.
+        // The scenario path takes --size too: its 40×6 terminal is 420×128, and is enlarged.
         var padded = Path.Combine(work, "padded.mp4");
         var scaled = Path.Combine(work, "scaled.mp4");
         var (paddedExit, paddedStderr) = Exec(scenetake, repoRoot, ["mp4", "--size", "640x360", "--fps", "12", "samples/pty.cast", padded]);
@@ -2589,13 +2592,13 @@ internal static class Mp4FfmpegCases
 
     internal static bool ScenarioChecksSizeFrameBeforePre(string scenetake, string repoRoot, string work)
     {
-        // 512 columns at font size 50 are 15904 pixels wide. Padding that to the shape of 16×16384 before
-        // scaling is far over ffmpeg's raw frame limit, so the run stops before pre or any recording.
+        // 512 columns at font size 50 are 15872 pixels wide, and 15934 with the padding of 10 at 16px enlarged as much.
+        // Padding that to the shape of 16×16384 before scaling is far over ffmpeg's raw frame limit, so the run stops before pre or any recording.
         var directory = Directory.CreateDirectory(Path.Combine(work, "size-frame")).FullName;
         var fake = WriteFakeFfmpeg(directory, "ffmpeg-ok", hasLibx264: true);
         var scenario = WriteScenarioWithHooks(directory, "s.yaml", width: 512);
         var (exit, stderr) = Exec(scenetake, repoRoot, ["--format", "mp4", "--font-size", "50", "--size", "16x16384", scenario], new() { ["SCENETAKE_FFMPEG"] = fake });
-        return exit == 1 && stderr.Contains("too large for ffmpeg: --size 16x16384 pads the 15904x", StringComparison.Ordinal)
+        return exit == 1 && stderr.Contains("too large for ffmpeg: --size 16x16384 pads the 15934x", StringComparison.Ordinal)
             && !File.Exists(Path.Combine(directory, "s.cast")) && !File.Exists(Path.Combine(directory, "pre-ran.txt"));
     }
 

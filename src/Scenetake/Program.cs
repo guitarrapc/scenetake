@@ -3467,13 +3467,13 @@ static void PrintGifWritten(string path, GifResult result, ResolvedRenderSetting
 {
     Console.Error.WriteLine(
         $"Written: {FormatDisplayPath(path)}  ({result.Width}x{result.Height}, {result.Fps}fps, {result.Frames} frames, {PlayedLength((double)result.Frames / result.Fps, render)}, {FormatBytes(result.Bytes)}, font: {result.Font.Family})");
-    // A smaller font keeps text sharp and shrinks the GIF most. Scaling blurs text, and its blended colors can even
+    // A smaller font, or with --size WxH a smaller frame, keeps text sharp and shrinks the GIF most. Scaling blurs text, and its blended colors can even
     // make the GIF larger. A lower frame rate helps full-screen programs, whose screen changes every frame.
     if (result.Bytes > GifRender.LargeGifBytes)
     {
         var fps = result.Fps > 10 ? $", and a lower --fps (now {result.Fps}) helps a full-screen program" : "";
         var mp4 = fromCast ? "scenetake mp4 <cast>" : "--format mp4";
-        Console.Error.WriteLine($"Warning: GIF is {FormatBytes(result.Bytes)}, over the 3MB that Zenn takes. A smaller --font-size makes it smaller and keeps the text sharp{fps}. X and Reddit take mp4 ({mp4}).");
+        Console.Error.WriteLine($"Warning: GIF is {FormatBytes(result.Bytes)}, over the 3MB that Zenn takes. A smaller {(result.Sized ? "--size" : "--font-size")} makes it smaller and keeps the text sharp{fps}. X and Reddit take mp4 ({mp4}).");
     }
 }
 

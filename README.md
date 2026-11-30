@@ -210,7 +210,7 @@ The tables below say what each command and option is for. `scenetake --help` and
 | `--fps N` | Balance smoothness and file size for mp4 and GIF. The default rises with `--speed` to keep motion smooth |
 | `--crf N` | Balance mp4 quality and file size |
 | `--max-size WxH` | Stay within a site's upload limit |
-| `--size WxH` | Make a video of an exact size, such as `1920x1080` |
+| `--size WxH` | Make a video of an exact size, such as `1920x1080`, with the text and the window drawn as large as they fit |
 | `--size W:H` | Make a video with a set aspect ratio, such as `16:9`, at the terminal's own size |
 | `--font-file PATH` | Use a font file that is not installed. mp4, GIF, and PNG draw the text themselves, and an SVG uses the viewer's fonts |
 | **capture** | |
@@ -459,7 +459,7 @@ Each recording also prints how long each step takes, split into typing, output, 
 | --- | --- |
 | ![](samples/theme-macos.svg) | ![](samples/theme-windows.svg) |
 
-By default, empty rows below the output are left out. To keep the video at the full resolution, use `--fit none`. With `--fit none`, the default `80×24` is 820×488 as mp4 and 829.6×504 as SVG. For a 1920×1080 video, raise `--font-size`: the text is easier to read, and the size comes close to the resolution.
+By default, empty rows below the output are left out. To keep the video at the full resolution, use `--fit none`. With `--fit none`, the default `80×24` is 820×488 as mp4 and 829.6×504 as SVG. For a 1920×1080 video, use `--size 1920x1080`: the text, the title bar, and the margins are drawn as large as they fit.
 
 Many services take an mp4 up to 3:1, so an mp4 wider than that gets space above and below, with the terminal in the middle. For 16:9, use `--size 16:9`.
 

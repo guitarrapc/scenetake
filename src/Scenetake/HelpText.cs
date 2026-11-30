@@ -235,9 +235,9 @@ static class HelpText
           --crf N                  H.264 quality, 1-51, where a higher value makes a smaller file (default 23)
           --max-size WxH           Scale down to fit in WxH, keeping the shape and never scaling up.
                                    1280x1024 fits X (Twitter) uploads.
-          --size WxH               Make the video exactly WxH (both even): the terminal is centered on
-                                   the theme background, and a larger one is scaled down to fit.
-                                   Not with --max-size.
+          --size WxH               Make the video exactly WxH (both even): the text, the title bar, and
+                                   the space around them are drawn as large as they fit, so it needs
+                                   no larger --font-size. Not with --max-size.
           --size W:H               Pad the video to the shape W:H, such as 16:9, at the terminal's own
                                    size, with the terminal centered. --max-size can scale it down.
                                    Without --size, a video wider than 3:1, the widest X takes, gets

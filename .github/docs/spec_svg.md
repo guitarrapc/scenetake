@@ -478,7 +478,7 @@ Run: `dotnet test` from the repository root runs every test project. CI runs all
 - **Render from the cast, not from memory.** The scenario path used to render the in-memory events, whose times are not rounded to milliseconds and which still include markers. The same recording then gave a different SVG than `scenetake svg` on its cast. For a matrix recording that was 8,402 keyframes against 719, and 118MB against 117MB before the row encoding change. Reading the written cast back makes the cast the single source for every derived output.
 - Frame sampling is optional (`--max-fps`); default off keeps full timing for typing and bulk output (e.g. curl).
 - Trailing blank alternate-screen restore frames should be trimmed when the event stream contains screen-clear sequences.
-- Window chrome should stay **fixed px** like a real desktop window; scaling chrome with `font-size` looked wrong in README embeds.
+- Window chrome should stay **fixed px** like a real desktop window; scaling chrome with `font-size` looked wrong in README embeds. A video of a set size is different: `--size WxH` enlarges the chrome with the text ([spec_mp4.md](spec_mp4.md) → Exact size).
 - Title bar corners must be rounded on the **top only**; a fully rounded title-bar rect leaves visible gaps where it meets the terminal viewport.
 - Chrome control layout (button size, padding, title bar height) needed visual iteration; fixed constants are preferable to formula-based scaling.
 - Snapshotting the whole screen (both main and alternate grids) on every changed event made memory grow with events × screen size: 4.8GB for a 200×60 full-screen TUI, and more than 43GB at 384×108.

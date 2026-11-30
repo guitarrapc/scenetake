@@ -11,10 +11,13 @@ namespace Scenetake;
 /// <see cref="PadX"/> and <see cref="PadY"/> are the padding left of and above the cells; the frame's
 /// remaining width and height are padding on the other sides.
 /// Width and height are even because yuv420p video requires it.
+/// <see cref="Scale"/> is how many times its fixed sizes the window's chrome is drawn at: 1, except in a
+/// <c>--size WxH</c> frame (<see cref="CreateForFrame"/>).
 /// </summary>
 internal readonly record struct RasterLayout(
     int Cols, int Rows, int CellWidth, int CellHeight, int Baseline, int PadX, int PadY, int Width, int Height, int FontSize,
-    WindowStyle Window, int TitleBarHeight, int WindowX = 0, int WindowY = 0, int WindowWidth = 0, int WindowHeight = 0, bool Desktop = false)
+    WindowStyle Window, int TitleBarHeight, int WindowX = 0, int WindowY = 0, int WindowWidth = 0, int WindowHeight = 0, bool Desktop = false,
+    double Scale = 1)
 {
     /// <param name="padding">Pixels between the terminal's edge and its text, or null for the default from the font size.</param>
     /// <param name="margin">Pixels of background around the window when <paramref name="desktop"/> is set, or null for the default.</param>
@@ -25,40 +28,94 @@ internal readonly record struct RasterLayout(
     /// <param name="png">Whether the frame is a PNG, which names the output in the error for a frame too large.</param>
     internal static RasterLayout Create(int fontSize, int cols, int rows, WindowStyle window = WindowStyle.None, int? padding = null, int? margin = null, bool desktop = false, bool png = false)
     {
+        var layout = Build(fontSize, fontSize, cols, rows, window, padding, margin, desktop);
+        CheckRawFrame(layout.Width, layout.Height, SmallerAdvice(desktop), png);
+        return layout;
+    }
+
+    /// <summary>
+    /// How many times its size a <c>--size WxH</c> frame draws the terminal at most: the largest font size for the
+    /// default one. The blur of the window's shadow takes longer the more it is enlarged.
+    /// </summary>
+    internal const int MaxFrameScale = RenderSettingsResolver.MaxFontSize / RenderSettingsResolver.DefaultFontSize;
+
+    /// <summary>
+    /// The layout in a <c>--size WxH</c> frame: the largest text with which the terminal fits, drawn at that size, so it
+    /// stays sharp, and the window's chrome, padding, and margin as much larger as the text. They were fixed pixels, and
+    /// a 34-pixel bar over text of 36 is out of proportion. A terminal too large for the frame is drawn at its own font
+    /// size and scaled down by the encoder (<see cref="FitFrame(int, int)"/>).
+    /// <para>
+    /// The proportion is the one at <paramref name="fontSize"/>, and at most the default size's: the frame sets how large
+    /// the text is, so a larger font size, which was how to fill a frame, must not make the chrome small again.
+    /// </para>
+    /// </summary>
+    internal static RasterLayout CreateForFrame(int fontSize, int cols, int rows, WindowStyle window, int? padding, int? margin, bool desktop, int frameWidth, int frameHeight)
+    {
+        var baseSize = Math.Min(fontSize, RenderSettingsResolver.DefaultFontSize);
+        RasterLayout? largest = null;
+        for (var size = baseSize; size <= baseSize * MaxFrameScale; size++)
+        {
+            // Both sides of the frame are even, so a side that Build rounds up to even fits when the side before does.
+            var layout = Build(size, baseSize, cols, rows, window, padding, margin, desktop);
+            if (layout.Width > frameWidth || layout.Height > frameHeight)
+                break;
+            largest = layout;
+        }
+
+        if (largest is null)
+        {
+            largest = Build(fontSize, baseSize, cols, rows, window, padding, margin, desktop);
+            CheckRawFrame(largest.Value.Width, largest.Value.Height, SmallerAdvice(desktop));
+        }
+
+        return largest.Value.FitFrame(frameWidth, frameHeight);
+    }
+
+    private static string SmallerAdvice(bool desktop) =>
+        desktop ? "use a smaller --font-size, terminal size, or --margin" : "use a smaller --font-size or terminal size";
+
+    /// <summary>The layout at <paramref name="fontSize"/>, with the chrome, padding, and margin that <paramref name="baseSize"/> has enlarged by as much as the text.</summary>
+    private static RasterLayout Build(int fontSize, int baseSize, int cols, int rows, WindowStyle window, int? padding, int? margin, bool desktop)
+    {
+        var scale = (double)fontSize / baseSize;
         var cellWidth = Math.Max(1, Round(fontSize * SvgFrameRenderer.CharWidthFactor));
         var cellHeight = Math.Max(1, Round(fontSize * SvgFrameRenderer.LineHeightFactor));
         var baseline = Math.Clamp(Round(fontSize * SvgFrameRenderer.BaselineFactor), 1, cellHeight);
-        var (padH, padV) = SvgFrameRenderer.ResolveInnerPadding(fontSize, padding);
-        var padX = Round(padH);
-        var padY = Round(padV);
-        var titleBar = window == WindowStyle.None ? 0 : Round(SvgFrameRenderer.ChromeTitleBarHeight);
+        var (padH, padV) = SvgFrameRenderer.ResolveInnerPadding(baseSize, padding);
+        var padX = Round(padH * scale);
+        var padY = Round(padV * scale);
+        var titleBar = window == WindowStyle.None ? 0 : Round(SvgFrameRenderer.ChromeTitleBarHeight * scale);
         var windowWidth = cols * cellWidth + padX * 2;
         var windowHeight = titleBar + rows * cellHeight + padY * 2;
         if (!desktop)
         {
             var width = windowWidth + (windowWidth & 1);
             var height = windowHeight + (windowHeight & 1);
-            CheckRawFrame(width, height, "use a smaller --font-size or terminal size", png);
-            return new RasterLayout(cols, rows, cellWidth, cellHeight, baseline, padX, padY, width, height, fontSize, window, titleBar, 0, 0, width, height);
+            return new RasterLayout(cols, rows, cellWidth, cellHeight, baseline, padX, padY, width, height, fontSize, window, titleBar, 0, 0, width, height, Scale: scale);
         }
 
-        var outer = Round(SvgFrameRenderer.ResolveMargin(margin, hasBackground: true, styleDefault: 0));
+        var outer = Round(SvgFrameRenderer.ResolveMargin(margin, hasBackground: true, styleDefault: 0) * scale);
         var frameWidth = windowWidth + outer * 2;
         var frameHeight = windowHeight + outer * 2;
         frameWidth += frameWidth & 1;
         frameHeight += frameHeight & 1;
-        CheckRawFrame(frameWidth, frameHeight, "use a smaller --font-size, terminal size, or --margin", png);
         return new RasterLayout(cols, rows, cellWidth, cellHeight, baseline, padX, padY, frameWidth, frameHeight, fontSize, window, titleBar,
-            outer, outer, windowWidth, windowHeight, Desktop: true);
+            outer, outer, windowWidth, windowHeight, Desktop: true, Scale: scale);
     }
 
     /// <summary>The window's corner radius: the chrome's, or square for a terminal without chrome.</summary>
     internal int CornerRadius => Window switch
     {
-        WindowStyle.Macos => Round(SvgFrameRenderer.ChromeMacCornerRadius),
-        WindowStyle.Windows => Round(SvgFrameRenderer.ChromeWindowsCornerRadius),
+        WindowStyle.Macos => Round(SvgFrameRenderer.ChromeMacCornerRadius * Scale),
+        WindowStyle.Windows => Round(SvgFrameRenderer.ChromeWindowsCornerRadius * Scale),
         _ => 0,
     };
+
+    /// <summary>The width of the window's border, its edge line, and the line below a macOS title bar: the chrome's 1 pixel.</summary>
+    internal int LineWidth => Math.Max(1, Round(Scale));
+
+    /// <summary>The size of the window title's font, in whole pixels.</summary>
+    internal int TitleFontSize => Math.Max(1, Round(SvgFrameRenderer.TitleFontSize(Window) * Scale));
 
     /// <summary>
     /// This layout inside a <c>--size</c> frame. A terminal that fits is centered and the rest is padding
@@ -1507,7 +1564,7 @@ internal sealed class FrameRasterizer
     }
 
     /// <summary>
-    /// The window on the background: the theme background inside, and with chrome a 1-pixel border and rounded
+    /// The window on the background: the theme background inside, and with chrome a border line and rounded
     /// corners, as in the SVG. A translucent window blends the theme background over the background, blurred
     /// first if asked; the border stays opaque, and <see cref="DrawChrome"/> draws the title bar.
     /// </summary>
@@ -1531,23 +1588,24 @@ internal sealed class FrameRasterizer
         }
 
         var palette = SvgFrameRenderer.ResolveChromePalette(_layout.Window, _theme.Background);
+        var line = _layout.LineWidth;
         var radius = _layout.CornerRadius;
-        var innerRadius = Math.Max(radius - 1, 0);
+        var innerRadius = Math.Max(radius - line, 0);
         if (!translucent)
         {
             FillRoundedRect(x, y, width, height, radius, ParseColor(palette.Border), roundBottom: true);
-            FillRoundedRect(x + 1, y + 1, width - 2, height - 2, innerRadius, _background, roundBottom: true);
+            FillRoundedRect(x + line, y + line, width - line * 2, height - line * 2, innerRadius, _background, roundBottom: true);
             return;
         }
 
         var outer = new RoundedBox(x, y, width, height, radius, roundTop: true, roundBottom: true);
-        var inner = new RoundedBox(x + 1, y + 1, width - 2, height - 2, innerRadius, roundTop: true, roundBottom: true);
+        var inner = new RoundedBox(x + line, y + line, width - line * 2, height - line * 2, innerRadius, roundTop: true, roundBottom: true);
         if (_blur > 0)
             CopyBox(BlurDesktop(), inner);
 
         // The terminal below the title bar and its line.
         var bar = _layout.TitleBarHeight;
-        FillBox(new RoundedBox(x + 1, y + bar, width - 2, height - 1 - bar, innerRadius, roundTop: false, roundBottom: true), _background, _windowAlpha);
+        FillBox(new RoundedBox(x + line, y + bar, width - line * 2, height - line - bar, innerRadius, roundTop: false, roundBottom: true), _background, _windowAlpha);
         FillRing(outer, inner, ParseColor(palette.Border));
     }
 
@@ -1559,16 +1617,17 @@ internal sealed class FrameRasterizer
     /// translucent window's shadow; an opaque window covers it anyway. Drawn once per video.
     /// </summary>
     private void DrawWindowShadow() =>
-        DrawWindowShadow(Pixels, _layout.Width, _layout.Height, _layout.WindowX, _layout.WindowY, _layout.WindowWidth, _layout.WindowHeight, _layout.CornerRadius);
+        DrawWindowShadow(Pixels, _layout.Width, _layout.Height, _layout.WindowX, _layout.WindowY, _layout.WindowWidth, _layout.WindowHeight, _layout.CornerRadius, _layout.Scale);
 
     /// <summary>
     /// The shadow of a window at <paramref name="x"/>, <paramref name="y"/> with corners rounded by
-    /// <paramref name="radius"/>, drawn on <paramref name="pixels"/>, the RGB24 pixels of a frame.
+    /// <paramref name="radius"/>, drawn on <paramref name="pixels"/>, the RGB24 pixels of a frame, and
+    /// <paramref name="scale"/> times the SVG's.
     /// </summary>
-    internal static void DrawWindowShadow(byte[] pixels, int frameWidth, int frameHeight, int x, int y, int width, int height, int radius)
+    internal static void DrawWindowShadow(byte[] pixels, int frameWidth, int frameHeight, int x, int y, int width, int height, int radius, double scale = 1)
     {
-        var offset = (int)Math.Round(SvgFrameRenderer.WindowShadowOffsetY);
-        var kernel = GaussianKernel(SvgFrameRenderer.WindowShadowDeviation);
+        var offset = (int)Math.Round(SvgFrameRenderer.WindowShadowOffsetY * scale);
+        var kernel = GaussianKernel(SvgFrameRenderer.WindowShadowDeviation * scale);
         var reach = kernel.Length / 2;
 
         // The moved shape's coverage over the area its blur reaches, which may run past the frame.
@@ -1674,9 +1733,10 @@ internal sealed class FrameRasterizer
             return;
 
         var (x, y, width, height) = (_layout.WindowX, _layout.WindowY, _layout.WindowWidth, _layout.WindowHeight);
+        var line = _layout.LineWidth;
         var radius = _layout.CornerRadius;
-        var outer = new RoundedBox(x + 1, y + 1, width - 2, height - 2, Math.Max(radius - 1, 0), roundTop: true, roundBottom: true);
-        var inner = new RoundedBox(x + 2, y + 2, width - 4, height - 4, Math.Max(radius - 2, 0), roundTop: true, roundBottom: true);
+        var outer = new RoundedBox(x + line, y + line, width - line * 2, height - line * 2, Math.Max(radius - line, 0), roundTop: true, roundBottom: true);
+        var inner = new RoundedBox(x + line * 2, y + line * 2, width - line * 4, height - line * 4, Math.Max(radius - line * 2, 0), roundTop: true, roundBottom: true);
         var alpha = (int)Math.Round(palette.EdgeHighlight * 255, MidpointRounding.AwayFromZero);
         FillRing(outer, inner, ((byte)255, (byte)255, (byte)255), alpha);
     }
@@ -1711,7 +1771,7 @@ internal sealed class FrameRasterizer
         if (x1 <= x0 || y1 <= y0)
             return result;
 
-        var kernel = GaussianKernel(_blur);
+        var kernel = GaussianKernel(_blur * _layout.Scale);
         var radius = kernel.Length / 2;
 
         // Across, for the rows the pass down reads.
@@ -1767,7 +1827,7 @@ internal sealed class FrameRasterizer
 
     /// <summary>
     /// The SVG title bar with its title and buttons, or on Windows its tab row, with the same palette and
-    /// fixed-pixel geometry. On a background the bar has the window's rounded top corners inside its border.
+    /// geometry, at the layout's scale. On a background the bar has the window's rounded top corners inside its border.
     /// Without one, video has no transparency, so the SVG's outer margin, drop shadow, rounded corners, and outer
     /// border are left out and the bar runs flush with the top edge of the frame.
     /// </summary>
@@ -1775,21 +1835,22 @@ internal sealed class FrameRasterizer
     {
         var palette = SvgFrameRenderer.ResolveChromePalette(_layout.Window, _theme.Background);
         var (x, y, width) = (_layout.WindowX, _layout.WindowY, _layout.WindowWidth);
+        var (scale, line) = (_layout.Scale, _layout.LineWidth);
         var bar = _layout.TitleBarHeight;
 
         // A macOS bar ends in a line; a Windows tab row meets the terminal, its active tab in the terminal's color.
         var windows = _layout.Window == WindowStyle.Windows;
         if (_layout.Desktop)
         {
-            FillRoundedRect(x + 1, y + 1, width - 2, windows ? bar - 1 : bar - 2, Math.Max(_layout.CornerRadius - 1, 0), ParseColor(palette.TitleBarBg), roundBottom: false, _windowAlpha);
+            FillRoundedRect(x + line, y + line, width - line * 2, windows ? bar - line : bar - line * 2, Math.Max(_layout.CornerRadius - line, 0), ParseColor(palette.TitleBarBg), roundBottom: false, _windowAlpha);
             if (!windows)
-                FillRect(x + 1, y + bar - 1, width - 2, 1, ParseColor(palette.Border));
+                FillRect(x + line, y + bar - line, width - line * 2, line, ParseColor(palette.Border));
         }
         else
         {
-            FillRect(x, y, width, windows ? bar : bar - 1, ParseColor(palette.TitleBarBg));
+            FillRect(x, y, width, windows ? bar : bar - line, ParseColor(palette.TitleBarBg));
             if (!windows)
-                FillRect(x, y + bar - 1, width, 1, ParseColor(palette.Border));
+                FillRect(x, y + bar - line, width, line, ParseColor(palette.Border));
         }
 
         if (windows)
@@ -1798,18 +1859,19 @@ internal sealed class FrameRasterizer
             return;
         }
 
-        if (SvgFrameRenderer.FitWindowTitle(_title, _layout.Window, width) is { } fitted)
-            DrawTitle(fitted.Text, x + fitted.X, fitted.Centered, y + SvgFrameRenderer.ChromeTitleBaseline, bold: true, ParseColor(palette.TitleText));
+        // Laid out at the SVG's sizes and drawn at the scale, so an enlarged bar has the title cut where the SVG cuts it.
+        if (SvgFrameRenderer.FitWindowTitle(_title, _layout.Window, width / scale) is { } fitted)
+            DrawTitle(fitted.Text, x + fitted.X * scale, fitted.Centered, y + SvgFrameRenderer.ChromeTitleBaseline * scale, bold: true, ParseColor(palette.TitleText));
 
-        var radius = SvgFrameRenderer.MacButtonDiameter / 2;
-        var cx = x + SvgFrameRenderer.ChromeSidePadding + radius;
-        var cy = y + SvgFrameRenderer.ChromeTopPadding + radius;
+        var radius = SvgFrameRenderer.MacButtonDiameter / 2 * scale;
+        var cx = x + SvgFrameRenderer.ChromeSidePadding * scale + radius;
+        var cy = y + SvgFrameRenderer.ChromeTopPadding * scale + radius;
         foreach (var color in SvgFrameRenderer.MacButtonColors)
         {
             var centerX = cx;
             FillShape(centerX - radius, cy - radius, centerX + radius, cy + radius, ParseColor(color),
                 (x, y) => (x - centerX) * (x - centerX) + (y - cy) * (y - cy) <= radius * radius);
-            cx += SvgFrameRenderer.MacButtonDiameter + SvgFrameRenderer.MacButtonGap;
+            cx += (SvgFrameRenderer.MacButtonDiameter + SvgFrameRenderer.MacButtonGap) * scale;
         }
     }
 
@@ -1821,48 +1883,56 @@ internal sealed class FrameRasterizer
     private void DrawWinTabRow(SvgFrameRenderer.ChromePalette palette)
     {
         var (x, y, width) = (_layout.WindowX, _layout.WindowY, _layout.WindowWidth);
+        var scale = _layout.Scale;
         var color = ParseColor(palette.TitleText);
-        var row = SvgFrameRenderer.LayoutWinTabRow(_title, width);
+
+        // A line and an outline, placed in the SVG's pixels from (ox, oy).
+        void Line(double ox, double oy, double x0, double y0, double x1, double y1) =>
+            StrokeLine(ox + x0 * scale, oy + y0 * scale, ox + x1 * scale, oy + y1 * scale, color);
+        void Outline(double ox, double oy, double left, double top, double w, double h, double radius) =>
+            StrokeRoundedRect(ox + left * scale, oy + top * scale, w * scale, h * scale, radius * scale, color);
+
+        var row = SvgFrameRenderer.LayoutWinTabRow(_title, width / scale);
         if (row.HasTab)
         {
-            double left = x + row.TabLeft, right = x + row.TabRight, top = y + SvgFrameRenderer.WinTabTop, bottom = y + _layout.TitleBarHeight;
-            FillBox(new RoundedBox(left, top, right - left, bottom - top, SvgFrameRenderer.WinTabCornerRadius, roundTop: true, roundBottom: false), _background, _windowAlpha);
+            double left = x + row.TabLeft * scale, right = x + row.TabRight * scale, top = y + SvgFrameRenderer.WinTabTop * scale, bottom = y + _layout.TitleBarHeight;
+            FillBox(new RoundedBox(left, top, right - left, bottom - top, SvgFrameRenderer.WinTabCornerRadius * scale, roundTop: true, roundBottom: false), _background, _windowAlpha);
 
-            var cy = y + SvgFrameRenderer.WinTabCenterY;
-            var ix = left + 10;
-            var iy = cy - 6.5;
-            StrokeRoundedRect(ix + 0.5, iy + 0.5, 14, 11, 2, color);
-            StrokeLine(ix + 4, iy + 4, ix + 6.5, iy + 6.5, color);
-            StrokeLine(ix + 6.5, iy + 6.5, ix + 4, iy + 9, color);
-            StrokeLine(ix + 8, iy + 9, ix + 11, iy + 9, color);
+            var cy = y + SvgFrameRenderer.WinTabCenterY * scale;
+            var ix = left + 10 * scale;
+            var iy = cy - 6.5 * scale;
+            Outline(ix, iy, 0.5, 0.5, 14, 11, 2);
+            Line(ix, iy, 4, 4, 6.5, 6.5);
+            Line(ix, iy, 6.5, 6.5, 4, 9);
+            Line(ix, iy, 8, 9, 11, 9);
 
             if (row.Title is { } title)
-                DrawTitle(title, x + row.TitleX, centered: false, y + SvgFrameRenderer.WinTitleBaseline, bold: false, color);
+                DrawTitle(title, x + row.TitleX * scale, centered: false, y + SvgFrameRenderer.WinTitleBaseline * scale, bold: false, color);
 
-            var close = right - 16;
-            StrokeLine(close - 4, cy - 4, close + 4, cy + 4, color);
-            StrokeLine(close + 4, cy - 4, close - 4, cy + 4, color);
+            var close = right - 16 * scale;
+            Line(close, cy, -4, -4, 4, 4);
+            Line(close, cy, 4, -4, -4, 4);
 
             if (row.Extras)
             {
-                var plus = right + 20;
-                var down = right + 46;
-                StrokeLine(plus - 5, cy, plus + 5, cy, color);
-                StrokeLine(plus, cy - 5, plus, cy + 5, color);
-                StrokeLine(down - 4, cy - 2, down, cy + 2, color);
-                StrokeLine(down, cy + 2, down + 4, cy - 2, color);
+                var plus = right + 20 * scale;
+                var down = right + 46 * scale;
+                Line(plus, cy, -5, 0, 5, 0);
+                Line(plus, cy, 0, -5, 0, 5);
+                Line(down, cy, -4, -2, 0, 2);
+                Line(down, cy, 0, 2, 4, -2);
             }
         }
 
         var edge = x + width;
-        var captionY = y + SvgFrameRenderer.WinCaptionCenterY;
-        var minimize = edge - SvgFrameRenderer.WinCaptionWidth * 2.5;
-        var maximize = edge - SvgFrameRenderer.WinCaptionWidth * 1.5;
-        var closeWindow = edge - SvgFrameRenderer.WinCaptionWidth * 0.5;
-        StrokeLine(minimize - 5, captionY, minimize + 5, captionY, color);
-        StrokeRoundedRect(maximize - 4.5, captionY - 4.5, 9, 9, 1, color);
-        StrokeLine(closeWindow - 5, captionY - 5, closeWindow + 5, captionY + 5, color);
-        StrokeLine(closeWindow + 5, captionY - 5, closeWindow - 5, captionY + 5, color);
+        var captionY = y + SvgFrameRenderer.WinCaptionCenterY * scale;
+        var minimize = edge - SvgFrameRenderer.WinCaptionWidth * 2.5 * scale;
+        var maximize = edge - SvgFrameRenderer.WinCaptionWidth * 1.5 * scale;
+        var closeWindow = edge - SvgFrameRenderer.WinCaptionWidth * 0.5 * scale;
+        Line(minimize, captionY, -5, 0, 5, 0);
+        Outline(maximize, captionY, -4.5, -4.5, 9, 9, 1);
+        Line(closeWindow, captionY, -5, -5, 5, 5);
+        Line(closeWindow, captionY, 5, -5, -5, 5);
     }
 
     /// <summary>
@@ -1895,10 +1965,10 @@ internal sealed class FrameRasterizer
         }
     }
 
-    /// <summary>A 1-pixel line from one point to another, anti-aliased, with round ends.</summary>
+    /// <summary>A line of the chrome's 1 pixel from one point to another, anti-aliased, with round ends.</summary>
     private void StrokeLine(double x0, double y0, double x1, double y1, (byte R, byte G, byte B) color)
     {
-        const double half = 0.5;
+        var half = 0.5 * _layout.Scale;
         var (dx, dy) = (x1 - x0, y1 - y0);
         var lengthSquared = dx * dx + dy * dy;
         FillShape(Math.Min(x0, x1) - half, Math.Min(y0, y1) - half, Math.Max(x0, x1) + half, Math.Max(y0, y1) + half, color, (px, py) =>
@@ -1909,11 +1979,12 @@ internal sealed class FrameRasterizer
         });
     }
 
-    /// <summary>The 1-pixel outline of a rounded rectangle, centered on its edges as an SVG stroke is.</summary>
+    /// <summary>The outline of a rounded rectangle, the chrome's 1 pixel wide, centered on its edges as an SVG stroke is.</summary>
     private void StrokeRoundedRect(double x, double y, double width, double height, double radius, (byte R, byte G, byte B) color)
     {
-        var outer = new RoundedBox(x - 0.5, y - 0.5, width + 1, height + 1, radius + 0.5, roundTop: true, roundBottom: true);
-        var inner = new RoundedBox(x + 0.5, y + 0.5, width - 1, height - 1, Math.Max(radius - 0.5, 0), roundTop: true, roundBottom: true);
+        var half = 0.5 * _layout.Scale;
+        var outer = new RoundedBox(x - half, y - half, width + half * 2, height + half * 2, radius + half, roundTop: true, roundBottom: true);
+        var inner = new RoundedBox(x + half, y + half, width - half * 2, height - half * 2, Math.Max(radius - half, 0), roundTop: true, roundBottom: true);
         FillRing(outer, inner, color);
     }
 

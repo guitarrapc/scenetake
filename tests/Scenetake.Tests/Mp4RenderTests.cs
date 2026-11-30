@@ -24,6 +24,15 @@ public sealed class Mp4RenderTests
     public async Task SizeTooFarFromTerminalShapeIsReported() => await Assert.That(Skipping.Run(() => Mp4RenderCases.SizeTooFarFromTerminalShapeIsReported())).IsTrue();
 
     [Test]
+    public async Task SizeEnlargesTheTerminalAndItsWindow() => await Assert.That(Skipping.Run(() => Mp4RenderCases.SizeEnlargesTheTerminalAndItsWindow())).IsTrue();
+
+    [Test]
+    public async Task SizeDrawsTheWindowEnlarged() => await Assert.That(Skipping.Run(() => Mp4RenderCases.SizeDrawsTheWindowEnlarged())).IsTrue();
+
+    [Test]
+    public async Task SizeEnlargesTheTitle() => await Assert.That(Skipping.Run(() => Mp4RenderCases.SizeEnlargesTheTitle())).IsTrue();
+
+    [Test]
     public async Task SizePaddingUsesBackgroundAndFullTitleBar() => await Assert.That(Skipping.Run(() => Mp4RenderCases.SizePaddingUsesBackgroundAndFullTitleBar())).IsTrue();
 
     [Test]
@@ -472,19 +481,148 @@ internal static class Mp4RenderCases
         }
     }
 
+    internal static bool SizeEnlargesTheTerminalAndItsWindow()
+    {
+        static RasterLayout Sized(int fontSize, int cols, int rows, WindowStyle window, int width, int height, int? padding = null, int? margin = null, bool background = false) =>
+            Mp4Render.CreateLayout(
+                new ResolvedRenderSettings(fontSize, RenderSettingsResolver.DefaultFontFamily, default, window) { Padding = padding, Margin = margin, Background = background ? new BackgroundSpec(["#123456"], null) : null },
+                cols, rows, Mp4Settings.Default with { FrameWidth = width, FrameHeight = height });
+
+        // 80×24 in 1920×1080: at 35px a cell is 22×44, and with the padding of 10 × 4 at 16px enlarged 35/16 the terminal
+        // is 1804×1074. At 36px it is 1098 tall. The rest is padding on both sides, as before.
+        var plain = Sized(16, 80, 24, WindowStyle.None, 1920, 1080);
+        // 190×53 fills the frame at 16px and stays as it was.
+        var full = Sized(16, 190, 53, WindowStyle.None, 1920, 1080);
+        // A font size over the default was how to fill a frame. It changes nothing now, also for the window's chrome.
+        var chrome = Sized(16, 80, 24, WindowStyle.Macos, 1920, 1080);
+        var chromeLarge = Sized(36, 80, 24, WindowStyle.Macos, 1920, 1080);
+        // A smaller one keeps its chrome and padding in proportion to its text: 12px in 1920×1080, a bar of 34 × 33/12.
+        var small = Sized(12, 80, 24, WindowStyle.Macos, 1920, 1080);
+        // A terminal too large for the frame is drawn at its own size, and at a larger font size with a larger chrome.
+        var large = Sized(16, 200, 60, WindowStyle.Macos, 1920, 1080);
+        var largeFont = Sized(32, 200, 60, WindowStyle.Macos, 1920, 1080);
+        // Enlarged 8 times at most.
+        var tiny = Sized(16, 1, 1, WindowStyle.None, 1920, 1080);
+        var tinyFont = Sized(1, 1, 1, WindowStyle.None, 1920, 1080);
+        // 10×3 with macOS chrome is a window of 120×102, 32 pixels in on a background: 184×166, and twice that is 368×332.
+        var desktop = Sized(16, 10, 3, WindowStyle.Macos, 368, 332, background: true);
+        // A padding and a margin set in pixels are enlarged too: 124 + 2 × 20 wide and 136 + 2 × 20 tall at 16px.
+        var spaced = Sized(16, 10, 3, WindowStyle.Macos, 328, 332, padding: 12, margin: 20, background: true);
+        // Without --size the chrome stays as it is whatever the font size, as in the SVG.
+        var unsized = RasterLayout.Create(32, 80, 24, WindowStyle.Macos);
+        var ok = plain is { Width: 1920, Height: 1080, FontSize: 35, CellWidth: 22, CellHeight: 44, PadX: 80, PadY: 12, Scale: 2.1875, TitleBarHeight: 0 }
+            && full == RasterLayout.Create(16, 190, 53).FitFrame(1920, 1080)
+            && chrome is { Width: 1920, Height: 1080, FontSize: 33, TitleBarHeight: 70, LineWidth: 2, TitleFontSize: 27 }
+            && chromeLarge == chrome
+            && small is { FontSize: 32, TitleBarHeight: 91, Scale: 32 / 12.0 }
+            && large == RasterLayout.Create(16, 200, 60, WindowStyle.Macos).FitFrame(1920, 1080) && large.Scale == 1
+            && largeFont is { FontSize: 32, TitleBarHeight: 68, Scale: 2 } && largeFont.Width > 1920
+            && tiny is { Width: 1920, Height: 1080, FontSize: 128, Scale: 8 } && tinyFont is { FontSize: 8, Scale: 8 }
+            && desktop is { Width: 368, Height: 332, FontSize: 32, WindowX: 64, WindowY: 64, WindowWidth: 240, WindowHeight: 204, TitleBarHeight: 68, CornerRadius: 16, Scale: 2 }
+            && desktop.CellX(0) == 64 + 20 && desktop.RowY(0) == 64 + 68 + 8
+            && spaced is { Width: 328, FontSize: 32, PadX: 24, PadY: 24, WindowX: 40, WindowWidth: 248, WindowHeight: 236 }
+            && unsized is { TitleBarHeight: 34, LineWidth: 1, TitleFontSize: 13, Scale: 1 };
+        if (!ok)
+            Console.Error.WriteLine($"  plain {plain}\n  chrome {chrome}\n  large font {chromeLarge}\n  small {small}\n  large {large}\n  {largeFont}\n  tiny {tiny}\n  {tinyFont}\n  desktop {desktop}\n  spaced {spaced}");
+        return ok;
+    }
+
+    internal static bool SizeDrawsTheWindowEnlarged()
+    {
+        // At twice the size, every part of the window is twice as large: the bar, its buttons, glyphs, and lines, the
+        // corners, the border, the edge line, the shadow, and the blur. So the mean of each 2×2 pixels is the pixel of the
+        // frame at its own size, within what sampling a curve or a half-pixel line differs.
+        var theme = TerminalTheme.FromResolved(new ResolvedTheme("#d0d0d0", "#282c34", RenderSettingsResolver.DefaultPalette));
+        foreach (var window in new[] { WindowStyle.Macos, WindowStyle.Windows })
+        {
+            foreach (var (background, opacity, blur) in new[] { (true, 1.0, 0), (true, 0.0, 4), (false, 1.0, 0) })
+            {
+                var layout = RasterLayout.Create(16, 60, 3, window, desktop: background);
+                var enlarged = RasterLayout.CreateForFrame(16, 60, 3, window, null, null, background, layout.Width * 2, layout.Height * 2);
+                byte[] Draw(RasterLayout drawn)
+                {
+                    var desktop = background ? DesktopRaster.Render(drawn, new BackgroundSpec(["#ff8000", "#0040ff"], null), static (_, _) => throw new InvalidOperationException("no image")) : null;
+                    // A blur shows only where the background changes at once: half of it in one color.
+                    for (var i = 0; desktop is not null && blur > 0 && i < desktop.Length; i++)
+                        desktop[i] = i / 3 % drawn.Width < drawn.Width / 2 ? (byte)255 : (byte)(i % 3 * 40);
+                    return new FrameRasterizer(drawn, theme, GlyphSource.Create("monospace", null, drawn), desktop, opacity: opacity, blur: blur).Pixels;
+                }
+
+                var (small, large) = (Draw(layout), Draw(enlarged));
+                var (most, sum, at) = (0, 0L, 0);
+                for (var i = 0; i < small.Length; i++)
+                {
+                    var (x, y, c) = (i / 3 % layout.Width, i / 3 / layout.Width, i % 3);
+                    var offset = (y * 2 * enlarged.Width + x * 2) * 3 + c;
+                    var mean = (large[offset] + large[offset + 3] + large[offset + enlarged.Width * 3] + large[offset + enlarged.Width * 3 + 3]) / 4;
+                    var difference = Math.Abs(mean - small[i]);
+                    sum += difference;
+                    if (difference > most)
+                        (most, at) = (difference, i);
+                }
+
+                if (enlarged.Scale != 2 || most > 24 || sum > small.Length / 5)
+                {
+                    Console.Error.WriteLine($"  {window}, background {background}, opacity {opacity}: {enlarged}, off by {most} at {at / 3 % layout.Width},{at / 3 / layout.Width}, {(double)sum / small.Length:0.###} on average");
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    internal static bool SizeEnlargesTheTitle()
+    {
+        // The title's font, its place in the bar, and where it is cut are those of the bar at its own size, enlarged.
+        var theme = TerminalTheme.FromResolved(new ResolvedTheme("#d0d0d0", "#282c34", RenderSettingsResolver.DefaultPalette));
+        foreach (var title in new[] { "WWWW", new string('W', 200) })
+        {
+            (double Left, double Right, double Top, double Bottom) Ink(RasterLayout layout)
+            {
+                var glyphs = GlyphSource.Create("monospace", null, layout);
+                var raster = new FrameRasterizer(layout, theme, glyphs, titleGlyphs: Mp4FrameRenderer.CreateTitleGlyphs(layout, "monospace", null), title: title);
+                var (left, right, top, bottom) = (int.MaxValue, int.MinValue, int.MaxValue, int.MinValue);
+                // Right of the buttons, in the bar above its line: pixels lighter than the bar are the title's.
+                for (var y = 0; y < layout.TitleBarHeight - layout.LineWidth; y++)
+                {
+                    for (var x = (int)(90 * layout.Scale); x < layout.Width; x++)
+                    {
+                        if (raster.Pixels[(y * layout.Width + x) * 3] > 0x60)
+                            (left, right, top, bottom) = (Math.Min(left, x), Math.Max(right, x + 1), Math.Min(top, y), Math.Max(bottom, y + 1));
+                    }
+                }
+
+                return (left / layout.Scale, right / layout.Scale, top / layout.Scale, bottom / layout.Scale);
+            }
+
+            var own = RasterLayout.Create(16, 60, 3, WindowStyle.Macos);
+            var enlarged = RasterLayout.CreateForFrame(16, 60, 3, WindowStyle.Macos, null, null, false, own.Width * 2, own.Height * 2);
+            var (a, b) = (Ink(own), Ink(enlarged));
+            if (enlarged.Scale != 2 || a.Right <= a.Left || Math.Abs(a.Left - b.Left) > 2 || Math.Abs(a.Right - b.Right) > 2 || Math.Abs(a.Top - b.Top) > 1.5 || Math.Abs(a.Bottom - b.Bottom) > 1.5)
+            {
+                Console.Error.WriteLine($"  {title.Length} letters: {a} at its own size, {b} enlarged");
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     internal static bool SizePaddingUsesBackgroundAndFullTitleBar()
     {
-        // 8×3 with a title bar is 100×102 at 16px. In 200×200 the cells start at x 10 + 50 and y 34 + 4 + 49.
-        var (frames, layout) = Render("""[0.0,"o","█\u001b[?25l"]""", fps: 10, window: "macos", size: (200, 200));
+        // 8×3 with a title bar is 100×102 at 16px, and 200×204 at 32px. In 200×300 the cells start at x 20 and y 68 + 8 + 48.
+        var (frames, layout) = Render("""[0.0,"o","█\u001b[?25l"]""", fps: 10, window: "macos", size: (200, 300));
         var last = frames[^1];
         var background = (0x28, 0x2c, 0x34);
-        return layout is { Width: 200, Height: 200, PadX: 60, PadY: 53 } && last.Length == 200 * 200 * 3
-            && Pixel(last, layout, 22, 17) == (0xff, 0x5f, 0x57)            // buttons keep their place at the left
+        return layout is { Width: 200, Height: 300, PadX: 20, PadY: 56, FontSize: 32, Scale: 2 } && last.Length == 200 * 300 * 3
+            && Pixel(last, layout, 44, 34) == (0xff, 0x5f, 0x57)            // buttons keep their place at the left
             && Pixel(last, layout, 195, 5) == (0x32, 0x32, 0x32)            // the bar spans the whole frame
-            && Pixel(last, layout, 195, 33) == (0x1a, 0x1a, 0x1a)
-            && Pixel(last, layout, 5, 60) == background && Pixel(last, layout, 195, 195) == background
-            && Pixel(last, layout, 100, 40) == background                   // padding between the bar and the terminal
-            && CellPixel(last, layout, 0, 0) == (0xd0, 0xd0, 0xd0) && layout.CellX(0) == 60 && layout.RowY(0) == 87;
+            && Pixel(last, layout, 195, 65) == (0x32, 0x32, 0x32)
+            && Pixel(last, layout, 195, 66) == (0x1a, 0x1a, 0x1a) && Pixel(last, layout, 195, 67) == (0x1a, 0x1a, 0x1a)
+            && Pixel(last, layout, 5, 160) == background && Pixel(last, layout, 195, 295) == background
+            && Pixel(last, layout, 100, 80) == background                   // padding between the bar and the terminal
+            && CellPixel(last, layout, 0, 0) == (0xd0, 0xd0, 0xd0) && layout.CellX(0) == 20 && layout.RowY(0) == 124;
     }
 
     internal static bool Mp4PadsAStripToThreeToOne()
