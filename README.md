@@ -8,21 +8,27 @@
 
 English | [日本語](README-ja.md)
 
-scenetake records terminal demos from commands you write in a YAML scenario.
+scenetake makes terminal demos and screenshots that you can remake as often as you like. It runs your commands for real and writes SVG, PNG, GIF, or mp4.
 
 ![](samples/showcase/welcome.svg)
 
 ## Why scenetake?
 
-Terminal demos recorded by hand go stale when your tool changes. Re-recording means retyping every command, waiting for the output, and avoiding typos, and it gets tedious fast.
+Terminal demos and screenshots that you make by hand become outdated when your tool changes. To remake them, you must retype every command, wait for the output, and watch for typos. This soon becomes tedious.
 
-scenetake makes re-recording easy. Write the commands in a YAML scenario, and scenetake types them for you. It presses the keys you list in TUIs and interactive apps, and hides tokens and your git identity. Steps whose output did not change record exactly as before, so a re-recorded demo differs only where something changed.
+scenetake makes demos and screenshots easy to remake. It follows a YAML scenario and types the commands for you. In TUIs and interactive apps, it replays keys that you write in the scenario, or keys that it saved while you used the app.
+
+| You want | Command | You get |
+| --- | --- | --- |
+| An image of one command | `scenetake capture --format png --window macos -- git log --oneline -5` | `git.png` |
+| A recording of you using an app | `scenetake capture --interactive -- vim` | `vim.svg` (animated SVG) |
+| A demo with automatic typing | `scenetake init`, then `scenetake --format svg scenario.yaml` | `scenario.yaml` to edit, and `scenario.svg` (animated SVG) |
 
 ## Gallery
 
-| [fastfetch](samples/showcase/fetch.yaml) | [bat, git, and jq](samples/showcase/devtools.yaml) |
+| [fastfetch, as a PNG on a gradient](samples/showcase/fetch.yaml) | [bat, git, and jq](samples/showcase/devtools.yaml) |
 | --- | --- |
-| ![](samples/showcase/fetch.svg) | ![](samples/showcase/devtools.svg) |
+| ![fastfetch in a macOS window](samples/showcase/fetch.png) | ![](samples/showcase/devtools.svg) |
 | [figlet, lolcat, and toilet](samples/showcase/logo.yaml) | [sl](samples/showcase/sl.yaml) |
 | ![](samples/showcase/logo.svg) | ![](samples/showcase/sl.svg) |
 | [vim and git diff, typed by `keys`, on an image background](samples/showcase/vim.yaml) | [Tokens and passwords, masked](samples/showcase/secrets.yaml) |
@@ -217,7 +223,7 @@ The tables below say what each command and option is for. `scenetake --help` and
 | `--width N`, `--height N` | Set the terminal size |
 | `--shell NAME` | Run the command in the given shell |
 | `--pipe` | Record the output received through a pipe |
-| `--interactive` | Type into the command yourself, such as vim |
+| `--interactive` | Type into the interactive command yourself |
 | `--timeout N` | Stop a command that does not end by itself |
 | `-o, --output NAME` | Name the output files. `demo.gif` writes a GIF |
 | `--save-scenario FILE` | Save the command as a scenario, with the options for its look and output. `scenetake FILE` records it again |

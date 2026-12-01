@@ -8,21 +8,27 @@
 
 [English](README.md) | 日本語
 
-scenetakeは、YAMLシナリオに書いたコマンドからターミナルのデモを録画するツールです。
+scenetakeは、ターミナルのデモとスクリーンショットを何度でも作り直せるツールです。コマンドを実際に実行し、SVG/PNG/GIF/mp4で出力します。
 
 ![](samples/showcase/welcome.svg)
 
 ## なぜscenetake?
 
-手で録ったターミナルのデモは、ツールが変わると古くなります。撮り直す時、コマンドを全部打ち直して出力を待ち、打ち間違えないよう気を付けて、何度も取り直したくなくなります。
+手で作ったターミナルのデモや画像は、ツールが変わると古くなります。作り直すには、コマンドを全部打ち直し、出力を待ち、打ち間違えないよう気を付ける必要があり、すぐに面倒になります。
 
-scenetakeはデモの作り直しを簡単にするためのツールです。YAMLシナリオを用意すればコマンドを自動入力するので、撮り直しが簡単です。TUIや対話型アプリでは書いたとおりにキーを自動入力し、トークンやgitの名前とメールは隠します。出力が変わらないステップは前回と同じに録れるのでデモを撮り直しても、差分は変更のあった部分だけです。
+scenetakeはデモや画像の作り直しを簡単にするツールです。YAMLシナリオに沿ってコマンドを自動入力するので簡単に作り直せます。TUIや対話型アプリは、シナリオに書いたキー操作や、自分で操作して保存したキー操作を再生します。
+
+| 作りたいもの | コマンド | できるファイル |
+| --- | --- | --- |
+| 1コマンドの画像 | `scenetake capture --format png --window macos -- git log --oneline -5` | `git.png` |
+| 自分でアプリを操作した録画 | `scenetake capture --interactive -- vim` | `vim.svg`（アニメーションSVG） |
+| 自動で入力するデモ | `scenetake init`の後に`scenetake --format svg scenario.yaml` | 編集する`scenario.yaml`と、`scenario.svg`（アニメーションSVG） |
 
 ## ギャラリー
 
-| [fastfetch](samples/showcase/fetch.yaml) | [bat、git、jq](samples/showcase/devtools.yaml) |
+| [fastfetch（PNG、背景はグラデーション）](samples/showcase/fetch.yaml) | [bat、git、jq](samples/showcase/devtools.yaml) |
 | --- | --- |
-| ![](samples/showcase/fetch.svg) | ![](samples/showcase/devtools.svg) |
+| ![macOSのウィンドウ枠のfastfetch](samples/showcase/fetch.png) | ![](samples/showcase/devtools.svg) |
 | [figlet、lolcat、toilet](samples/showcase/logo.yaml) | [sl](samples/showcase/sl.yaml) |
 | ![](samples/showcase/logo.svg) | ![](samples/showcase/sl.svg) |
 | [`keys`で操作するvimとgit diff（背景は画像）](samples/showcase/vim.yaml) | [トークンとパスワードを自動で隠す](samples/showcase/secrets.yaml) |
@@ -222,9 +228,10 @@ npx skills add guitarrapc/scenetake
 | `--width N`、`--height N` | ターミナルのサイズ |
 | `--shell NAME` | 指定したシェルでコマンドを実行する |
 | `--pipe` | パイプで受けた出力を録画する |
+| `--interactive` | 対話コマンドを自分で操作する |
 | `--timeout N` | 自分では終わらないコマンドを止める |
 | `-o, --output NAME` | ファイル名を指定。`demo.gif`ならGIFを書く |
-| `--save-scenario FILE` | コマンドをシナリオとして残す |
+| `--save-scenario FILE` | コマンドを、見た目と出力のオプションごとシナリオとして残す。`scenetake FILE`で撮り直せる |
 | **init** | |
 | `--shell bash\|pwsh\|powershell` | ひな形のステップをそのシェル向けに書く |
 

@@ -27,7 +27,7 @@ Demos of well-known terminal tools, used in the README gallery and the playgroun
 
 | Scenario | What it shows | Files |
 | --- | --- | --- |
-| fetch | `fastfetch` in a PTY, in a macOS window | [yaml](showcase/fetch.yaml) · [cast](showcase/fetch.cast) · [svg](showcase/fetch.svg) |
+| fetch | `fastfetch` in a PTY, in a macOS window | [yaml](showcase/fetch.yaml) · [cast](showcase/fetch.cast) · [svg](showcase/fetch.svg) · [png](showcase/fetch.png) |
 | devtools | `bat`, `git log --graph`, and `jq` in color, in a Windows window | [yaml](showcase/devtools.yaml) · [cast](showcase/devtools.cast) · [svg](showcase/devtools.svg) |
 | logo | `figlet` with animated `lolcat`, and `toilet` | [yaml](showcase/logo.yaml) · [cast](showcase/logo.cast) · [svg](showcase/logo.svg) |
 | sl | The steam locomotive, drawn with curses | [yaml](showcase/sl.yaml) · [cast](showcase/sl.cast) · [svg](showcase/sl.svg) |
@@ -149,4 +149,10 @@ The showcase uses Linux tools, so `showcase/record.sh` records it in a container
 dotnet publish src/Scenetake/Scenetake.csproj -c Release -r linux-x64 --self-contained -p:PublishAot=false -p:PublishSingleFile=true -o ~/scenetake-linux
 bash samples/showcase/record.sh ~/scenetake-linux            # every showcase scenario
 bash samples/showcase/record.sh ~/scenetake-linux fetch sl   # only these
+```
+
+The PNG in the README gallery is made from the cast:
+
+```bash
+scenetake png samples/showcase/fetch.cast
 ```

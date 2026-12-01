@@ -27,7 +27,7 @@ scenetakeのサンプルシナリオです。`scenetake --format svg samples/bas
 
 | シナリオ | 内容 | ファイル |
 | --- | --- | --- |
-| fetch | PTYで`fastfetch`、macOSのウィンドウ枠 | [yaml](showcase/fetch.yaml) · [cast](showcase/fetch.cast) · [svg](showcase/fetch.svg) |
+| fetch | PTYで`fastfetch`、macOSのウィンドウ枠 | [yaml](showcase/fetch.yaml) · [cast](showcase/fetch.cast) · [svg](showcase/fetch.svg) · [png](showcase/fetch.png) |
 | devtools | `bat`、`git log --graph`、`jq`のカラー出力、Windowsのウィンドウ枠 | [yaml](showcase/devtools.yaml) · [cast](showcase/devtools.cast) · [svg](showcase/devtools.svg) |
 | logo | `figlet`と動く`lolcat`、`toilet` | [yaml](showcase/logo.yaml) · [cast](showcase/logo.cast) · [svg](showcase/logo.svg) |
 | sl | cursesで描くSL | [yaml](showcase/sl.yaml) · [cast](showcase/sl.cast) · [svg](showcase/sl.svg) |
@@ -149,4 +149,10 @@ dotnet run samples/regenerate.cs -- --gifs
 dotnet publish src/Scenetake/Scenetake.csproj -c Release -r linux-x64 --self-contained -p:PublishAot=false -p:PublishSingleFile=true -o ~/scenetake-linux
 bash samples/showcase/record.sh ~/scenetake-linux            # すべて
 bash samples/showcase/record.sh ~/scenetake-linux fetch sl   # 指定したものだけ
+```
+
+READMEのギャラリーのPNGは、castから作ります。
+
+```bash
+scenetake png samples/showcase/fetch.cast
 ```
