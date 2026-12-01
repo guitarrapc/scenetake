@@ -11,7 +11,7 @@ steps:
   # Row 1 is the prompt, row 2 its output, and row 3 the next prompt, so the program starts on row 4, after the line
   # break that ends the typed command.
   - echo first
-  - run: IFS=';' read -rsd R -p $'\033[6n' r c; echo "at ${r#*[} $c."
+  - run: IFS=';' read -rsd R -p $'\033[H\033[6n' r c; echo "at ${r#*[} $c."
     pty: true
     timeout: 20
     keys:

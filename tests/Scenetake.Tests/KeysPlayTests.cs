@@ -35,12 +35,16 @@ internal static class KeysPlayCases
         ScenarioCast.KeyAction[] keys = [Wait(1, "Name?"), Key(1), Key(2)];
 
         // The wait is open: its text never came.
-        var waiting = new KeysPlay(keys) { OpenWait = new TaskCompletionSource().Task };
+        var waiting = new KeysPlay(keys);
+        _ = waiting.StartWait(new PtyOutputWatcher(), "Name?");
         var ok = Expect(waiting.ProblemAtTimeout(2.5) == "keys entry 1 waited for \"Name?\" until the timeout (2.5 s), and the output did not show it",
             $"an open wait: {waiting.ProblemAtTimeout(2.5)}");
 
         // The text came just now, and the writer has not gone on yet: the key after the wait is the one not played.
-        var found = new KeysPlay(keys) { OpenWait = Task.CompletedTask };
+        var found = new KeysPlay(keys);
+        var prompt = new PtyOutputWatcher();
+        prompt.Append("Name?"u8);
+        _ = found.StartWait(prompt, "Name?");
         ok &= Expect(found.ProblemAtTimeout(2) == "keys entry 1 was not played before the timeout (2 s)", $"a wait just found: {found.ProblemAtTimeout(2)}");
 
         // A sleep before the last key was too long.
@@ -54,7 +58,10 @@ internal static class KeysPlayCases
         ok &= Expect(left.ProblemAtTimeout(2) is null, $"all played: {left.ProblemAtTimeout(2)}");
 
         // The last entry is a wait whose text came just now.
-        var last = new KeysPlay([Wait(1, "ready")]) { OpenWait = Task.CompletedTask };
+        var last = new KeysPlay([Wait(1, "ready")]);
+        var ready = new PtyOutputWatcher();
+        _ = last.StartWait(ready, "ready");
+        ready.Append("ready"u8);
         return ok
             & Expect(last.ProblemAtTimeout(2) is null, $"a last wait just found: {last.ProblemAtTimeout(2)}")
             & Expect(new KeysPlay([]).ProblemAtTimeout(2) is null, "no keys");
@@ -85,7 +92,8 @@ internal static class KeysPlayCases
 
         // A wait that was open when the command ended: the last output completes it, or does not.
         var output = new PtyOutputWatcher();
-        var open = new KeysPlay([Wait(1, "done"), Key(2)]) { OpenWait = output.WaitAsync("done") };
+        var open = new KeysPlay([Wait(1, "done"), Key(2)]);
+        _ = open.StartWait(output, "done");
         ok &= Expect(open.ProblemAtExit(output) is not null, "an open wait without its text");
         output.Append("all done"u8);
         ok &= Expect(open.ProblemAtExit(output) is null, "the text came with the last output, and a key left over is no problem");

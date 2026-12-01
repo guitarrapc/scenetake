@@ -1040,7 +1040,8 @@ try
         });
     });
     // The steps are over: what ran in the background is no longer needed, and post comes after the outputs.
-    backgroundSteps.StopAll();
+    var shutdownFailure = backgroundSteps.StopAll(strict: strict && strictFailure is null);
+    strictFailure ??= shutdownFailure;
 }
 catch (Exception ex)
 {
@@ -2612,7 +2613,7 @@ static async Task PumpPtyOutputAsync(PtySession session, List<PtyCaptureChunk> c
         await foreach (var chunk in session.ReadOutputAsync().ConfigureAwait(false))
         {
             chunks.Add(new PtyCaptureChunk(stopwatch.Elapsed, chunk.Data.ToArray()));
-            replies?.Append(chunk.Data.Span);
+            replies?.Append(chunk.Data);
             output?.Append(chunk.Data.Span);
         }
     }
@@ -2650,8 +2651,7 @@ static async Task WriteKeysAsync(PtySession session, StepStart step, Task exit, 
         {
             // With a timeout the step waits until it. Without one a wait gives up after a while, so a text that
             // never appears does not hold the recording up forever.
-            var found = output.WaitAsync(text);
-            play.OpenWait = found;
+            var found = play.StartWait(output, text);
             var limit = Task.Delay(step.Timeout is null ? TimeSpan.FromSeconds(ScenarioCast.KeyWaitLimit) : Timeout.InfiniteTimeSpan, cancel);
             var first = await Task.WhenAny(found, exit, limit);
             if (first != found)

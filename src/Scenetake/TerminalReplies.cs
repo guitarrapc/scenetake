@@ -14,6 +14,7 @@ internal sealed class TerminalReplies
     private readonly PtySession _session;
     private readonly ScreenBuffer _buffer;
     private readonly AnsiParser _parser;
+    private readonly PtyLeadingInitFilter _filter = new(conPty: false, keepCursorQueries: true);
 
     /// <param name="cursor">The recording's 1-based cursor as the command starts.</param>
     internal TerminalReplies(PtySession session, int width, int height, (int Row, int Column) cursor)
@@ -26,7 +27,7 @@ internal sealed class TerminalReplies
     }
 
     /// <summary>Plays the program's output, and answers the queries in it.</summary>
-    internal void Append(ReadOnlySpan<byte> output) => _parser.ProcessUtf8(output);
+    internal void Append(ReadOnlyMemory<byte> output) => _parser.ProcessUtf8(_filter.Process(output).Span);
 
     /// <summary>The answer to a status query with <paramref name="code"/>, or null for one that is not answered.</summary>
     internal static string? Answer(int code, int row, int column, int width) => code switch

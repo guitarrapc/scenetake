@@ -98,9 +98,10 @@ internal sealed class BackgroundSteps : IDisposable
 
     /// <summary>
     /// Ends every background command that still runs, with its process tree, as a pipe step's <c>timeout</c> does. One
-    /// that already ended with a non-zero exit code gets a warning, unless its step sets <c>continue-on-error</c>.
+    /// that already ended with an unreported failure gets a warning in normal mode or is returned in strict mode.
+    /// Quiet cleanup reports neither.
     /// </summary>
-    internal void StopAll(bool quiet = false)
+    internal FailedStep? StopAll(bool quiet = false, bool strict = false)
     {
         Running[] running;
         lock (_running)
@@ -109,8 +110,14 @@ internal sealed class BackgroundSteps : IDisposable
             _running.Clear();
         }
 
+        FailedStep? failure = null;
         foreach (var item in running)
-            item.Stop(quiet);
+        {
+            var stopped = item.Stop(quiet, strict && failure is null);
+            failure ??= stopped;
+        }
+
+        return failure;
     }
 
     public void Dispose()
@@ -185,18 +192,24 @@ internal sealed class BackgroundSteps : IDisposable
 
             _reported = true;
             DrainAsync(TimeSpan.FromSeconds(2)).Wait();
+            return DescribeFailure(_process.ExitCode);
+        }
+
+        private FailedStep DescribeFailure(int exitCode)
+        {
             // What it printed up to the wait is in the tail, and what came after it in the last bytes.
-            var execution = CommandExecution.FromPipe(Tail() + _lastStdout.Decode(CreateDecoder()), _lastStderr.Decode(CreateDecoder()), _process.ExitCode);
-            return new FailedStep(_number, _cmd, _process.ExitCode, ScenarioCast.FailureOutputTail(execution))
+            var execution = CommandExecution.FromPipe(Tail() + _lastStdout.Decode(CreateDecoder()), _lastStderr.Decode(CreateDecoder()), exitCode);
+            return new FailedStep(_number, _cmd, exitCode, ScenarioCast.FailureOutputTail(execution))
             {
                 Background = true,
                 AfterReady = true,
-                Problem = $"exited {_process.ExitCode} before the recording ended",
+                Problem = $"exited {exitCode} before the recording ended",
             };
         }
 
-        internal void Stop(bool quiet)
+        internal FailedStep? Stop(bool quiet, bool strict)
         {
+            var failureExitCode = 0;
             try
             {
                 if (!_process.HasExited)
@@ -211,7 +224,10 @@ internal sealed class BackgroundSteps : IDisposable
                 }
                 else if (_process.ExitCode != 0 && !_continueOnError && !_reported && !quiet)
                 {
-                    Console.Error.WriteLine($"Warning: background step {_number} exited {_process.ExitCode} before the recording ended: {_cmd}");
+                    if (strict)
+                        failureExitCode = _process.ExitCode;
+                    else
+                        Console.Error.WriteLine($"Warning: background step {_number} exited {_process.ExitCode} before the recording ended: {_cmd}");
                 }
             }
             catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
@@ -224,6 +240,7 @@ internal sealed class BackgroundSteps : IDisposable
             // The pipes close when the processes end. A descendant outside the tree, on Linux or macOS, may hold them open: it is not waited for.
             _pumps.Wait(TimeSpan.FromSeconds(2));
             _process.Dispose();
+            return failureExitCode != 0 ? DescribeFailure(failureExitCode) : null;
         }
 
         // As a pipe step's output is read (PipeStreamCapture): on Windows a command such as cmd writes the code page of

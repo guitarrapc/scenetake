@@ -461,6 +461,10 @@ internal static class WindowChromeCases
         var emptyRecording = CastReader.ReadText("{\"version\":3,\"term\":{\"cols\":40,\"rows\":6}}\n");
         var empty = SvgRender.RenderToString(emptyRecording.Events, 40, 6, emptyRecording.RenderSettings with { Window = WindowStyle.Macos, Fit = FitMode.None }, emptyRecording.LoopDuration);
         Expect(empty.Contains(Shape(12, 46, 40 * 9.92 + 20, 6 * 20 + 8) + " class=\"l ", StringComparison.Ordinal), $"the window without events is not round: {empty}");
+
+        var tiny = SvgRender.RenderToString([], 4, 1, emptyRecording.RenderSettings with { Window = WindowStyle.Macos, Fit = FitMode.None, FontSize = 4, Padding = 0 }, emptyRecording.LoopDuration);
+        Expect(tiny.Contains("<path d=\"M 12,46 H 21.92 V 46.04 A 4.96,4.96 0 0 1 16.96,51 H 16.96 A 4.96,4.96 0 0 1 12,46.04 Z\"", StringComparison.Ordinal), "the 9.92 × 5 viewport corners must meet without crossing or extending into the title bar");
+        Expect(tiny.Contains("rx=\"4.96\" ry=\"4.96\" fill=\"none\"", StringComparison.Ordinal), "the window border must match the viewport corners");
         return ok;
     }
 

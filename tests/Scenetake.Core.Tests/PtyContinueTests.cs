@@ -191,6 +191,9 @@ internal static class PtyContinueCases
             && Unix(start, box) == start + box
             && Filter(start + "\u001b[H\u001b[K\r\n\u001b[Hafter") == start + "after"
             && Unix(drawn + "\u001b[H\u001b[K\r\nafter") == drawn + "after"
+            && Unix("\u001b[?1049hTUI\u001b[?1049h\u001b[?1049l", "\u001b[H\u001b[2Jafter") == "\u001b[?1049hTUI\u001b[?1049h\u001b[?1049lafter"
+            && Unix(drawn, "abc\u001b[6n", "\u001b[Hafter") == drawn + "abc\u001b[6n\u001b[Hafter"
+            && Unix(drawn, "abc\u001b[0", "6n", "\u001b[Hafter") == drawn + "abc\u001b[06n\u001b[Hafter"
             && Unix("\u001b[?1049h", "TUI", "\u001b[?1049l\u001b[Hafter") == "\u001b[?1049hTUI\u001b[?1049lafter";
     }
 

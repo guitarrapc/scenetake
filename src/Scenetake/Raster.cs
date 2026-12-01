@@ -1762,6 +1762,9 @@ internal sealed class FrameRasterizer
     private byte[] BlurDesktop()
     {
         var source = _desktop!;
+        if (source.Length <= 3 || source.AsSpan(3).SequenceEqual(source.AsSpan(0, source.Length - 3)))
+            return source;
+
         var (width, height) = (_layout.Width, _layout.Height);
         var x0 = Math.Max(0, _layout.WindowX);
         var y0 = Math.Max(0, _layout.WindowY);

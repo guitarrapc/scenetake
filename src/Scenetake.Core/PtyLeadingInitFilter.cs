@@ -11,7 +11,7 @@ namespace Scenetake.Core;
 /// Whether ConPTY wrote the output. It starts with line breaks of its own, and it draws the main screen again after any
 /// alternate screen, which is cleanup too when the program drew nothing on it.
 /// </param>
-internal sealed class PtyLeadingInitFilter(bool conPty = true)
+internal sealed class PtyLeadingInitFilter(bool conPty = true, bool keepCursorQueries = false)
 {
     private const int LeadingByteLimit = 4096;
     private const int CleanupByteLimit = 4096;
@@ -170,10 +170,16 @@ internal sealed class PtyLeadingInitFilter(bool conPty = true)
         var first = pending[0];
         if (IsPrintableUtf8Start(first))
         {
-            if (TryFindCursorPositionCsiEnd(0, out var cursorCsiEnd))
+            if (TryFindCursorPositionCsiEnd(0, out var cursorCsiEnd, out var foundQuery))
             {
                 StripPending(cursorCsiEnd);
                 cleanupBytesSeen += cursorCsiEnd;
+                return true;
+            }
+
+            if (foundQuery)
+            {
+                mode = FilterMode.Passthrough;
                 return true;
             }
 
@@ -288,8 +294,9 @@ internal sealed class PtyLeadingInitFilter(bool conPty = true)
                 // A program that leaves the alternate screen without drawing on it, as dialog does when it starts, goes on
                 // to draw the main screen: what follows is its output.
                 var drewNothing = onAlternateScreen && !drewOnAlternateScreen;
+                if (onAlternateScreen != alternateEnabled)
+                    drewOnAlternateScreen = false;
                 onAlternateScreen = alternateEnabled;
-                drewOnAlternateScreen = false;
                 if (alternateEnabled || (drewNothing && !conPty))
                 {
                     mode = FilterMode.Passthrough;
@@ -418,7 +425,7 @@ internal sealed class PtyLeadingInitFilter(bool conPty = true)
         }
     }
 
-    private static bool ShouldStripCsi(byte finalByte, ReadOnlySpan<byte> parameters, EscapeContext context)
+    private bool ShouldStripCsi(byte finalByte, ReadOnlySpan<byte> parameters, EscapeContext context)
     {
         if (context == EscapeContext.Passthrough)
             return false;
@@ -437,7 +444,7 @@ internal sealed class PtyLeadingInitFilter(bool conPty = true)
 
         // A cursor position query. ConPTY sends it first when it starts at the recording's cursor
         // (InheritCursor); scenetake has already answered it, and a player has nothing to answer.
-        if (finalByte == (byte)'n' && parameters.SequenceEqual("6"u8))
+        if (!keepCursorQueries && finalByte == (byte)'n' && parameters.SequenceEqual("6"u8))
             return true;
 
         return IsStripPrivateMode(finalByte, parameters);
@@ -553,9 +560,10 @@ internal sealed class PtyLeadingInitFilter(bool conPty = true)
     private static bool IsPrintableUtf8Start(byte value) =>
         value != Esc && value != 0x7F && (value >= 0x20 || value >= 0x80);
 
-    private bool TryFindCursorPositionCsiEnd(int startIndex, out int endIndex)
+    private bool TryFindCursorPositionCsiEnd(int startIndex, out int endIndex, out bool foundQuery)
     {
         endIndex = 0;
+        foundQuery = false;
         for (var i = startIndex; i < pending.Count; i++)
         {
             if (pending[i] != Esc || i + 1 >= pending.Count || pending[i + 1] != (byte)'[')
@@ -574,6 +582,12 @@ internal sealed class PtyLeadingInitFilter(bool conPty = true)
 
             if (finalIndex < 0)
                 return false;
+
+            if (!conPty && pending[finalIndex] == (byte)'n')
+            {
+                foundQuery = true;
+                return false;
+            }
 
             if (pending[finalIndex] is (byte)'H' or (byte)'f' && !CsiParametersStartWithPrivate(i + 2, finalIndex))
             {

@@ -80,8 +80,8 @@ A program that draws below the current line, such as inline fzf (`--height`) or 
 
 - **Where.** Off Windows, in a `pty: true` step with `keys` or `timeout`, `show: none` included. A step without either keeps MiniPty.Capture, which reads the output without a way to write to the program, and a program that needs an answer needs keys too.
 - **What.** `CSI 6 n` gets the cursor's row and column. `CSI 5 n` (is the terminal there) gets yes. Nothing else is answered, such as the device attributes or the colors: an answer would claim what the recording may not draw, or fix a theme that a render changes.
-- **Which position.** The recording's cursor as the command starts, after the typed command, moved by the command's own output up to the query. So the answer holds at the bottom of the screen and after the screen scrolls.
-- **The cast** keeps no answer. A query before the first output is left out with the startup controls, and a later one stays.
+- **Which position.** The recording's cursor as the command starts, after the typed command, moved by the output the cast keeps up to the query. Startup cursor moves that the cast drops do not change the reply.
+- **The cast** keeps no answer. It removes `CSI 6 n` with the startup controls. Queries in the recorded program output can stay.
 
 ### Keys and timeout
 

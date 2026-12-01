@@ -9,17 +9,18 @@ namespace Scenetake;
 internal sealed class KeysPlay(IReadOnlyList<ScenarioCast.KeyAction> keys)
 {
     private readonly TaskCompletionSource<string> _gaveUp = new(TaskCreationOptions.RunContinuationsAsynchronously);
-    private volatile Task? _openWait;
+    private readonly Lock _progress = new();
+    private Task? _openWait;
     private volatile int _next;
 
     /// <summary>The action being played.</summary>
     internal int Next => _next;
 
-    /// <summary>The wait being played, which completes when the output shows its text. Null while a key or a sleep is.</summary>
-    internal Task? OpenWait
+    /// <summary>Starts the current wait and returns the task that completes when its text appears.</summary>
+    internal Task StartWait(PtyOutputWatcher output, string text)
     {
-        get => _openWait;
-        set => _openWait = value;
+        lock (_progress)
+            return _openWait = output.WaitAsync(text);
     }
 
     /// <summary>Completes with the problem when a wait gave up in a step that stops then.</summary>
@@ -30,15 +31,20 @@ internal sealed class KeysPlay(IReadOnlyList<ScenarioCast.KeyAction> keys)
     /// <summary>The action has been played: the next one comes.</summary>
     internal void Done()
     {
-        _openWait = null;
-        _next++;
+        lock (_progress)
+        {
+            _openWait = null;
+            _next++;
+        }
     }
 
     /// <summary>The problem of a step that its timeout stops now: an action it did not come to, or null.</summary>
     internal string? ProblemAtTimeout(double timeout)
     {
-        var next = _next;
-        var open = _openWait;
+        int next;
+        Task? open;
+        lock (_progress)
+            (next, open) = (_next, _openWait);
         // The wait found its text just now, and the writer has not gone on yet.
         if (open is { IsCompleted: true })
             (next, open) = (next + 1, null);

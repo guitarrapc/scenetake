@@ -2848,7 +2848,7 @@ internal static class SvgFrameRenderer
     private static string TerminalShape(SvgMetrics metrics, int cols, int rows)
     {
         var (x, y, width, height) = metrics.TerminalBackgroundRect(cols, rows);
-        var rx = metrics.CornerRadius;
+        var rx = metrics.ViewportCornerRadius(cols, rows);
         if (rx <= 0)
             return string.Create(CultureInfo.InvariantCulture, $"rect x=\"{x:0.##}\" y=\"{y:0.##}\" width=\"{width:0.##}\" height=\"{height:0.##}\"");
 
@@ -2862,7 +2862,7 @@ internal static class SvgFrameRenderer
     /// <summary>The shape of a viewport layer's window: the title bar and terminal, with the window's corners.</summary>
     private static void AppendWindowClip(StringBuilder sb, SvgMetrics metrics, int cols, int rows, int layerIndex)
     {
-        var rx = metrics.CornerRadius;
+        var rx = metrics.ViewportCornerRadius(cols, rows);
         sb.AppendLf(CultureInfo.InvariantCulture,
             $"<clipPath id=\"window-clip-{layerIndex}\"><rect x=\"{metrics.OuterMargin:0.##}\" y=\"{metrics.OuterMargin:0.##}\" width=\"{metrics.ViewportPixelWidth(cols):0.##}\" height=\"{metrics.TitleBarHeight + metrics.ViewportPixelHeight(rows):0.##}\" rx=\"{rx:0.##}\" ry=\"{rx:0.##}\"/></clipPath>");
     }
@@ -2886,7 +2886,7 @@ internal static class SvgFrameRenderer
     /// <summary>Everything but a viewport layer's window, for the shadow of a translucent window.</summary>
     private static void AppendOutsideWindowMask(StringBuilder sb, SvgMetrics metrics, int cols, int rows, int layerIndex)
     {
-        var rx = metrics.CornerRadius;
+        var rx = metrics.ViewportCornerRadius(cols, rows);
         sb.AppendLf(CultureInfo.InvariantCulture,
             $"<mask id=\"window-outside-{layerIndex}\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"{metrics.SvgWidth:0.##}\" height=\"{metrics.SvgHeight:0.##}\"><rect width=\"{metrics.SvgWidth:0.##}\" height=\"{metrics.SvgHeight:0.##}\" fill=\"white\"/><rect x=\"{metrics.OuterMargin:0.##}\" y=\"{metrics.OuterMargin:0.##}\" width=\"{metrics.ViewportPixelWidth(cols):0.##}\" height=\"{metrics.TitleBarHeight + metrics.ViewportPixelHeight(rows):0.##}\" rx=\"{rx:0.##}\" ry=\"{rx:0.##}\" fill=\"black\"/></mask>");
     }
@@ -2895,7 +2895,7 @@ internal static class SvgFrameRenderer
     private static void AppendEdgeHighlight(StringBuilder sb, SvgMetrics metrics, ChromePalette chrome, int cols, int rows, int layerIndex, string? keyframe)
     {
         var cls = keyframe is null ? $"viewport-chrome-{layerIndex}" : $"l {keyframe} viewport-chrome-{layerIndex}";
-        var rx = Math.Max(metrics.CornerRadius - 0.5, 0);
+        var rx = Math.Max(metrics.ViewportCornerRadius(cols, rows) - 0.5, 0);
         sb.AppendLf(CultureInfo.InvariantCulture,
             $"<rect class=\"{cls}\" x=\"{metrics.OuterMargin + 0.5:0.##}\" y=\"{metrics.OuterMargin + 0.5:0.##}\" width=\"{metrics.ViewportPixelWidth(cols) - 1:0.##}\" height=\"{metrics.TitleBarHeight + metrics.ViewportPixelHeight(rows) - 1:0.##}\" rx=\"{rx:0.##}\" ry=\"{rx:0.##}\" fill=\"none\" stroke=\"#ffffff\" stroke-opacity=\"{chrome.EdgeHighlight:0.##}\"/>");
     }
@@ -2933,7 +2933,7 @@ internal static class SvgFrameRenderer
         var terminalHeight = metrics.ViewportPixelHeight(rows);
         var barH = metrics.TitleBarHeight;
         var totalHeight = barH + terminalHeight;
-        var rx = metrics.CornerRadius;
+        var rx = metrics.ViewportCornerRadius(cols, rows);
         var right = x + width;
         var barBottom = y + barH;
         var cls = keyframe is null ? $"viewport-chrome-{layerIndex}" : $"l {keyframe} viewport-chrome-{layerIndex}";
@@ -4166,6 +4166,7 @@ internal static class SvgFrameRenderer
         internal (double X, double Y) ContentOrigin => (ContentOriginX, ContentOriginY);
         internal double ViewportPixelWidth(int cols) => cols * CharWidth + InnerPaddingH * 2;
         internal double ViewportPixelHeight(int rows) => rows * LineHeight + InnerPaddingV * 2;
+        internal double ViewportCornerRadius(int cols, int rows) => Math.Min(CornerRadius, Math.Min(ViewportPixelWidth(cols) / 2, ViewportPixelHeight(rows)));
         internal (double X, double Y, double Width, double Height) BackgroundRect() =>
             (OuterMargin, OuterMargin, SvgWidth - OuterMargin * 2, SvgHeight - OuterMargin * 2);
         internal (double X, double Y, double Width, double Height) TerminalBackgroundRect(int cols, int rows) =>
