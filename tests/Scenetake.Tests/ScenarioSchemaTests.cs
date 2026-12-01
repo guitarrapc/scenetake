@@ -575,7 +575,7 @@ internal static class ScenarioSchemaCases
     }
 
     /// <summary>A YAML document as scenetake reads it untyped: maps, lists, and scalars typed as YAML 1.2 types them.</summary>
-    private static object? ReadYaml(string yaml) => YamlSerializer.Deserialize<object>(Encoding.UTF8.GetBytes(yaml));
+    internal static object? ReadYaml(string yaml) => YamlSerializer.Deserialize<object>(Encoding.UTF8.GetBytes(yaml));
 
     private static JsonNode? ToJson(object? value) => value switch
     {

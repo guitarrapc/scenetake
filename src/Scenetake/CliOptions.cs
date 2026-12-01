@@ -80,6 +80,9 @@ sealed class CaptureRequest
     internal double? Timeout { get; set; }
     internal bool Pipe { get; set; }
 
+    /// <summary><c>--interactive</c>: a person types into the command, as in a step with <c>interactive: true</c>.</summary>
+    internal bool Interactive { get; set; }
+
     /// <summary>The command line that the recording types and the shell runs.</summary>
     internal string CommandLine { get; private set; } = "";
 
@@ -95,10 +98,23 @@ sealed class CaptureRequest
     /// <summary>
     /// Builds the scenario, and the path a scenario file for it would have: the files are written next to it, in the
     /// current folder, named after the command (<c>git status</c> writes <c>git.cast</c> and <c>git.svg</c>), or the
-    /// <c>--save-scenario</c> file. The style options become its <c>render</c> keys, so the saved file records the
-    /// same look without them.
+    /// <c>--save-scenario</c> file. The style options become its <c>render</c> keys, and the format with its own options
+    /// an <c>outputs</c> entry, so the saved file records the same image without them.
     /// </summary>
-    internal bool TryFinish(int? fontSize, string? fontFamily, string? theme, WindowStyle? window, StyleOptions style, out string scenarioPath, out string error)
+    /// <param name="outputName">The <c>-o</c> name, or null.</param>
+    internal bool TryFinish(
+        int? fontSize,
+        string? fontFamily,
+        string? theme,
+        WindowStyle? window,
+        StyleOptions style,
+        OutputFormat format,
+        string? outputName,
+        Mp4Options mp4,
+        int? maxFps,
+        StillTime? stillAt,
+        out string scenarioPath,
+        out string error)
     {
         scenarioPath = "";
         error = "";
@@ -115,9 +131,21 @@ sealed class CaptureRequest
             return false;
         }
 
+        if (Interactive && Pipe)
+        {
+            error = "--interactive needs a PTY, and --pipe records without one: leave one of them out";
+            return false;
+        }
+
+        if (Interactive && Timeout is not null)
+        {
+            error = "--interactive ends when the command does, and --timeout stops it: leave one of them out";
+            return false;
+        }
+
         scenarioPath = SavePath is not null
             ? Path.GetFullPath(SavePath)
-            : Path.Combine(Directory.GetCurrentDirectory(), OutputName() + ".yaml");
+            : Path.Combine(Directory.GetCurrentDirectory(), CommandName() + ".yaml");
 
         var yaml = new StringBuilder();
         // A saved scenario is edited next, so it names the editor schema as init's does. The line seeds no typing, so it
@@ -132,9 +160,12 @@ sealed class CaptureRequest
         if (Shell is not null)
             yaml.Append("shell: ").Append(QuoteYaml(Shell)).Append('\n');
         AppendRender(yaml, fontSize, fontFamily, theme, window, style, Path.GetDirectoryName(scenarioPath)!);
+        AppendOutputs(yaml, scenarioPath, format, outputName, mp4, maxFps, stillAt);
         yaml.Append("steps:\n  - run: ").Append(QuoteYaml(CommandLine)).Append('\n');
         if (!Pipe)
             yaml.Append("    pty: true\n");
+        if (Interactive)
+            yaml.Append("    interactive: true\n");
         if (Timeout is double timeout)
             yaml.Append("    timeout: ").Append(timeout.ToString("R", CultureInfo.InvariantCulture)).Append('\n');
         Yaml = yaml.ToString();
@@ -163,7 +194,7 @@ sealed class CaptureRequest
         if (style.Background is { } background)
         {
             Key("background", QuoteYaml(background.ImagePath is { } image
-                ? Path.GetRelativePath(folder, image).Replace('\\', '/')
+                ? RelativeFile(folder, image)
                 : string.Join(' ', background.Colors)));
         }
 
@@ -198,6 +229,50 @@ sealed class CaptureRequest
         if (yaml.Length != start)
             yaml.Insert(start, "render:\n");
     }
+
+    /// <summary>
+    /// The format, the file that <c>-o</c> names, and the options that are no <c>render</c> keys, as an <c>outputs</c>
+    /// entry. Nothing for a cast, which every recording writes.
+    /// </summary>
+    private static void AppendOutputs(StringBuilder yaml, string scenarioPath, OutputFormat format, string? outputName, Mp4Options mp4, int? maxFps, StillTime? stillAt)
+    {
+        if (format == OutputFormat.Cast)
+            return;
+
+        void Key(string name, string value) => yaml.Append("    ").Append(name).Append(": ").Append(value).Append('\n');
+        static string Whole(int value) => value.ToString(CultureInfo.InvariantCulture);
+        static string Pair((int Width, int Height) value, char separator) => Whole(value.Width) + separator + Whole(value.Height);
+
+        var folder = Path.GetDirectoryName(scenarioPath)!;
+        var extension = OutputName.Extension(format);
+        yaml.Append("outputs:\n  - format: ").Append(extension.AsSpan(1)).Append('\n');
+        // Without 'file' the entry writes next to the scenario, under its name.
+        var file = RenderSettingsResolver.ResolveOutputStem(scenarioPath, outputName) + extension;
+        if (file != Path.ChangeExtension(scenarioPath, extension))
+            Key("file", QuoteYaml(RelativeFile(folder, file)));
+        // Four decimals, so a value is never written with an exponent, which 'at' does not read.
+        if (stillAt is not null)
+            Key("at", stillAt.Step ?? (double.IsPositiveInfinity(stillAt.Seconds) ? "end" : stillAt.Seconds.ToString("0.####", CultureInfo.InvariantCulture)));
+        if (maxFps is int sampled)
+            Key("max-fps", Whole(sampled));
+        if (mp4.Fps is int fps)
+            Key("fps", Whole(fps));
+        if (mp4.Crf is int crf)
+            Key("crf", Whole(crf));
+        if (mp4.MaxSize is { } maxSize)
+            Key("max-size", Pair(maxSize, 'x'));
+        if (mp4.Size is { } size)
+            Key("size", Pair(size, 'x'));
+        // YAML 1.1 readers take a plain 16:9 for a number in base 60.
+        if (mp4.Shape is { } shape)
+            Key("size", QuoteYaml(Pair(shape, ':')));
+        if (mp4.FontFile is not null)
+            Key("font-file", QuoteYaml(RelativeFile(folder, mp4.FontFile)));
+    }
+
+    /// <summary><paramref name="file"/> as the scenario in <paramref name="folder"/> names it.</summary>
+    private static string RelativeFile(string folder, string file) =>
+        Path.GetRelativePath(folder, file).Replace(Path.DirectorySeparatorChar, '/');
 
     private string JoinWords(string[] words) =>
         JoinWords(words, Shell ?? (OperatingSystem.IsWindows() ? "pwsh" : Environment.GetEnvironmentVariable("SHELL") ?? "bash"));
@@ -264,7 +339,7 @@ sealed class CaptureRequest
     }
 
     /// <summary>The command's name without its folder and extension, such as <c>git</c> or <c>build</c>, or <c>capture</c>.</summary>
-    private string OutputName()
+    private string CommandName()
     {
         var first = Words is { Length: > 0 } ? Words[0] : CommandLine.TrimStart().Split([' ', '\t'], 2)[0].Trim('"', '\'');
         var file = Path.GetFileNameWithoutExtension(first.Replace('\\', '/').Split('/')[^1]);

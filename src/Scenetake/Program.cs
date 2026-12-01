@@ -539,7 +539,9 @@ if (capture?.SavePath is not null)
 {
     if (File.Exists(scenarioPath))
     {
-        Console.Error.WriteLine($"Error: {FormatDisplayPath(scenarioPath)} already exists. Record it with: {RecordCommand(outputFormat, scenarioPath)}");
+        // A saved scenario lists its output, which --format would replace.
+        var recordFormat = ListsOutputs(scenarioPath) ? OutputFormat.Cast : outputFormat;
+        Console.Error.WriteLine($"Error: {FormatDisplayPath(scenarioPath)} already exists. Record it with: {RecordCommand(recordFormat, scenarioPath)}");
         return 1;
     }
 
@@ -555,7 +557,11 @@ if (capture?.SavePath is not null)
 }
 
 var outputStem = RenderSettingsResolver.ResolveOutputStem(scenarioPath, outputArg);
-var outputPath = outputStem + ".cast";
+// With --save-scenario, -o names the image, which the scenario's outputs entry keeps. The cast goes next to the
+// scenario, where recording it again finds it to compare with, and writes it.
+var outputPath = (capture?.SavePath is not null && outputFormat != OutputFormat.Cast
+    ? RenderSettingsResolver.ResolveOutputStem(scenarioPath, null)
+    : outputStem) + ".cast";
 
 Console.Error.WriteLine(capture is null ? $"Loading: {FormatDisplayPath(scenarioPath)}" : $"Capturing: {capture.CommandLine}");
 string? yaml = null;
@@ -640,7 +646,7 @@ if (replayOutputs is null && (Console.IsInputRedirected || Console.IsOutputRedir
         SecretMasker.ForScenario(scenario, SecretMasker.ProcessEnvironment(), CollectPersonalDetails(scenario), CollectPathStandIns(scenario, scenarioPath)),
         rerunAll))
 {
-    Console.Error.WriteLine($"Error: {InteractiveNeedsTerminalError}");
+    Console.Error.WriteLine($"Error: {(capture is null ? InteractiveNeedsTerminalError : CaptureWait.InteractiveNeedsTerminal)}");
     return 1;
 }
 
@@ -724,7 +730,8 @@ if (formatGiven || capture is not null || scenario.Outputs is not { Count: > 0 }
     outputPlans = outputFormat == OutputFormat.Cast
         ? []
         : [new OutputPlan("", outputFormat, outputStem + OutputName.Extension(outputFormat), renderSettings, runMp4Options, runStillAt, null)];
-    if (formatGiven && scenario.Outputs is { Count: > 0 })
+    // A capture's outputs entry is that same file, for the saved scenario.
+    if (formatGiven && capture is null && scenario.Outputs is { Count: > 0 })
     {
         // The output name's extension asks for a format as --format does.
         var asked = outputArg is not null && OutputName.Format(outputArg) == outputFormat && outputFormat != OutputFormat.Cast
@@ -893,7 +900,8 @@ if (capture?.SavePath is not null)
         return 1;
     }
 
-    Console.Error.WriteLine($"Written: {FormatDisplayPath(scenarioPath)}  (the scenario. Add steps to it, then record it again with: {RecordCommand(outputFormat, scenarioPath)})");
+    // Its outputs entry writes the image, so recording it needs no --format.
+    Console.Error.WriteLine($"Written: {FormatDisplayPath(scenarioPath)}  (the scenario. Add steps to it, then record it again with: {RecordCommand(OutputFormat.Cast, scenarioPath)})");
 }
 
 var preExitCode = await RunScenarioCommandsAsync(scenario.Pre, "pre", scenario.Cwd, shell, shellState, verbose);
@@ -1036,7 +1044,11 @@ try
             { UseInteractive: true } => RunInteractivePtyAsync(step.Command.Cmd, scenario.Cwd, shell, shellState, step.Width, step.Height, verbose),
             { UsePty: true } when step.Keys.Count > 0 || step.Timeout is not null => RunPtyWithInputAsync(step, scenario.Cwd, shell, shellState, verbose),
             _ => RunCommandCoreAsync(step.Command.Cmd, scenario.Cwd, shell, shellState, step.UsePty, step.Width, step.Height, verbose, step.PtyStartCursor, step.Timeout,
-                LeftRunning.StepWarning(step.Index + 1, step.Command.Cmd, capture is not null)),
+                LeftRunning.StepWarning(step.Index + 1, step.Command.Cmd, capture is not null),
+                capture is null ? null : CaptureWait.Note(
+                    capture.SavePath is null ? null : FormatDisplayPath(scenarioPath),
+                    terminal: !Console.IsInputRedirected && !Console.IsOutputRedirected,
+                    finalScreen: runStillAt is null ? outputFormat == OutputFormat.Png : double.IsPositiveInfinity(runStillAt.Seconds))),
         });
     });
     // The steps are over: what ran in the background is no longer needed, and post comes after the outputs.
@@ -2118,7 +2130,7 @@ static bool TryParseRunArgs(
     }
 
     if (capture is not null)
-        return capture.TryFinish(fontSizeOverride, fontFamilyOverride, themePresetOverride, windowOverride, style, out scenarioPath, out error);
+        return capture.TryFinish(fontSizeOverride, fontFamilyOverride, themePresetOverride, windowOverride, style, outputFormat, outputPath, mp4Options, maxFpsOverride, stillAt, out scenarioPath, out error);
 
     if (scenarioPath.Length != 0)
         return true;
@@ -2129,8 +2141,8 @@ static bool TryParseRunArgs(
 
 /// <summary>
 /// The options only <c>capture</c> takes: the terminal's <c>--width</c> and <c>--height</c>, <c>--shell</c>,
-/// <c>--timeout</c>, <c>--pipe</c>, <c>-o</c> / <c>--output</c>, which names the files as the scenario path's
-/// [output] does, and <c>--save-scenario</c>, which writes the scenario it records.
+/// <c>--timeout</c>, <c>--pipe</c>, <c>--interactive</c>, <c>-o</c> / <c>--output</c>, which names the files as the
+/// scenario path's [output] does, and <c>--save-scenario</c>, which writes the scenario it records.
 /// </summary>
 static bool TryConsumeCaptureArg(string[] args, ref int i, CaptureRequest capture, ref string? outputPath, out string error)
 {
@@ -2141,6 +2153,14 @@ static bool TryConsumeCaptureArg(string[] args, ref int i, CaptureRequest captur
         if (capture.Pipe)
             error = "duplicate option: --pipe";
         capture.Pipe = true;
+        return true;
+    }
+
+    if (arg == "--interactive")
+    {
+        if (capture.Interactive)
+            error = "duplicate option: --interactive";
+        capture.Interactive = true;
         return true;
     }
 
@@ -2330,6 +2350,20 @@ static string RecordCommand(OutputFormat format, string scenarioPath)
     return $"scenetake {option}{path}";
 }
 
+/// <summary>Whether the scenario file lists outputs, so that recording it needs no <c>--format</c>.</summary>
+static bool ListsOutputs(string path)
+{
+    try
+    {
+        return ParseScenario(File.ReadAllText(path, Encoding.UTF8)).Outputs is { Count: > 0 };
+    }
+    catch (Exception)
+    {
+        // As where a scenario is read to record it: the YAML library throws several types. This only words a message.
+        return false;
+    }
+}
+
 static bool TryParseOutputFormat(string value, out OutputFormat format, out string error)
 {
     format = OutputFormat.Cast;
@@ -2414,12 +2448,13 @@ static Task<CommandExecution> RunCommand(string cmd, string? cwd, ShellLaunch sh
 /// </param>
 /// <param name="timeout">For a pipe step, seconds after which its process tree is ended (<c>timeout</c>). A PTY step with a timeout runs in <see cref="RunPtyWithInputAsync"/>.</param>
 /// <param name="leftRunningWarning">For a pipe step, what to say when its shell ended and a program it started keeps the output open.</param>
-static async Task<CommandExecution> RunCommandCoreAsync(string cmd, string? cwd, ShellLaunch shell, ShellState? state, bool usePty, int width, int height, bool verbose = false, (int Row, int Column)? ptyStartCursor = null, double? timeout = null, string? leftRunningWarning = null)
+/// <param name="stillRunningNote">For a PTY step, what to say when its command goes on, as one that waits for a key does.</param>
+static async Task<CommandExecution> RunCommandCoreAsync(string cmd, string? cwd, ShellLaunch shell, ShellState? state, bool usePty, int width, int height, bool verbose = false, (int Row, int Column)? ptyStartCursor = null, double? timeout = null, string? leftRunningWarning = null, string? stillRunningNote = null)
 {
     var prepared = PrepareCommand(state, cmd);
     if (usePty)
     {
-        var result = await PtyCapture.RunAsync(new PtyStartInfo
+        var run = PtyCapture.RunAsync(new PtyStartInfo
         {
             FileName = shell.FileName,
             Arguments = BuildPtyShellArguments(shell, prepared.Command),
@@ -2438,6 +2473,9 @@ static async Task<CommandExecution> RunCommandCoreAsync(string cmd, string? cwd,
                 SendEofAfterInput = false,
             },
         });
+        if (stillRunningNote is not null)
+            await CaptureWait.NoteAsync(run, stillRunningNote);
+        var result = await run;
         state?.Complete(keep: true);
         if (verbose)
             Console.Error.WriteLine($"scenetake: pty verbose: chunks={result.Chunks.Count} bytes={result.Output.Length}");
@@ -3443,7 +3481,7 @@ static void PrintUsage()
 
 static void PrintCaptureUsage()
 {
-    Console.Error.WriteLine("Usage: scenetake capture [--width N] [--height N] [--shell NAME] [--pipe] [--timeout N] [-o output] [options] -- <command>");
+    Console.Error.WriteLine("Usage: scenetake capture [--width N] [--height N] [--shell NAME] [--pipe] [--interactive] [--timeout N] [-o output] [options] -- <command>");
     Console.Error.WriteLine("       scenetake capture [options] \"<command>\"");
     Console.Error.WriteLine("Run 'scenetake capture --help' for what each option does.");
 }

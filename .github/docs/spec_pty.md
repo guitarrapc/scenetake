@@ -202,6 +202,7 @@ An unknown key inside an entry, such as `slep`, is a warning like other unknown 
 
 When a map-form step has `pty: true` and `interactive: true` (default `false`):
 
+- **In a capture** — `scenetake capture --interactive` records one such step without a file ([spec_cli.md](spec_cli.md) → Capture).
 - **Host terminal required** — stdin and stdout on the scenetake process must not be redirected. Scenetake checks this before `pre` runs when any step is interactive, so `pre` and the steps before it do not run only to be thrown away. Scenetake attaches the host console to the PTY child via **MiniPty.Console** until the child exits.
 - **Simulated typing first** — scenetake records the prompt, typed command, and synthetic Enter before the interactive session, as with other steps. Typing is a recording effect. Keystrokes during the session go to the PTY through the host terminal, not through the pre-recorded typing.
 - **Live output on host** — PTY output is pumped to the host stdout while the session runs so the author can see the TUI.
@@ -269,7 +270,7 @@ steps:
 |---|---|
 | The scenario has no interactive step | Error before `pre`: `--save-keys saves the keys typed in 'interactive: true' steps, and this scenario has none.` |
 | FILE is the scenario or another output of the run | Error before `pre` |
-| `capture` | Not taken (`unknown option`): it has no interactive step |
+| `capture` | Not taken (`unknown option`), also with `--interactive`: save the scenario with `--save-scenario`, and record that |
 | An interactive step with no keys typed | Its block has the comment `no keys were typed in this step` and no `keys` |
 | The recording stops before an interactive step runs | No file. stderr shows `Warning: --save-keys wrote nothing: no interactive step ran.` |
 

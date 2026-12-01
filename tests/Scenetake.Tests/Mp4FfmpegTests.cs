@@ -1064,17 +1064,17 @@ internal static class Mp4FfmpegCases
             && wordsText.Contains("it's", StringComparison.Ordinal), $"words: exit {wordsExit}{Environment.NewLine}{wordsStderr}{wordsText}");
 
         // --save-scenario writes the scenario before the command runs, with the style options as render keys, names the
-        // files after it, and never replaces a file. Running the saved file gives the same SVG.
+        // files after it, and never replaces a file. Running the saved file gives the same SVG (CaptureTests has the rest).
         var saved = Path.Combine(directory, "saved", "demo.yaml");
         var (saveExit, saveStderr) = Exec(scenetake, directory, ["capture", "--pipe", "--window", "macos", "--theme", "dracula", "--fit", "none", "--save-scenario", saved, "--", "echo", "a: b"]);
         var savedText = File.Exists(saved) ? File.ReadAllText(saved) : "";
         var savedSvg = Path.ChangeExtension(saved, ".svg");
         var firstSvg = File.Exists(savedSvg) ? File.ReadAllText(savedSvg) : "";
-        ok &= Check(saveExit == 0 && savedText.Contains("render:\n  window: macos\n  fit: none\n  theme:\n    preset: \"dracula\"\n", StringComparison.Ordinal)
+        ok &= Check(saveExit == 0 && savedText.Contains("render:\n  window: macos\n  fit: none\n  theme:\n    preset: \"dracula\"\noutputs:\n  - format: svg\nsteps:\n", StringComparison.Ordinal)
             && savedText.Contains("  - run: \"echo 'a: b'\"\n", StringComparison.Ordinal) && !savedText.Contains("pty:", StringComparison.Ordinal)
             && File.Exists(Path.ChangeExtension(saved, ".cast")) && firstSvg.Length > 0 && !File.Exists(Path.Combine(directory, "echo.svg")),
             $"--save-scenario: exit {saveExit}{Environment.NewLine}{saveStderr}{savedText}");
-        var (againExit, againStderr) = Exec(scenetake, directory, ["--format", "svg", saved]);
+        var (againExit, againStderr) = Exec(scenetake, directory, [saved]);
         ok &= Check(againExit == 0 && File.ReadAllText(savedSvg) == firstSvg, $"the saved scenario records the same SVG: exit {againExit}{Environment.NewLine}{againStderr}");
         var (existsExit, existsStderr) = Exec(scenetake, directory, ["capture", "--save-scenario", saved, "--", "echo", "other"]);
         ok &= Check(existsExit == 1 && existsStderr.Contains("saved/demo.yaml already exists", StringComparison.Ordinal) && File.ReadAllText(saved) == savedText,
@@ -1508,7 +1508,7 @@ internal static class Mp4FfmpegCases
         string[] mp4 = ["--fps N", "--crf N", "--max-size WxH", "--size WxH", "--font-file PATH", "SCENETAKE_FFMPEG"];
         string[] png = ["--at TIME", "--font-file PATH", "SCENETAKE_FFMPEG"];
         string[] gif = ["--fps N", "--max-size WxH", "--size WxH", "--no-loop", "--loop ", "--font-file PATH", "SCENETAKE_FFMPEG"];
-        string[] capture = ["--width N", "--height N", "--shell NAME", "--pipe", "--timeout N", "-o, --output NAME", "(svg, the default)"];
+        string[] capture = ["--width N", "--height N", "--shell NAME", "--pipe", "--interactive", "--timeout N", "-o, --output NAME", "--save-scenario FILE", "(svg, the default)"];
         var commands = new (string[] Args, string[] Options)[]
         {
         (["--help"], ["--format cast|svg|mp4|png|gif", "--strict", "--verbose", .. render, .. svg, .. mp4, .. gif, "scenetake svg", "scenetake mp4", "scenetake png", "scenetake gif", "scenetake capture", "scenetake init", "--version"]),

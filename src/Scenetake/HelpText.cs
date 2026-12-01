@@ -57,14 +57,16 @@ static class HelpText
                                    (default: $SHELL or bash, pwsh on Windows)
           --pipe                   Capture the output through pipes instead of a PTY. In a PTY, the
                                    default, tools see a terminal and color their output.
+          --interactive            Type into the command yourself, in this terminal, until it ends,
+                                   such as vim, a pager, or a prompt. Not with --pipe or --timeout.
           --timeout N              Stop the command after N seconds, as a step's timeout does, for a
                                    command that does not end by itself (default: none)
           -o, --output NAME        Name the files: '-o demo' writes demo.cast and demo.svg. An
                                    extension sets the format: '-o demo.gif' writes a GIF.
-          --save-scenario FILE     Write the command as a scenario to FILE first, with the style
-                                   options as its render keys, and name the files after FILE.
-                                   'scenetake --format svg FILE' then records it again. FILE must
-                                   not exist.
+          --save-scenario FILE     Write the command as a scenario to FILE first, with the options
+                                   for its look and its output. 'scenetake FILE' then records it
+                                   again. The files are named after FILE and go next to it, and
+                                   with -o the image has that name. FILE must not exist.
 
         """;
 

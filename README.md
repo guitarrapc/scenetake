@@ -217,9 +217,10 @@ The tables below say what each command and option is for. `scenetake --help` and
 | `--width N`, `--height N` | Set the terminal size |
 | `--shell NAME` | Run the command in the given shell |
 | `--pipe` | Record the output received through a pipe |
+| `--interactive` | Type into the command yourself, such as vim |
 | `--timeout N` | Stop a command that does not end by itself |
 | `-o, --output NAME` | Name the output files. `demo.gif` writes a GIF |
-| `--save-scenario FILE` | Save the command as a scenario |
+| `--save-scenario FILE` | Save the command as a scenario, with the options for its look and output. `scenetake FILE` records it again |
 | **init** | |
 | `--shell bash\|pwsh\|powershell` | Write the template's steps for that shell |
 
