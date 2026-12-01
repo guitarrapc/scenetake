@@ -3161,7 +3161,7 @@ internal static class SvgFrameRenderer
         // What AppendRowAt needs to make the absolute encodings of this row from this one.
         var parts = t_rowParts ??= new RowParts();
         parts.Clear(foregrounds);
-        var hasUnderline = AppendBackgroundSpans(sb, buffer, row, originX, rowTop, context, out var backgroundRects);
+        var hasDecoration = AppendBackgroundSpans(sb, buffer, row, originX, rowTop, context, out var backgroundRects);
         var blockRects = AppendBlockRects(sb, buffer, row, originX, rowTop, metrics, foregrounds, absoluteRowTop, out var blockYGrowth);
         parts.UsesStart = sb.Length;
         var glyphUses = AppendSoftGlyphs(sb, buffer, row, originX, textYAttribute, context, foregrounds, parts.UseYs);
@@ -3174,9 +3174,9 @@ internal static class SvgFrameRenderer
         var texts = runTexts;
         var listLength = int.MaxValue;
         var listTexts = 0;
-        parts.HasUnderline = hasUnderline;
+        parts.HasDecoration = hasDecoration;
         parts.GlyphUses = glyphUses;
-        if (hasUnderline)
+        if (hasDecoration)
         {
             sb.Append(runForm);
         }
@@ -3204,7 +3204,7 @@ internal static class SvgFrameRenderer
             // encoding makes its own choice between the two text forms, so compare them again.
             var backgroundYGrowth = backgroundRects * (Format(absoluteRowTop).Length - Format(rowTop).Length);
             var absoluteRun = runForm.Length + runTexts * absoluteTextY.Length;
-            var absoluteList = hasUnderline ? int.MaxValue : listLength + listTexts * absoluteTextY.Length;
+            var absoluteList = hasDecoration ? int.MaxValue : listLength + listTexts * absoluteTextY.Length;
             var glyphYGrowth = glyphUses * absoluteTextY.Length;
             absoluteLength = rectsLength + backgroundYGrowth + blockYGrowth + glyphYGrowth + (absoluteList < absoluteRun ? absoluteList : absoluteRun);
         }
@@ -3232,7 +3232,7 @@ internal static class SvgFrameRenderer
         // Each <text> gets one y, so the forms' lengths with it tell which AppendRow would keep.
         var runForm = t_runForm!;
         var useList = false;
-        if (!parts.HasUnderline)
+        if (!parts.HasDecoration)
         {
             var listForm = t_listForm!;
             useList = listForm.Length + parts.ListYs.Count * textY.Length < runForm.Length + parts.RunYs.Count * textY.Length;
@@ -3270,7 +3270,7 @@ internal static class SvgFrameRenderer
         internal List<int> UseYs { get; } = [];
         internal List<int> RunYs { get; } = [];
         internal List<int> ListYs { get; } = [];
-        internal bool HasUnderline { get; set; }
+        internal bool HasDecoration { get; set; }
         internal int GlyphUses { get; set; }
 
         internal void Clear(string?[] foregrounds)
@@ -3279,7 +3279,7 @@ internal static class SvgFrameRenderer
             UseYs.Clear();
             RunYs.Clear();
             ListYs.Clear();
-            HasUnderline = false;
+            HasDecoration = false;
             GlyphUses = 0;
         }
     }
@@ -3307,14 +3307,14 @@ internal static class SvgFrameRenderer
     /// <summary>
     /// One rect per run of cells with the same non-theme background, regardless of foreground
     /// or style. A wide cell's continuation takes the wide cell's background. Returns whether
-    /// any cell in the row is underlined.
+    /// any cell in the row has an underline or another decoration.
     /// </summary>
     private static bool AppendBackgroundSpans(
         StringBuilder sb, ScreenBuffer buffer, int row, double originX, double rowTop, EncodeContext context, out int rects)
     {
         var theme = context.Theme;
         rects = 0;
-        var hasUnderline = false;
+        var hasDecoration = false;
         string? spanBg = null;
         string? previousBg = null;
         string? rowTopText = null;
@@ -3325,7 +3325,7 @@ internal static class SvgFrameRenderer
             if (col < buffer.Width)
             {
                 var cell = buffer.GetCell(row, col);
-                hasUnderline |= cell.Underline;
+                hasDecoration |= cell.Decoration != TextDecoration.None;
                 bg = cell.IsWideContinuation ? previousBg : CellColors.ResolveBackground(cell, theme);
             }
 
@@ -3348,7 +3348,7 @@ internal static class SvgFrameRenderer
             previousBg = bg;
         }
 
-        return hasUnderline;
+        return hasDecoration;
     }
 
     /// <summary>
@@ -3583,26 +3583,26 @@ internal static class SvgFrameRenderer
     /// <list type="bullet">
     /// <item><c>textLength</c> spans the run's cells, not its UTF-16 length, so combining marks and
     /// surrogate pairs do not stretch the run past its cells.</item>
-    /// <item>Underlined spaces up to the row's last underlined character keep their underline, as in
-    /// the mp4 rasterizer. Spaces after a run's last drawn cell are left out.</item>
-    /// <item>A block element is a rect, and a soft font glyph a &lt;use&gt;. When one is underlined, the run
-    /// carries a space in its cell, so the underline runs under it as it does in mp4.</item>
+    /// <item>Underlined, struck through, and overlined spaces up to the row's last such character keep their lines, as
+    /// in the mp4 rasterizer. Spaces after a run's last drawn cell are left out.</item>
+    /// <item>A block element is a rect, and a soft font glyph a &lt;use&gt;. When one has a line, the run
+    /// carries a space in its cell, so the line goes on over it as it does in mp4.</item>
     /// </list>
     /// </summary>
     private static int AppendRunText(
         StringBuilder sb, ScreenBuffer buffer, int row, double originX, string textYAttribute, EncodeContext context, string?[] foregrounds, List<int> ys)
     {
         var theme = context.Theme;
-        var lastUnderlined = -1;
+        var lastDecorated = -1;
         for (var c = 0; c < buffer.Width; c++)
         {
-            var underlined = buffer.GetCell(row, c);
-            if (!underlined.IsWideContinuation && underlined.Underline && underlined.Text != Space)
-                lastUnderlined = c;
+            var decorated = buffer.GetCell(row, c);
+            if (!decorated.IsWideContinuation && decorated.Decoration != TextDecoration.None && decorated.Text != Space)
+                lastDecorated = c;
         }
 
-        bool Draws(ScreenCell candidate, int at) => candidate.Text != Space || (candidate.Underline && at <= lastUnderlined);
-        static bool SkipsText(ScreenCell candidate) => IsShapeCell(candidate) && !candidate.Underline;
+        bool Draws(ScreenCell candidate, int at) => candidate.Text != Space || (candidate.Decoration != TextDecoration.None && at <= lastDecorated);
+        static bool SkipsText(ScreenCell candidate) => IsShapeCell(candidate) && candidate.Decoration == TextDecoration.None;
         static string RunText(ScreenCell candidate) => IsShapeCell(candidate) ? Space : candidate.Text;
 
         var texts = 0;
@@ -3627,7 +3627,7 @@ internal static class SvgFrameRenderer
             var runBg = CellColors.ResolveBackground(cell, theme);
             var runBold = cell.Bold;
             var runItalic = cell.Italic;
-            var runUnderline = cell.Underline;
+            var runDecoration = cell.Decoration;
 
             var runText = (t_runText ??= new StringBuilder(64));
             runText.Clear();
@@ -3653,7 +3653,7 @@ internal static class SvgFrameRenderer
                 var nextFg = foregrounds[col];
                 var nextBg = CellColors.ResolveBackground(next, theme);
                 if (nextFg != runFg || nextBg != runBg || next.Bold != runBold
-                    || next.Italic != runItalic || next.Underline != runUnderline || next.IsWide)
+                    || next.Italic != runItalic || next.Decoration != runDecoration || next.IsWide)
                 {
                     break;
                 }
@@ -3675,7 +3675,7 @@ internal static class SvgFrameRenderer
             sb.Append(" x=\"").Append(context.ColumnX(originX, runStart)).Append('"');
             ys.Add(sb.Length);
             sb.Append(textYAttribute);
-            AppendFontStyle(sb, runBold, runItalic, runUnderline);
+            AppendFontStyle(sb, runBold, runItalic, runDecoration);
             sb.Append(" textLength=\"").Append(context.ColumnsWidth(drawnEnd - runStart)).Append("\">");
             AppendEscapedXml(sb, runText, drawnChars);
             sb.Append("</text>");
@@ -3752,7 +3752,7 @@ internal static class SvgFrameRenderer
                 sb.Append(" x=\"").Append(x).Append('"');
                 ys.Add(sb.Length);
                 sb.Append(textYAttribute);
-                AppendFontStyle(sb, cell.Bold, cell.Italic, underline: false);
+                AppendFontStyle(sb, cell.Bold, cell.Italic, TextDecoration.None);
                 sb.Append('>').Append(EscapeXml(text)).Append("</text>");
                 texts++;
                 continue;
@@ -3786,7 +3786,7 @@ internal static class SvgFrameRenderer
             sb.Append(" x=\"").Append(group.Xs).Append('"');
             ys.Add(sb.Length);
             sb.Append(textYAttribute);
-            AppendFontStyle(sb, group.Bold, group.Italic, underline: false);
+            AppendFontStyle(sb, group.Bold, group.Italic, TextDecoration.None);
             sb.Append('>').Append(group.Text).Append("</text>");
             texts++;
         }
@@ -3806,14 +3806,24 @@ internal static class SvgFrameRenderer
     }
 
     // Presentation attributes. Normal weight, upright style, and no decoration are the defaults, so they are not written.
-    private static void AppendFontStyle(StringBuilder sb, bool bold, bool italic, bool underline)
+    private static void AppendFontStyle(StringBuilder sb, bool bold, bool italic, TextDecoration decoration)
     {
         if (bold)
             sb.Append(" font-weight=\"bold\"");
         if (italic)
             sb.Append(" font-style=\"italic\"");
-        if (underline)
-            sb.Append(" text-decoration=\"underline\"");
+        if (decoration == TextDecoration.None)
+            return;
+
+        sb.Append(" text-decoration=\"");
+        var start = sb.Length;
+        if ((decoration & TextDecoration.Underline) != 0)
+            sb.Append("underline");
+        if ((decoration & TextDecoration.Strike) != 0)
+            sb.Append(sb.Length > start ? " " : "").Append("line-through");
+        if ((decoration & TextDecoration.Overline) != 0)
+            sb.Append(sb.Length > start ? " " : "").Append("overline");
+        sb.Append('"');
     }
 
     private sealed class GlyphGroup

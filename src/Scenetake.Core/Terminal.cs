@@ -27,12 +27,25 @@ internal readonly record struct TerminalTheme(string Foreground, string Backgrou
     internal static TerminalTheme ForMeasuring() => new(RenderSettingsResolver.DefaultFg, RenderSettingsResolver.DefaultBg, (string[])DefaultPalette.Clone());
 }
 
+/// <summary>The lines a cell's text is drawn with.</summary>
+[Flags]
+internal enum TextDecoration : byte
+{
+    None = 0,
+    Underline = 1,
+    Strike = 2,
+    Overline = 4,
+}
+
 internal readonly record struct CellStyle(
-    string Foreground, string Background, bool Bold, bool Italic, bool Underline,
-    bool Reversed = false, bool Faint = false)
+    string Foreground, string Background, bool Bold, bool Italic, TextDecoration Decoration,
+    bool Reversed = false, bool Faint = false, bool Concealed = false)
 {
     internal static CellStyle Default(TerminalTheme theme) =>
-        new(theme.Foreground, theme.Background, false, false, false);
+        new(theme.Foreground, theme.Background, false, false, TextDecoration.None);
+
+    internal CellStyle With(TextDecoration decoration, bool on) =>
+        this with { Decoration = on ? Decoration | decoration : Decoration & ~decoration };
 }
 
 internal readonly struct ScreenCell(string text, CellStyle style, bool isWide = false, bool isWideContinuation = false, SoftGlyph? glyph = null)
@@ -49,7 +62,7 @@ internal readonly struct ScreenCell(string text, CellStyle style, bool isWide = 
     internal string Background => style.Background;
     internal bool Bold => style.Bold;
     internal bool Italic => style.Italic;
-    internal bool Underline => style.Underline;
+    internal TextDecoration Decoration => style.Decoration;
     internal bool Reversed => style.Reversed;
     internal bool Faint => style.Faint;
     internal bool IsWide => isWide;
@@ -265,7 +278,7 @@ internal sealed class ScreenBuffer
             hash = MixString(hash, cell.Text.AsSpan(), fnvPrime);
             hash = MixString(hash, style.Foreground.AsSpan(), fnvPrime);
             hash = MixString(hash, style.Background.AsSpan(), fnvPrime);
-            hash = MixByte(hash, PackStyleFlags(style, cell.IsWide, cell.IsWideContinuation), fnvPrime);
+            hash = MixStyleFlags(hash, style, cell.IsWide, cell.IsWideContinuation, fnvPrime);
             if (cell.Glyph is { } glyph)
                 hash = MixUlong(hash, glyph.Hash, fnvPrime);
         }
@@ -303,7 +316,7 @@ internal sealed class ScreenBuffer
                 signature = MixString(signature, cell.Text.AsSpan(), fnvPrime);
                 signature = MixString(signature, style.Foreground.AsSpan(), fnvPrime);
                 signature = MixString(signature, style.Background.AsSpan(), fnvPrime);
-                signature = MixByte(signature, PackStyleFlags(style, cell.IsWide, cell.IsWideContinuation), fnvPrime);
+                signature = MixStyleFlags(signature, style, cell.IsWide, cell.IsWideContinuation, fnvPrime);
                 if (cell.Glyph is { } glyph)
                     signature = MixUlong(signature, glyph.Hash, fnvPrime);
             }
@@ -325,22 +338,17 @@ internal sealed class ScreenBuffer
         return signature;
     }
 
-    private static byte PackStyleFlags(CellStyle style, bool isWide, bool isWideContinuation)
+    // A concealed cell holds no text (PutCodePoint), so it needs no flag here.
+    private static ulong MixStyleFlags(ulong signature, CellStyle style, bool isWide, bool isWideContinuation, ulong fnvPrime)
     {
-        byte flags = 0;
-        if (style.Bold) flags |= 1;
-        if (style.Italic) flags |= 2;
-        if (style.Underline) flags |= 4;
-        if (style.Reversed) flags |= 8;
-        if (style.Faint) flags |= 16;
-        if (isWide) flags |= 32;
-        if (isWideContinuation) flags |= 64;
-        return flags;
-    }
-
-    private static ulong MixByte(ulong signature, byte value, ulong fnvPrime)
-    {
-        signature ^= value;
+        var flags = (uint)style.Decoration;
+        if (style.Bold) flags |= 8;
+        if (style.Italic) flags |= 16;
+        if (style.Reversed) flags |= 32;
+        if (style.Faint) flags |= 64;
+        if (isWide) flags |= 128;
+        if (isWideContinuation) flags |= 256;
+        signature ^= flags;
         signature *= fnvPrime;
         return signature;
     }
@@ -565,6 +573,12 @@ internal sealed class ScreenBuffer
     /// <summary>Writes a soft font glyph for character code <paramref name="code"/> at the cursor, one cell wide.</summary>
     internal void PutSoftGlyph(char code, SoftGlyph glyph, CellStyle style)
     {
+        if (style.Concealed)
+        {
+            PutPrintable(Space, style);
+            return;
+        }
+
         WrapIfPending();
         SplitWideBefore(CursorRow, CursorCol);
         SplitWideBefore(CursorRow, CursorCol + 1);
@@ -925,6 +939,13 @@ internal sealed class ScreenBuffer
 
         SplitWideBefore(CursorRow, CursorCol);
         SplitWideBefore(CursorRow, CursorCol + (isWide ? 2 : 1));
+        if (style.Concealed)
+        {
+            // Spaces in the text's place, on its background. No output holds the text, as no screen shows it.
+            text = Space;
+            style = style with { Concealed = false, Decoration = TextDecoration.None };
+        }
+
         _cells[CursorRow, CursorCol] = new ScreenCell(text, style, isWide);
         CursorCol++;
 
@@ -1615,10 +1636,19 @@ internal sealed class AnsiParser
                 _style = _style with { Italic = true };
                 break;
             case 4:
-                _style = _style with { Underline = true };
+            case 21:
+                // 21 is a double underline, drawn single as 4:2 is. The Linux console ended bold with it once, and
+                // terminal emulators do not.
+                _style = _style.With(TextDecoration.Underline, true);
                 break;
             case 7:
                 _style = _style with { Reversed = true };
+                break;
+            case 8:
+                _style = _style with { Concealed = true };
+                break;
+            case 9:
+                _style = _style.With(TextDecoration.Strike, true);
                 break;
             case 22:
                 _style = _style with { Bold = false, Faint = false };
@@ -1627,16 +1657,28 @@ internal sealed class AnsiParser
                 _style = _style with { Italic = false };
                 break;
             case 24:
-                _style = _style with { Underline = false };
+                _style = _style.With(TextDecoration.Underline, false);
                 break;
             case 27:
                 _style = _style with { Reversed = false };
+                break;
+            case 28:
+                _style = _style with { Concealed = false };
+                break;
+            case 29:
+                _style = _style.With(TextDecoration.Strike, false);
                 break;
             case 39:
                 _style = _style with { Foreground = _buffer.DefaultStyle.Foreground };
                 break;
             case 49:
                 _style = _style with { Background = _buffer.DefaultStyle.Background };
+                break;
+            case 53:
+                _style = _style.With(TextDecoration.Overline, true);
+                break;
+            case 55:
+                _style = _style.With(TextDecoration.Overline, false);
                 break;
             default:
                 if (code is >= 30 and <= 37)
@@ -1661,7 +1703,7 @@ internal sealed class AnsiParser
         switch (code)
         {
             case 4:
-                _style = _style with { Underline = GetParameter(parameters, first, 1) != 0 };
+                _style = _style.With(TextDecoration.Underline, GetParameter(parameters, first, 1) != 0);
                 return;
             case 38 or 48:
             {

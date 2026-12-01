@@ -9,6 +9,8 @@ namespace Scenetake;
 /// terminal session: <c>cd app</c>, then <c>npm test</c>.
 /// </summary>
 /// <remarks>
+/// Where the shell is started as a login shell, the same script first puts the caller's PATH back, which login files may
+/// have replaced (<see cref="ShellText.KeepPath"/>).
 /// bash reads the state through <c>BASH_ENV</c>, and zsh through startup files that scenetake puts in
 /// <c>ZDOTDIR</c>. Both save it from an EXIT trap, so the command's text, and the line numbers in its error
 /// messages, stay as written. PowerShell restores the state before the command and saves it after, from a script of
@@ -67,6 +69,12 @@ internal abstract class ShellState : IDisposable
 
     /// <summary>False for a shell that carries the folder and the variables only.</summary>
     internal virtual bool CarriesFunctionsAndAliases => true;
+
+    /// <summary>
+    /// The PATH scenetake was started with, which the commands get whatever the login files set. Null on Windows, where
+    /// Git Bash's login files put its own tools in front of Windows's of the same name, such as find and sort.
+    /// </summary>
+    private protected string? CallerPath { get; } = OperatingSystem.IsWindows() ? null : Environment.GetEnvironmentVariable("PATH");
 
     /// <summary>Whether each command ends by drawing the shell's prompt (<see cref="Prompt"/>).</summary>
     internal bool DrawsPrompt => PromptColumns is not null;
@@ -245,7 +253,7 @@ internal sealed class BashState(int? promptColumns) : ShellState(promptColumns)
     protected override PreparedCommand Prepare(string command, string folder)
     {
         var script = Path.Combine(folder, "restore.sh");
-        File.WriteAllText(script, BuildScript(_restore, PromptColumns), new UTF8Encoding(false));
+        File.WriteAllText(script, BuildScript(_restore, PromptColumns, CallerPath), new UTF8Encoding(false));
         return new PreparedCommand(command, new(StringComparer.Ordinal)
         {
             ["BASH_ENV"] = ScriptPath(script),
@@ -277,11 +285,13 @@ internal sealed class BashState(int? promptColumns) : ShellState(promptColumns)
     /// The script bash reads through BASH_ENV. Every line keeps quiet: what bash prints here would be recorded. With
     /// <paramref name="promptColumns"/>, the EXIT trap draws the prompt first (<see cref="DrawPromptFunction"/>).
     /// </summary>
-    internal static string BuildScript(string restore, int? promptColumns = null)
+    internal static string BuildScript(string restore, int? promptColumns = null, string? callerPath = null)
     {
         var script = new StringBuilder();
         script.Append("# Written by scenetake: the state of the commands before this one (ShellState.cs).\n");
         script.Append("__scenetake_dir=$__SCENETAKE_STATE_DIR\n");
+        // Before the caller's own BASH_ENV, which may add to PATH.
+        script.Append(ShellText.KeepPath(callerPath));
         // Children do not read this file: a bash script that the command runs gets the BASH_ENV of the caller, if any.
         script.Append("if [ -n \"$__SCENETAKE_USER_BASH_ENV\" ]; then BASH_ENV=$__SCENETAKE_USER_BASH_ENV; else unset BASH_ENV; fi\n");
         script.Append("unset __SCENETAKE_STATE_DIR __SCENETAKE_USER_BASH_ENV\n");
@@ -620,6 +630,42 @@ internal static class BashDump
 internal static class ShellText
 {
     /// <summary>
+    /// The statements that put <paramref name="callerPath"/> back as PATH after the login files, with the folders that
+    /// only they have after it. They read the same in bash, zsh, and the sh family, before the state is noted, so the
+    /// PATH is part of the fresh shell and not of what the steps changed. Empty without a path.
+    /// </summary>
+    /// <remarks>
+    /// Debian's /etc/profile replaces PATH, so a tool in a virtual environment, or in the PATH that a container image
+    /// sets, was not found. macOS's path_helper puts the system folders in front of it. Each assignment is tried in a
+    /// subshell first: one to a PATH that a login file made readonly would end the script. An empty entry, which stands
+    /// for the current folder, is not taken from the login files.
+    /// </remarks>
+    internal static string KeepPath(string? callerPath)
+    {
+        if (string.IsNullOrEmpty(callerPath))
+            return "";
+
+        return "__scenetake_path() {\n" +
+            "  __scenetake_new=$1\n" +
+            "  __scenetake_rest=${PATH-}:\n" +
+            "  while [ -n \"$__scenetake_rest\" ]; do\n" +
+            "    __scenetake_entry=${__scenetake_rest%%:*}\n" +
+            "    __scenetake_rest=${__scenetake_rest#*:}\n" +
+            "    if [ -n \"$__scenetake_entry\" ]; then\n" +
+            "      case \":${__scenetake_new}:\" in\n" +
+            "        *\":${__scenetake_entry}:\"*) ;;\n" +
+            "        *) __scenetake_new=${__scenetake_new}:${__scenetake_entry} ;;\n" +
+            "      esac\n" +
+            "    fi\n" +
+            "  done\n" +
+            "  if [ \"$__scenetake_new\" != \"${PATH-}\" ] && (PATH=$__scenetake_new) 2>/dev/null; then PATH=$__scenetake_new; export PATH; fi\n" +
+            "}\n" +
+            "__scenetake_path " + BashDump.Quote(callerPath) + "\n" +
+            "unset -f __scenetake_path\n" +
+            "unset __scenetake_new __scenetake_rest __scenetake_entry\n";
+    }
+
+    /// <summary>
     /// The statements of a dump. A statement ends at a line break outside quotes: dash writes a value with a line
     /// break inside single quotes, and bash 3.2 inside double quotes.
     /// </summary>
@@ -803,7 +849,7 @@ internal sealed class ZshState(int? promptColumns) : ShellState(promptColumns)
 
     protected override PreparedCommand Prepare(string command, string folder)
     {
-        foreach (var (name, text) in BuildFiles(ScriptPath(folder), _userZdotdir, _restore, PromptColumns))
+        foreach (var (name, text) in BuildFiles(ScriptPath(folder), _userZdotdir, _restore, PromptColumns, CallerPath))
             File.WriteAllText(Path.Combine(folder, name), text, new UTF8Encoding(false));
         return new PreparedCommand(command, new(StringComparer.Ordinal) { ["ZDOTDIR"] = ScriptPath(folder) });
     }
@@ -835,7 +881,7 @@ internal sealed class ZshState(int? promptColumns) : ShellState(promptColumns)
     /// ends the chain early: the state is restored there instead. Every line keeps quiet: what zsh prints here would
     /// be recorded.
     /// </summary>
-    internal static List<(string Name, string Text)> BuildFiles(string folder, string? userZdotdir, string restore, int? promptColumns = null)
+    internal static List<(string Name, string Text)> BuildFiles(string folder, string? userZdotdir, string restore, int? promptColumns = null, string? callerPath = null)
     {
         // A user file reads ZDOTDIR as zsh gives it: unset, or the value scenetake started with.
         var user = string.IsNullOrEmpty(userZdotdir) ? "builtin unset ZDOTDIR\n" : "ZDOTDIR=" + BashDump.Quote(userZdotdir) + "\n";
@@ -861,6 +907,7 @@ internal sealed class ZshState(int? promptColumns) : ShellState(promptColumns)
         var finish = new StringBuilder();
         finish.Append("# Written by scenetake: the state of the commands before this one (ShellState.cs).\n");
         finish.Append("builtin unset __scenetake_zdotdir\n");
+        finish.Append(ShellText.KeepPath(callerPath));
         // The dumps run with zsh's own options, whatever the steps set. Both run in this function, so both write
         // the global variables as typeset -g, and argv is the function's. The options that prompt expansion reads
         // are noted before emulate sets zsh's own.
@@ -1262,7 +1309,7 @@ internal sealed class PosixShellState() : ShellState(promptColumns: null)
     protected override PreparedCommand Prepare(string command, string folder)
     {
         var script = Path.Combine(folder, "restore.sh");
-        File.WriteAllText(script, BuildScript(ScriptPath(folder), _restore), new UTF8Encoding(false));
+        File.WriteAllText(script, BuildScript(ScriptPath(folder), _restore, CallerPath), new UTF8Encoding(false));
         return new PreparedCommand(". " + BashDump.Quote(ScriptPath(script)) + "; " + command, null);
     }
 
@@ -1283,13 +1330,14 @@ internal sealed class PosixShellState() : ShellState(promptColumns: null)
     }
 
     /// <summary>The script the command's first line reads. Every line keeps quiet: what the shell prints here would be recorded.</summary>
-    internal static string BuildScript(string folder, string restore)
+    internal static string BuildScript(string folder, string restore, string? callerPath = null)
     {
         // dash has no `builtin`. `command` passes over a function named cd or printf, and special built-ins, such as
         // set, export, unset, and trap, come before functions anyway.
         var script = new StringBuilder();
         script.Append("# Written by scenetake: the state of the commands before this one (ShellState.cs).\n");
         script.Append("__scenetake_dir=").Append(BashDump.Quote(folder)).Append('\n');
+        script.Append(ShellText.KeepPath(callerPath));
         script.Append("__scenetake_dump() { { set >|\"$__scenetake_dir/$1.vars\"; export -p >|\"$__scenetake_dir/$1.exports\"; } 2>/dev/null; }\n");
         script.Append("__scenetake_dump base\n");
         script.Append("{\n").Append(restore).Append(":\n} 2>>\"$__scenetake_dir/restore.err\" || :\n");

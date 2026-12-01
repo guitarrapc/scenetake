@@ -135,6 +135,15 @@ public sealed class ShellStateTests
     public async Task IntegrationBashLoginAliasesStayOff() => await Assert.That(ShellStateCases.IntegrationBashLoginAliasesStayOff(TestEnv.RepoRoot)).IsTrue();
 
     [Test]
+    public async Task CallerPathScripts() => await Assert.That(ShellStateCases.CallerPathScripts()).IsTrue();
+
+    [Test]
+    public async Task IntegrationCallerPathComesFirst() => await Assert.That(ShellStateCases.IntegrationCallerPathComesFirst(TestEnv.RepoRoot)).IsTrue();
+
+    [Test]
+    public async Task IntegrationReadonlyPathStays() => await Assert.That(ShellStateCases.IntegrationReadonlyPathStays(TestEnv.RepoRoot)).IsTrue();
+
+    [Test]
     public async Task IntegrationPromptFollowsFolder() => await Assert.That(ShellStateCases.IntegrationPromptFollowsFolder(TestEnv.RepoRoot)).IsTrue();
 
     [Test]
@@ -1381,6 +1390,101 @@ internal static class ShellStateCases
         {
             Directory.Delete(home, recursive: true);
         }
+    }
+
+    // The caller's PATH comes before the shell is noted, so it is no change of the steps, and before the caller's BASH_ENV,
+    // which may add to it.
+    internal static bool CallerPathScripts()
+    {
+        const string path = "/my tools/bin:/it's/bin";
+        var bash = BashState.BuildScript("x=1\n", null, path);
+        var zsh = ZshState.BuildFiles("/s", null, "x=1\n", null, path).Single(static file => file.Name == "finish.zsh").Text;
+        var sh = PosixShellState.BuildScript("/s", "x=1\n", path);
+        const string call = "__scenetake_path '/my tools/bin:/it'\\''s/bin'\n";
+        static int At(string text, string part) => text.IndexOf(part, StringComparison.Ordinal);
+        return Expect(At(bash, call) is >= 0 and var b && b < At(bash, ". \"$BASH_ENV\"") && b < At(bash, "base.vars"), bash)
+            && Expect(At(zsh, call) is >= 0 and var z && z < At(zsh, "__scenetake_dump base\n"), zsh)
+            && Expect(At(sh, call) is >= 0 and var s && s < At(sh, "__scenetake_dump base\n"), sh)
+            && Expect(!BashState.BuildScript("").Contains("__scenetake_path", StringComparison.Ordinal) && ShellText.KeepPath("").Length == 0 && ShellText.KeepPath(null).Length == 0, "no caller's path, as on Windows");
+    }
+
+    // Debian's /etc/profile replaces PATH, so a tool of a virtual environment was not found in a step. The login file here
+    // replaces it too, whatever the system's own files do, and adds a folder of its own and one that the caller has.
+    internal static bool IntegrationCallerPathComesFirst(string repoRoot)
+    {
+        if (!TryGetBinary(out var bin))
+            return true;
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test("not on Windows: Git Bash's own tools come first");
+            return true;
+        }
+
+        var home = Path.Combine(Path.GetTempPath(), $"scenetake-path-{Guid.NewGuid():N}");
+        var tools = Path.Combine(home, "my tools");
+        Directory.CreateDirectory(tools);
+        try
+        {
+            var tool = Path.Combine(tools, "scenetake-path-tool");
+            File.WriteAllText(tool, "#!/bin/sh\necho tool-found\n");
+            File.SetUnixFileMode(tool, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            const string login = "PATH=/usr/bin:/only-login:/bin::/usr/sbin\nexport PATH\n";
+            foreach (var file in new[] { ".bash_profile", ".profile", ".zprofile" })
+                File.WriteAllText(Path.Combine(home, file), login);
+
+            var ok = true;
+            var tested = 0;
+            foreach (var shell in new[] { "bash", "zsh", "sh", "dash", "ksh", "mksh" })
+            {
+                if (!IsOnPath(shell))
+                    continue;
+
+                tested++;
+                var fixture = Path.Combine(home, "scenario.yaml");
+                File.WriteAllText(fixture,
+                    $"shell: {shell}\nsettings:\n  typing-speed: 0.001\n  typing-jitter: 0\npre:\n  - scenetake-path-tool\nsteps:\n"
+                    + "  - scenetake-path-tool\n  - echo \"path=$PATH.\"\n  - export PATH=/step:$PATH\n  - echo \"then=$PATH.\"\n"
+                    + "  - run: scenetake-path-tool\n    pty: true\n");
+                var caller = tools + ":/usr/sbin:/usr/bin:/bin";
+                var run = RunFixture(bin, repoRoot, fixture, new() { ["HOME"] = home, ["ZDOTDIR"] = null, ["BASH_ENV"] = null, ["ENV"] = null, ["PATH"] = caller }, ["--strict"]);
+                var expected = caller + ":/only-login";
+                ok &= Expect(run.ExitCode == 0, $"{shell}: exit {run.ExitCode}\n{run.Stderr}")
+                    && Expect(Regex.Matches(run.Text, "tool-found").Count == 2, $"{shell}, the tool: {Show(run.Text)}")
+                    && Expect(run.Text.Contains($"path={expected}", StringComparison.Ordinal), $"{shell}, PATH: {Show(run.Text)}")
+                    && Expect(run.Text.Contains($"then=/step:{expected}", StringComparison.Ordinal), $"{shell}, a step's PATH: {Show(run.Text)}");
+            }
+
+            return ok & Expect(tested > 0, "no shell to test");
+        }
+        finally
+        {
+            Directory.Delete(home, recursive: true);
+        }
+    }
+
+    // A PATH that a login file made readonly cannot be put back, and the state after it still carries, without a word.
+    internal static bool IntegrationReadonlyPathStays(string repoRoot)
+    {
+        if (!TryGetBinary(out var bin))
+            return true;
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test("not on Windows: PATH is not put back there");
+            return true;
+        }
+
+        var ok = true;
+        foreach (var (shell, file) in new[] { ("bash", ".bash_profile"), ("zsh", ".zshenv") })
+        {
+            if (!IsOnPath(shell))
+                continue;
+
+            var run = RunWithLoginFile(bin, repoRoot, file, "PATH=/usr/bin:/bin:/only-login\nreadonly PATH\n", $"shell: {shell}", "  - x=carried\n  - echo \"x=$x PATH=$PATH.\"\n");
+            ok &= Expect(run.ExitCode == 0 && !run.Stderr.Contains("Warning", StringComparison.Ordinal), $"{shell}: exit {run.ExitCode}\n{run.Stderr}")
+                && Expect(Regex.IsMatch(run.Text, "x=carried PATH=[^ ]*/only-login"), $"{shell}: {Show(run.Text)}");
+        }
+
+        return ok;
     }
 
     internal static bool IntegrationPowerShellPromptFollowsFolder(string repoRoot)

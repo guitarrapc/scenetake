@@ -45,6 +45,9 @@ public sealed class StepInputTests
     public async Task IntegrationCursorQueriesAreAnswered() => await Assert.That(StepInputCases.IntegrationCursorQueriesAreAnswered(TestEnv.RepoRoot)).IsTrue();
 
     [Test]
+    public async Task IntegrationArrowsFollowTheCursorKeyMode() => await Assert.That(StepInputCases.IntegrationArrowsFollowTheCursorKeyMode(TestEnv.RepoRoot)).IsTrue();
+
+    [Test]
     public async Task FailureShowsTheScreen() => await Assert.That(StepInputCases.FailureShowsTheScreen()).IsTrue();
 
     [Test]
@@ -477,6 +480,17 @@ internal static class StepInputCases
         return Expect(run.ExitCode == 0, $"exit {run.ExitCode}: {run.Stderr}")
             & Expect(run.Text.Contains("at 4 1.", StringComparison.Ordinal), $"the first program: {run.Text}")
             & Expect(run.Text.Contains("\r\nabc at 8 4.", StringComparison.Ordinal), $"the second program: {run.Text}");
+    }
+
+    internal static bool IntegrationArrowsFollowTheCursorKeyMode(string repoRoot)
+    {
+        if (!TryGetBinary(out var bin))
+            return true;
+
+        // On Windows bash reads VT input, which ConPTY passes on as it is written.
+        var run = RunFixture(bin, repoRoot, "step-input-cursor-keys.yaml", "--strict");
+        return Expect(run.ExitCode == 0, $"exit {run.ExitCode}: {run.Stderr}")
+            & Expect(run.Text.Contains("got OB OH [B.", StringComparison.Ordinal), $"the keys the program read: {run.Text}");
     }
 
     internal static bool FailureShowsTheScreen()

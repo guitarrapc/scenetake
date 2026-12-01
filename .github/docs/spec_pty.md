@@ -141,7 +141,7 @@ A step whose `keys` did not play as written recorded something else than the aut
 
 #### Key names
 
-Names ignore case. Each sends the bytes xterm sends in normal cursor mode. Programs in application cursor mode, such as vim, read those arrows too.
+Names ignore case. Each sends the bytes xterm sends. A program that turns application cursor mode on (`CSI ? 1 h`), as every curses program, less, and dialog do, gets the arrows, `home`, and `end` in the form of that mode until it turns the mode off, as from a terminal emulator. On Windows ConPTY passes the mode change on, gives a program that reads VT input, such as less in Git Bash or Node in raw mode, the keys as they are written, and reads either form as a key press for other programs. Keys that `--save-keys` wrote replay the same way, since they are names. `type` writes its characters as they are.
 
 | Key name | Bytes sent |
 |---|---|
@@ -150,8 +150,8 @@ Names ignore case. Each sends the bytes xterm sends in normal cursor mode. Progr
 | `space` | A space (`0x20`) |
 | `backspace` | DEL (`0x7F`) |
 | `escape` (`esc`) | ESC (`0x1B`) |
-| `up`, `down`, `right`, `left` | `ESC [ A`, `ESC [ B`, `ESC [ C`, `ESC [ D` |
-| `home`, `end` | `ESC [ H`, `ESC [ F` |
+| `up`, `down`, `right`, `left` | `ESC [ A`, `ESC [ B`, `ESC [ C`, `ESC [ D`, and `ESC O` with the same letter in application cursor mode |
+| `home`, `end` | `ESC [ H`, `ESC [ F`, and `ESC O` with the same letter in application cursor mode |
 | `page-up` (`pageup`), `page-down` (`pagedown`) | `ESC [ 5 ~`, `ESC [ 6 ~` |
 | `insert`, `delete` | `ESC [ 2 ~`, `ESC [ 3 ~` |
 | `f1`–`f4` | `ESC O P`, `ESC O Q`, `ESC O R`, `ESC O S` |
@@ -306,8 +306,9 @@ Each fatal error stops the recording: no cast is written, `post` runs, and scene
 | PTY layer | `scenetake/tests/Scenetake.Tests/PtyTests.cs` |
 | PTY startup cleanup filter | `scenetake/tests/Scenetake.Core.Tests/PtyContinueTests.cs` |
 | Interactive PTY validation | `scenetake/tests/Scenetake.Tests/InteractivePtyTests.cs` |
-| `keys` and `timeout`: key names, errors, timing, `wait` timing, and the playground. With `SCENETAKE_BIN`: typed input, Ctrl+C, the grace kill, a pipe timeout, a `wait` that types after its prompt, a `wait` that gives up, cursor queries, keys that did not play (a warning, a `--strict` stop with the screen, a `show: none` stop, and waits that find their text in the last output), and `--save-keys` without an interactive step | `scenetake/tests/Scenetake.Core.Tests/StepInputTests.cs`, fixtures `scenetake/tests/fixtures/step-input-*.yaml` |
+| `keys` and `timeout`: key names, errors, timing, `wait` timing, and the playground. With `SCENETAKE_BIN`: typed input, Ctrl+C, the grace kill, a pipe timeout, a `wait` that types after its prompt, a `wait` that gives up, cursor queries, arrow keys in both cursor modes, keys that did not play (a warning, a `--strict` stop with the screen, a `show: none` stop, and waits that find their text in the last output), and `--save-keys` without an interactive step | `scenetake/tests/Scenetake.Core.Tests/StepInputTests.cs`, fixtures `scenetake/tests/fixtures/step-input-*.yaml` |
 | Which entry a timeout or the command's end came before, and the waits looked for in the last output | `scenetake/tests/Scenetake.Tests/KeysPlayTests.cs` |
+| Application cursor mode in a program's output: on, off, and reset, cut between any two reads, and the keys it changes | `scenetake/tests/Scenetake.Tests/CursorKeyModeTests.cs` |
 | `--save-keys`: xterm and win32-input-mode input to key names, terminal answers left out, entries and pauses, password notes, and the file read back as keys. `wait` text matching | `scenetake/tests/Scenetake.Tests/KeyRecordingTests.cs` |
 | Interactive input recorder | `scenetake/tests/Scenetake.Tests/InteractivePtyInputTests.cs` |
 | Command environment (`COLORTERM`) for pipe and PTY steps | `scenetake/tests/Scenetake.Tests/PtyTests.cs` (`IntegrationChildEnvironmentFixture`) |
@@ -343,6 +344,7 @@ Integration tests require `SCENETAKE_BIN` pointing at a published scenetake bina
 - ConPTY cannot identify Windows Terminal directly. Inherited `WT_SESSION` caused `matrix` to select 16 colors when absent, despite renderer support for 24-bit color. Setting `COLORTERM=truecolor` removes this dependency ([spec_scenario.md](spec_scenario.md) → Lessons Learned).
 - **ConPTY transforms soft-font sequences.** The Windows ConPTY renames DECDLD fonts, assigns them to G1, and surrounds characters with SO/SI. It answers device queries with soft-font support. Unix PTYs do not answer those queries. The renderer accepts both streams, but application detection controls whether a font is sent ([spec_svg.md](spec_svg.md) → Soft fonts).
 - **Inline fzf waited for a terminal** (2026-12-01). With `--height`, fzf 0.44 asks for the cursor, waits up to 2 seconds, and takes whatever it reads as the answer, so the keys typed meanwhile were lost: it picked the first line, not the one the keys searched for, without a message. It then makes room for its list with line breaks and moves back up. The startup filter removed the line breaks as ConPTY's, so the list was drawn over the lines above it, the typed command included.
+- **The arrow keys did nothing in curses programs** (2026-12-02). Each arrow went out as `ESC [ B`, on the assumption that a program in application cursor mode reads it too. vim and fzf do. A program that takes its keys from terminfo does not, because the `kcud1` of `xterm-256color` is `ESC O B`: a Python curses menu read three keys, less rang its bell, and dialog took the ESC for Cancel and exited 255. Without a `wait` for what the key should show, the recording passed `--strict` with the wrong item open. In a usability evaluation two of five runs stopped there, and one almost reported the menu as broken. The mode is now followed in the program's output. Checked on Debian with Python curses (arrows, Home, End), dialog, less, htop, vim, and fzf. The first fix left Windows out, in the belief that ConPTY turns every key into the form the program asked for. It does not for a program that reads VT input: less in Git Bash rang its bell for `down` there too.
 - **A wait after a key that was not written** (2026-12-01). When a command ended before a key, a later `wait` counted as not found, because it would look for the answer to the key. A prompt_toolkit prompt that took one Enter where the author wrote two then stopped `--strict` with `waited for "hello, alice"`, above a screen that showed it. Such a `wait` is now looked for in the output like the others.
 - **Cleanup after an alternate screen took a program's output** (2026-12-01). dialog leaves the alternate screen as it starts, and its box was then read as ConPTY's redraw of the main screen: text before a cursor move. All of it was removed (`stripped 1279 bytes` with `--verbose`), and the step recorded two empty lines, with exit 0. The removal had no reason off Windows, where nothing draws the main screen but the program.
 - **A designation is three bytes** (2026-12-01). The startup filter took `ESC (` as a whole sequence. The `B` of an `ESC ( B` after an alternate screen, which `tput sgr0` writes, showed as text.

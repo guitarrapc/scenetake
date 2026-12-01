@@ -768,8 +768,8 @@ internal static partial class ScenarioCast
     internal const double TimeoutInterruptGrace = 2.0;
 
     /// <summary>
-    /// What a terminal sends for each named key, as xterm sends it in normal cursor mode. Programs in application
-    /// cursor mode, such as vim, also read the normal-mode arrows.
+    /// What a terminal sends for each named key, as xterm sends it in normal cursor mode. A program in application
+    /// cursor mode gets some of them in another form (<see cref="ApplicationCursorText"/>).
     /// </summary>
     private static readonly Dictionary<string, string> NamedKeys = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -818,6 +818,14 @@ internal static partial class ScenarioCast
 
         return null;
     }
+
+    /// <summary>
+    /// What a terminal in application cursor mode sends for a key that sends <paramref name="text"/> in normal mode: ESC O
+    /// and the letter for the arrows, Home, and End, and the same for the other keys. Only a named key is one of these
+    /// texts, because <c>type</c> writes an escape sequence one character at a time.
+    /// </summary>
+    internal static string ApplicationCursorText(string text) =>
+        text is ['', '[', 'A' or 'B' or 'C' or 'D' or 'H' or 'F'] ? "O" + text[2] : text;
 
     /// <summary>The step's <c>timeout</c> in seconds, or null when it sets none. <see cref="FindStepInputError"/> checks the value.</summary>
     internal static double? GetStepTimeout(Dictionary<string, object?> extra) =>

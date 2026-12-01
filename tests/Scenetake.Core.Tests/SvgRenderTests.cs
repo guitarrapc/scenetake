@@ -125,6 +125,12 @@ public sealed class SvgRenderTests
     public async Task UnderlinedSpacesKeepUnderline() => await Assert.That(SvgRenderCases.UnderlinedSpacesKeepUnderline()).IsTrue();
 
     [Test]
+    public async Task StruckAndOverlinedTextIsDrawn() => await Assert.That(SvgRenderCases.StruckAndOverlinedTextIsDrawn()).IsTrue();
+
+    [Test]
+    public async Task ConcealedTextIsNotInTheSvg() => await Assert.That(SvgRenderCases.ConcealedTextIsNotInTheSvg()).IsTrue();
+
+    [Test]
     public async Task UnderlinedBlocksKeepUnderline() => await Assert.That(SvgRenderCases.UnderlinedBlocksKeepUnderline()).IsTrue();
 
     [Test]
@@ -1311,6 +1317,24 @@ internal static class SvgRenderCases
         return leading.Contains("text-decoration=\"underline\" textLength=\"29.76\">   </text>", StringComparison.Ordinal)
             && leading.Contains("text-decoration=\"underline\" textLength=\"9.92\">x</text>", StringComparison.Ordinal)
             && between.Contains("text-decoration=\"underline\" textLength=\"39.68\"> bar</text>", StringComparison.Ordinal);
+    }
+
+    internal static bool StruckAndOverlinedTextIsDrawn()
+    {
+        // A finished todo item. A line of its own per decoration, together in one attribute, and a new run where one ends.
+        var done = RenderInline(40, 2, """[0.0, "o", "\u001b[9mbuy milk\u001b[29m today\u001b[0m"]""");
+        var several = RenderInline(40, 2, """[0.0, "o", "\u001b[4;9mab\u001b[24;53mcd\u001b[29mef\u001b[0m"]""");
+        return done.Contains("text-decoration=\"line-through\" textLength=\"79.36\">buy milk</text>", StringComparison.Ordinal)
+            && done.Contains(" textLength=\"49.6\">today</text>", StringComparison.Ordinal)
+            && several.Contains("text-decoration=\"underline line-through\" textLength=\"19.84\">ab</text>", StringComparison.Ordinal)
+            && several.Contains("text-decoration=\"line-through overline\" textLength=\"19.84\">cd</text>", StringComparison.Ordinal)
+            && several.Contains("text-decoration=\"overline\" textLength=\"19.84\">ef</text>", StringComparison.Ordinal);
+    }
+
+    internal static bool ConcealedTextIsNotInTheSvg()
+    {
+        var svg = RenderInline(40, 2, """[0.0, "o", "key: \u001b[8mhunter2\u001b[28m saved"]""");
+        return !svg.Contains("hunter2", StringComparison.Ordinal) && svg.Contains("saved", StringComparison.Ordinal);
     }
 
     internal static bool UnderlinedBlocksKeepUnderline()

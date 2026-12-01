@@ -48,6 +48,9 @@ public sealed class Mp4RenderTests
     public async Task LettersStayInsideTheirRow() => await Assert.That(Mp4RenderCases.LettersStayInsideTheirRow()).IsTrue();
 
     [Test]
+    public async Task LinesAreDrawnWhereTheyBelong() => await Assert.That(Skipping.Run(() => Mp4RenderCases.LinesAreDrawnWhereTheyBelong())).IsTrue();
+
+    [Test]
     public async Task BackgroundPlacesWindowInMargin() => await Assert.That(Skipping.Run(() => Mp4RenderCases.BackgroundPlacesWindowInMargin())).IsTrue();
 
     [Test]
@@ -240,6 +243,45 @@ internal static class Mp4RenderCases
         return ok
             && SvgFrameRenderer.BaselineFactor >= 0.93
             && SvgFrameRenderer.LineHeightFactor - SvgFrameRenderer.BaselineFactor >= 0.24;
+    }
+
+    internal static bool LinesAreDrawnWhereTheyBelong()
+    {
+        // Underlined, struck through, and overlined cells between two letters, at each size: one line per cell, full width, in the
+        // row, in the order overline, strike, underline. The spaces carry the lines, so no letter is in the way.
+        var theme = TerminalTheme.ForMeasuring();
+        foreach (var size in new[] { 8, 12, 16, 24, 40 })
+        {
+            var layout = RasterLayout.Create(size, 5, 1);
+            var buffer = new ScreenBuffer(5, 1, theme);
+            new AnsiParser(buffer, theme).Process("\u001b[4m \u001b[24;9m \u001b[29;53m \u001b[0m \u001b[4mx\u001b[0m\u001b[?25l");
+            var raster = new FrameRasterizer(layout, theme, GlyphSource.Create("monospace", null, layout));
+            raster.Draw(buffer);
+            List<int> Lines(int col, int x)
+            {
+                var rows = new List<int>();
+                for (var y = 0; y < layout.CellHeight; y++)
+                {
+                    var offset = ((layout.RowY(0) + y) * layout.Width + layout.CellX(col) + x) * 3;
+                    // The default foreground is lighter than its background.
+                    if (raster.Pixels[offset] > 150)
+                        rows.Add(y);
+                }
+
+                return rows;
+            }
+
+            var (under, strike, over, none) = (Lines(0, 0), Lines(1, 0), Lines(2, 0), Lines(3, 0));
+            var full = Lines(0, layout.CellWidth - 1).SequenceEqual(under) && Lines(1, layout.CellWidth - 1).SequenceEqual(strike) && Lines(2, layout.CellWidth - 1).SequenceEqual(over);
+            if (under.Count == 0 || strike.Count != under.Count || over.Count != under.Count || none.Count != 0 || !full
+                || over[^1] >= strike[0] || strike[^1] >= layout.Baseline || strike[0] <= layout.Baseline - size / 2 || under[0] <= layout.Baseline)
+            {
+                Console.Error.WriteLine($"  {size}px, baseline {layout.Baseline} of {layout.CellHeight}: under {string.Join(",", under)} strike {string.Join(",", strike)} over {string.Join(",", over)} none {string.Join(",", none)}");
+                return false;
+            }
+        }
+
+        return true;
     }
 
     internal static bool BackgroundPlacesWindowInMargin()

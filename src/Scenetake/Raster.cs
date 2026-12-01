@@ -2194,7 +2194,7 @@ internal sealed class FrameRasterizer
             FillRect(0, top, _layout.Width, height, _background);
 
         // Backgrounds first, then glyphs, as in the SVG: a glyph may overhang its neighbor.
-        var lastUnderlined = -1;
+        var lastDecorated = -1;
         for (var col = 0; col < _layout.Cols; col++)
         {
             var cell = view.GetCell(row, col);
@@ -2203,12 +2203,15 @@ internal sealed class FrameRasterizer
 
             if (CellColors.ResolveBackground(cell, _theme) is { } bg)
                 FillRect(_layout.CellX(col), top, _layout.CellWidth * (cell.IsWide ? 2 : 1), height, Color(bg));
-            if (cell.Underline && cell.Text != " ")
-                lastUnderlined = col;
+            if (cell.Decoration != TextDecoration.None && cell.Text != " ")
+                lastDecorated = col;
         }
 
-        var underlineY = top + _layout.Baseline + Math.Max(1, (int)Math.Round(_layout.FontSize * 0.1));
-        var underlineThickness = Math.Max(1, (int)Math.Round(_layout.FontSize / 16.0));
+        var lineThickness = Math.Max(1, (int)Math.Round(_layout.FontSize / 16.0));
+        var underlineY = Math.Min(top + _layout.Baseline + Math.Max(1, (int)Math.Round(_layout.FontSize * 0.1)), top + height - lineThickness);
+        // Through the middle of the lowercase letters, and above the tall ones, about where fonts place these lines.
+        var strikeY = Math.Max(top, top + _layout.Baseline - (int)Math.Round(_layout.FontSize * 0.28) - lineThickness / 2);
+        var overlineY = Math.Max(top, top + _layout.Baseline - (int)Math.Round(_layout.FontSize * 0.92));
         for (var col = 0; col < _layout.Cols; col++)
         {
             var cell = view.GetCell(row, col);
@@ -2218,13 +2221,18 @@ internal sealed class FrameRasterizer
             var span = cell.IsWide ? 2 : 1;
             var x = _layout.CellX(col);
             var glyph = cell.Glyph is { } soft ? _glyphs.GetSoft(soft) : _glyphs.Get(cell.Text, cell.Bold, cell.Italic, span);
-            var fg = glyph.Width != 0 || (cell.Underline && col <= lastUnderlined)
+            var decoration = col <= lastDecorated ? cell.Decoration : TextDecoration.None;
+            var fg = glyph.Width != 0 || decoration != TextDecoration.None
                 ? Color(CellColors.ResolveForeground(cell))
                 : default;
             if (glyph.Width != 0)
                 Blit(glyph, x, top + _layout.Baseline, top, top + height, fg);
-            if (cell.Underline && col <= lastUnderlined)
-                FillRect(x, Math.Min(underlineY, top + height - underlineThickness), _layout.CellWidth * span, underlineThickness, fg);
+            if ((decoration & TextDecoration.Underline) != 0)
+                FillRect(x, underlineY, _layout.CellWidth * span, lineThickness, fg);
+            if ((decoration & TextDecoration.Strike) != 0)
+                FillRect(x, strikeY, _layout.CellWidth * span, lineThickness, fg);
+            if ((decoration & TextDecoration.Overline) != 0)
+                FillRect(x, overlineY, _layout.CellWidth * span, lineThickness, fg);
         }
 
         if (cursorCol >= 0)

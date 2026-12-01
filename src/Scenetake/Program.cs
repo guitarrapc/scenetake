@@ -2548,7 +2548,8 @@ static async Task<CommandExecution> RunPtyWithInputAsync(StepStart step, string?
             }
         }
         var replies = step.QueryCursor is { } queryCursor ? new TerminalReplies(session, step.Width, step.Height, queryCursor) : null;
-        var pump = PumpPtyOutputAsync(session, chunks, stopwatch, output, replies);
+        var cursorKeys = step.Keys.Count == 0 ? null : new CursorKeyMode();
+        var pump = PumpPtyOutputAsync(session, chunks, stopwatch, output, replies, cursorKeys);
         // As in RunCommandCoreAsync: ConPTY waits for this report before it draws, and consumes it before the child reads.
         if (step.PtyStartCursor is { } cursor)
             await session.WriteInputAsync($"\u001b[{cursor.Row};{cursor.Column}R", Encoding.UTF8);
@@ -2556,7 +2557,7 @@ static async Task<CommandExecution> RunPtyWithInputAsync(StepStart step, string?
         var exit = session.WaitForExitAsync();
         using var stopKeys = new CancellationTokenSource();
         var play = new KeysPlay(step.Keys);
-        var keys = WriteKeysAsync(session, step, exit, stopwatch, output, play, stopKeys.Token);
+        var keys = WriteKeysAsync(session, step, exit, stopwatch, output, play, cursorKeys, stopKeys.Token);
         string? keysProblem = null;
         TimeSpan? stoppedAt = null;
         var timeout = step.Timeout is { } seconds ? Delays.Of(seconds - stopwatch.Elapsed.TotalSeconds) : Timeout.InfiniteTimeSpan;
@@ -2606,7 +2607,7 @@ static async Task<CommandExecution> RunPtyWithInputAsync(StepStart step, string?
     }
 }
 
-static async Task PumpPtyOutputAsync(PtySession session, List<PtyCaptureChunk> chunks, Stopwatch stopwatch, PtyOutputWatcher? output = null, TerminalReplies? replies = null)
+static async Task PumpPtyOutputAsync(PtySession session, List<PtyCaptureChunk> chunks, Stopwatch stopwatch, PtyOutputWatcher? output = null, TerminalReplies? replies = null, CursorKeyMode? cursorKeys = null)
 {
     try
     {
@@ -2614,6 +2615,8 @@ static async Task PumpPtyOutputAsync(PtySession session, List<PtyCaptureChunk> c
         {
             chunks.Add(new PtyCaptureChunk(stopwatch.Elapsed, chunk.Data.ToArray()));
             replies?.Append(chunk.Data);
+            // Before the text that a wait finds, so the key after the wait goes out in the mode that came with it.
+            cursorKeys?.Append(chunk.Data.Span);
             output?.Append(chunk.Data.Span);
         }
     }
@@ -2628,7 +2631,7 @@ static async Task PumpPtyOutputAsync(PtySession session, List<PtyCaptureChunk> c
 /// not push the later keys back. A wait for text restarts the count where the text appeared. Stops when the
 /// command exits, as a person stops typing into a closed program. <paramref name="play"/> says how far it came.
 /// </summary>
-static async Task WriteKeysAsync(PtySession session, StepStart step, Task exit, Stopwatch stopwatch, PtyOutputWatcher? output, KeysPlay play, CancellationToken cancel)
+static async Task WriteKeysAsync(PtySession session, StepStart step, Task exit, Stopwatch stopwatch, PtyOutputWatcher? output, KeysPlay play, CursorKeyMode? cursorKeys, CancellationToken cancel)
 {
     var due = 0.0;
     for (; play.Next < step.Keys.Count; play.Done())
@@ -2678,7 +2681,7 @@ static async Task WriteKeysAsync(PtySession session, StepStart step, Task exit, 
         output?.Clear();
         try
         {
-            await session.WriteInputAsync(key.Text, Encoding.UTF8, cancel);
+            await session.WriteInputAsync(cursorKeys?.TextOf(key.Text) ?? key.Text, Encoding.UTF8, cancel);
         }
         catch (IOException)
         {

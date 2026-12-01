@@ -102,6 +102,12 @@ public sealed class TerminalTests
     public async Task LineDrawingSplitAcrossChunks() => await Assert.That(TerminalCases.LineDrawingSplitAcrossChunks()).IsTrue();
 
     [Test]
+    public async Task LinesThroughAndOverText() => await Assert.That(TerminalCases.LinesThroughAndOverText()).IsTrue();
+
+    [Test]
+    public async Task ConcealedTextIsBlank() => await Assert.That(TerminalCases.ConcealedTextIsBlank()).IsTrue();
+
+    [Test]
     public async Task StatusQueriesAreCalledWhereTheyAre() => await Assert.That(TerminalCases.StatusQueriesAreCalledWhereTheyAre()).IsTrue();
 
     [Test]
@@ -262,14 +268,66 @@ internal static class TerminalCases
         parser.Process("\u001b[38:2:0:255:128:0mE\u001b[0m\u001b[48:2::0:0:255mF\u001b[0m\u001b[4;58;5;196mG\u001b[0m\u001b[38:5:1mH");
         var plain = buffer.DefaultStyle;
 
-        return buffer.GetCell(0, 0) is { Text: "A", Bold: true, Underline: false }
-            && buffer.GetCell(0, 1) is { Text: "B", Underline: true, Italic: false }
-            && buffer.GetCell(0, 2).ToStyle() == plain with { Underline = true }
+        return buffer.GetCell(0, 0) is { Text: "A", Bold: true, Decoration: TextDecoration.None }
+            && buffer.GetCell(0, 1) is { Text: "B", Decoration: TextDecoration.Underline, Italic: false }
+            && buffer.GetCell(0, 2).ToStyle() == plain.With(TextDecoration.Underline, true)
             && buffer.GetCell(0, 3).ToStyle() == plain with { Bold = true }
             && buffer.GetCell(0, 4).Foreground == "#FF8000"
             && buffer.GetCell(0, 5).ToStyle() == plain with { Background = "#0000FF" }
-            && buffer.GetCell(0, 6).ToStyle() == plain with { Underline = true }
+            && buffer.GetCell(0, 6).ToStyle() == plain.With(TextDecoration.Underline, true)
             && buffer.GetCell(0, 7).ToStyle() == plain with { Foreground = theme.AnsiPalette[1] };
+    }
+
+    internal static bool LinesThroughAndOverText()
+    {
+        var theme = DarkTheme();
+        var buffer = new ScreenBuffer(20, 2, theme);
+        var parser = new AnsiParser(buffer, theme);
+        // Each line starts and ends on its own: 29 leaves the underline, 24 the strike, and 0 ends all of them.
+        parser.Process("\u001b[9mA\u001b[4mB\u001b[29mC\u001b[24mD\u001b[53mE\u001b[9mF\u001b[55mG\u001b[0mH");
+        // 21 is a double underline, and ends with 24 as any other does.
+        parser.Process("\u001b[1;21mI\u001b[24mJ\u001b[0;4;9;53mK");
+        var expected = new[]
+        {
+            TextDecoration.Strike, TextDecoration.Strike | TextDecoration.Underline, TextDecoration.Underline, TextDecoration.None,
+            TextDecoration.Overline, TextDecoration.Overline | TextDecoration.Strike, TextDecoration.Strike, TextDecoration.None,
+            TextDecoration.Underline, TextDecoration.None, TextDecoration.Underline | TextDecoration.Strike | TextDecoration.Overline,
+        };
+        for (var col = 0; col < expected.Length; col++)
+        {
+            if (buffer.GetCell(0, col).Decoration != expected[col])
+            {
+                Console.Error.WriteLine($"  cell {col} ({buffer.GetCell(0, col).Text}): {buffer.GetCell(0, col).Decoration}, not {expected[col]}");
+                return false;
+            }
+        }
+
+        // A change of the line alone is another row to the renderers.
+        var plain = new ScreenBuffer(20, 2, theme);
+        new AnsiParser(plain, theme).Process("AB");
+        var struck = new ScreenBuffer(20, 2, theme);
+        new AnsiParser(struck, theme).Process("A\u001b[9mB\u001b[0m");
+        return buffer.GetCell(0, 8).Bold
+            && !plain.RowEquals(struck, 0) && plain.RowHash(0) != struck.RowHash(0)
+            && plain.ComputeCanvasSignature(20, 2) != struck.ComputeCanvasSignature(20, 2);
+    }
+
+    internal static bool ConcealedTextIsBlank()
+    {
+        // SGR 8 hides text, and the cells keep their place and background: two for a wide character, none for a mark.
+        var theme = DarkTheme();
+        var buffer = new ScreenBuffer(20, 2, theme);
+        var parser = new AnsiParser(buffer, theme);
+        parser.Process("\u001b[41;4;8mab日e\u0301\u001b[28mc\u001b[8md\u001b[0me");
+        var plain = buffer.DefaultStyle;
+        var red = plain with { Background = theme.AnsiPalette[1] };
+        return buffer.GetCell(0, 1).Text == " "
+            && buffer.GetCell(0, 0).ToStyle() == red
+            && buffer.GetCell(0, 2) is { Text: " ", IsWide: true } && buffer.GetCell(0, 3).IsWideContinuation
+            && buffer.GetCell(0, 4).Text == " "
+            && buffer.GetCell(0, 5) is { Text: "c", Decoration: TextDecoration.Underline }
+            && buffer.GetCell(0, 6).Text == " "
+            && buffer.GetCell(0, 7).ToStyle() == plain;
     }
 
     internal static bool MarkOutsideBmpJoinsPreviousCell()
