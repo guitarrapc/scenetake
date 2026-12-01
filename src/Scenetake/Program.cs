@@ -83,6 +83,12 @@ if (args[0] is "svg")
         return 1;
     }
 
+    if (OutputName.CommandError(svgOutputArg, OutputFormat.Svg) is { } svgNameError)
+    {
+        Console.Error.WriteLine($"Error: {svgNameError}");
+        return 1;
+    }
+
     var svgOutputPath = RenderSettingsResolver.ResolveCastSvgOutputPath(castPath, svgOutputArg);
     if (!TryCheckOutputPaths(castPath, [svgOutputPath], out var svgOutputError))
     {
@@ -168,6 +174,12 @@ if (args[0] is "mp4")
     if (ScenarioGivenForCast(mp4CastPath, "mp4") is { } mp4ScenarioError)
     {
         Console.Error.WriteLine($"Error: {mp4ScenarioError}");
+        return 1;
+    }
+
+    if (OutputName.CommandError(mp4OutputArg, OutputFormat.Mp4) is { } mp4NameError)
+    {
+        Console.Error.WriteLine($"Error: {mp4NameError}");
         return 1;
     }
 
@@ -263,6 +275,12 @@ if (args[0] is "gif")
         return 1;
     }
 
+    if (OutputName.CommandError(gifOutputArg, OutputFormat.Gif) is { } gifNameError)
+    {
+        Console.Error.WriteLine($"Error: {gifNameError}");
+        return 1;
+    }
+
     var gifOutputPath = RenderSettingsResolver.ResolveCastGifOutputPath(gifCastPath, gifOutputArg);
     if (!TryCheckOutputPaths(gifCastPath, [gifOutputPath], out var gifOutputError))
     {
@@ -355,6 +373,12 @@ if (args[0] is "png")
     if (ScenarioGivenForCast(pngCastPath, "png") is { } pngScenarioError)
     {
         Console.Error.WriteLine($"Error: {pngScenarioError}");
+        return 1;
+    }
+
+    if (OutputName.CommandError(pngOutputArg, OutputFormat.Png) is { } pngNameError)
+    {
+        Console.Error.WriteLine($"Error: {pngNameError}");
         return 1;
     }
 
@@ -699,9 +723,15 @@ if (formatGiven || capture is not null || scenario.Outputs is not { Count: > 0 }
 {
     outputPlans = outputFormat == OutputFormat.Cast
         ? []
-        : [new OutputPlan("", outputFormat, outputStem + OutputExtension(outputFormat), renderSettings, runMp4Options, runStillAt, null)];
+        : [new OutputPlan("", outputFormat, outputStem + OutputName.Extension(outputFormat), renderSettings, runMp4Options, runStillAt, null)];
     if (formatGiven && scenario.Outputs is { Count: > 0 })
-        Console.Error.WriteLine($"Note: --format {outputFormat.ToString().ToLowerInvariant()} writes only that file: the scenario's outputs are not written.");
+    {
+        // The output name's extension asks for a format as --format does.
+        var asked = outputArg is not null && OutputName.Format(outputArg) == outputFormat && outputFormat != OutputFormat.Cast
+            ? $"the output name {Path.GetFileName(outputArg)}"
+            : $"--format {OutputName.Extension(outputFormat)[1..]}";
+        Console.Error.WriteLine($"Note: {asked} writes only that file: the scenario's outputs are not written.");
+    }
 }
 else if (!TryReadOutputEntries(scenario.Outputs, Path.GetDirectoryName(scenarioPath)!, outputStem, renderSettings, out outputPlans, out var outputsError))
 {
@@ -996,13 +1026,19 @@ var generateOptions = new GenerateOptions
 };
 try
 {
-    (events, strictFailure) = await GenerateAsync(scenario, generateOptions, step => AfterStep(step switch
+    (events, strictFailure) = await GenerateAsync(scenario, generateOptions, step =>
     {
-        { Background: true } => RunBackgroundAsync(step, scenario.Cwd, shell, shellState, backgroundSteps),
-        { UseInteractive: true } => RunInteractivePtyAsync(step.Command.Cmd, scenario.Cwd, shell, shellState, step.Width, step.Height, verbose),
-        { UsePty: true } when step.Keys.Count > 0 || step.Timeout is not null => RunPtyWithInputAsync(step, scenario.Cwd, shell, shellState, verbose),
-        _ => RunCommandCoreAsync(step.Command.Cmd, scenario.Cwd, shell, shellState, step.UsePty, step.Width, step.Height, verbose, step.PtyStartCursor, step.Timeout),
-    }));
+        if (step is { UsePty: true, Background: false } && LeftRunning.EndsInAmpersand(step.Command.Cmd, shell.FileName))
+            Console.Error.WriteLine(LeftRunning.TerminalWarning(step.Index + 1, capture is not null));
+        return AfterStep(step switch
+        {
+            { Background: true } => RunBackgroundAsync(step, scenario.Cwd, shell, shellState, backgroundSteps),
+            { UseInteractive: true } => RunInteractivePtyAsync(step.Command.Cmd, scenario.Cwd, shell, shellState, step.Width, step.Height, verbose),
+            { UsePty: true } when step.Keys.Count > 0 || step.Timeout is not null => RunPtyWithInputAsync(step, scenario.Cwd, shell, shellState, verbose),
+            _ => RunCommandCoreAsync(step.Command.Cmd, scenario.Cwd, shell, shellState, step.UsePty, step.Width, step.Height, verbose, step.PtyStartCursor, step.Timeout,
+                LeftRunning.StepWarning(step.Index + 1, step.Command.Cmd, capture is not null)),
+        });
+    });
     // The steps are over: what ran in the background is no longer needed, and post comes after the outputs.
     backgroundSteps.StopAll();
 }
@@ -1352,8 +1388,6 @@ static bool TryCheckOutputPlan(OutputPlan plan, int width, int height, out strin
     }
 }
 
-static string OutputExtension(OutputFormat format) => "." + format.ToString().ToLowerInvariant();
-
 /// <summary>
 /// The scenario's outputs list as plans. Each entry is read by the same parser as the command line, as the options
 /// of its name, so an entry takes the same values, ranges, and format rules as `--format FORMAT --KEY VALUE`, and
@@ -1393,7 +1427,7 @@ static bool TryReadOutputEntries(List<object?> entries, string scenarioFolder, s
             return false;
         }
 
-        var extension = OutputExtension(format);
+        var extension = OutputName.Extension(format);
         var path = outputStem + extension;
         if (entry.TryGetValue("file", out var fileValue) && fileValue is not null)
         {
@@ -2010,6 +2044,10 @@ static bool TryParseRunArgs(
         return false;
     }
 
+    // Before the checks below, which are the format's: -o demo.gif takes --fps as --format gif does.
+    if (outputPath is not null && !OutputName.TryTakeFormat(outputPath, ref outputFormat, ref formatGiven, out error))
+        return false;
+
     if (Mp4OptionError(mp4Options, outputFormat) is string mp4OptionError)
     {
         error = mp4OptionError;
@@ -2366,15 +2404,16 @@ static bool TryConsumeAtArg(string[] args, ref int i, ref StillTime? at, out str
 
 
 
-static Task<CommandExecution> RunCommand(string cmd, string? cwd, ShellLaunch shell, ShellState? state) =>
-    RunCommandCoreAsync(cmd, cwd, shell, state, false, 120, 24);
+static Task<CommandExecution> RunCommand(string cmd, string? cwd, ShellLaunch shell, ShellState? state, string leftRunningWarning) =>
+    RunCommandCoreAsync(cmd, cwd, shell, state, false, 120, 24, leftRunningWarning: leftRunningWarning);
 
 /// <param name="ptyStartCursor">
 /// For a PTY step on Windows, the recording's cursor as a 1-based row and column. ConPTY then starts drawing
 /// there (<see cref="PtyStartInfo.InheritCursor"/>) instead of on an empty screen of its own. Null elsewhere.
 /// </param>
 /// <param name="timeout">For a pipe step, seconds after which its process tree is ended (<c>timeout</c>). A PTY step with a timeout runs in <see cref="RunPtyWithInputAsync"/>.</param>
-static async Task<CommandExecution> RunCommandCoreAsync(string cmd, string? cwd, ShellLaunch shell, ShellState? state, bool usePty, int width, int height, bool verbose = false, (int Row, int Column)? ptyStartCursor = null, double? timeout = null)
+/// <param name="leftRunningWarning">For a pipe step, what to say when its shell ended and a program it started keeps the output open.</param>
+static async Task<CommandExecution> RunCommandCoreAsync(string cmd, string? cwd, ShellLaunch shell, ShellState? state, bool usePty, int width, int height, bool verbose = false, (int Row, int Column)? ptyStartCursor = null, double? timeout = null, string? leftRunningWarning = null)
 {
     var prepared = PrepareCommand(state, cmd);
     if (usePty)
@@ -2427,13 +2466,18 @@ static async Task<CommandExecution> RunCommandCoreAsync(string cmd, string? cwd,
         // A pipe has no terminal to press Ctrl+C in. The whole tree ends, so no grandchild keeps the pipes open, and
         // what it printed so far is the step's output.
         using var limit = new CancellationTokenSource(Delays.Of(seconds));
+        var exited = false;
         try
         {
             await proc.WaitForExitAsync(limit.Token);
+            exited = true;
+            // A program that the shell left running keeps the output open, and the timeout ends that wait too.
+            await LeftRunning.WaitForEndAsync(readTask, leftRunningWarning, limit.Token);
         }
         catch (OperationCanceledException)
         {
-            stopped = true;
+            // A shell that ended by itself has its own exit code, and its state goes on.
+            stopped = !exited;
             try
             {
                 if (job is not null)
@@ -2449,6 +2493,11 @@ static async Task<CommandExecution> RunCommandCoreAsync(string cmd, string? cwd,
             drain.CancelAfter(TimeSpan.FromSeconds(2));
             PrintTimeoutStop(seconds);
         }
+    }
+    else
+    {
+        await proc.WaitForExitAsync();
+        await LeftRunning.WaitForEndAsync(readTask, leftRunningWarning, CancellationToken.None);
     }
 
     var pipeChunks = await readTask;
@@ -2824,7 +2873,7 @@ static async Task<int> RunScenarioCommandsAsync(List<string>? commands, string p
         CommandExecution execution;
         try
         {
-            execution = await RunCommand(cmd, cwd, shell, state);
+            execution = await RunCommand(cmd, cwd, shell, state, LeftRunning.PhaseWarning(phase, cmd));
             ReportShellStateWarnings(state);
         }
         catch (Exception ex)

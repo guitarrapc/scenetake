@@ -173,7 +173,7 @@ npx skills add guitarrapc/scenetake
 
 | コマンド | 用途 |
 | --- | --- |
-| `scenetake <scenario.yaml> [output]` | シナリオを実行して録画する。`[output]`はファイル名で、`out`ならout.castとout.svgを書きます |
+| `scenetake <scenario.yaml> [output]` | シナリオを実行して録画する。`[output]`はファイル名で、`out`ならout.castを、`out.gif`ならGIFも書きます |
 | `scenetake <scenario.yaml>...` | 複数のデモを1回で録画する。CIで`docs/*.yaml`を撮るときなど |
 | `scenetake svg\|mp4\|png\|gif <input.cast> [output]` | コマンドを実行し直さず、castから別の形式を作る |
 | `scenetake capture -- <command>` | シナリオを書かずに1コマンドを録画する |
@@ -223,7 +223,7 @@ npx skills add guitarrapc/scenetake
 | `--shell NAME` | 指定したシェルでコマンドを実行する |
 | `--pipe` | パイプで受けた出力を録画する |
 | `--timeout N` | 自分では終わらないコマンドを止める |
-| `-o, --output NAME` | ファイル名を指定 |
+| `-o, --output NAME` | ファイル名を指定。`demo.gif`ならGIFを書く |
 | `--save-scenario FILE` | コマンドをシナリオとして残す |
 | **init** | |
 | `--shell bash\|pwsh\|powershell` | ひな形のステップをそのシェル向けに書く |

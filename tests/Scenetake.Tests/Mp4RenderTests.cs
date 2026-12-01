@@ -930,14 +930,14 @@ internal static class Mp4RenderCases
 
     internal static bool FrameColorsMatchTheme()
     {
-        // Red background space at col 0, green █ at col 2. Dark theme: bg #282c34, palette 1 #ac4142, palette 2 #7e8e50.
+        // Red background space at col 0, green █ at col 2. Dark theme: bg #282c34, palette 1 #e66e6c, palette 2 #89995b.
         var (frames, layout) = Render(
             """[0.0,"o","\u001b[41m \u001b[0m \u001b[32m█\u001b[0m\u001b[?25l"]""", fps: 10);
         var last = frames[^1];
         return Pixel(last, layout, 1, 1) == (40, 44, 52)
-            && CellPixel(last, layout, 0, 0) == (0xac, 0x41, 0x42)
+            && CellPixel(last, layout, 0, 0) == (0xe6, 0x6e, 0x6c)
             && CellPixel(last, layout, 0, 1) == (40, 44, 52)
-            && CellPixel(last, layout, 0, 2) == (0x7e, 0x8e, 0x50);
+            && CellPixel(last, layout, 0, 2) == (0x89, 0x99, 0x5b);
     }
 
     internal static bool CursorBlendsHalfForeground()
@@ -1070,7 +1070,7 @@ internal static class Mp4RenderCases
     {
         // As in the SVG, the default color and white next to green, also across a space, keep their own color.
         var (frames, layout) = Render("""[0.0,"o","\u001b[32m█\u001b[0m█ \u001b[32m█ \u001b[0m█\u001b[32m█\u001b[37m█\u001b[0m\u001b[?25l"]""", fps: 10);
-        (byte, byte, byte) green = (0x7e, 0x8e, 0x50), text = (0xd0, 0xd0, 0xd0), empty = (0x28, 0x2c, 0x34);
+        (byte, byte, byte) green = (0x89, 0x99, 0x5b), text = (0xd0, 0xd0, 0xd0), empty = (0x28, 0x2c, 0x34);
         var ok = true;
         foreach (var (col, expected) in new[] { green, text, empty, green, empty, text, green, text }.Index())
         {
@@ -1416,14 +1416,14 @@ internal static class Mp4RenderCases
 
     internal static bool SoftGlyphFrameUsesCellColor()
     {
-        // A soft font glyph with every pixel set fills its cell in the cell's color: red (#ac4142) in the dark theme.
+        // A soft font glyph with every pixel set fills its cell in the cell's color: red (#e66e6c) in the dark theme.
         // The in-box ConPTY form: the font in G1, its character between SO and SI. The space after it is background.
         var full = new string('~', 5) + "/" + new string('~', 5);
         var (frames, layout) = Render(
             "[0.0,\"o\",\"\\u001bP1;1;0;5;0;2;12;0{@" + full + "\\u001b\\\\\\u001b)@\\u001b[31m\\u000e!\\u000f \\u001b[0m\\u001b[?25l\"]", fps: 10);
         var last = frames[^1];
-        return CellPixel(last, layout, 0, 0) == (0xac, 0x41, 0x42)
-            && Pixel(last, layout, layout.CellX(0), layout.RowY(0)) == (0xac, 0x41, 0x42)
+        return CellPixel(last, layout, 0, 0) == (0xe6, 0x6e, 0x6c)
+            && Pixel(last, layout, layout.CellX(0), layout.RowY(0)) == (0xe6, 0x6e, 0x6c)
             && CellPixel(last, layout, 0, 1) == (40, 44, 52);
     }
 

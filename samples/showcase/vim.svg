@@ -19,14 +19,14 @@ text { dominant-baseline: alphabetic; }
 .h{transform:translate(0,417.2px)}
 .p{transform:translate(0,437.2px)}
 .k{transform:translate(0,537.2px)}
-.b{fill:#9f4e85}
+.b{fill:#cf75b1}
 .d{fill:#7dd6cf}
 .e{fill:#AF5F00}
-.f{fill:#ac4142}
+.f{fill:#e66e6c}
 .i{fill:#6c99bb}
 .j{fill:#282c34}
 .q{fill:#fafafa}
-.v{fill:#7e8e50}
+.v{fill:#89995b}
 @keyframes b6{6.757551%{visibility:visible}}
 .b6{animation-name:b6}
 @keyframes ab{0.25855%{visibility:visible}}
@@ -241,7 +241,7 @@ text { dominant-baseline: alphabetic; }
 <text class="l y i" x="74" y="517.2">~</text>
 <text class="l an" x="74" y="537.2" textLength="783.68">&quot;greet.py&quot; 16L, 345B                                          1,1           All</text>
 <g class="l cv"><text x="74" y="537.2">/</text><use href="#c" x="83.92" y="522"/></g>
-<g class="l cw a"><rect x="83.92" y="-15.2" width="9.92" height="20" fill="#9f4e85"/><text class="b" x="74 93.84 103.76 242.64 252.56 262.48 272.4 282.32 292.24">fomimport</text><text class="j" x="83.92">r</text><text x="123.6 133.52 143.44 153.36 163.28 173.2 183.12 193.04 202.96 212.88 222.8 312.08 322 331.92 341.84 351.76 361.68 371.6 381.52 391.44">dataclassesdataclass</text></g>
+<g class="l cw a"><rect x="83.92" y="-15.2" width="9.92" height="20" fill="#cf75b1"/><text class="b" x="74 93.84 103.76 242.64 252.56 262.48 272.4 282.32 292.24">fomimport</text><text class="j" x="83.92">r</text><text x="123.6 133.52 143.44 153.36 163.28 173.2 183.12 193.04 202.96 212.88 222.8 312.08 322 331.92 341.84 351.76 361.68 371.6 381.52 391.44">dataclassesdataclass</text></g>
 <g class="l cy"><text x="74 83.92" y="537.2">/r</text><use href="#c" x="93.84" y="522"/></g>
 <text class="l cz k" x="74 83.92 93.84">/re</text>
 <use href="#r13" class="l c1 a"/>

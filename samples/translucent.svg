@@ -306,8 +306,8 @@ text { dominant-baseline: alphabetic; }
 <g class="l c4 d"><text x="58" textLength="674.56">$ printf ' PASS  render svg\n PASS  render mp4\n WARN  bright image\</text><use href="#c" x="732.56" y="-15.2"/></g>
 <g class="l c5 d"><text x="58" textLength="684.48">$ printf ' PASS  render svg\n PASS  render mp4\n WARN  bright image\n</text><use href="#c" x="742.48" y="-15.2"/></g>
 <text class="l c6 d" x="58" textLength="694.4">$ printf ' PASS  render svg\n PASS  render mp4\n WARN  bright image\n'</text>
-<g class="l ab"><rect x="58" y="186" width="59.52" height="20" fill="#7e8e50"/><text class="e" x="58" y="201.2" font-weight="bold" textLength="49.6"> PASS</text><text x="127.44" y="201.2" textLength="99.2">render svg</text></g>
-<g class="l ab"><rect x="58" y="206" width="59.52" height="20" fill="#7e8e50"/><text class="e" x="58" y="221.2" font-weight="bold" textLength="49.6"> PASS</text><text x="127.44" y="221.2" textLength="99.2">render mp4</text></g>
+<g class="l ab"><rect x="58" y="186" width="59.52" height="20" fill="#89995b"/><text class="e" x="58" y="201.2" font-weight="bold" textLength="49.6"> PASS</text><text x="127.44" y="201.2" textLength="99.2">render svg</text></g>
+<g class="l ab"><rect x="58" y="206" width="59.52" height="20" fill="#89995b"/><text class="e" x="58" y="221.2" font-weight="bold" textLength="49.6"> PASS</text><text x="127.44" y="221.2" textLength="99.2">render mp4</text></g>
 <g class="l ab"><rect x="58" y="226" width="59.52" height="20" fill="#e5b567"/><text class="e" x="58" y="241.2" font-weight="bold" textLength="49.6"> WARN</text><text x="127.44" y="241.2" textLength="119.04">bright image</text></g>
 <text class="l c7 a" x="58" y="261.2" textLength="476.16"># Try --opacity and --blur in the render options</text>
 <g class="l c8"><text x="58" y="281.2">$</text><use href="#c" x="77.84" y="266"/></g>

@@ -15,8 +15,8 @@ text { dominant-baseline: alphabetic; }
 .q{transform:translate(0,225.2px)}
 .r{transform:translate(0,245.2px)}
 .b{fill:#82b8e0}
-.f{fill:#ac4142}
-.g{fill:#7e8e50}
+.f{fill:#e66e6c}
+.g{fill:#89995b}
 .h{fill:#e5b567}
 .i{fill:#6c99bb}
 .n{fill:#FF0000}

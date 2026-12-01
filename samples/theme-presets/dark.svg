@@ -12,13 +12,13 @@ text { dominant-baseline: alphabetic; }
 .a{fill:#fafafa}
 .b{fill:#9c9c9c}
 .e{fill:#151515}
-.f{fill:#ac4142}
-.g{fill:#7e8e50}
+.f{fill:#e66e6c}
+.g{fill:#89995b}
 .h{fill:#e5b567}
 .i{fill:#6c99bb}
-.j{fill:#9f4e85}
+.j{fill:#cf75b1}
 .k{fill:#7dd6cf}
-.n{fill:#505050}
+.n{fill:#939393}
 .o{fill:#f5f5f5}
 .q{visibility:visible}
 </style>
@@ -40,8 +40,8 @@ text { dominant-baseline: alphabetic; }
 <g class="l q d"><text x="22" textLength="69.44">default</text><text class="a" x="101.36" font-weight="bold" textLength="39.68">bold</text><text class="b" x="150.96" textLength="49.6">faint</text><text x="210.48" font-style="italic" textLength="59.52">italic</text><text x="279.92" text-decoration="underline" textLength="89.28">underline</text></g>
 <g class="l q m"><text class="e" x="22" textLength="49.6">black</text><text class="f" x="81.52" textLength="29.76">red</text><text class="g" x="121.2" textLength="49.6">green</text><text class="h" x="180.72" textLength="59.52">yellow</text><text class="i" x="250.16" textLength="39.68">blue</text><text class="j" x="299.76" textLength="69.44">magenta</text><text class="k" x="379.12" textLength="39.68">cyan</text><text x="428.72" textLength="49.6">white</text></g>
 <g class="l q p"><text class="n" x="22" textLength="49.6">black</text><text class="f" x="81.52" textLength="29.76">red</text><text class="g" x="121.2" textLength="49.6">green</text><text class="h" x="180.72" textLength="59.52">yellow</text><text class="i" x="250.16" textLength="39.68">blue</text><text class="j" x="299.76" textLength="69.44">magenta</text><text class="k" x="379.12" textLength="39.68">cyan</text><text class="o" x="428.72" textLength="49.6">white</text></g>
-<g class="l q"><rect x="22" y="110" width="59.52" height="20" fill="#151515"/><rect x="81.52" y="110" width="59.52" height="20" fill="#ac4142"/><rect x="141.04" y="110" width="59.52" height="20" fill="#7e8e50"/><rect x="200.56" y="110" width="59.52" height="20" fill="#e5b567"/><rect x="260.08" y="110" width="59.52" height="20" fill="#6c99bb"/><rect x="319.6" y="110" width="59.52" height="20" fill="#9f4e85"/><rect x="379.12" y="110" width="59.52" height="20" fill="#7dd6cf"/><rect x="438.64" y="110" width="59.52" height="20" fill="#d0d0d0"/></g>
-<g class="l q"><rect x="22" y="130" width="59.52" height="20" fill="#505050"/><rect x="81.52" y="130" width="59.52" height="20" fill="#ac4142"/><rect x="141.04" y="130" width="59.52" height="20" fill="#7e8e50"/><rect x="200.56" y="130" width="59.52" height="20" fill="#e5b567"/><rect x="260.08" y="130" width="59.52" height="20" fill="#6c99bb"/><rect x="319.6" y="130" width="59.52" height="20" fill="#9f4e85"/><rect x="379.12" y="130" width="59.52" height="20" fill="#7dd6cf"/><rect x="438.64" y="130" width="59.52" height="20" fill="#f5f5f5"/></g>
+<g class="l q"><rect x="22" y="110" width="59.52" height="20" fill="#151515"/><rect x="81.52" y="110" width="59.52" height="20" fill="#e66e6c"/><rect x="141.04" y="110" width="59.52" height="20" fill="#89995b"/><rect x="200.56" y="110" width="59.52" height="20" fill="#e5b567"/><rect x="260.08" y="110" width="59.52" height="20" fill="#6c99bb"/><rect x="319.6" y="110" width="59.52" height="20" fill="#cf75b1"/><rect x="379.12" y="110" width="59.52" height="20" fill="#7dd6cf"/><rect x="438.64" y="110" width="59.52" height="20" fill="#d0d0d0"/></g>
+<g class="l q"><rect x="22" y="130" width="59.52" height="20" fill="#939393"/><rect x="81.52" y="130" width="59.52" height="20" fill="#e66e6c"/><rect x="141.04" y="130" width="59.52" height="20" fill="#89995b"/><rect x="200.56" y="130" width="59.52" height="20" fill="#e5b567"/><rect x="260.08" y="130" width="59.52" height="20" fill="#6c99bb"/><rect x="319.6" y="130" width="59.52" height="20" fill="#cf75b1"/><rect x="379.12" y="130" width="59.52" height="20" fill="#7dd6cf"/><rect x="438.64" y="130" width="59.52" height="20" fill="#f5f5f5"/></g>
 </g>
 <rect class="l q viewport-chrome-0" x="12.5" y="12.5" width="495.16" height="141" rx="7.5" ry="7.5" fill="none" stroke="#ffffff" stroke-opacity="0.16"/>
 </svg>

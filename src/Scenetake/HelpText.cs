@@ -27,8 +27,9 @@ static class HelpText
           scenetake --version                            Print the version
           scenetake svg|mp4|png|gif|capture|init --help  Show the options of that command
 
-        [output] names the files without an extension: 'out' writes out.cast and out.svg, and an
-        extension given is replaced. Without it, the files are named after the scenario, next to it.
+        [output] names the files: 'out' writes out.cast, and with --format svg out.svg too. An
+        extension sets the format: 'out.gif' is 'out' with --format gif. Without [output], the files
+        are named after the scenario, next to it.
 
         Several scenarios, or a wildcard in the file name such as 'docs/*.yaml', are recorded one
         after another with the same options, each next to its YAML. One that fails does not stop
@@ -58,8 +59,8 @@ static class HelpText
                                    default, tools see a terminal and color their output.
           --timeout N              Stop the command after N seconds, as a step's timeout does, for a
                                    command that does not end by itself (default: none)
-          -o, --output NAME        Name the files without an extension: '-o demo' writes demo.cast
-                                   and demo.svg
+          -o, --output NAME        Name the files: '-o demo' writes demo.cast and demo.svg. An
+                                   extension sets the format: '-o demo.gif' writes a GIF.
           --save-scenario FILE     Write the command as a scenario to FILE first, with the style
                                    options as its render keys, and name the files after FILE.
                                    'scenetake --format svg FILE' then records it again. FILE must

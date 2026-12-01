@@ -25,9 +25,9 @@ text { dominant-baseline: alphabetic; }
 .k{transform:translate(0,467.2px)}
 .h{transform:translate(0,487.2px)}
 .b{fill:#7dd6cf}
-.f{fill:#7e8e50}
-.g{fill:#505050}
-.u{fill:#ac4142}
+.f{fill:#89995b}
+.g{fill:#939393}
+.u{fill:#e66e6c}
 @keyframes bh{5.25094%{visibility:visible}}
 .bh{animation-name:bh}
 @keyframes ah{0.138183%{visibility:visible}}

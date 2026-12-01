@@ -592,9 +592,11 @@ internal static class RenderSettingsResolver
     internal const string DefaultFontFamily =
         "ui-monospace, \"Cascadia Mono\", \"Cascadia Code\", \"JetBrains Mono\", \"Noto Sans Mono\", SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", monospace";
 
+    // Every color but black reads as text on the background: at least 4.5:1, the contrast WCAG AA asks for. An error in
+    // red had 2.4:1, and a hint in gray (bright black) 1.7:1.
     private static readonly ResolvedTheme DarkTheme = new(
         "#d0d0d0", "#282c34",
-        "#151515:#ac4142:#7e8e50:#e5b567:#6c99bb:#9f4e85:#7dd6cf:#d0d0d0:#505050:#ac4142:#7e8e50:#e5b567:#6c99bb:#9f4e85:#7dd6cf:#f5f5f5");
+        "#151515:#e66e6c:#89995b:#e5b567:#6c99bb:#cf75b1:#7dd6cf:#d0d0d0:#939393:#e66e6c:#89995b:#e5b567:#6c99bb:#cf75b1:#7dd6cf:#f5f5f5");
     private static readonly ResolvedTheme LightTheme = new(
         "#383838", "#fafafa",
         "#383838:#c82828:#548b2e:#a88800:#2871aa:#9a4a96:#008787:#585858:#686868:#e74c3c:#69a845:#d4a017:#3498db:#c678dd:#20b2aa:#fafafa");
@@ -1569,14 +1571,19 @@ internal static class RenderSettingsResolver
     internal static string ResolveOutputStem(string scenarioPath, string? outputArg) =>
         ResolveOutputPath(scenarioPath, outputArg, null);
 
+    /// <summary>The extensions of the files scenetake writes.</summary>
+    private static readonly string[] OutputExtensions = [".cast", ".svg", ".mp4", ".png", ".gif"];
+
     private static string ResolveOutputPath(string inputPath, string? outputArg, string? extension)
     {
         if (outputArg is not null)
         {
+            // Only the extension of a format is replaced. Any other dot is part of the name, as in demo.v2, which used to
+            // write demo.svg.
             var full = Path.GetFullPath(outputArg);
-            var dir = Path.GetDirectoryName(full) ?? ".";
-            var stem = Path.GetFileNameWithoutExtension(full);
-            return extension is null ? Path.Combine(dir, stem) : Path.Combine(dir, stem + extension);
+            var given = Path.GetExtension(full);
+            var stem = OutputExtensions.Contains(given, StringComparer.OrdinalIgnoreCase) ? full[..^given.Length] : full;
+            return stem + extension;
         }
 
         var resolved = Path.GetFullPath(inputPath);

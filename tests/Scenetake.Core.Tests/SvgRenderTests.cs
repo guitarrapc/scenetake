@@ -38,6 +38,9 @@ public sealed class SvgRenderTests
     public async Task SpeedSampleMatchesItsCast() => await Assert.That(SvgRenderCases.SpeedSampleMatchesItsCast()).IsTrue();
 
     [Test]
+    public async Task DefaultThemeColorsAreReadable() => await Assert.That(SvgRenderCases.DefaultThemeColorsAreReadable()).IsTrue();
+
+    [Test]
     public async Task ThemePresetsAreValidAndPreviewed() => await Assert.That(SvgRenderCases.ThemePresetsAreValidAndPreviewed()).IsTrue();
 
     [Test]
@@ -283,7 +286,7 @@ internal static class SvgRenderCases
             && uses.Count == 3
             && uses.Select(u => pathById.GetValueOrDefault(u.Groups[1].Value)).SequenceEqual(["M0 0h2v2h-2zM4 2h1v1h-1z", "M0 0h5v1h-5z", "M0 0h2v2h-2zM4 2h1v1h-1z"])
             && uses.Select(u => u.Groups[2].Value).SequenceEqual(["18", "27.92", "37.84"])
-            && uses.All(u => string.Equals(fills.GetValueOrDefault(u.Groups[4].Value), "#ac4142", StringComparison.OrdinalIgnoreCase))
+            && uses.All(u => string.Equals(fills.GetValueOrDefault(u.Groups[4].Value), "#e66e6c", StringComparison.OrdinalIgnoreCase))
             && DecodeRowLayers(svg).Any(layer => layer is { Row: 0, Text: "□□□x" })
             && !System.Text.RegularExpressions.Regex.IsMatch(svg, """<text[^>]*>[^<]*(!|&quot;|")""");
     }
@@ -903,6 +906,44 @@ internal static class SvgRenderCases
         if (!condition)
             Console.Error.WriteLine($"  {message}");
         return condition;
+    }
+
+    // Every color of the default theme but black, which is for text on a color, has the contrast with the background that
+    // WCAG AA asks for text, 4.5:1. Red, which errors are in, had 2.4, and bright black, which hints are in, 1.7.
+    internal static bool DefaultThemeColorsAreReadable()
+    {
+        RenderSettingsResolver.TryGetPreset("dark", out var theme);
+        var ok = Contrast("#000000", "#ffffff") is > 20.99 and < 21.01;
+        var colors = theme.Palette.Split(':');
+        for (var i = 1; i < colors.Length; i++)
+        {
+            var contrast = Contrast(colors[i], theme.Bg);
+            if (contrast < 4.5)
+            {
+                Console.Error.WriteLine($"  color {i}, {colors[i]}, has {contrast:0.00}:1 on {theme.Bg}");
+                ok = false;
+            }
+        }
+
+        return ok && Contrast(theme.Fg, theme.Bg) > 7;
+
+        static double Contrast(string a, string b)
+        {
+            var (x, y) = (Luminance(a), Luminance(b));
+            return (Math.Max(x, y) + 0.05) / (Math.Min(x, y) + 0.05);
+        }
+
+        static double Luminance(string color)
+        {
+            CellColors.TryParseHexColor(color, out var r, out var g, out var b);
+            return 0.2126 * Linear(r) + 0.7152 * Linear(g) + 0.0722 * Linear(b);
+        }
+
+        static double Linear(int channel)
+        {
+            var value = channel / 255.0;
+            return value <= 0.04045 ? value / 12.92 : Math.Pow((value + 0.055) / 1.055, 2.4);
+        }
     }
 
     // Each named theme has 16 palette colors and fg and bg that the cast reader accepts, so a cast written with it reads

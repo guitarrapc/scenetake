@@ -8,11 +8,7 @@ namespace Scenetake.Core;
 
 internal readonly record struct TerminalTheme(string Foreground, string Background, string[] AnsiPalette)
 {
-    private static readonly string[] DefaultPalette =
-    [
-        "#151515", "#ac4142", "#7e8e50", "#e5b567", "#6c99bb", "#9f4e85", "#7dd6cf", "#d0d0d0",
-        "#505050", "#ac4142", "#7e8e50", "#e5b567", "#6c99bb", "#9f4e85", "#7dd6cf", "#f5f5f5"
-    ];
+    private static readonly string[] DefaultPalette = RenderSettingsResolver.DefaultPalette.Split(':');
 
     internal static TerminalTheme FromResolved(ResolvedTheme theme)
     {
@@ -28,7 +24,7 @@ internal readonly record struct TerminalTheme(string Foreground, string Backgrou
     }
 
     /// <summary>A theme for a screen that is only measured, never drawn. Colors do not move the cursor.</summary>
-    internal static TerminalTheme ForMeasuring() => new("#d0d0d0", "#282c34", (string[])DefaultPalette.Clone());
+    internal static TerminalTheme ForMeasuring() => new(RenderSettingsResolver.DefaultFg, RenderSettingsResolver.DefaultBg, (string[])DefaultPalette.Clone());
 }
 
 internal readonly record struct CellStyle(

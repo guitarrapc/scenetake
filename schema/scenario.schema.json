@@ -383,7 +383,7 @@
       "default": 0
     },
     "theme": {
-      "description": "The color theme: a preset, with single colors changed on top of it.",
+      "description": "The color theme: a preset, such as { preset: dracula }, with single colors changed on top of it.",
       "type": "object",
       "additionalProperties": false,
       "properties": {

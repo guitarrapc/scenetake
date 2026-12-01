@@ -2108,7 +2108,10 @@ internal static class Mp4FfmpegCases
         ("render:\n  font-size: 16.5\n", "'render.font-size' must be a whole number, not '16.5'."),
         ("settings:\n  stream-output: maybe\n", "'settings.stream-output' must be true or false, not 'maybe'."),
         ("settings: fast\n", "'settings' must be a mapping of keys, not 'fast'."),
-        ("render:\n  theme: dark\n", "'render.theme' must be a mapping of keys, not 'dark'."),
+        // An outputs entry names its theme this way, and render.theme has the name under preset.
+        ("render:\n  theme: Dracula\n", "'render.theme' must be a mapping of keys, not 'Dracula'. Name a theme under preset: theme: { preset: Dracula }"),
+        ("render:\n  theme: drakula\n", "'render.theme' must be a mapping of keys, not 'drakula'. Name a theme under preset, such as theme: { preset: dracula }. Themes: dark, light, macos-dark,"),
+        ("render:\n  theme: [dark]\n", "'render.theme' must be a mapping of keys, not a list. Name a theme under preset, such as theme: { preset: dracula }."),
     ];
         var results = new List<string>();
         for (var i = 0; i < stops.Length; i++)

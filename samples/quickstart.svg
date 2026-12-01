@@ -30,7 +30,7 @@ text { dominant-baseline: alphabetic; }
 .j{transform:translate(0,485.2px)}
 .g{transform:translate(0,505.2px)}
 .e{transform:translate(0,525.2px)}
-.b{fill:#ac4142}
+.b{fill:#e66e6c}
 @keyframes bb{6.937562%{visibility:visible}}
 .bb{animation-name:bb}
 @keyframes al{0.138752%{visibility:visible}}

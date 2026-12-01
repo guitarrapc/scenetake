@@ -93,10 +93,10 @@ text { dominant-baseline: alphabetic; }
 .bt{fill:#0079FF}
 .bu{fill:#0078FF}
 .bx{fill:#e5b567}
-.by{fill:#97aa60}
+.by{fill:#a4b86d}
 .b0{fill:#96fff8}
 .b1{fill:#ffd97c}
-.b3{fill:#7e8e50}
+.b3{fill:#89995b}
 .b6{visibility:visible}
 @keyframes cs{7.029525%{visibility:visible}}
 .ct{animation-delay:0.05s;animation-name:cs}

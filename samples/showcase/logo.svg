@@ -96,10 +96,10 @@ text { dominant-baseline: alphabetic; }
 .by{fill:#60FA25}
 .bz{fill:#75F217}
 .b0{fill:#79F115}
-.b2{fill:#bf5ea0}
-.b3{fill:#ce4e4f}
+.b2{fill:#f88cd4}
+.b3{fill:#ff8482}
 .b4{fill:#ffd97c}
-.b5{fill:#97aa60}
+.b5{fill:#a4b86d}
 .b6{fill:#96fff8}
 .b7{fill:#82b8e0}
 @keyframes db{7.908129%{visibility:visible}}

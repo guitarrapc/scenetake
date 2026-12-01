@@ -36,7 +36,7 @@ text { dominant-baseline: alphabetic; }
 .i{transform:translate(0,567.2px)}
 .f{transform:translate(0,587.2px)}
 .d{transform:translate(0,607.2px)}
-.ad{fill:#ac4142}
+.ad{fill:#e66e6c}
 @keyframes bc{4.98604%{visibility:visible}}
 .bc{animation-name:bc}
 @keyframes at{0.23933%{visibility:visible}}

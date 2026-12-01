@@ -168,7 +168,7 @@ The tables below say what each command and option is for. `scenetake --help` and
 
 | Command | Use it to |
 | --- | --- |
-| `scenetake <scenario.yaml> [output]` | Run a scenario and record it. `[output]` names the files: `out` writes out.cast and out.svg |
+| `scenetake <scenario.yaml> [output]` | Run a scenario and record it. `[output]` names the files: `out` writes out.cast, and `out.gif` a GIF too |
 | `scenetake <scenario.yaml>...` | Record several demos in one run, such as `docs/*.yaml` in CI |
 | `scenetake svg\|mp4\|png\|gif <input.cast> [output]` | Make another format from a cast without running the commands again |
 | `scenetake capture -- <command>` | Record one command without writing a scenario |
@@ -218,7 +218,7 @@ The tables below say what each command and option is for. `scenetake --help` and
 | `--shell NAME` | Run the command in the given shell |
 | `--pipe` | Record the output received through a pipe |
 | `--timeout N` | Stop a command that does not end by itself |
-| `-o, --output NAME` | Name the output files |
+| `-o, --output NAME` | Name the output files. `demo.gif` writes a GIF |
 | `--save-scenario FILE` | Save the command as a scenario |
 | **init** | |
 | `--shell bash\|pwsh\|powershell` | Write the template's steps for that shell |

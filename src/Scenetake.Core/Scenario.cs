@@ -93,7 +93,7 @@ internal static partial class ScenarioCast
             else if (type == typeof(object))
                 error = null;
             else if (value is not Dictionary<object, object?> section)
-                error = $"'{key}' must be a mapping of keys, not {DescribeValue(value)}.";
+                error = $"'{key}' must be a mapping of keys, not {DescribeValue(value)}.{(type == typeof(ScenarioTheme) ? ThemeNameHint(value) : "")}";
             else if (type == typeof(ScenarioSettings))
                 error = FindValueTypeError<ScenarioSettings>(section, key + ".");
             else if (type == typeof(ScenarioRender))
@@ -119,6 +119,15 @@ internal static partial class ScenarioCast
             _ => false,
         };
     }
+
+    /// <summary>
+    /// <c>theme: dracula</c> under <c>render</c> is how an outputs entry names its theme, and the error for it said only
+    /// that a mapping is needed.
+    /// </summary>
+    private static string ThemeNameHint(object value) =>
+        value is string name && RenderSettingsResolver.TryGetPreset(name, out _)
+            ? $" Name a theme under preset: theme: {{ preset: {name.Trim()} }}"
+            : $" Name a theme under preset, such as theme: {{ preset: dracula }}. Themes: {RenderSettingsResolver.ExpectedPresetNames}";
 
     private static string DescribeValue(object? value) => value switch
     {

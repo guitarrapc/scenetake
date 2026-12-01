@@ -42,10 +42,10 @@ text { dominant-baseline: alphabetic; }
 .o{fill:#E6DB74}
 .p{fill:#FFFFFF}
 .ac{fill:#e5b567}
-.ad{fill:#97aa60}
+.ad{fill:#a4b86d}
 .af{fill:#96fff8}
 .ag{fill:#ffd97c}
-.ah{fill:#7e8e50}
+.ah{fill:#89995b}
 .ao{fill:#82b8e0}
 @keyframes bm{7.878332%{visibility:visible}}
 .bm{animation-name:bm}
