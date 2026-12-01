@@ -48,6 +48,7 @@ internal sealed class SecretMasker
     // For each way, the stand-in when it is a path under that way's own text, as `~/demo/app` is under `~/demo`, or
     // null. Text there that already reads as the stand-in stays, or it would grow each time a replay masks it again.
     private readonly string?[] _pathStandInsUnder;
+    private bool _brokenPath;
 
     private SecretMasker(List<string> literals, List<string> labels, List<PersonalDetail> personal, bool auto, List<PathStandIn> paths)
     {
@@ -470,6 +471,8 @@ internal sealed class SecretMasker
 
         var text = VisibleText.Read(all, cuts ?? []);
         var paths = FindPaths(text);
+        if (count && !_brokenPath)
+            _brokenPath = ShowsBrokenPath(text, paths);
         var hidden = Find(text.Text, count, paths);
         if (hidden is null && paths is null)
             return null;
@@ -588,13 +591,86 @@ internal sealed class SecretMasker
 
             return true;
         }
+    }
 
-        static bool IsPathChar(char c) => char.IsLetterOrDigit(c) || c is '_' or '-' or '.' or '~' or '/' or '\\';
+    /// <summary>
+    /// Whether output masked since the last call shows a folder that should show as a stand-in, because its path is not
+    /// in one piece there (<see cref="ShowsBrokenPath"/>).
+    /// </summary>
+    internal bool TakeBrokenPath()
+    {
+        var broken = _brokenPath;
+        _brokenPath = false;
+        return broken;
+    }
+
+    /// <summary>
+    /// Whether <paramref name="visible"/> shows a folder's path that the program broke over two lines, or cut after its
+    /// first third with <c>…</c> or <c>...</c>, as PowerShell's lists and tables do at their width. Such a path is left
+    /// as it is: joining lines that only look like a path would change what the program showed.
+    /// </summary>
+    private bool ShowsBrokenPath(VisibleText visible, int[]? paths)
+    {
+        // A line shorter than this was not broken at a width.
+        const int MinBrokenLine = 40;
+
+        var text = visible.Text;
+        foreach (var path in _pathTexts)
+        {
+            var name = path.LastIndexOfAny(['/', '\\']) + 1;
+            var first = path[..1];
+            for (var at = text.IndexOf(first, StringComparison.OrdinalIgnoreCase); at >= 0; at = text.IndexOf(first, at + 1, StringComparison.OrdinalIgnoreCase))
+            {
+                if ((at > 0 && IsPathChar(text[at - 1])) || visible.IsFixed(at) || (paths is not null && paths[at] != 0))
+                    continue;
+
+                var t = at;
+                var p = 0;
+                var broken = false;
+                while (p < path.Length && t < text.Length)
+                {
+                    if (char.ToUpperInvariant(text[t]) == char.ToUpperInvariant(path[p]))
+                    {
+                        t++;
+                        p++;
+                        continue;
+                    }
+
+                    if ((p > name || p * 3 >= path.Length) && (text[t] == '…' || text.AsSpan(t).StartsWith("...")))
+                        return true;
+
+                    // Padding, the line break, and the indent of the next line.
+                    var next = t;
+                    var lineBreak = -1;
+                    while (next < text.Length && text[next] is ' ' or '\n')
+                    {
+                        if (text[next] == '\n' && lineBreak < 0)
+                            lineBreak = next;
+                        next++;
+                    }
+
+                    if (lineBreak < 0 || lineBreak - (text.LastIndexOf('\n', lineBreak - 1) + 1) < MinBrokenLine)
+                        break;
+                    broken = true;
+                    t = next;
+                }
+
+                if (p == path.Length && broken && !NameGoesOn(text, t))
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsPathChar(char c) => char.IsLetterOrDigit(c) || c is '_' or '-' or '.' or '~' or '/' or '\\';
+
+    /// <summary>Whether the name before <paramref name="end"/> goes on there, so a path that ends there is another folder's.</summary>
+    private static bool NameGoesOn(string text, int end)
+    {
+        return end < text.Length && (IsNameChar(text[end]) || (text[end] == '.' && end + 1 < text.Length && IsNameChar(text[end + 1])));
 
         static bool IsNameChar(char c) => char.IsLetterOrDigit(c) || c is '_' or '-' or '~';
-
-        static bool NameGoesOn(string text, int end) =>
-            end < text.Length && (IsNameChar(text[end]) || (text[end] == '.' && end + 1 < text.Length && IsNameChar(text[end + 1])));
     }
 
     /// <summary>

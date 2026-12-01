@@ -41,6 +41,9 @@ public sealed class KeyRecordingTests
     public async Task WatcherFindsTextWithoutEscapes() => await Assert.That(KeyRecordingCases.WatcherFindsTextWithoutEscapes()).IsTrue();
 
     [Test]
+    public async Task WatcherReadsAcrossAWrap() => await Assert.That(KeyRecordingCases.WatcherReadsAcrossAWrap()).IsTrue();
+
+    [Test]
     public async Task WatcherTakesEachMatchOnce() => await Assert.That(KeyRecordingCases.WatcherTakesEachMatchOnce()).IsTrue();
 
     [Test]
@@ -342,6 +345,41 @@ internal static class KeyRecordingCases
         ok &= Expect(titled.Text == "red", $"escape sequences left text: {Show(titled.Text)}");
         ok &= Expect(PtyOutputWatcher.Normalize("  a \n\t b  ") == "a b", $"Normalize gave {Show(PtyOutputWatcher.Normalize("  a \n\t b  "))}");
         return ok;
+    }
+
+    internal static bool WatcherReadsAcrossAWrap()
+    {
+        // ConPTY writes a line that wraps on the last row in two, with the last character twice. A wait reads it as the
+        // program wrote it, however the reads cut it.
+        var ok = true;
+        foreach (var (output, wait, found) in new (string, string, bool)[]
+        {
+            ("Overwrite the fi\r\n\u001b[23;80Hile? [y/N]", "Overwrite the file?", true),
+            ("\u001b[1mOverwrite the fi\u001b[m\r\n\u001b[1m\u001b[23;80Hile? [y/N]\u001b[m", "the file?", true),
+            ("Overwrite the \r\n\u001b[23;80H file? [y/N]", "Overwrite the file?", true),
+            ("Open \u001b]8;;https://example.com\u001b\\the fi\u001b]8;;\u001b\\\u001b[?25l\r\n\u001b]8;;https://example.com\u0007\u001b[23;80Hile\u001b[?25h now?", "Open the file now?", true),
+            ("ファイルを上書\r\n\u001b[23;79H書きしますか", "上書きしますか", true),
+            ("done 😀\r\n\u001b[23;79H😀ok", "😀ok", true),
+            // Another place, another character, or a plain line break is what it looks like.
+            ("Overwrite the fi\r\n\u001b[12;80Hile?", "the file?", false),
+            ("Overwrite the fi\r\n\u001b[23;80Hxle?", "the fi xle?", true),
+            ("Overwrite the fi\r\nile?", "the fi ile?", true),
+        })
+        {
+            var bytes = Encoding.UTF8.GetBytes(output);
+            for (var cut = 0; cut <= bytes.Length; cut++)
+            {
+                var watcher = new PtyOutputWatcher(80, 24);
+                watcher.Append(bytes.AsSpan(0, cut));
+                watcher.Append(bytes.AsSpan(cut));
+                ok &= Expect(watcher.WaitAsync(wait).IsCompleted == found, $"{Show(wait)} in {Show(output)} cut at {cut}, read as {Show(watcher.Text)}");
+            }
+        }
+
+        // Without a ConPTY the same bytes are the program's own.
+        var plain = new PtyOutputWatcher();
+        plain.Append("the fi\r\n\u001b[23;80Hile?"u8);
+        return ok & Expect(plain.WaitAsync("the fi ile?").IsCompleted, $"read as {Show(plain.Text)}");
     }
 
     internal static bool WatcherTakesEachMatchOnce()

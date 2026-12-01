@@ -184,6 +184,11 @@ internal sealed class ScreenBuffer
 
     internal int CursorRow { get; private set; }
     internal int CursorCol { get; private set; }
+
+    /// <summary>Whether the last column was written and the next character goes to the next row.</summary>
+    internal bool PendingWrap => _pendingWrap;
+
+    internal bool IsAlternateScreen => _isAltScreen;
     internal bool CursorVisible { get; set; }
     internal CellStyle DefaultStyle { get; }
 

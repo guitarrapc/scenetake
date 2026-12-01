@@ -48,6 +48,9 @@ public sealed class StepInputTests
     public async Task IntegrationArrowsFollowTheCursorKeyMode() => await Assert.That(StepInputCases.IntegrationArrowsFollowTheCursorKeyMode(TestEnv.RepoRoot)).IsTrue();
 
     [Test]
+    public async Task IntegrationLinesThatWrapOnTheLastRow() => await Assert.That(StepInputCases.IntegrationLinesThatWrapOnTheLastRow(TestEnv.RepoRoot)).IsTrue();
+
+    [Test]
     public async Task FailureShowsTheScreen() => await Assert.That(StepInputCases.FailureShowsTheScreen()).IsTrue();
 
     [Test]
@@ -491,6 +494,19 @@ internal static class StepInputCases
         var run = RunFixture(bin, repoRoot, "step-input-cursor-keys.yaml", "--strict");
         return Expect(run.ExitCode == 0, $"exit {run.ExitCode}: {run.Stderr}")
             & Expect(run.Text.Contains("got OB OH [B.", StringComparison.Ordinal), $"the keys the program read: {run.Text}");
+    }
+
+    internal static bool IntegrationLinesThatWrapOnTheLastRow(string repoRoot)
+    {
+        if (!TryGetBinary(out var bin))
+            return true;
+
+        // On Windows ConPTY writes such a line in two (ConPtyWraps). The token in it is hidden, and a wait finds its text.
+        var run = RunFixture(bin, repoRoot, "pty-wrap-last-row.yaml", "--strict");
+        return Expect(run.ExitCode == 0, $"exit {run.ExitCode}: {run.Stderr}")
+            & Expect(run.Text.Contains(" ghp_************************************\r\n", StringComparison.Ordinal), $"the token: {run.Text}")
+            & Expect(run.Text.Contains("0000 Overwrite the file?", StringComparison.Ordinal) && run.Text.Contains("got yes.", StringComparison.Ordinal), $"the prompt: {run.Text}")
+            & Expect(!run.Text.Contains("\u001b[9;60H", StringComparison.Ordinal), $"a wrap is left: {run.Text}");
     }
 
     internal static bool FailureShowsTheScreen()

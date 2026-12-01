@@ -533,6 +533,9 @@ internal static partial class ScenarioCast
                 var chunks = execution.PtyLeadingInitRemoved
                     ? execution.PtyByteChunks!
                     : RemovePtyLeadingInit(execution.PtyByteChunks!, options.Verbose, conPty: options.TrackPtyCursor);
+                // Before masking, which finds a token or a path in one piece only.
+                if (ptyStartCursor is { } wrapCursor && !execution.PtyLeadingInitRemoved)
+                    chunks = JoinConPtyWraps(chunks, width, height, wrapCursor);
                 chunks = masker?.MaskPty(chunks) ?? chunks;
                 options.Record?.Add(RecordedStep.Pty(command.Cmd, execution.ExitCode, ptyStartCursor, chunks, maskedRun, stepFolder, recordedPrompt));
                 t = EmitPtyStepOutput(
@@ -563,6 +566,8 @@ internal static partial class ScenarioCast
                     cmdCastTiming);
             }
 
+            if (masker?.TakeBrokenPath() == true)
+                Console.Error.WriteLine($"Warning: step {i + 1} shows the folder that cwd-as stands for: the output breaks its path over two lines, or cuts it short. A shorter cwd keeps it in one piece.");
             CastOscFilter.RemovePrivateSequencesFrom(events, outputFirst);
 
             // Output timed by the wall clock (PTY, interactive, stream emit) ends at a time whose fraction of a
@@ -855,6 +860,25 @@ internal static partial class ScenarioCast
         return result;
     }
 
+    /// <summary>The output with each line that ConPTY wrote in two in one piece (<see cref="ConPtyWraps"/>).</summary>
+    private static IReadOnlyList<TimedBytes> JoinConPtyWraps(IReadOnlyList<TimedBytes> chunks, int width, int height, (int Row, int Column) cursor)
+    {
+        var output = new ReadOnlyMemory<byte>[chunks.Count];
+        for (var i = 0; i < output.Length; i++)
+            output[i] = chunks[i].Data;
+        if (ConPtyWraps.Join(output, width, height, cursor.Row, cursor.Column) is not { } joined)
+            return chunks;
+
+        var result = new List<TimedBytes>(joined.Length);
+        for (var i = 0; i < joined.Length; i++)
+        {
+            if (!joined[i].IsEmpty)
+                result.Add(new TimedBytes(chunks[i].Time, joined[i]));
+        }
+
+        return result;
+    }
+
     /// <summary>
     /// Adds a PTY step's output (<see cref="RemovePtyLeadingInit"/>) to the cast, timed by the step's settings, with the
     /// step's <paramref name="highlights"/> (<see cref="ScenarioCast.ApplyPtyHighlights"/>). The output file keeps the
@@ -961,6 +985,24 @@ internal static partial class ScenarioCast
             var inputCount = inputChunks?.Count ?? 0;
             Console.Error.WriteLine(
                 $"scenetake: interactive pty cleanup: stripped {ptyFilter.StrippedByteCount} bytes, input={inputCount}, normalize-typing={normalizeTyping}");
+        }
+
+        if (conPty)
+        {
+            // ConPTY starts an interactive step on a screen of its own, at its first cell.
+            var parts = new ReadOnlyMemory<byte>[timedChunks.Count];
+            for (var i = 0; i < parts.Length; i++)
+                parts[i] = timedChunks[i].Data;
+            if (ConPtyWraps.Join(parts, width, height, row: 1, column: 1) is { } joined)
+            {
+                for (var i = joined.Length - 1; i >= 0; i--)
+                {
+                    if (joined[i].IsEmpty)
+                        timedChunks.RemoveAt(i);
+                    else
+                        timedChunks[i] = (timedChunks[i].Time, joined[i]);
+                }
+            }
         }
 
         if (timedChunks.Count == 0)

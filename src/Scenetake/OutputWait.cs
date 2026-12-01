@@ -48,6 +48,35 @@ internal sealed class PtyOutputWatcher
     private string? pending;
     private TaskCompletionSource? found;
 
+    // A line that wraps on the last row of ConPTY's screen (ConPtyWraps): a line break, a move back to the end of the row
+    // it scrolled, and the last character again. The moves to look for, none without a ConPTY.
+    private readonly string? wrapMove;
+    private readonly string? wideWrapMove;
+    private readonly StringBuilder parameters = new();
+    private Wrap wrap;
+    private char last;
+    private bool wrapSpace;
+
+    private enum Wrap
+    {
+        None,
+        Return,
+        LineBreak,
+        Moved,
+        SecondHalf,
+    }
+
+    internal PtyOutputWatcher()
+    {
+    }
+
+    /// <summary>For output that ConPTY writes on a screen of this size.</summary>
+    internal PtyOutputWatcher(int width, int height)
+    {
+        wrapMove = $"{height - 1};{width}";
+        wideWrapMove = $"{height - 1};{width - 1}";
+    }
+
     private enum State
     {
         Ground,
@@ -197,8 +226,14 @@ internal sealed class PtyOutputWatcher
         {
             case State.Ground:
                 if (c == '\u001b')
+                {
                     state = State.Escape;
-                else if (char.IsWhiteSpace(c))
+                    break;
+                }
+
+                if (wrapMove is not null && IsWrappedAgain(c))
+                    break;
+                if (char.IsWhiteSpace(c))
                     AddSpace();
                 else if (!char.IsControl(c))
                     text.Append((shiftedOut ? g1DrawsLines : g0DrawsLines) ? CharsetState.DrawLine(c) : c);
@@ -217,6 +252,10 @@ internal sealed class PtyOutputWatcher
                 };
                 designating = c;
                 longName = false;
+                parameters.Clear();
+                // A hyperlink (OSC) draws nothing.
+                if (c is not ('[' or ']'))
+                    wrap = Wrap.None;
                 // RIS designates ASCII again.
                 if (c == 'c')
                     g0DrawsLines = g1DrawsLines = shiftedOut = false;
@@ -232,10 +271,17 @@ internal sealed class PtyOutputWatcher
                 }
                 else if (c is >= '@' and <= '~')
                 {
+                    // Colors and the cursor's visibility leave it where it is.
+                    if (c != 'm' && !(c is 'h' or 'l' && IsParameters("?25")))
+                        wrap = wrap == Wrap.LineBreak && c == 'H' && (IsParameters(wrapMove) || IsParameters(wideWrapMove)) ? Wrap.Moved : Wrap.None;
                     // Cursor moves part what is on either side, as a line break does. Forward (C) stands for spaces.
                     if (c is 'A' or 'B' or 'C' or 'D' or 'E' or 'F' or 'G' or 'H' or 'd' or 'f')
                         AddSpace();
                     state = State.Ground;
+                }
+                else if (wrapMove is not null && parameters.Length < 16)
+                {
+                    parameters.Append(c);
                 }
 
                 break;
@@ -283,6 +329,50 @@ internal sealed class PtyOutputWatcher
     private void AddSpace()
     {
         if (text.Length > 0 && text[^1] != ' ')
+        {
             text.Append(' ');
+            if (wrap is Wrap.Return or Wrap.LineBreak)
+                wrapSpace = true;
+        }
+    }
+
+    private bool IsParameters(string? move) => move is not null && parameters.Equals(move);
+
+    /// <summary>
+    /// Whether <paramref name="c"/> is the last character before a wrap, written again after it. The space that the
+    /// line break left goes then, so the line reads on as the program wrote it.
+    /// </summary>
+    private bool IsWrappedAgain(char c)
+    {
+        switch (wrap)
+        {
+            case Wrap.Return when c == '\n':
+                wrap = Wrap.LineBreak;
+                return false;
+
+            case Wrap.Moved when char.IsHighSurrogate(c) && char.IsLowSurrogate(last):
+                // The first half of a character whose second half is the last one kept.
+                wrap = Wrap.SecondHalf;
+                return true;
+
+            case Wrap.Moved or Wrap.SecondHalf when c == last:
+                if (wrapSpace && text.Length > 0 && text[^1] == ' ')
+                    text.Length--;
+                wrap = Wrap.None;
+                return true;
+        }
+
+        wrap = Wrap.None;
+        if (c == '\r')
+        {
+            wrap = Wrap.Return;
+            wrapSpace = false;
+        }
+        else if (!char.IsControl(c))
+        {
+            last = c;
+        }
+
+        return false;
     }
 }

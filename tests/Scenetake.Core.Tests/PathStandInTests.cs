@@ -23,6 +23,9 @@ public sealed class PathStandInTests
     public async Task PathsInAPtyStream() => await Assert.That(PathStandInCases.PathsInAPtyStream()).IsTrue();
 
     [Test]
+    public async Task ABrokenPathIsNoticed() => await Assert.That(PathStandInCases.ABrokenPathIsNoticed()).IsTrue();
+
+    [Test]
     public async Task CwdAsIsNoPersonalDetail() => await Assert.That(PathStandInCases.CwdAsIsNoPersonalDetail()).IsTrue();
 
     [Test]
@@ -126,6 +129,38 @@ internal static class PathStandInCases
             & Same("cut by a cursor move", "/home/adal/\u001b[12Gdemo", MaskPty(masker, "/home/adal/\u001b[12Gdemo"))
             // ConPTY writes a run of spaces as a move to the right.
             & Same("followed by a move to the right", "~/my-app\u001b[1Cx", MaskPty(masker, "/home/adal/demo\u001b[1Cx"));
+    }
+
+    internal static bool ABrokenPathIsNoticed()
+    {
+        // PowerShell breaks or cuts a path at its width, so the folder has no stand-in there, and the recording says so.
+        var ok = true;
+        foreach (var (what, output, broken) in new (string, string, bool)[]
+        {
+            ("in one piece", "FullName : C:\\Users\\adal\\projects\\long-name\\demo\\src\r\n", false),
+            ("over two lines", "    Directory: C:\\Users\\adal\\projects\\long-na\r\nme\\demo\r\n", true),
+            ("with an indent and padding", "FullName  : C:\\Users\\adal\\projects\\long-na  \r\n            me\\demo\\a.txt\r\n", true),
+            ("the folder's own end on the next line", "Set-Location : Cannot find path 'C:\\Users\\adal\\projects\\long-name\\\r\ndemo' because it does not exist.\r\n", true),
+            ("cut in a table", "C:\\Users\\adal\\projects\\long-…\r\n", true),
+            ("cut by Windows PowerShell", "C:\\Users\\adal\\projects\\lon...\r\n", true),
+            ("the home folder, cut", "C:\\Users\\a…\r\n", false),
+            ("another folder", "FullName  : C:\\Users\\adal\\projects\\long-na\r\n            me\\demos\\a.txt\r\n", false),
+            ("a short line above", "C:\\Users\\adal\\\r\nprojects\\long-name\\demo\r\n", false),
+            ("a full-screen program", "\u001b[?1049hFullName  : C:\\Users\\adal\\projects\\long-na\r\n            me\\demo\\a.txt\u001b[?1049l", false),
+        })
+        {
+            var masker = Masker(Settings, Cwd(@"C:\Users\adal\projects\long-name\demo"));
+            masker.MaskText(output);
+            var noticed = masker.TakeBrokenPath();
+            ok &= Flag(what, broken, noticed) & Flag(what + ", once", false, masker.TakeBrokenPath());
+        }
+
+        // Without a stand-in there is nothing to notice.
+        var plain = Masker(Settings);
+        plain.MaskText("    Directory: C:\\Users\\adal\\projects\\long-na\r\nme\\demo\r\n");
+        return ok & Flag("no cwd-as", false, plain.TakeBrokenPath());
+
+        static bool Flag(string what, bool expected, bool actual) => SecretMaskCases.Same(what, expected.ToString(), actual.ToString());
     }
 
     internal static bool CwdAsIsNoPersonalDetail()

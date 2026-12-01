@@ -1,0 +1,21 @@
+title: "pty: lines that wrap on the last row"
+width: 60
+height: 10
+shell: bash
+settings:
+  typing-speed: 0.001
+  pre-delay: 0
+  post-delay: 0
+
+steps:
+  # The screen has scrolled, so the lines below wrap on its last row, where ConPTY writes a wrapped line in two.
+  - run: seq 30
+    pty: true
+  - run: printf '%050d ghp_%s%s\n' 0 abcdefghijklmnopqrstuvwxyz 0123456789
+    pty: true
+  - run: printf '%044d Overwrite the file? ' 0; read -r answer; echo "got $answer."
+    pty: true
+    timeout: 20
+    keys:
+      - wait: "Overwrite the file?"
+        type: "yes\n"
