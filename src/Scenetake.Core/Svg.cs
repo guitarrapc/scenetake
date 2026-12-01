@@ -1513,7 +1513,7 @@ internal static class RenderSettingsResolver
     /// (<see cref="double.PositiveInfinity"/>), or a step's <c>id</c>, which the cast gives a time
     /// (<see cref="TryResolveStillAt"/>). A time past the end gives the final screen too.
     /// </summary>
-    internal static bool TryParseStillAt(string text, out StillTime at, out string error)
+    internal static bool TryParseStillAt(string text, out StillTime at, out string error, bool allowExponent = false)
     {
         error = "";
         var value = text.Trim();
@@ -1523,7 +1523,8 @@ internal static class RenderSettingsResolver
             return true;
         }
 
-        if (double.TryParse(value, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var seconds) && double.IsFinite(seconds))
+        var numberStyle = allowExponent ? NumberStyles.AllowDecimalPoint | NumberStyles.AllowExponent : NumberStyles.AllowDecimalPoint;
+        if (double.TryParse(value, numberStyle, CultureInfo.InvariantCulture, out var seconds) && double.IsFinite(seconds))
         {
             at = new StillTime(seconds, null);
             return true;

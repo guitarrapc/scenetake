@@ -48,7 +48,14 @@ internal readonly record struct CellStyle(
         this with { Decoration = on ? Decoration | decoration : Decoration & ~decoration };
 }
 
-internal readonly struct ScreenCell(string text, CellStyle style, bool isWide = false, bool isWideContinuation = false, SoftGlyph? glyph = null)
+internal enum CellConcealment : byte
+{
+    None,
+    Text,
+    SoftGlyph,
+}
+
+internal readonly struct ScreenCell(string text, CellStyle style, bool isWide = false, bool isWideContinuation = false, SoftGlyph? glyph = null, CellConcealment concealment = CellConcealment.None)
 {
     internal string Text => text;
 
@@ -67,6 +74,7 @@ internal readonly struct ScreenCell(string text, CellStyle style, bool isWide = 
     internal bool Faint => style.Faint;
     internal bool IsWide => isWide;
     internal bool IsWideContinuation => isWideContinuation;
+    internal CellConcealment Concealment => concealment;
     internal CellStyle ToStyle() => style;
 }
 
@@ -578,16 +586,12 @@ internal sealed class ScreenBuffer
     /// <summary>Writes a soft font glyph for character code <paramref name="code"/> at the cursor, one cell wide.</summary>
     internal void PutSoftGlyph(char code, SoftGlyph glyph, CellStyle style)
     {
-        if (style.Concealed)
-        {
-            PutPrintable(Space, style);
-            return;
-        }
-
         WrapIfPending();
         SplitWideBefore(CursorRow, CursorCol);
         SplitWideBefore(CursorRow, CursorCol + 1);
-        _cells[CursorRow, CursorCol] = new ScreenCell(CharStr(code), style, glyph: glyph);
+        _cells[CursorRow, CursorCol] = style.Concealed
+            ? new ScreenCell(Space, style with { Concealed = false, Decoration = TextDecoration.None }, concealment: CellConcealment.SoftGlyph)
+            : new ScreenCell(CharStr(code), style, glyph: glyph);
         CursorCol++;
         if (CursorCol >= Width)
         {
@@ -621,14 +625,12 @@ internal sealed class ScreenBuffer
 
         var prev = _cells[row, col];
         // A soft font glyph is a bitmap that marks cannot combine with, and it stays one cell wide.
-        if (prev.Text == " " || prev.Glyph is not null)
+        if (prev.Glyph is not null || (prev.Text == Space && prev.Concealment != CellConcealment.Text))
             return;
 
-        _cells[row, col] = new ScreenCell(
-            prev.Text + combining,
-            prev.ToStyle(),
-            prev.IsWide,
-            prev.IsWideContinuation);
+        // A selector can still change the width of a concealed glyph without exposing its text.
+        if (prev.Concealment == CellConcealment.None)
+            _cells[row, col] = new ScreenCell(prev.Text + combining, prev.ToStyle(), prev.IsWide, prev.IsWideContinuation);
 
         if (combining == "\uFE0F" && !prev.IsWide && !prev.IsWideContinuation)
             TryPromoteCellToWide(row, col);
@@ -893,11 +895,11 @@ internal sealed class ScreenBuffer
             return;
 
         var next = _cells[row, col + 1];
-        if (next.Text != " " || next.IsWideContinuation)
+        if (next.Text != Space || next.Concealment != CellConcealment.None || next.Glyph is not null || next.IsWideContinuation)
             return;
 
         var cell = _cells[row, col];
-        _cells[row, col] = new ScreenCell(cell.Text, cell.ToStyle(), isWide: true);
+        _cells[row, col] = new ScreenCell(cell.Text, cell.ToStyle(), isWide: true, concealment: cell.Concealment);
         _cells[row, col + 1] = new ScreenCell(Space, cell.ToStyle(), isWideContinuation: true);
 
         if (CursorRow == row && CursorCol == col + 1)
@@ -944,14 +946,15 @@ internal sealed class ScreenBuffer
 
         SplitWideBefore(CursorRow, CursorCol);
         SplitWideBefore(CursorRow, CursorCol + (isWide ? 2 : 1));
+        var concealment = style.Concealed && text != Space ? CellConcealment.Text : CellConcealment.None;
         if (style.Concealed)
         {
-            // Spaces in the text's place, on its background. No output holds the text, as no screen shows it.
+            // Keep the cell's background without storing the hidden glyph in the screen buffer.
             text = Space;
             style = style with { Concealed = false, Decoration = TextDecoration.None };
         }
 
-        _cells[CursorRow, CursorCol] = new ScreenCell(text, style, isWide);
+        _cells[CursorRow, CursorCol] = new ScreenCell(text, style, isWide, concealment: concealment);
         CursorCol++;
 
         if (isWide && CursorCol < Width)

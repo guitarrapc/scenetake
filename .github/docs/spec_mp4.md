@@ -133,7 +133,7 @@ The background is drawn once per video and copied into each frame before the win
 `--size WxH` makes the video exactly `W×H`. Video editors and tools that join clips expect one frame size, such as 1920×1080. A terminal's size moves in whole cells, 10×20 pixels at 16px, so it rarely lands on such a size by itself: 190×53 is 1920×1068.
 
 - **Everything is drawn as large as it fits.** The text takes the largest whole font size, from 16px, with which the terminal fits the frame, and the window's chrome, padding, and margin are enlarged as much: the title bar with its title, buttons, and lines, the corners, the border, the shadow, and the blur. 80×24 in 1920×1080 is drawn at 35px, 2.19 times its size, and with macOS chrome at 33px with a bar of 70. Nothing is scaled up after it is drawn, so text and edges stay sharp.
-- **`font-size`** does not set the size of the text, the frame does. Over 16 it changes nothing: raising it was how to fill a frame, and a bar of 34 pixels over text of 36 was out of proportion. Under 16 it keeps the text smaller beside the chrome and padding, as without `--size`.
+- **`font-size`** below 16 keeps the text smaller beside the chrome and padding. When the terminal fits at 16px, larger values leave the frame to set the scale of the text and chrome together.
 - **At most 8 times** the terminal's size, which is 128px, the largest `font-size`, from 16px. A 1×1 terminal does not fill the frame. The shadow's blur takes longer the more it is enlarged.
 - **What is left** is padding in the theme background, with the terminal centered. An odd spare pixel goes to the right or below. 190×53 fits at 16px and no larger, and gets 6 pixels above and 6 below.
 - **A larger terminal**, one that does not fit at 16px (or at a smaller `font-size`), is drawn at `font-size`, padded to the frame's shape, then scaled down to `W×H` with lanczos, as with `--max-size`. At a `font-size` over 16 its chrome is larger as much. 200×60 (2020×1208) is padded to 2148×1208 and scaled to 1920×1080; the text area ends up 1806 pixels wide with about 57 pixels on each side.
@@ -143,7 +143,7 @@ The background is drawn once per video and copied into each frame before the win
 - `--size WxH` and `--max-size` are an error together: `--size WxH` already sets the output size.
 - **Render only.** The terminal's columns and rows stay as recorded, and the program sees the same terminal. `--size` works on existing casts through the `mp4` subcommand.
 - The padding is drawn into scenetake's frames, not added by ffmpeg, so it is exactly the theme background and the title bar can span it.
-- **The same terminal size gives the same text size.** Clips to join are drawn alike when they have the same columns and rows, which `fit: none` keeps.
+- **Matching text sizes across clips.** Use the same frame size and sizing options, including the window chrome, padding and margins. Set `fit: none` to keep matching recorded columns and rows.
 
 ### Shape
 

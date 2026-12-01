@@ -1402,9 +1402,8 @@ static bool TryCheckOutputPlan(OutputPlan plan, int width, int height, out strin
 }
 
 /// <summary>
-/// The scenario's outputs list as plans. Each entry is read by the same parser as the command line, as the options
-/// of its name, so an entry takes the same values, ranges, and format rules as `--format FORMAT --KEY VALUE`, and
-/// an error names the entry and its key. A file (<c>file</c>, <c>font-file</c>, an image <c>background</c>) is
+/// The scenario's outputs list as plans. Each entry uses the command-line format rules and names its own keys in
+/// errors. A numeric YAML <c>at</c> may use exponent notation. A file (<c>file</c>, <c>font-file</c>, an image <c>background</c>) is
 /// found from the scenario's folder, as render.background's image is. A key the entry does not read is left to
 /// the unknown-key warning.
 /// </summary>
@@ -1456,7 +1455,7 @@ static bool TryReadOutputEntries(List<object?> entries, string scenarioFolder, s
                 return false;
             }
 
-            path = Path.GetFullPath(fileText.Trim(), stemFolder);
+            path = Path.GetFullPath(fileText, stemFolder);
             var given = Path.GetExtension(path);
             // Another format's extension is a mistake. Any other dot is part of the name, as in demo.light.
             if (given.ToLowerInvariant() is ".svg" or ".mp4" or ".gif" or ".png" or ".cast" && !given.Equals(extension, StringComparison.OrdinalIgnoreCase))
@@ -1470,6 +1469,7 @@ static bool TryReadOutputEntries(List<object?> entries, string scenarioFolder, s
         }
 
         var args = new List<string> { $"--format={extension[1..]}" };
+        var allowAtExponent = false;
         foreach (var (rawKey, value) in entry)
         {
             var key = rawKey?.ToString() ?? "";
@@ -1507,14 +1507,18 @@ static bool TryReadOutputEntries(List<object?> entries, string scenarioFolder, s
                 return false;
             }
 
-            if (key == "font-file" || (key == "background" && RenderSettingsResolver.IsBackgroundImageName(text.Trim())))
+            if (key == "at")
+                allowAtExponent = value is double or float;
+            if (key == "font-file")
+                text = Path.GetFullPath(text, scenarioFolder);
+            else if (key == "background" && RenderSettingsResolver.IsBackgroundImageName(text.Trim()))
                 text = Path.GetFullPath(text.Trim(), scenarioFolder);
             // The --key=value form keeps an empty window-title and a value that starts with a dash.
             args.Add($"--{key}={text}");
         }
 
         args.Add("outputs-entry.yaml");
-        if (!TryParseRunArgs([.. args], out _, out _, out _, out _, out _, out var fontSize, out var fontFamily, out var theme, out var window, out var maxFps, out var mp4, out var style, out var at, out _, out _, out _, out _, out _, out var parseError, out _, out _))
+        if (!TryParseRunArgs([.. args], out _, out _, out _, out _, out _, out var fontSize, out var fontFamily, out var theme, out var window, out var maxFps, out var mp4, out var style, out var at, out _, out _, out _, out _, out _, out var parseError, out _, out _, allowAtExponent))
         {
             error = $"{where} ({extension[1..]}): {AsEntryKeys(parseError)}";
             return false;
@@ -1838,7 +1842,8 @@ static bool TryParseRunArgs(
     out bool rerunAll,
     out string error,
     out bool formatGiven,
-    out List<int> scenarioIndexes)
+    out List<int> scenarioIndexes,
+    bool allowAtExponent = false)
 {
     scenarioPath = "";
     scenarioIndexes = [];
@@ -1884,7 +1889,7 @@ static bool TryParseRunArgs(
                 continue;
             }
         }
-        // capture has no interactive step, so it has no keys to save.
+        // The saved scenario is the entry point for keeping keys from an interactive capture.
         else if (TryTakeOptionValue(args, ref i, "--save-keys", out var keysPath, out error))
         {
             if (error.Length == 0 && saveKeysPath is not null)
@@ -1981,7 +1986,7 @@ static bool TryParseRunArgs(
             continue;
         }
 
-        if (TryConsumeAtArg(args, ref i, ref stillAt, out error))
+        if (TryConsumeAtArg(args, ref i, ref stillAt, out error, allowAtExponent))
         {
             if (error.Length != 0)
                 return false;
@@ -2423,7 +2428,7 @@ static bool ScenarioHasStepId(Scenario scenario, string id)
     return false;
 }
 
-static bool TryConsumeAtArg(string[] args, ref int i, ref StillTime? at, out string error)
+static bool TryConsumeAtArg(string[] args, ref int i, ref StillTime? at, out string error, bool allowExponent = false)
 {
     if (!TryTakeOptionValue(args, ref i, "--at", out var value, out error))
         return false;
@@ -2432,7 +2437,7 @@ static bool TryConsumeAtArg(string[] args, ref int i, ref StillTime? at, out str
         return true;
     if (at is not null)
         error = "duplicate option: --at";
-    else if (RenderSettingsResolver.TryParseStillAt(value, out var parsed, out error))
+    else if (RenderSettingsResolver.TryParseStillAt(value, out var parsed, out error, allowExponent))
         at = parsed;
     return true;
 }
@@ -2581,7 +2586,7 @@ static async Task<CommandExecution> RunPtyWithInputAsync(StepStart step, string?
         {
             if (key.Wait is not null)
             {
-                output = OperatingSystem.IsWindows() ? new PtyOutputWatcher(step.Width, step.Height) : new PtyOutputWatcher();
+                output = OperatingSystem.IsWindows() ? new PtyOutputWatcher(step.Width, step.Height, step.PtyStartCursor) : new PtyOutputWatcher();
                 break;
             }
         }
@@ -2628,6 +2633,7 @@ static async Task<CommandExecution> RunPtyWithInputAsync(StepStart step, string?
         if (await Task.WhenAny(pump, Task.Delay(TimeSpan.FromSeconds(5))) != pump)
             session.Dispose();
         await pump;
+        output?.Complete();
 
         // All of the output is here now, so a wait for text that came just before the end has found it.
         if (!stopped)

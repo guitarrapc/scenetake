@@ -71,9 +71,8 @@ static class HelpText
         """;
 
     /// <summary>
-    /// The recording options. <c>capture</c> writes an SVG when no format is given, a scenario only the cast. A
-    /// capture has no steps of its own to set <c>continue-on-error</c> on, no <c>post</c>, and no interactive step,
-    /// so its <c>--strict</c> and <c>--verbose</c> say only what applies to one command.
+    /// The recording options. <c>capture</c> defaults to SVG and describes <c>--strict</c> and <c>--verbose</c>
+    /// for a single command.
     /// </summary>
     internal static string Recording(bool capture = false) =>
         capture

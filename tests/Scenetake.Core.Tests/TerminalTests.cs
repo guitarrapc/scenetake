@@ -318,7 +318,14 @@ internal static class TerminalCases
         var theme = DarkTheme();
         var buffer = new ScreenBuffer(20, 2, theme);
         var parser = new AnsiParser(buffer, theme);
-        parser.Process("\u001b[41;4;8mab日e\u0301\u001b[28mc\u001b[8md\u001b[0me");
+        parser.Process("\u001b[41;4;8mab日e\u0301\u001b[28mc\u001b[8md\u001b[0me\u001b[8m\u2764\ufe0f\u001b[28mX");
+        var occupied = new ScreenBuffer(10, 2, theme);
+        // The concealed B occupies column 2 when the selector tries to widen the preceding glyph.
+        new AnsiParser(occupied, theme).Process("A\u001b[8mB\u001b[28m\u001b[2G\ufe0fX");
+        var soft = new ScreenBuffer(10, 2, theme);
+        var softParser = new AnsiParser(soft, theme);
+        var concealedGlyph = "\u001b[8m\u001b( @!\u001b(B\u001b[28m";
+        softParser.Process(Decdld("1;1;0;5;0;2;6;0", " @", Diagonal()) + $"A{concealedGlyph}\u001b[2G\ufe0fX\r\n{concealedGlyph}\ufe0fX");
         var plain = buffer.DefaultStyle;
         var red = plain with { Background = theme.AnsiPalette[1] };
         return buffer.GetCell(0, 1).Text == " "
@@ -327,7 +334,12 @@ internal static class TerminalCases
             && buffer.GetCell(0, 4).Text == " "
             && buffer.GetCell(0, 5) is { Text: "c", Decoration: TextDecoration.Underline }
             && buffer.GetCell(0, 6).Text == " "
-            && buffer.GetCell(0, 7).ToStyle() == plain;
+            && buffer.GetCell(0, 7).ToStyle() == plain
+            && buffer.GetCell(0, 8) is { Text: " ", IsWide: true } && buffer.GetCell(0, 9).IsWideContinuation
+            && buffer.GetCell(0, 10).Text == "X"
+            && !occupied.GetCell(0, 0).IsWide && occupied.GetCell(0, 1).Text == "X"
+            && !soft.GetCell(0, 0).IsWide && soft.GetCell(0, 1).Text == "X"
+            && soft.GetCell(1, 0) is { Text: " ", Glyph: null, IsWide: false } && soft.GetCell(1, 1).Text == "X";
     }
 
     internal static bool MarkOutsideBmpJoinsPreviousCell()

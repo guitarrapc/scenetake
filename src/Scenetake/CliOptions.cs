@@ -250,9 +250,9 @@ sealed class CaptureRequest
         var file = RenderSettingsResolver.ResolveOutputStem(scenarioPath, outputName) + extension;
         if (file != Path.ChangeExtension(scenarioPath, extension))
             Key("file", QuoteYaml(RelativeFile(folder, file)));
-        // Four decimals, so a value is never written with an exponent, which 'at' does not read.
+        // Rounding could put a cast event on the other side of the requested time.
         if (stillAt is not null)
-            Key("at", stillAt.Step ?? (double.IsPositiveInfinity(stillAt.Seconds) ? "end" : stillAt.Seconds.ToString("0.####", CultureInfo.InvariantCulture)));
+            Key("at", stillAt.Step ?? (double.IsPositiveInfinity(stillAt.Seconds) ? "end" : stillAt.Seconds.ToString("R", CultureInfo.InvariantCulture)));
         if (maxFps is int sampled)
             Key("max-fps", Whole(sampled));
         if (mp4.Fps is int fps)

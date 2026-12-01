@@ -22,6 +22,15 @@ internal static class ConPtyWraps
     /// <param name="column">The 1-based column ConPTY starts at.</param>
     internal static ReadOnlyMemory<byte>[]? Join(IReadOnlyList<ReadOnlyMemory<byte>> output, int width, int height, int row, int column)
     {
+        if (height < 2)
+            return null;
+
+        // The cursor can move back to either column because a wide character occupies two cells.
+        var lastColumn = Encoding.ASCII.GetBytes($"\u001b[{height - 1};{width}H");
+        var wideColumn = Encoding.ASCII.GetBytes($"\u001b[{height - 1};{width - 1}H");
+        if (!HasMove(output, lastColumn, wideColumn))
+            return null;
+
         var total = 0;
         foreach (var part in output)
             total += part.Length;
@@ -32,12 +41,6 @@ internal static class ConPtyWraps
             part.Span.CopyTo(all.AsSpan(offset));
             offset += part.Length;
         }
-
-        // Where the wrapped row's last character is after the scroll. A wide character starts one column before.
-        var lastColumn = Encoding.ASCII.GetBytes($"\u001b[{height - 1};{width}H");
-        var wideColumn = Encoding.ASCII.GetBytes($"\u001b[{height - 1};{width - 1}H");
-        if (height < 2 || (all.AsSpan().IndexOf(lastColumn) < 0 && all.AsSpan().IndexOf(wideColumn) < 0))
-            return null;
 
         // Played on a screen of its own, so the same bytes from a program that draws there are left as they are.
         var theme = TerminalTheme.ForMeasuring();
@@ -122,6 +125,32 @@ internal static class ConPtyWraps
             played = at;
             return buffer.PendingWrap && buffer.CursorRow == height - 1 && !buffer.IsAlternateScreen;
         }
+    }
+
+    private static bool HasMove(IReadOnlyList<ReadOnlyMemory<byte>> output, ReadOnlySpan<byte> lastColumn, ReadOnlySpan<byte> wideColumn)
+    {
+        // A cursor move can straddle any number of reads. Two signed 32-bit coordinates and the control bytes fit here.
+        Span<byte> boundary = stackalloc byte[48];
+        var overlap = Math.Max(lastColumn.Length, wideColumn.Length) - 1;
+        var tail = 0;
+        for (var i = 0; i < output.Count; i++)
+        {
+            var part = output[i].Span;
+            var head = Math.Min(part.Length, overlap);
+            part[..head].CopyTo(boundary[tail..]);
+            var across = boundary[..(tail + head)];
+            if (across.IndexOf(lastColumn) >= 0 || across.IndexOf(wideColumn) >= 0 ||
+                part.IndexOf(lastColumn) >= 0 || part.IndexOf(wideColumn) >= 0)
+                return true;
+
+            tail = Math.Min(tail + part.Length, overlap);
+            if (part.Length >= tail)
+                part[^tail..].CopyTo(boundary);
+            else
+                across[^tail..].CopyTo(boundary);
+        }
+
+        return false;
     }
 
     // Past what draws nothing and leaves the cursor where it is: colors (SGR), which ConPTY resets before the line break

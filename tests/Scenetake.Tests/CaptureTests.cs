@@ -26,6 +26,9 @@ public sealed class CaptureTests
     public async Task IntegrationSavedScenarioRecordsTheSame() => await Assert.That(CaptureCases.IntegrationSavedScenarioRecordsTheSame(TestEnv.Binary, Work)).IsTrue();
 
     [Test]
+    public async Task IntegrationSavedScenarioKeepsFontPathAndNumericTime() => await Assert.That(Skipping.Run(() => CaptureCases.IntegrationSavedScenarioKeepsFontPathAndNumericTime(TestEnv.Binary, Work))).IsTrue();
+
+    [Test]
     public async Task IntegrationWaitingCommandIsNoted() => await Assert.That(CaptureCases.IntegrationWaitingCommandIsNoted(TestEnv.Binary, Work)).IsTrue();
 }
 
@@ -56,7 +59,7 @@ internal static class CaptureCases
             ("an SVG", "outputs:\n  - format: svg\n", OutputFormat.Svg, null, null, null, null),
             ("its frame rate", "outputs:\n  - format: svg\n    max-fps: 10\n", OutputFormat.Svg, null, null, 10, null),
             ("a moment", "outputs:\n  - format: svg\n    at: 2.5\n", OutputFormat.Svg, null, null, null, new StillTime(2.5, null)),
-            ("a moment that a double writes with an exponent", "outputs:\n  - format: png\n    at: 0\n", OutputFormat.Png, null, null, null, new StillTime(0.00001, null)),
+            ("a moment that a double writes with an exponent", "outputs:\n  - format: png\n    at: 1E-05\n", OutputFormat.Png, null, null, null, new StillTime(0.00001, null)),
             ("the final screen", "outputs:\n  - format: png\n    at: end\n", OutputFormat.Png, null, null, null, new StillTime(double.PositiveInfinity, null)),
             ("a font", "outputs:\n  - format: png\n    font-file: \"../fonts/a b.ttf\"\n", OutputFormat.Png, null, new Mp4Options { FontFile = In("..", "fonts", "a b.ttf") }, null, null),
             ("an mp4's size", "outputs:\n  - format: mp4\n    fps: 12\n    crf: 30\n    size: 640x480\n", OutputFormat.Mp4, null, new Mp4Options { Fps = 12, Crf = 30, Size = (640, 480) }, null, null),
@@ -108,24 +111,22 @@ internal static class CaptureCases
     internal static bool IntegrationSavedScenarioRecordsTheSame(string scenetake, string work)
     {
         TestEnv.RequireOnPath("bash");
-        Directory.CreateDirectory(Path.Combine(work, "img"));
         string In(params string[] parts) => Path.Combine([work, .. parts]);
         (int ExitCode, string Stderr) Run(params string[] args) => Mp4FfmpegCases.Exec(scenetake, work, args);
 
-        // A still of one moment, in a PTY, under a name of its own: the saved scenario writes the same bytes there, and
-        // compares with the cast that the capture left next to it.
-        var capture = Run("capture", "--shell", "bash", "--at", "1", "--theme", "dracula", "-o", "img/help.svg", "--save-scenario", "demos/help.yaml", "--", "echo", "hello");
-        var ok = Expect(capture.ExitCode == 0 && File.Exists(In("img", "help.svg")) && File.Exists(In("demos", "help.cast")) && !File.Exists(In("img", "help.cast")) && !File.Exists(In("demos", "help.svg"))
+        // Rounding to 0.75 would include the first character typed. The space starts the path stored in YAML.
+        var capture = Run("capture", "--shell", "bash", "--at", "0.74999", "--theme", "dracula", "-o", "demos/ help.svg", "--save-scenario", "demos/help.yaml", "--", "echo", "hello");
+        var ok = Expect(capture.ExitCode == 0 && File.Exists(In("demos", " help.svg")) && File.Exists(In("demos", "help.cast")) && !File.Exists(In("demos", " help.cast")) && !File.Exists(In("demos", "help.svg"))
             && capture.Stderr.Contains("record it again with: scenetake demos/help.yaml)", StringComparison.Ordinal) && !capture.Stderr.Contains("Note:", StringComparison.Ordinal),
             $"capture: exit {capture.ExitCode}{Environment.NewLine}{capture.Stderr}");
         if (!ok)
             return false;
 
-        var image = File.ReadAllText(In("img", "help.svg"));
+        var image = File.ReadAllText(In("demos", " help.svg"));
         var cast = File.ReadAllText(In("demos", "help.cast"));
-        File.Delete(In("img", "help.svg"));
+        File.Delete(In("demos", " help.svg"));
         var again = Run("--strict", "demos/help.yaml");
-        ok &= Expect(again.ExitCode == 0 && File.Exists(In("img", "help.svg")) && File.ReadAllText(In("img", "help.svg")) == image && File.ReadAllText(In("demos", "help.cast")) == cast
+        ok &= Expect(again.ExitCode == 0 && File.Exists(In("demos", " help.svg")) && File.ReadAllText(In("demos", " help.svg")) == image && File.ReadAllText(In("demos", "help.cast")) == cast
             && again.Stderr.Contains("Compared with the earlier cast: all 1 step printed the same", StringComparison.Ordinal) && !image.Contains("@keyframes", StringComparison.Ordinal),
             $"again: exit {again.ExitCode}{Environment.NewLine}{again.Stderr}");
 
@@ -141,6 +142,24 @@ internal static class CaptureCases
         var only = Run("capture", "--shell", "bash", "--pipe", "--format", "cast", "-o", "only", "--save-scenario", "cast.yaml", "--", "echo", "hello");
         ok &= Expect(only.ExitCode == 0 && File.Exists(In("only.cast")) && !File.Exists(In("cast.cast")) && !File.ReadAllText(In("cast.yaml")).Contains("outputs:", StringComparison.Ordinal), $"cast: exit {only.ExitCode}{Environment.NewLine}{only.Stderr}");
         return ok;
+    }
+
+    internal static bool IntegrationSavedScenarioKeepsFontPathAndNumericTime(string scenetake, string work)
+    {
+        TestEnv.RequireOnPath("bash");
+        const string font = " face.ttf";
+        const string scenario = "font-time.yaml";
+        var image = Path.Combine(work, "font-time.png");
+        File.Copy(Mp4RenderCases.InstalledSingleFaceTrueType(), Path.Combine(work, font));
+        var capture = Mp4FfmpegCases.Exec(scenetake, work,
+            ["capture", "--shell", "bash", "--pipe", "--format", "png", "--at", "1000000000000000000000", "--font-file", font, "--save-scenario", scenario, "--", "echo", "hello"]);
+        if (!Expect(capture.ExitCode == 0 && File.Exists(image), capture.Stderr))
+            return false;
+
+        var before = File.ReadAllBytes(image);
+        File.Delete(image);
+        var again = Mp4FfmpegCases.Exec(scenetake, work, [scenario]);
+        return Expect(again.ExitCode == 0 && File.Exists(image) && before.AsSpan().SequenceEqual(File.ReadAllBytes(image)), again.Stderr);
     }
 
     internal static bool IntegrationWaitingCommandIsNoted(string scenetake, string work)
