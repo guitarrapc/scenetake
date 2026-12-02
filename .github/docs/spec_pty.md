@@ -115,12 +115,23 @@ A TUI often runs until a key ends it, and a demo often needs a menu choice or a 
 | `sleep` | Seconds, 0 or more | Waits, then goes on to the rest of the entry, or to the next entry |
 | `wait` | Text (a number is text too) | Waits until the output shows the text ([`wait`](#wait) below), then goes on |
 | `type` | Text (a number is text too) | Writes it one character at a time, each after a typing delay drawn from the step's `typing-speed` and `typing-jitter`, as for a typed command. A line break is Enter. |
-| `key` | A key name (table below) | Writes that key |
+| `key` | A key name (table below) | Writes that key, half a second after the action before it unless a `sleep` sets the time ([Pause before a key](#pause-before-a-key)) |
 
 - Entries run in order. Times count from the command's start, and after a `wait` from when its text appeared.
 - An entry holds at least one of the four, and not both `type` and `key`. Within an entry, `sleep` comes first, then `wait`, then `type` or `key`.
 - A key right after typed text waits one typing delay. So does a `wait` right after it.
 - Writing stops when the command exits. Keys left over are dropped without a message. A `wait` left over is not ([Keys that did not play](#keys-that-did-not-play)).
+
+#### Pause before a key
+
+A person looks at what a key did before pressing the next one, and a viewer needs that time too. Keys without a `sleep` went out as fast as the program read them: `wait: "menu"`, `key: down`, `key: down`, `key: enter` showed the menu for 12 ms, and the recording had only the program's start and its result.
+
+- **Half a second.** A `key` waits 0.5 s after the action before it: a key, typed text, a `wait` that found its text, or the command's start.
+- **A `sleep` sets the time instead.** When a `sleep` comes between the action before and the key, in the key's entry or in an entry of its own, the key waits only that long. `sleep: 0` writes it at once. A `sleep` before a `wait` in the same entry comes before the wait, so the key after the wait still waits 0.5 s.
+- **Right after typed text**, a key waits one typing delay, as Enter after a typed line does.
+- **`type` gets no pause.** Its characters show one by one at `typing-speed`, which a viewer can follow.
+- **The pause is fixed.** It draws nothing from the step's random sequence, so the typing of later steps and the playground stay the same.
+- **Recordings change once.** A scenario with a key that had no `sleep` before it records more slowly than before, by half a second for each such key. A step whose `timeout` was short may then stop before its last keys, which `--strict` reports. `--save-keys` writes `sleep: 0.0` before a key that came at once, so saved keys replay as they were typed ([Saving the keys of an interactive step](#saving-the-keys-of-an-interactive-step---save-keys)).
 
 #### `wait`
 
@@ -268,7 +279,7 @@ steps:
   | Characters with less than 0.5 s between them | One `type`. The replay types it at the step's `typing-speed`, so uneven typing evens out. |
   | Enter right after them | A line break that ends the `type`. What the person typed next came after the program's answer. |
   | A key from the key table, and Enter after a pause | One `key` |
-  | A pause | A `sleep` on the next entry, to 0.1 s. After typed text it is one typing delay shorter, because the replay waits that long by itself. |
+  | A pause | A `sleep` on the next entry, to 0.1 s. After typed text it is one typing delay shorter, because the replay waits that long by itself. A key that came at once after anything but typed text gets `sleep: 0.0`, because a key without a `sleep` waits half a second ([Pause before a key](#pause-before-a-key)). |
   | Input without a key name: mouse reports, and keys with modifiers outside the key table, such as Ctrl+Up or Shift+Tab | A comment `not saved: ...` where it was |
   | Answers the host terminal sends to the program's queries (cursor position, device attributes, modes, colors), focus events, and bracketed paste markers | Nothing. The person did not type them. |
 
@@ -367,3 +378,4 @@ Integration tests require `SCENETAKE_BIN` pointing at a published scenetake bina
 - **A wait searched all of the output for every read** (2026-11-26). While a `wait` was pending, each read made a string of the text kept so far, up to 65,536 characters, and searched it from the start: 10,000 reads of a progress line allocated 948MB. A read can only complete a match that ends in it, so the search now starts the text's length before the end of what was searched, and a new wait searches from the start again. The same reads took 15MB and 15ms instead of 115ms (in process).
 - **ConPTY sent a prompt's trailing space.** On Windows 11 26200, with the ConPTY that MiniPty ships, `printf 'Name? '` arrived as `Name? ` with its space. `wait` still ignores spaces at the ends of its text and counts cursor moves as spaces, because a terminal can draw spaces by moving the cursor, and a prompt's last space prints nothing visible.
 - **`--save-keys` end to end on Windows and Linux.** On 2026-11-17, on Windows, keys written with `WriteConsoleInput` into the console that scenetake ran in came back as `type: "abc\n"`, `key: up`, `key: backspace`, and `type: "xy\n"`, with the pauses between them. A replay of those keys in place of `interactive: true` printed the same `done abc y` as the interactive run. In a Debian 13 container, keys fed through script(1) as a terminal sends them, with a password read by `read -s` between, came back the same way, with the password note in its place. With `wait: "password?"` and the password added there, the replay printed the same `done abc 6 y` as the interactive run, and neither cast held the password. A password typed without the wait would have arrived before `read -s` turned echo off, and the terminal would have shown it.
+- **Keys went out faster than anyone could see** (2026-12-03). In an audit with personas, a CI demo author wrote `wait`, `key: down`, `key: down`, `key: enter` for a menu, and the mp4 showed only the command and the program's last line: the menu was on the screen for 12 ms. The README's TUI example had no `sleep` between keys, so the author found the cause only in the reference, and every author who scripts a menu would meet it. A key now waits half a second unless a `sleep` sets its time ([Pause before a key](#pause-before-a-key)). A README note or a warning was rejected because each leaves the default wrong for a demo, which is made to be watched.

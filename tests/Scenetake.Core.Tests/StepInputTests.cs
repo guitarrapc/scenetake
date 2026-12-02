@@ -30,6 +30,9 @@ public sealed class StepInputTests
     public async Task KeyActionsWaitForText() => await Assert.That(StepInputCases.KeyActionsWaitForText()).IsTrue();
 
     [Test]
+    public async Task KeyActionsPauseBeforeKeys() => await Assert.That(StepInputCases.KeyActionsPauseBeforeKeys()).IsTrue();
+
+    [Test]
     public async Task KeyEntryKeysAreChecked() => await Assert.That(StepInputCases.KeyEntryKeysAreChecked()).IsTrue();
 
     [Test]
@@ -251,7 +254,7 @@ internal static class StepInputCases
         (0, "y", null, 1),               // typing starts when the text is there
         (0.1, "n", null, 1),
         (0.1, "", "42", 2),              // a number is text too, and the wait after typed text waits one typing delay
-        (0, "\r", null, 3),
+        (0.5, "\r", null, 3),            // a key with no sleep before it waits half a second after the wait
         };
 
         var ok = Expect(actions.Count == expected.Length, $"expected {expected.Length} actions, got {actions.Count}: {string.Join(", ", actions.Select(a => $"{a.Delay}:{Show(a.Text)}:{Show(a.Wait)}:{a.Entry}"))}");
@@ -275,6 +278,65 @@ internal static class StepInputCases
               - key: enter
         """).Steps![0]).Extra, 0.1, 0.05, withoutRandom);
         ok &= Expect(withRandom.Next() == withoutRandom.Next(), "a wait drew from the random sequence");
+        return ok;
+    }
+
+    internal static bool KeyActionsPauseBeforeKeys()
+    {
+        const string menu = """
+        steps:
+          - run: menu
+            pty: true
+            keys:
+              - key: down
+              - key: down
+              - sleep: 0
+                key: enter
+              - sleep: 1
+              - key: escape
+              - wait: "menu"
+                key: down
+              - sleep: 0.2
+                wait: "x"
+                key: up
+              - type: "ab"
+              - key: enter
+              - type: "c"
+              - sleep: 0.3
+                key: tab
+        """;
+        var random = new Random(7);
+        var actions = BuildKeyActions(ParseCommand(ParseScenario(menu).Steps![0]).Extra, speed: 0.1, jitter: 0, random);
+        var expected = new (double Delay, string Text, string? Wait)[]
+        {
+        (0.5, "\u001b[B", null),   // the first key waits for the program to draw
+        (0.5, "\u001b[B", null),   // a key after a key
+        (0, "\r", null),           // sleep: 0 writes it at once
+        (1, "\u001b", null),       // a sleep in an entry of its own sets the time of the key after it
+        (0, "", "menu"),
+        (0.5, "\u001b[B", null),   // after the wait that found its text
+        (0.2, "", "x"),
+        (0.5, "\u001b[A", null),   // the sleep came before the wait, so the key still waits
+        (0, "a", null),            // typed text gets no pause
+        (0.1, "b", null),
+        (0.1, "\r", null),         // a key right after typed text waits one typing delay, as Enter after a line
+        (0, "c", null),
+        (0.4, "\t", null),         // a sleep after typed text adds to the typing delay
+        };
+
+        var ok = Expect(actions.Count == expected.Length, $"expected {expected.Length} actions, got {actions.Count}: {string.Join(", ", actions.Select(a => $"{a.Delay}:{Show(a.Text)}:{Show(a.Wait)}"))}");
+        for (var i = 0; ok && i < expected.Length; i++)
+        {
+            var (delay, text, wait) = expected[i];
+            ok &= Expect(Math.Abs(actions[i].Delay - delay) < 1e-9 && actions[i].Text == text && actions[i].Wait == wait,
+                $"action {i + 1}: got {actions[i].Delay}:{Show(actions[i].Text)}:{Show(actions[i].Wait)}, expected {delay}:{Show(text)}:{Show(wait)}");
+        }
+
+        // Only the typed characters draw from the random sequence: three of them.
+        var drawn = new Random(7);
+        for (var i = 0; i < 3; i++)
+            drawn.NextDouble();
+        ok &= Expect(random.Next() == drawn.Next(), "a key pause drew from the random sequence");
         return ok;
     }
 

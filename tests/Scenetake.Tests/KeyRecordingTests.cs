@@ -227,7 +227,8 @@ internal static class KeyRecordingCases
             (0.6, "z", null),
             (0.6, null, "enter"),
             (0.1, null, "down"),
-            (null, null, "enter"));
+            // A key at once after a key says so, because one without a sleep waits half a second in the replay.
+            (0.0, null, "enter"));
     }
 
     internal static bool EntriesNoteWhatIsNotSaved()

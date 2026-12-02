@@ -353,6 +353,8 @@ steps:
       - type: ":wq\n"
 ```
 
+A `key` waits half a second after what came before it (a key, typed text, a `wait`, or the command's start), so viewers see what each key did. A `sleep` before it sets another time, and `sleep: 0` sends it at once. Right after typed text, as the `escape` above, it waits as long as one typed character.
+
 #### Interactive application output
 
 `interactive: true` records you using the app.

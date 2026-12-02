@@ -555,7 +555,7 @@
       "minProperties": 1,
       "properties": {
         "sleep": {
-          "description": "Seconds to wait first.",
+          "description": "Seconds to wait first. Without one, a key waits 0.5 s after what came before it, so viewers see what each key did. sleep: 0 sends it at once.",
           "$ref": "#/definitions/seconds"
         },
         "wait": {
