@@ -17,10 +17,12 @@ public sealed class BackgroundStepsTests
             var start = new ProcessStartInfo { WorkingDirectory = work };
             if (OperatingSystem.IsWindows())
             {
+                // No cmdlet: the first one makes Windows PowerShell search every module folder, which takes about 21
+                // seconds on GitHub's win-arm64 runner, longer than the wait for 'ready'.
                 start.FileName = "powershell.exe";
                 start.ArgumentList.Add("-NoProfile");
                 start.ArgumentList.Add("-Command");
-                start.ArgumentList.Add("[IO.File]::WriteAllText((Join-Path (Get-Location) 'pid'), [string]$PID); 'ready'; while (!(Test-Path 'release')) { Start-Sleep -Milliseconds 10 }; Write-Output 'late failure'; exit 23");
+                start.ArgumentList.Add("[IO.File]::WriteAllText('pid', [string]$PID); [Console]::WriteLine('ready'); while (![IO.File]::Exists('release')) { [Threading.Thread]::Sleep(10) }; [Console]::WriteLine('late failure'); exit 23");
             }
             else
             {
