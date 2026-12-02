@@ -63,7 +63,7 @@ internal static class PngRender
                 ffmpegPath ?? throw new InvalidOperationException("a background image needs ffmpeg to decode it"), background.ImagePath!, frameWidth, frameHeight))
             : null;
         var titleGlyphs = layout.Window != WindowStyle.None && !string.IsNullOrEmpty(render.WindowTitle)
-            ? Mp4FrameRenderer.CreateTitleGlyphs(layout.Window, render.FontFamily, fontFile)
+            ? Mp4FrameRenderer.CreateTitleGlyphs(layout, render.FontFamily, fontFile)
             : null;
         var raster = new FrameRasterizer(layout, theme, glyphs, desktop, titleGlyphs, render.WindowTitle, render.WindowOpacity, render.WindowBlur);
 

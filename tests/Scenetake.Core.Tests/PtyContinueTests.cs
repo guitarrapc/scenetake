@@ -24,6 +24,15 @@ public sealed class PtyContinueTests
     public async Task StripAlternateScreenExitCleanup() => await Assert.That(PtyContinueCases.StripAlternateScreenExitCleanup()).IsTrue();
 
     [Test]
+    public async Task KeepCharacterSets() => await Assert.That(PtyContinueCases.KeepCharacterSets()).IsTrue();
+
+    [Test]
+    public async Task KeepLeadingLineBreaksOffWindows() => await Assert.That(PtyContinueCases.KeepLeadingLineBreaksOffWindows()).IsTrue();
+
+    [Test]
+    public async Task KeepDrawingAfterAnEmptyAlternateScreen() => await Assert.That(PtyContinueCases.KeepDrawingAfterAnEmptyAlternateScreen()).IsTrue();
+
+    [Test]
     public async Task StripOscAndInitOnly() => await Assert.That(PtyContinueCases.StripOscAndInitOnly()).IsTrue();
 
     [Test]
@@ -115,6 +124,77 @@ internal static class PtyContinueCases
     {
         var output = Filter("\u001b[2J", "\u001b[H\u001b[?1049hmatrix\u001b[?1049l", "\u001b[?25l\u001b[H\u001b[K\r\n\u001b[K\r\n\u001b[H\u001b[?25hafter");
         return output == "\u001b[?1049hmatrix\u001b[?1049lafter";
+    }
+
+    internal static bool KeepCharacterSets()
+    {
+        // ESC ( 0 is one sequence of three bytes, in every phase and over a chunk's end: its last byte is not text. After
+        // an alternate screen the set stays, for the text after it, while the cleanup around it goes.
+        var afterExit = Filter("\u001b[?1049hTUI\u001b[?1049l\u001b(B\u001b[mbye");
+        var linesAfterExit = Filter("\u001b[?1049hTUI\u001b[?1049l\u001b[H\u001b(0\u001b[Klqk\u001b(Bx");
+        var shifted = Filter("\u001b[?1049hTUI\u001b[?1049l\u001b)0\r\n\u000elqk\u000fx");
+        var split = Filter("\u001b[?1049hTUI\u001b[?1049l\u001b", "(", "Bbye");
+        var leading = Filter("\u001b(B\u001b[2J\u001b[Htext");
+        var passthrough = Filter("text\u001b(", "0q\u001b(B");
+        // Other sequences after the exit are still cleanup, ones with an intermediate too.
+        var other = Filter("\u001b[?1049hTUI\u001b[?1049l\u001b>\u001b#8bye");
+        return afterExit == "\u001b[?1049hTUI\u001b[?1049l\u001b(Bbye"
+            && linesAfterExit == "\u001b[?1049hTUI\u001b[?1049l\u001b(0lqk\u001b(Bx"
+            && shifted == "\u001b[?1049hTUI\u001b[?1049l\u001b)0\u000elqk\u000fx"
+            && split == "\u001b[?1049hTUI\u001b[?1049l\u001b(Bbye"
+            && leading == "\u001b(Btext"
+            && passthrough == "text\u001b(0q\u001b(B"
+            && other == "\u001b[?1049hTUI\u001b[?1049lbye";
+    }
+
+    internal static bool KeepLeadingLineBreaksOffWindows()
+    {
+        // ConPTY starts with line breaks of its own. Off Windows they are the program's: blank lines before its text, a
+        // tab, and the room inline fzf makes for its list before it moves back up and draws it. The other startup
+        // controls go as before.
+        static string Unix(params string[] chunks)
+        {
+            var filter = new PtyLeadingInitFilter(conPty: false);
+            var output = new List<byte>();
+            foreach (var chunk in chunks)
+                output.AddRange(filter.Process(Encoding.UTF8.GetBytes(chunk)).ToArray());
+            output.AddRange(filter.Complete().ToArray());
+            return Encoding.UTF8.GetString(output.ToArray());
+        }
+
+        return Unix("\r\n\r\n\thello\r\n") == "\r\n\r\n\thello\r\n"
+            && Unix("\r\n", "\r\nhello") == "\r\n\r\nhello"
+            && Unix("\u001b[2J\u001b[H\r\nhello") == "\r\nhello"
+            && Unix("\u001b[?25l\u001b[J\u001b[6n\u001b[?25h", "\u001b[?25l\n\u001b[G\n\u001b[G\u001b[2A\u001b[G\u001b[6n> ") == "\n\u001b[G\n\u001b[G\u001b[2A\u001b[G> "
+            && Filter("\r\n\r\n\thello") == "hello";
+    }
+
+    internal static bool KeepDrawingAfterAnEmptyAlternateScreen()
+    {
+        // dialog enters the alternate screen, leaves it without drawing on it, and draws the main screen. Off Windows
+        // that is its output. ConPTY draws the main screen again by itself, which is cleanup as before.
+        const string start = "\u001b[?1049h\u001b[22;0;0t\u001b(B\u001b[m\u001b[H\u001b[2J\u001b[?1049l";
+        const string box = "\u001b[H\u001b[2J\u001b[2;4H\u001b(0lqk\u001b(B\u001b[3;4HOK";
+        static string Unix(params string[] chunks)
+        {
+            var filter = new PtyLeadingInitFilter(conPty: false);
+            var output = new List<byte>();
+            foreach (var chunk in chunks)
+                output.AddRange(filter.Process(Encoding.UTF8.GetBytes(chunk)).ToArray());
+            output.AddRange(filter.Complete().ToArray());
+            return Encoding.UTF8.GetString(output.ToArray());
+        }
+
+        // A screen that something was drawn on is cleaned up after, off Windows too.
+        const string drawn = "\u001b[?1049h\u001b[2JTUI\u001b[?1049l";
+        return Unix(start + box) == start + box
+            && Unix(start, box) == start + box
+            && Filter(start + "\u001b[H\u001b[K\r\n\u001b[Hafter") == start + "after"
+            && Unix(drawn + "\u001b[H\u001b[K\r\nafter") == drawn + "after"
+            && Unix("\u001b[?1049hTUI\u001b[?1049h\u001b[?1049l", "\u001b[H\u001b[2Jafter") == "\u001b[?1049hTUI\u001b[?1049h\u001b[?1049lafter"
+            && Unix(drawn, "abc\u001b[6n", "\u001b[Hafter") == drawn + "abc\u001b[6n\u001b[Hafter"
+            && Unix(drawn, "abc\u001b[0", "6n", "\u001b[Hafter") == drawn + "abc\u001b[06n\u001b[Hafter"
+            && Unix("\u001b[?1049h", "TUI", "\u001b[?1049l\u001b[Hafter") == "\u001b[?1049hTUI\u001b[?1049lafter";
     }
 
     internal static bool StripOscAndInitOnly()

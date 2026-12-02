@@ -36,6 +36,27 @@ public sealed class StepInputTests
     public async Task PlaygroundIgnoresKeysAndTimeout() => await Assert.That(StepInputCases.PlaygroundIgnoresKeysAndTimeout()).IsTrue();
 
     [Test]
+    public async Task KeysProblemWarnsOrStops() => await Assert.That(StepInputCases.KeysProblemWarnsOrStops()).IsTrue();
+
+    [Test]
+    public async Task StepsWithInputGetTheRecordingsCursor() => await Assert.That(StepInputCases.StepsWithInputGetTheRecordingsCursor()).IsTrue();
+
+    [Test]
+    public async Task IntegrationCursorQueriesAreAnswered() => await Assert.That(StepInputCases.IntegrationCursorQueriesAreAnswered(TestEnv.RepoRoot)).IsTrue();
+
+    [Test]
+    public async Task IntegrationArrowsFollowTheCursorKeyMode() => await Assert.That(StepInputCases.IntegrationArrowsFollowTheCursorKeyMode(TestEnv.RepoRoot)).IsTrue();
+
+    [Test]
+    public async Task IntegrationLinesThatWrapOnTheLastRow() => await Assert.That(StepInputCases.IntegrationLinesThatWrapOnTheLastRow(TestEnv.RepoRoot)).IsTrue();
+
+    [Test]
+    public async Task FailureShowsTheScreen() => await Assert.That(StepInputCases.FailureShowsTheScreen()).IsTrue();
+
+    [Test]
+    public async Task BackgroundFailureStopsBeforeTheNextStep() => await Assert.That(StepInputCases.BackgroundFailureStopsBeforeTheNextStep()).IsTrue();
+
+    [Test]
     public async Task IntegrationKeysReachTheCommand() => await Assert.That(StepInputCases.IntegrationKeysReachTheCommand(TestEnv.RepoRoot)).IsTrue();
 
     [Test]
@@ -55,6 +76,15 @@ public sealed class StepInputTests
 
     [Test]
     public async Task IntegrationWaitGivesUp() => await Assert.That(StepInputCases.IntegrationWaitGivesUp(TestEnv.RepoRoot)).IsTrue();
+
+    [Test]
+    public async Task IntegrationStrictChecksTheWaits() => await Assert.That(StepInputCases.IntegrationStrictChecksTheWaits(TestEnv.RepoRoot)).IsTrue();
+
+    [Test]
+    public async Task IntegrationCommandEndsBeforeTheWait() => await Assert.That(StepInputCases.IntegrationCommandEndsBeforeTheWait(TestEnv.RepoRoot)).IsTrue();
+
+    [Test]
+    public async Task IntegrationHiddenStepKeysStop() => await Assert.That(StepInputCases.IntegrationHiddenStepKeysStop(TestEnv.RepoRoot)).IsTrue();
 
     [Test]
     public async Task IntegrationSaveKeysNeedsAnInteractiveStep() => await Assert.That(StepInputCases.IntegrationSaveKeysNeedsAnInteractiveStep(TestEnv.RepoRoot)).IsTrue();
@@ -328,6 +358,193 @@ internal static class StepInputCases
         return ok;
     }
 
+    // Runs the scenario with a fake runner, and returns the commands it ran, the stop, and stderr.
+    private static (List<string> Ran, List<bool> StopAtProblem, FailedStep? Failure, string Stderr) RunSteps(string yaml, bool strict, Func<StepStart, CommandExecution> run, Func<FailedStep?>? backgroundFailure = null)
+    {
+        var ran = new List<string>();
+        var stops = new List<bool>();
+        var original = Console.Error;
+        using var captured = new StringWriter();
+#pragma warning disable TUnit0055
+        Console.SetError(captured);
+        try
+        {
+            var options = new GenerateOptions { LogRunning = false, Strict = strict, BackgroundFailure = backgroundFailure };
+            var (_, failure) = GenerateAsync(ParseScenario(yaml), options, step =>
+            {
+                ran.Add(step.Command.Cmd);
+                stops.Add(step.StopAtKeysProblem);
+                return Task.FromResult(run(step));
+            }).GetAwaiter().GetResult();
+            return (ran, stops, failure, captured.ToString());
+        }
+        finally
+        {
+            Console.SetError(original);
+        }
+#pragma warning restore TUnit0055
+    }
+
+    private static CommandExecution PtyOutput(string text, string? problem = null) =>
+        new(0, true, "", "", [new TimedBytes(TimeSpan.FromMilliseconds(5), Encoding.UTF8.GetBytes(text))], null, null) { KeysProblem = problem };
+
+    internal static bool KeysProblemWarnsOrStops()
+    {
+        const string problem = "keys entry 1 waited for \"Name?\" until the timeout (2 s), and the output did not show it";
+        static string Yaml(string extra) => $"shell: bash\nsteps:\n  - run: app\n    pty: true\n    timeout: 2\n{extra}    keys:\n      - wait: \"Name?\"\n  - run: next\n    pty: true\n";
+        CommandExecution Run(StepStart step) => PtyOutput("menu\r\n", step.Command.Cmd == "app" ? problem : null);
+
+        // Without --strict the recording goes on with a warning.
+        var plain = RunSteps(Yaml(""), strict: false, Run);
+        var ok = Expect(plain.Failure is null && plain.Ran.SequenceEqual(["app", "next"]), $"plain: stopped at {plain.Failure?.Number}, ran {string.Join(", ", plain.Ran)}");
+        ok &= Expect(plain.Stderr.Contains($"Warning: step 1 {problem}", StringComparison.Ordinal), $"plain: no warning in {plain.Stderr}");
+        ok &= Expect(!plain.StopAtProblem[0], "plain: a wait that gives up does not end the step");
+
+        // --strict stops at the step, with what it showed, and without the warning.
+        var strict = RunSteps(Yaml(""), strict: true, Run);
+        ok &= Expect(strict.Failure is { Number: 1, Problem: problem, Hidden: false, Background: false } && strict.Ran.SequenceEqual(["app"]), $"strict: {strict.Failure}, ran {string.Join(", ", strict.Ran)}");
+        ok &= Expect(strict.Failure?.OutputTail.SequenceEqual(["menu"]) == true, $"strict: the tail is {string.Join("|", strict.Failure?.OutputTail ?? [])}");
+        ok &= Expect(!strict.Stderr.Contains("Warning", StringComparison.Ordinal), $"strict: {strict.Stderr}");
+        ok &= Expect(strict.StopAtProblem[0], "strict: a wait that gives up ends the step");
+
+        // continue-on-error: a warning, with --strict too.
+        var allowed = RunSteps(Yaml("    continue-on-error: true\n"), strict: true, Run);
+        ok &= Expect(allowed.Failure is null && allowed.Ran.Count == 2 && allowed.Stderr.Contains($"Warning: step 1 {problem}", StringComparison.Ordinal), $"continue-on-error: {allowed.Failure}, {allowed.Stderr}");
+        ok &= Expect(!allowed.StopAtProblem[0], "continue-on-error: a wait that gives up does not end the step");
+
+        // An exit code says more than the keys that the command left unread.
+        var failed = RunSteps(Yaml(""), strict: true, step => Run(step) with { ExitCode = 5 });
+        ok &= Expect(failed.Failure is { ExitCode: 5, Problem: null }, $"exit code: {failed.Failure}");
+
+        // A show: none step stops with or without --strict, unless it may fail.
+        var hidden = RunSteps(Yaml("    show: none\n"), strict: false, Run);
+        ok &= Expect(hidden.Failure is { Number: 1, Hidden: true, Problem: problem } && hidden.Ran.Count == 1 && hidden.StopAtProblem[0], $"show: none: {hidden.Failure}");
+        var hiddenAllowed = RunSteps(Yaml("    show: none\n    continue-on-error: true\n"), strict: true, Run);
+        return ok & Expect(hiddenAllowed.Failure is null && hiddenAllowed.Ran.Count == 2 && hiddenAllowed.Stderr.Contains($"Warning: step 1 {problem}", StringComparison.Ordinal), $"show: none with continue-on-error: {hiddenAllowed.Failure}, {hiddenAllowed.Stderr}");
+    }
+
+    internal static bool StepsWithInputGetTheRecordingsCursor()
+    {
+        // The cursor a program's query is answered with: where the recording's cursor is as the command starts. Only a PTY
+        // step with keys or a timeout can answer, and only where no ConPTY does.
+        const string yaml = """
+            shell: bash
+            width: 20
+            height: 6
+            steps:
+              - echo one
+              - run: app
+                pty: true
+                timeout: 5
+              - run: plain
+                pty: true
+              - run: hidden
+                pty: true
+                show: none
+                keys:
+                  - wait: "x"
+              - run: last
+                pty: true
+                keys:
+                  - key: enter
+            """;
+        static List<string> Cursors(string yaml, bool answer)
+        {
+            var cursors = new List<string>();
+            GenerateAsync(ParseScenario(yaml), new GenerateOptions { LogRunning = false, AnswerCursorQueries = answer }, step =>
+            {
+                cursors.Add($"{step.Command.Cmd} {(step.QueryCursor is { } cursor ? $"{cursor.Row},{cursor.Column}" : "none")} {(step.PtyStartCursor is null ? "" : "start")}".TrimEnd());
+                return Task.FromResult(step.UsePty ? PtyOutput("out\r\n") : CommandExecution.FromPipeStream("1\n2\n3\n", "", 0, [new PipeStreamChunk(TimeSpan.FromMilliseconds(5), false, "1\n2\n3\n")]));
+            }).GetAwaiter().GetResult();
+            return cursors;
+        }
+
+        // Rows 1-4 are the first step, and the command typed on row 5 ends on row 6. By the last step the screen of 6
+        // rows has scrolled, and the cursor is on its last row.
+        var answered = Cursors(yaml, answer: true);
+        var plain = Cursors(yaml, answer: false);
+        return Expect(answered.SequenceEqual(["echo one none", "app 6,1", "plain none", "hidden 6,1", "last 6,1"]), $"answered: {string.Join(" | ", answered)}")
+            & Expect(plain.All(static line => line.EndsWith("none", StringComparison.Ordinal)), $"not answered: {string.Join(" | ", plain)}");
+    }
+
+    internal static bool IntegrationCursorQueriesAreAnswered(string repoRoot)
+    {
+        // ConPTY answers them on Windows.
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test("not on Windows: ConPTY answers");
+            return true;
+        }
+
+        if (!TryGetBinary(out var bin))
+            return true;
+
+        var run = RunFixture(bin, repoRoot, "step-input-cursor-query.yaml", "--strict");
+        return Expect(run.ExitCode == 0, $"exit {run.ExitCode}: {run.Stderr}")
+            & Expect(run.Text.Contains("at 4 1.", StringComparison.Ordinal), $"the first program: {run.Text}")
+            & Expect(run.Text.Contains("\r\nabc at 8 4.", StringComparison.Ordinal), $"the second program: {run.Text}");
+    }
+
+    internal static bool IntegrationArrowsFollowTheCursorKeyMode(string repoRoot)
+    {
+        if (!TryGetBinary(out var bin))
+            return true;
+
+        // On Windows bash reads VT input, which ConPTY passes on as it is written.
+        var run = RunFixture(bin, repoRoot, "step-input-cursor-keys.yaml", "--strict");
+        return Expect(run.ExitCode == 0, $"exit {run.ExitCode}: {run.Stderr}")
+            & Expect(run.Text.Contains("got OB OH [B.", StringComparison.Ordinal), $"the keys the program read: {run.Text}");
+    }
+
+    internal static bool IntegrationLinesThatWrapOnTheLastRow(string repoRoot)
+    {
+        if (!TryGetBinary(out var bin))
+            return true;
+
+        // On Windows ConPTY writes such a line in two (ConPtyWraps). The token in it is hidden, and a wait finds its text.
+        var run = RunFixture(bin, repoRoot, "pty-wrap-last-row.yaml", "--strict");
+        return Expect(run.ExitCode == 0, $"exit {run.ExitCode}: {run.Stderr}")
+            & Expect(run.Text.Contains(" ghp_************************************\r\n", StringComparison.Ordinal), $"the token: {run.Text}")
+            & Expect(run.Text.Contains("0000 Overwrite the file?", StringComparison.Ordinal) && run.Text.Contains("got yes.", StringComparison.Ordinal), $"the prompt: {run.Text}")
+            & Expect(!run.Text.Contains("\u001b[9;60H", StringComparison.Ordinal), $"a wrap is left: {run.Text}");
+    }
+
+    internal static bool FailureShowsTheScreen()
+    {
+        // A TUI draws on the alternate screen by moving the cursor, and leaves it when Ctrl+C stops it.
+        var execution = new CommandExecution(0, true, "", "",
+        [
+            new(TimeSpan.FromSeconds(1), Encoding.UTF8.GetBytes("\u001b[?1049h\u001b[2J\u001b[2;3H\u001b[32mTodo\u001b[0m\u001b[4;3H日本 q quit")),
+            new(TimeSpan.FromSeconds(3), Encoding.UTF8.GetBytes("\u001b[?1049lbye\r\n")),
+        ], null, null);
+        var stopped = FailureScreenTail(execution with { StoppedAt = TimeSpan.FromSeconds(2) }, 30, 6);
+        var ended = FailureScreenTail(execution, 30, 6);
+        var long_ = FailureScreenTail(PtyOutput(string.Join("\r\n", Enumerable.Range(1, 40))), 30, 40, maxLines: 3);
+        return Expect(stopped.SequenceEqual(["  Todo", "", "  日本 q quit"]), $"the screen when it was stopped: {string.Join("|", stopped)}")
+            & Expect(ended.SequenceEqual(["bye"]), $"the screen at the end: {string.Join("|", ended)}")
+            & Expect(long_.SequenceEqual(["38", "39", "40"]), $"the last lines: {string.Join("|", long_)}")
+            & Expect(FailureScreenTail(PtyOutput(""), 30, 6).Count == 0, "no output");
+    }
+
+    internal static bool BackgroundFailureStopsBeforeTheNextStep()
+    {
+        const string yaml = "shell: bash\nsteps:\n  - echo one\n  - echo two\n";
+        var failure = new FailedStep(9, "serve", 3, []) { Background = true, AfterReady = true, Problem = "exited 3 before the recording ended" };
+        static CommandExecution Run(StepStart step) => CommandExecution.FromPipeStream("x\n", "", 0, [new PipeStreamChunk(TimeSpan.FromMilliseconds(5), false, "x\n")]);
+
+        // The command fails while the first step runs: the second does not run.
+        var asked = 0;
+        var before = RunSteps(yaml, strict: true, Run, () => ++asked >= 2 ? failure : null);
+        var ok = Expect(ReferenceEquals(before.Failure, failure) && before.Ran.SequenceEqual(["echo one"]), $"before the next step: {before.Failure}, ran {string.Join(", ", before.Ran)}");
+
+        // It fails while the last step runs.
+        asked = 0;
+        var last = RunSteps(yaml, strict: true, Run, () => ++asked >= 3 ? failure : null);
+        return ok
+            & Expect(ReferenceEquals(last.Failure, failure) && last.Ran.Count == 2, $"after the last step: {last.Failure}, ran {string.Join(", ", last.Ran)}")
+            & Expect(RunSteps(yaml, strict: true, Run, () => null).Failure is null, "nothing failed");
+    }
+
     internal static bool IntegrationKeysReachTheCommand(string repoRoot)
     {
         if (!TryGetBinary(out var bin))
@@ -425,13 +642,60 @@ internal static class StepInputCases
         // Without a timeout the wait gives up after 10 s and the keys go on: Ctrl+C ends the sleep.
         ok &= Expect(run.Stderr.Contains("Warning: step 1 keys entry 1 waited 10 s for \"never printed\" and goes on without it", StringComparison.Ordinal),
             $"no warning for the wait that gave up: {run.Stderr}");
-        // With a timeout the wait lasts until it, and the stop is no warning.
+        // With a timeout the wait lasts until it, and the warning says that its text did not come.
         ok &= Expect(run.Stderr.Contains("stopped after 2 s (timeout)", StringComparison.Ordinal), $"the step timeout did not stop the wait: {run.Stderr}");
+        ok &= Expect(run.Stderr.Contains("Warning: step 2 keys entry 1 waited for \"never printed\" until the timeout (2 s), and the output did not show it", StringComparison.Ordinal),
+            $"no warning for the wait that the timeout ended: {run.Stderr}");
         ok &= Expect(Regex.Matches(run.Stderr, "goes on without it").Count == 1, $"the step with a timeout gave up its wait: {run.Stderr}");
         ok &= Expect(run.Text.Contains("after-waits", StringComparison.Ordinal), "the step after the waits did not run");
         // 10 s, the 2 s timeout, typing, startup. Without the limit the first sleep alone takes 30 s.
         ok &= Expect(run.Elapsed < TimeSpan.FromSeconds(28), $"took {run.Elapsed.TotalSeconds:F1} s");
         return ok;
+    }
+
+    internal static bool IntegrationStrictChecksTheWaits(string repoRoot)
+    {
+        if (!TryGetBinary(out var bin))
+            return true;
+
+        // Every wait finds its text: in what the command prints as it ends, and before a timeout that ends it.
+        var run = RunFixture(bin, repoRoot, "step-input-wait-checks.yaml", "--strict");
+        var ok = Expect(run.ExitCode == 0, $"exit {run.ExitCode}: {run.Stderr}");
+        ok &= Expect(!run.Stderr.Contains("Warning", StringComparison.Ordinal), $"a warning: {run.Stderr}");
+        ok &= Expect(run.Text.Contains("hello:abc", StringComparison.Ordinal) && run.Text.Contains("after-checks", StringComparison.Ordinal), $"cast text: {run.Text}");
+
+        // The first step of this one may go differently (continue-on-error), the second may not.
+        var missing = RunFixture(bin, repoRoot, "step-input-wait-missing.yaml", "--strict");
+        ok &= Expect(missing.ExitCode == 1 && missing.Text.Length == 0, $"exit {missing.ExitCode}, cast {missing.Text.Length}: {missing.Stderr}");
+        ok &= Expect(missing.Stderr.Contains("keys entry 1 waited 10 s for \"never printed\" and goes on without it", StringComparison.Ordinal), $"the first step: {missing.Stderr}");
+        ok &= Expect(missing.Stderr.Contains("Error: --strict stopped at step 2: keys entry 1 waited for \"never printed\" until the timeout (2 s), and the output did not show it: echo second; sleep 30", StringComparison.Ordinal)
+            && missing.Stderr.Contains("  | second", StringComparison.Ordinal), $"the second step: {missing.Stderr}");
+        return ok & Expect(!missing.Stderr.Contains("running: echo after-waits", StringComparison.Ordinal), $"the step after it ran: {missing.Stderr}");
+    }
+
+    internal static bool IntegrationCommandEndsBeforeTheWait(string repoRoot)
+    {
+        if (!TryGetBinary(out var bin))
+            return true;
+
+        const string problem = "keys entry 1 waited for \"name?\", and the command ended before its output showed it";
+        var plain = RunFixture(bin, repoRoot, "step-input-wait-ended.yaml");
+        var strict = RunFixture(bin, repoRoot, "step-input-wait-ended.yaml", "--strict");
+        return Expect(plain.ExitCode == 0 && plain.Stderr.Contains($"Warning: step 1 {problem}", StringComparison.Ordinal) && plain.Text.Contains("after-ended", StringComparison.Ordinal), $"plain {plain.ExitCode}: {plain.Stderr}")
+            & Expect(strict.ExitCode == 1 && strict.Stderr.Contains($"Error: --strict stopped at step 1: {problem}: printf", StringComparison.Ordinal), $"strict {strict.ExitCode}: {strict.Stderr}")
+            & Expect(strict.Stderr.Contains("  | one", StringComparison.Ordinal) && strict.Stderr.Contains("  | two", StringComparison.Ordinal), $"strict, the screen: {strict.Stderr}")
+            & Expect(strict.Stderr.Contains("post-ran", StringComparison.Ordinal) && strict.Text.Length == 0, $"strict, post and the cast: {strict.Stderr}");
+    }
+
+    internal static bool IntegrationHiddenStepKeysStop(string repoRoot)
+    {
+        if (!TryGetBinary(out var bin))
+            return true;
+
+        var run = RunFixture(bin, repoRoot, "step-input-wait-hidden.yaml");
+        return Expect(run.ExitCode == 1 && run.Text.Length == 0, $"exit {run.ExitCode}: {run.Stderr}")
+            & Expect(run.Stderr.Contains("Error: step 1 (show: none) keys entry 1 waited for \"never printed\" until the timeout (2 s), and the output did not show it: echo preparing", StringComparison.Ordinal), run.Stderr)
+            & Expect(run.Stderr.Contains("post-ran", StringComparison.Ordinal) && !run.Stderr.Contains("running: echo after-hidden", StringComparison.Ordinal), run.Stderr);
     }
 
     internal static bool IntegrationSaveKeysNeedsAnInteractiveStep(string repoRoot)

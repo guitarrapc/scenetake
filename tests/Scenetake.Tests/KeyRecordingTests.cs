@@ -41,6 +41,9 @@ public sealed class KeyRecordingTests
     public async Task WatcherFindsTextWithoutEscapes() => await Assert.That(KeyRecordingCases.WatcherFindsTextWithoutEscapes()).IsTrue();
 
     [Test]
+    public async Task WatcherReadsAcrossAWrap() => await Assert.That(KeyRecordingCases.WatcherReadsAcrossAWrap()).IsTrue();
+
+    [Test]
     public async Task WatcherTakesEachMatchOnce() => await Assert.That(KeyRecordingCases.WatcherTakesEachMatchOnce()).IsTrue();
 
     [Test]
@@ -321,6 +324,11 @@ internal static class KeyRecordingCases
         ("\u001b]0;secret title\u0007ready", "ready"),        // OSC ends with BEL
         ("\u001bPq#0;2;0;0;0\u001b\\done", "done"),           // DCS ends with ST
         ("\u001b(Bplain\u001b=", "plain"),
+        // A curses box is the lines it shows. The text in it stays text, and so does the text after it.
+        ("\u001b(0lq\u001b(B Todo \u001b(0qk\u001b(B", "┌─ Todo ─┐"),
+        ("\u001b)0\u000ex\u000f quit \u000ex\u000f", "│ quit │"),
+        ("\u001b(0q\u001b( 0quit", "─quit"),
+        ("\u001b(0q\u001bcquit", "─quit"),
         ("[y/N]", "[y/N]"),
         };
 
@@ -339,6 +347,45 @@ internal static class KeyRecordingCases
         return ok;
     }
 
+    internal static bool WatcherReadsAcrossAWrap()
+    {
+        var ok = true;
+        foreach (var (row, column, output, wait, found) in new (int, int, string, string, bool)[]
+        {
+            (24, 65, "Overwrite the fi\r\n\u001b[23;80Hile? [y/N]", "Overwrite the file?", true),
+            (24, 65, "\u001b[1mOverwrite the fi\u001b[m\r\n\u001b[1m\u001b[23;80Hile? [y/N]\u001b[m", "the file?", true),
+            (24, 67, "Overwrite the \r\n\u001b[23;80H file? [y/N]", "Overwrite the file?", true),
+            (24, 70, "Open \u001b]8;;https://example.com\u001b\\the fi\u001b]8;;\u001b\\\u001b[?25l\r\n\u001b]8;;https://example.com\u0007\u001b[23;80Hile\u001b[?25h now?", "Open the file now?", true),
+            (24, 67, "ファイルを上書\r\n\u001b[23;79H書きしますか", "上書きしますか", true),
+            (24, 74, "done 😀\r\n\u001b[23;79H😀ok", "😀ok", true),
+            (24, 65, "Overwrite the fi\r\n\u001b[12;80Hile?", "the file?", false),
+            (24, 65, "Overwrite the fi\r\n\u001b[23;80Hxle?", "the fi xle?", true),
+            (24, 65, "Overwrite the fi\r\nile?", "the fi ile?", true),
+            (1, 1, "abc\r\n\u001b[23;80Hcdef", "abcdef", false),
+            (24, 77, "abc\r\n\u001b[23;80Hcdef", "abc cdef", true),
+            (1, 1, "\u001b[?1049h\u001b[24;78Habc\r\n\u001b[23;80Hcdef", "abc cdef", true),
+            (24, 78, "abc\r\n\u001b[23;80Hc", "abc c", true),
+        })
+        {
+            var bytes = Encoding.UTF8.GetBytes(output);
+            for (var cut = 0; cut <= bytes.Length; cut++)
+            {
+                // A live wait may have already searched the first read when the repeated character arrives.
+                var watcher = new PtyOutputWatcher(80, 24, (row, column));
+                var match = watcher.WaitAsync(wait);
+                watcher.Append(bytes.AsSpan(0, cut));
+                watcher.Append(bytes.AsSpan(cut));
+                watcher.Complete();
+                ok &= Expect(match.IsCompleted == found, $"{Show(wait)} in {Show(output)} cut at {cut}, read as {Show(watcher.Text)}");
+            }
+        }
+
+        // Without a ConPTY the same bytes are the program's own.
+        var plain = new PtyOutputWatcher();
+        plain.Append("the fi\r\n\u001b[23;80Hile?"u8);
+        return ok & Expect(plain.WaitAsync("the fi ile?").IsCompleted, $"read as {Show(plain.Text)}");
+    }
+
     internal static bool WatcherTakesEachMatchOnce()
     {
         var watcher = new PtyOutputWatcher();
@@ -353,6 +400,22 @@ internal static class KeyRecordingCases
         watcher.Clear();
         ok &= Expect(!watcher.WaitAsync("old prompt").IsCompleted, "output from before the key was found");
         watcher.StopWaiting();
+
+        var wrapped = new PtyOutputWatcher(80, 24, (24, 80));
+        wrapped.Append("T"u8);
+        wrapped.Clear();
+        var redrawn = wrapped.WaitAsync("TRIGGER");
+        wrapped.Append("\r\n\u001b[23;80HTRIGGER"u8);
+        ok &= Expect(!redrawn.IsCompleted && wrapped.Text == "RIGGER", $"the wrap repeated a letter from before the key: {Show(wrapped.Text)}");
+        wrapped.StopWaiting();
+
+        var redrawEnded = new PtyOutputWatcher(80, 24, (24, 80));
+        redrawEnded.Append("T\r\n\u001b[23;80HT"u8);
+        redrawEnded.Clear();
+        var held = redrawEnded.WaitAsync("T");
+        redrawEnded.Complete();
+        ok &= Expect(!held.IsCompleted, "the last read repeated a letter from before the key");
+        redrawEnded.StopWaiting();
         return ok;
     }
 

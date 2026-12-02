@@ -51,6 +51,7 @@ Before the first meaningful output, the filter removes these shell startup contr
 - Cursor visibility changes and SGR reset.
 - OSC title updates. An OSC ends where the cast filter ends it: at BEL, CAN, SUB, or `ESC \`, or before the ESC of another sequence. Until 2026-11-26 the filter ended one only at BEL or `ESC \`, so an OSC that another sequence cut short took the text after it along: removed with it at the start of a step, and held until the step ended once output had begun.
 - ConPTY, focus, and bracketed-paste private modes.
+- On Windows, line breaks and tabs: ConPTY writes some of its own before the command's output. Off Windows they are the command's, and stay: blank lines before its text, and the room that inline fzf makes for its list.
 
 Cast writing also removes later non-color OSC sequences, including in interactive steps ([spec_cast.md](spec_cast.md) → Sequences left out). ConPTY can send the shell's full path as a title after the first output.
 
@@ -58,9 +59,12 @@ Cast writing also removes later non-color OSC sequences, including in interactiv
 
 ConPTY then preserves preceding rows, redraws lines with `\r`, and scrolls with the recording. Without this position, ConPTY starts at row 1 and can overwrite earlier output. ConPTY consumes the report before the child reads input. Its `CSI 6 n` query is removed during startup filtering.
 
-Unix PTY startup is unchanged because Unix PTYs have no screen model. Interactive startup is also unchanged because output uses the host terminal, whose cursor can differ from the recording's.
+Unix PTYs have no screen model, so nothing sets their cursor, and scenetake answers a program that asks for it ([Cursor queries](#cursor-queries)). Interactive startup is also unchanged because output uses the host terminal, whose cursor can differ from the recording's.
 
 The leading phase ends at printable output, alternate-screen entry (`?1049`, `?1047`, or `?47`), or the 4096-byte safety limit. Alternate-screen entry and exit remain intact. Immediately after exit, the filter removes main-screen cleanup controls to preserve restored history. These include cursor home, line erase, blank-line advancement, cursor visibility, SGR reset, and private-mode changes. Other bytes remain unchanged.
+
+- **Character sets** (`ESC ( 0`, `ESC ( B`, SO, SI) are kept in every phase: they draw nothing, and the text after them is drawn with them.
+- **An alternate screen that nothing was drawn on**, off Windows, has no cleanup after it. dialog enters it, leaves it at once, and draws the main screen, which is its output. ConPTY draws the main screen again after any alternate screen, so there the cleanup is removed as before.
 
 When `pty: false` (default):
 
@@ -69,6 +73,25 @@ When `pty: false` (default):
 - Coloring keys apply per [spec_highlight.md](spec_highlight.md).
 
 PTY capture records bytes from the child session. Terminal rendering (ANSI parsing, SVG) is separate: [spec_svg.md](spec_svg.md). OS implementation notes: [MiniPty references/pty_crossplatform.md](https://github.com/guitarrapc/MiniPty/blob/main/.github/docs/references/pty_crossplatform.md).
+
+### Lines that wrap on the last row
+
+On Windows a line that reaches the last column of the terminal's last row and goes on comes from ConPTY in two parts: a line break, a cursor move back to the end of the row that just scrolled up, and that row's last character again. On 80 × 24 the program's `…abcdef…` arrives as `…abc\r\n ESC[23;80H cdef…`. Above the last row ConPTY passes the line on as it was written.
+
+scenetake puts the line back in one part before anything reads it, so masking, `cwd-as`, `highlight`, the cast, and the outputs file have it as the program wrote it. A `keys` `wait` reads it that way too.
+
+- **The picture is the same.** A terminal that plays the cast wraps and scrolls at the same character. This is checked on a screen of the recording's size: the cursor must be waiting to wrap on the last row, and a character must follow. Every other sequence stays.
+- **What ConPTY writes between** (colors that it resets and sets again, a hyperlink, the cursor's visibility) stays. A wide character that does not fit in the last column leaves the space that ConPTY puts there.
+- **Where.** Ordinary and interactive PTY steps on Windows, on the main screen. Not in a replay: the outputs file has the line in one part already.
+
+### Cursor queries
+
+A program that draws below the current line, such as inline fzf (`--height`) or a prompt_toolkit prompt, asks the terminal where the cursor is (`CSI 6 n`) and reads the answer from its input. A terminal emulator answers, and so does ConPTY. A Unix PTY has no screen, so a program in a step waited for an answer that never came, and read the step's `keys` as if they were it.
+
+- **Where.** Off Windows, in a `pty: true` step with `keys` or `timeout`, `show: none` included. A step without either keeps MiniPty.Capture, which reads the output without a way to write to the program, and a program that needs an answer needs keys too.
+- **What.** `CSI 6 n` gets the cursor's row and column. `CSI 5 n` (is the terminal there) gets yes. Nothing else is answered, such as the device attributes or the colors: an answer would claim what the recording may not draw, or fix a theme that a render changes.
+- **Which position.** The recording's cursor as the command starts, after the typed command, moved by the output the cast keeps up to the query. Startup cursor moves that the cast drops do not change the reply.
+- **The cast** keeps no answer. It removes `CSI 6 n` with the startup controls. Queries in the recorded program output can stay.
 
 ### Keys and timeout
 
@@ -97,7 +120,7 @@ A TUI often runs until a key ends it, and a demo often needs a menu choice or a 
 - Entries run in order. Times count from the command's start, and after a `wait` from when its text appeared.
 - An entry holds at least one of the four, and not both `type` and `key`. Within an entry, `sleep` comes first, then `wait`, then `type` or `key`.
 - A key right after typed text waits one typing delay. So does a `wait` right after it.
-- Writing stops when the command exits. Keys left over are dropped without a message.
+- Writing stops when the command exits. Keys left over are dropped without a message. A `wait` left over is not ([Keys that did not play](#keys-that-did-not-play)).
 
 #### `wait`
 
@@ -105,12 +128,30 @@ A program's start-up or a command it runs takes a different time on each machine
 
 - **Where it looks.** In the output after the previous key was written, or after the text the previous `wait` matched, or since the command started. So a prompt drawn before a key does not count for a wait after it, and two waits for the same prompt find two prompts, as in expect. Keys typed into a terminal that echoes them come back as output too, so a wait should look for text the keys do not type.
 - **How it compares.** The output is read as text without escape sequences. Line breaks, cursor moves, and runs of spaces all count as one space, in the output and in the text. Spaces at the ends of the text do not count, so `wait: "Name? "` also finds a prompt drawn without its trailing space. The comparison is exact otherwise, case included.
-- **How long.** In a step with `timeout`, until the timeout stops the command. In a step without one, 10 seconds. Then stderr shows `Warning: step N keys entry M waited 10 s for "text" and goes on without it`, and the next entry runs. A text that never appears does not hold the recording up.
-- A command that exits while a wait is open drops the keys left over, as for other entries.
+- **How long.** In a step with `timeout`, until the timeout stops the command. In a step without one, 10 seconds. Then stderr shows `Warning: step N keys entry M waited 10 s for "text" and goes on without it`, and the next entry runs. A text that never appears does not hold the recording up. Where the recording is not kept anyway (below), the wait that gives up stops the command instead, so the keys after it are not typed into something else than the author meant.
+- **At the end of the command.** A `wait` that is open when the command ends, and each one after it, is looked for in the output to its end. So a last `wait` checks what the command showed, such as a result that it prints just before it exits.
+
+#### Keys that did not play
+
+A step whose `keys` did not play as written recorded something else than the author wrote, and its exit code does not tell: a step that its timeout stopped counts as 0, and a TUI often exits 0 whatever it was sent.
+
+| What happened | Message, after `step N` |
+|---|---|
+| A `wait` was open at the timeout | `keys entry M waited for "text" until the timeout (5 s), and the output did not show it` |
+| The timeout came before an entry was played, such as after a long `sleep` | `keys entry M was not played before the timeout (5 s)` |
+| The command ended, and a `wait` did not find its text | `keys entry M waited for "text", and the command ended before its output showed it` |
+| A `wait` gave up after its 10 seconds, where that stops the command | `keys entry M waited 10 s for "text", and the output did not show it` |
+
+- **A warning by default.** The recording goes on, as after a command that fails.
+- **`--strict` stops at the step:** `Error: --strict stopped at step 2: keys entry 1 waited for "Name?" until the timeout (5 s), and the output did not show it: mycli init`. The screen the step showed follows, as it was when the keys stopped playing, because no cast is written. A command that also exits non-zero is reported by its exit code.
+- **A `show: none` step stops the recording** with or without `--strict`: what its keys were to prepare is not there.
+- **`continue-on-error: true`** keeps it a warning in both cases.
+- **What is no problem.** Keys left over when the command ended by itself, as a person stops typing into a closed program: a `key: ctrl+c` after a `sleep` is there in case the command is still running, and a `q` that ends a TUI leaves the Enter after it. A timeout after every key was played is how a program that does not end by itself is stopped.
+- **In a replay** (`--replay`) no keys are played, so there is nothing to check.
 
 #### Key names
 
-Names ignore case. Each sends the bytes xterm sends in normal cursor mode. Programs in application cursor mode, such as vim, read those arrows too.
+Names ignore case. Each sends the bytes xterm sends. A program that turns application cursor mode on (`CSI ? 1 h`), as every curses program, less, and dialog do, gets the arrows, `home`, and `end` in the form of that mode until it turns the mode off, as from a terminal emulator. On Windows ConPTY passes the mode change on, gives a program that reads VT input, such as less in Git Bash or Node in raw mode, the keys as they are written, and reads either form as a key press for other programs. Keys that `--save-keys` wrote replay the same way, since they are names. `type` writes its characters as they are.
 
 | Key name | Bytes sent |
 |---|---|
@@ -119,8 +160,8 @@ Names ignore case. Each sends the bytes xterm sends in normal cursor mode. Progr
 | `space` | A space (`0x20`) |
 | `backspace` | DEL (`0x7F`) |
 | `escape` (`esc`) | ESC (`0x1B`) |
-| `up`, `down`, `right`, `left` | `ESC [ A`, `ESC [ B`, `ESC [ C`, `ESC [ D` |
-| `home`, `end` | `ESC [ H`, `ESC [ F` |
+| `up`, `down`, `right`, `left` | `ESC [ A`, `ESC [ B`, `ESC [ C`, `ESC [ D`, and `ESC O` with the same letter in application cursor mode |
+| `home`, `end` | `ESC [ H`, `ESC [ F`, and `ESC O` with the same letter in application cursor mode |
 | `page-up` (`pageup`), `page-down` (`pagedown`) | `ESC [ 5 ~`, `ESC [ 6 ~` |
 | `insert`, `delete` | `ESC [ 2 ~`, `ESC [ 3 ~` |
 | `f1`–`f4` | `ESC O P`, `ESC O Q`, `ESC O R`, `ESC O S` |
@@ -139,7 +180,7 @@ Seconds from the command's start, above 0. When the command is still running the
 
 - stderr shows `stopped after N s (timeout)`.
 - **Why a job object on Windows.** Git Bash runs a command in a child whose parent then exits, once the shell has an EXIT trap, which the shell state sets ([spec_scenario.md](spec_scenario.md) → Shell state across steps). Ending the process tree missed that child, which held the pipes open: a step stopped after 1 second waited 30 for its `sleep 30`.
-- **A stop is no failure.** The author asked for it, so its exit code (130, or a signal's) is recorded as 0: no warning, and `--strict` goes on.
+- **A stop is no failure.** The author asked for it, so its exit code (130, or a signal's) is recorded as 0: no warning, and `--strict` goes on. A stop before the step's `keys` were all played is one ([Keys that did not play](#keys-that-did-not-play)).
 
 #### Errors
 
@@ -171,6 +212,7 @@ An unknown key inside an entry, such as `slep`, is a warning like other unknown 
 
 When a map-form step has `pty: true` and `interactive: true` (default `false`):
 
+- **In a capture** — `scenetake capture --interactive` records one such step without a file ([spec_cli.md](spec_cli.md) → Capture).
 - **Host terminal required** — stdin and stdout on the scenetake process must not be redirected. Scenetake checks this before `pre` runs when any step is interactive, so `pre` and the steps before it do not run only to be thrown away. Scenetake attaches the host console to the PTY child via **MiniPty.Console** until the child exits.
 - **Simulated typing first** — scenetake records the prompt, typed command, and synthetic Enter before the interactive session, as with other steps. Typing is a recording effect. Keystrokes during the session go to the PTY through the host terminal, not through the pre-recorded typing.
 - **Live output on host** — PTY output is pumped to the host stdout while the session runs so the author can see the TUI.
@@ -238,7 +280,7 @@ steps:
 |---|---|
 | The scenario has no interactive step | Error before `pre`: `--save-keys saves the keys typed in 'interactive: true' steps, and this scenario has none.` |
 | FILE is the scenario or another output of the run | Error before `pre` |
-| `capture` | Not taken (`unknown option`): it has no interactive step |
+| `capture` | Not taken (`unknown option`), also with `--interactive`: save the scenario with `--save-scenario`, and record that |
 | An interactive step with no keys typed | Its block has the comment `no keys were typed in this step` and no `keys` |
 | The recording stops before an interactive step runs | No file. stderr shows `Warning: --save-keys wrote nothing: no interactive step ran.` |
 
@@ -273,9 +315,12 @@ Each fatal error stops the recording: no cast is written, `post` runs, and scene
 |---|---|
 | MiniPty core + Capture | [MiniPty/tests](https://github.com/guitarrapc/MiniPty) |
 | PTY layer | `scenetake/tests/Scenetake.Tests/PtyTests.cs` |
+| Lines that wrap on the last row: what ConPTY wrote for colors, backgrounds, wide characters, emoji, hyperlinks, and concealed text, cut between any two reads, with the same screen, and what is left as it is. With `SCENETAKE_BIN`: a token and a `wait` across such a wrap | `scenetake/tests/Scenetake.Core.Tests/ConPtyWrapsTests.cs`, `StepInputTests.cs`, fixture `scenetake/tests/fixtures/pty-wrap-last-row.yaml` |
 | PTY startup cleanup filter | `scenetake/tests/Scenetake.Core.Tests/PtyContinueTests.cs` |
 | Interactive PTY validation | `scenetake/tests/Scenetake.Tests/InteractivePtyTests.cs` |
-| `keys` and `timeout`: key names, errors, timing, `wait` timing, and the playground. With `SCENETAKE_BIN`: typed input, Ctrl+C, the grace kill, a pipe timeout, a `wait` that types after its prompt, a `wait` that gives up, and `--save-keys` without an interactive step | `scenetake/tests/Scenetake.Core.Tests/StepInputTests.cs`, fixtures `scenetake/tests/fixtures/step-input-*.yaml` |
+| `keys` and `timeout`: key names, errors, timing, `wait` timing, and the playground. With `SCENETAKE_BIN`: typed input, Ctrl+C, the grace kill, a pipe timeout, a `wait` that types after its prompt, a `wait` that gives up, cursor queries, arrow keys in both cursor modes, keys that did not play (a warning, a `--strict` stop with the screen, a `show: none` stop, and waits that find their text in the last output), and `--save-keys` without an interactive step | `scenetake/tests/Scenetake.Core.Tests/StepInputTests.cs`, fixtures `scenetake/tests/fixtures/step-input-*.yaml` |
+| Which entry a timeout or the command's end came before, and the waits looked for in the last output | `scenetake/tests/Scenetake.Tests/KeysPlayTests.cs` |
+| Application cursor mode in a program's output: on, off, and reset, cut between any two reads, and the keys it changes | `scenetake/tests/Scenetake.Tests/CursorKeyModeTests.cs` |
 | `--save-keys`: xterm and win32-input-mode input to key names, terminal answers left out, entries and pauses, password notes, and the file read back as keys. `wait` text matching | `scenetake/tests/Scenetake.Tests/KeyRecordingTests.cs` |
 | Interactive input recorder | `scenetake/tests/Scenetake.Tests/InteractivePtyInputTests.cs` |
 | Command environment (`COLORTERM`) for pipe and PTY steps | `scenetake/tests/Scenetake.Tests/PtyTests.cs` (`IntegrationChildEnvironmentFixture`) |
@@ -310,6 +355,14 @@ Integration tests require `SCENETAKE_BIN` pointing at a published scenetake bina
 - **A container needs no `TERM`.** With `TERM` removed from scenetake's environment, a Linux PTY step still saw `TERM=xterm-256color`, which MiniPty sets.
 - ConPTY cannot identify Windows Terminal directly. Inherited `WT_SESSION` caused `matrix` to select 16 colors when absent, despite renderer support for 24-bit color. Setting `COLORTERM=truecolor` removes this dependency ([spec_scenario.md](spec_scenario.md) → Lessons Learned).
 - **ConPTY transforms soft-font sequences.** The Windows ConPTY renames DECDLD fonts, assigns them to G1, and surrounds characters with SO/SI. It answers device queries with soft-font support. Unix PTYs do not answer those queries. The renderer accepts both streams, but application detection controls whether a font is sent ([spec_svg.md](spec_svg.md) → Soft fonts).
+- **Inline fzf waited for a terminal** (2026-12-01). With `--height`, fzf 0.44 asks for the cursor, waits up to 2 seconds, and takes whatever it reads as the answer, so the keys typed meanwhile were lost: it picked the first line, not the one the keys searched for, without a message. It then makes room for its list with line breaks and moves back up. The startup filter removed the line breaks as ConPTY's, so the list was drawn over the lines above it, the typed command included.
+- **A token on the last row was not masked** (2026-12-02). On Windows, once a demo had filled the screen, a token that wrapped showed in full over two rows, with no warning: the masker ends a run of text at a line break and at a cursor move, and ConPTY writes both there, with a character twice. `cwd-as` missed a path the same way, and a `wait` for text across the wrap ran into its timeout. It was found from PowerShell's broken lines, which looked like the same thing and are not: those are the program's own. Teaching the masker the sequence was the other way. It would have fixed masking alone, and a stand-in shorter than its path would have left ConPTY's cursor move pointing at another row.
+- **The arrow keys did nothing in curses programs** (2026-12-02). Each arrow went out as `ESC [ B`, on the assumption that a program in application cursor mode reads it too. vim and fzf do. A program that takes its keys from terminfo does not, because the `kcud1` of `xterm-256color` is `ESC O B`: a Python curses menu read three keys, less rang its bell, and dialog took the ESC for Cancel and exited 255. Without a `wait` for what the key should show, the recording passed `--strict` with the wrong item open. In a usability evaluation two of five runs stopped there, and one almost reported the menu as broken. The mode is now followed in the program's output. Checked on Debian with Python curses (arrows, Home, End), dialog, less, htop, vim, and fzf. The first fix left Windows out, in the belief that ConPTY turns every key into the form the program asked for. It does not for a program that reads VT input: less in Git Bash rang its bell for `down` there too.
+- **A wait after a key that was not written** (2026-12-01). When a command ended before a key, a later `wait` counted as not found, because it would look for the answer to the key. A prompt_toolkit prompt that took one Enter where the author wrote two then stopped `--strict` with `waited for "hello, alice"`, above a screen that showed it. Such a `wait` is now looked for in the output like the others.
+- **Cleanup after an alternate screen took a program's output** (2026-12-01). dialog leaves the alternate screen as it starts, and its box was then read as ConPTY's redraw of the main screen: text before a cursor move. All of it was removed (`stripped 1279 bytes` with `--verbose`), and the step recorded two empty lines, with exit 0. The removal had no reason off Windows, where nothing draws the main screen but the program.
+- **A designation is three bytes** (2026-12-01). The startup filter took `ESC (` as a whole sequence. The `B` of an `ESC ( B` after an alternate screen, which `tput sgr0` writes, showed as text.
+- **A wait that found nothing passed CI** (2026-12-01). In a step with `timeout`, a `wait` for text that never came said only `stopped after 5 s (timeout)`, with exit 0 and a cast whose program was never driven, `--strict` included. Without `timeout` it warned and went on, also under `--strict`. In a usability evaluation a TUI author hit the first with inline fzf, and found it by looking at the recording. The timeout is documented as the safety net of a step with keys, so the step that needed it most was the silent one. It stays no failure by itself, because a program that does not end by itself is stopped the same way. Whether the keys had been played tells the two apart.
+- **Text that comes with the exit.** A command that prints its last line and exits at once ends before that line is read from the terminal. A wait is therefore judged after the output is read to its end. On 2026-12-01, `echo hello world` with a wait for it, 3,000 lines and then the text, and a prompt answered and then checked recorded 15 times on Windows and 45 times on Linux, 15 of them with every CPU busy, without a false message.
 - **A wait test passed without the wait.** On Windows, MSYS bash echoes keys typed ahead only when `read` reads them, so typing the answer at once and typing it after the prompt left the same cast on 2026-11-17. The fixture now reads once with a short timeout before the prompt. That read takes keys typed too early, so only a `wait` gets the answer to the prompt.
 - **A wait searched all of the output for every read** (2026-11-26). While a `wait` was pending, each read made a string of the text kept so far, up to 65,536 characters, and searched it from the start: 10,000 reads of a progress line allocated 948MB. A read can only complete a match that ends in it, so the search now starts the text's length before the end of what was searched, and a new wait searches from the start again. The same reads took 15MB and 15ms instead of 115ms (in process).
 - **ConPTY sent a prompt's trailing space.** On Windows 11 26200, with the ConPTY that MiniPty ships, `printf 'Name? '` arrived as `Name? ` with its space. `wait` still ignores spaces at the ends of its text and counts cursor moves as spaces, because a terminal can draw spaces by moving the cursor, and a prompt's last space prints nothing visible.

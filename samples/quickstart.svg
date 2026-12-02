@@ -6,33 +6,33 @@ text { dominant-baseline: alphabetic; }
 .bg,rect:not([class]) { shape-rendering: crispEdges; }
 .l { visibility: hidden; animation: 15.135s step-start infinite; }
 .c { fill: #d0d0d0; fill-opacity: 0.5; }
-.a{transform:translate(0,62.8px)}
-.f{transform:translate(0,82.8px)}
-.d{transform:translate(0,102.8px)}
-.o{transform:translate(0,122.8px)}
-.p{transform:translate(0,142.8px)}
-.q{transform:translate(0,162.8px)}
-.r{transform:translate(0,182.8px)}
-.s{transform:translate(0,202.8px)}
-.k{transform:translate(0,222.8px)}
-.t{transform:translate(0,242.8px)}
-.m{transform:translate(0,262.8px)}
-.i{transform:translate(0,282.8px)}
-.h{transform:translate(0,302.8px)}
-.u{transform:translate(0,322.8px)}
-.v{transform:translate(0,342.8px)}
-.w{transform:translate(0,362.8px)}
-.x{transform:translate(0,382.8px)}
-.y{transform:translate(0,402.8px)}
-.z{transform:translate(0,422.8px)}
-.aa{transform:translate(0,442.8px)}
-.n{transform:translate(0,462.8px)}
-.j{transform:translate(0,482.8px)}
-.g{transform:translate(0,502.8px)}
-.e{transform:translate(0,522.8px)}
-.b{fill:#ac4142}
-@keyframes a3{0.330361%{visibility:visible}}
-.bb{animation-delay:1s;animation-name:a3}
+.a{transform:translate(0,65.2px)}
+.f{transform:translate(0,85.2px)}
+.d{transform:translate(0,105.2px)}
+.o{transform:translate(0,125.2px)}
+.p{transform:translate(0,145.2px)}
+.q{transform:translate(0,165.2px)}
+.r{transform:translate(0,185.2px)}
+.s{transform:translate(0,205.2px)}
+.k{transform:translate(0,225.2px)}
+.t{transform:translate(0,245.2px)}
+.m{transform:translate(0,265.2px)}
+.i{transform:translate(0,285.2px)}
+.h{transform:translate(0,305.2px)}
+.u{transform:translate(0,325.2px)}
+.v{transform:translate(0,345.2px)}
+.w{transform:translate(0,365.2px)}
+.x{transform:translate(0,385.2px)}
+.y{transform:translate(0,405.2px)}
+.z{transform:translate(0,425.2px)}
+.aa{transform:translate(0,445.2px)}
+.n{transform:translate(0,465.2px)}
+.j{transform:translate(0,485.2px)}
+.g{transform:translate(0,505.2px)}
+.e{transform:translate(0,525.2px)}
+.b{fill:#e66e6c}
+@keyframes bb{6.937562%{visibility:visible}}
+.bb{animation-name:bb}
 @keyframes al{0.138752%{visibility:visible}}
 .bc{animation-delay:1.05s;animation-name:al}
 @keyframes ai{0.185002%{visibility:visible}}
@@ -58,6 +58,7 @@ text { dominant-baseline: alphabetic; }
 .bq{animation-delay:1.313s;animation-name:bp}
 @keyframes br{15.269244%{visibility:visible}}
 .bs{animation-delay:1.537s;animation-name:br}
+@keyframes a3{0.330361%{visibility:visible}}
 .bt{animation-delay:3.237s;animation-name:a3}
 @keyframes aj{0.165181%{visibility:visible}}
 .bu{animation-delay:3.287s;animation-name:aj}
@@ -297,7 +298,7 @@ text { dominant-baseline: alphabetic; }
 <filter id="window-shadow" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-opacity="0.22"/></filter>
 <rect id="c" class="c" width="9.92" height="20"/>
 <mask id="viewport-mask" x="0" y="0" width="837.6" height="546" maskUnits="userSpaceOnUse">
-<rect class="l ap viewport-mask-0" x="12" y="46" width="813.6" height="488" fill="white"/>
+<path d="M 12,46 H 825.6 V 526 A 8,8 0 0 1 817.6,534 H 20 A 8,8 0 0 1 12,526 Z" class="l ap viewport-mask-0" fill="white"/>
 </mask>
 </defs>
 <rect class="l ap viewport-chrome-0" x="12" y="12" width="813.6" height="522" rx="8" ry="8" fill="none" stroke="#1a1a1a" stroke-width="1" filter="url(#window-shadow)"/>
@@ -309,93 +310,93 @@ text { dominant-baseline: alphabetic; }
 <circle class="l ap viewport-chrome-0" cx="86" cy="29" r="8" fill="#28c840"/>
 <g mask="url(#viewport-mask)" fill="#d0d0d0">
 <rect class="bg l ap viewport-bg-0" x="12" y="46" width="813.6" height="488" fill="#282c34"/>
-<g class="l bb"><text x="22" y="62.8">$</text><use href="#c" x="41.84" y="50"/></g>
-<g class="l bc"><text x="22 41.84" y="62.8">$s</text><use href="#c" x="51.76" y="50"/></g>
-<g class="l bd"><text x="22 41.84 51.76" y="62.8">$sc</text><use href="#c" x="61.68" y="50"/></g>
-<g class="l be"><g id="r3"><text x="22 41.84 51.76 61.68" y="62.8">$sce</text></g><use href="#c" x="71.6" y="50"/></g>
-<g class="l bf a"><text x="22" textLength="59.52">$ scen</text><use href="#c" x="81.52" y="-12.8"/></g>
-<g class="l bh a"><text x="22" textLength="69.44">$ scene</text><use href="#c" x="91.44" y="-12.8"/></g>
-<g class="l bi a"><text x="22" textLength="79.36">$ scenet</text><use href="#c" x="101.36" y="-12.8"/></g>
-<g class="l bj a"><g id="r7"><text x="22" textLength="89.28">$ sceneta</text></g><use href="#c" x="111.28" y="-12.8"/></g>
-<g class="l bk a"><g id="r8"><text x="22" textLength="99.2">$ scenetak</text></g><use href="#c" x="121.2" y="-12.8"/></g>
+<g class="l bb"><text x="22" y="65.2">$</text><use href="#c" x="41.84" y="50"/></g>
+<g class="l bc"><text x="22 41.84" y="65.2">$s</text><use href="#c" x="51.76" y="50"/></g>
+<g class="l bd"><text x="22 41.84 51.76" y="65.2">$sc</text><use href="#c" x="61.68" y="50"/></g>
+<g class="l be"><g id="r3"><text x="22 41.84 51.76 61.68" y="65.2">$sce</text></g><use href="#c" x="71.6" y="50"/></g>
+<g class="l bf a"><text x="22" textLength="59.52">$ scen</text><use href="#c" x="81.52" y="-15.2"/></g>
+<g class="l bh a"><text x="22" textLength="69.44">$ scene</text><use href="#c" x="91.44" y="-15.2"/></g>
+<g class="l bi a"><text x="22" textLength="79.36">$ scenet</text><use href="#c" x="101.36" y="-15.2"/></g>
+<g class="l bj a"><g id="r7"><text x="22" textLength="89.28">$ sceneta</text></g><use href="#c" x="111.28" y="-15.2"/></g>
+<g class="l bk a"><g id="r8"><text x="22" textLength="99.2">$ scenetak</text></g><use href="#c" x="121.2" y="-15.2"/></g>
 <g class="l bl a"><g id="r9"><text x="22" textLength="109.12">$ scenetake</text></g></g>
-<g class="l bm a"><text x="22" textLength="128.96">$ scenetake i</text><use href="#c" x="150.96" y="-12.8"/></g>
-<g class="l bn a"><text x="22" textLength="138.88">$ scenetake in</text><use href="#c" x="160.88" y="-12.8"/></g>
-<g class="l bo a"><text x="22" textLength="148.8">$ scenetake ini</text><use href="#c" x="170.8" y="-12.8"/></g>
+<g class="l bm a"><text x="22" textLength="128.96">$ scenetake i</text><use href="#c" x="150.96" y="-15.2"/></g>
+<g class="l bn a"><text x="22" textLength="138.88">$ scenetake in</text><use href="#c" x="160.88" y="-15.2"/></g>
+<g class="l bo a"><text x="22" textLength="148.8">$ scenetake ini</text><use href="#c" x="170.8" y="-15.2"/></g>
 <text class="l bq a" x="22" textLength="158.72">$ scenetake init</text>
-<text class="l bs b" x="22" y="82.8" textLength="218.24">Created: scenario.yaml</text>
-<g class="l bt"><text x="22" y="102.8">$</text><use href="#c" x="41.84" y="90"/></g>
-<g class="l bu"><text x="22 41.84" y="102.8">$c</text><use href="#c" x="51.76" y="90"/></g>
-<g class="l bv"><text x="22 41.84 51.76" y="102.8">$ca</text><use href="#c" x="61.68" y="90"/></g>
-<text class="l bx" x="22 41.84 51.76 61.68" y="102.8">$cat</text>
-<g class="l by d"><text x="22" textLength="69.44">$ cat s</text><use href="#c" x="91.44" y="-12.8"/></g>
-<g class="l bz d"><text x="22" textLength="79.36">$ cat sc</text><use href="#c" x="101.36" y="-12.8"/></g>
-<g class="l b0 d"><text x="22" textLength="89.28">$ cat sce</text><use href="#c" x="111.28" y="-12.8"/></g>
-<g class="l b1 d"><text x="22" textLength="99.2">$ cat scen</text><use href="#c" x="121.2" y="-12.8"/></g>
-<g class="l b2 d"><text x="22" textLength="109.12">$ cat scena</text><use href="#c" x="131.12" y="-12.8"/></g>
-<g class="l b3 d"><text x="22" textLength="119.04">$ cat scenar</text><use href="#c" x="141.04" y="-12.8"/></g>
-<g class="l b4 d"><text x="22" textLength="128.96">$ cat scenari</text><use href="#c" x="150.96" y="-12.8"/></g>
-<g class="l b5 d"><text x="22" textLength="138.88">$ cat scenario</text><use href="#c" x="160.88" y="-12.8"/></g>
-<g class="l b6 d"><text x="22" textLength="148.8">$ cat scenario.</text><use href="#c" x="170.8" y="-12.8"/></g>
-<g class="l b7 d"><text x="22" textLength="158.72">$ cat scenario.y</text><use href="#c" x="180.72" y="-12.8"/></g>
-<g class="l b8 d"><text x="22" textLength="168.64">$ cat scenario.ya</text><use href="#c" x="190.64" y="-12.8"/></g>
-<g class="l b9 d"><text x="22" textLength="178.56">$ cat scenario.yam</text><use href="#c" x="200.56" y="-12.8"/></g>
+<text class="l bs b" x="22" y="85.2" textLength="218.24">Created: scenario.yaml</text>
+<g class="l bt"><text x="22" y="105.2">$</text><use href="#c" x="41.84" y="90"/></g>
+<g class="l bu"><text x="22 41.84" y="105.2">$c</text><use href="#c" x="51.76" y="90"/></g>
+<g class="l bv"><text x="22 41.84 51.76" y="105.2">$ca</text><use href="#c" x="61.68" y="90"/></g>
+<text class="l bx" x="22 41.84 51.76 61.68" y="105.2">$cat</text>
+<g class="l by d"><text x="22" textLength="69.44">$ cat s</text><use href="#c" x="91.44" y="-15.2"/></g>
+<g class="l bz d"><text x="22" textLength="79.36">$ cat sc</text><use href="#c" x="101.36" y="-15.2"/></g>
+<g class="l b0 d"><text x="22" textLength="89.28">$ cat sce</text><use href="#c" x="111.28" y="-15.2"/></g>
+<g class="l b1 d"><text x="22" textLength="99.2">$ cat scen</text><use href="#c" x="121.2" y="-15.2"/></g>
+<g class="l b2 d"><text x="22" textLength="109.12">$ cat scena</text><use href="#c" x="131.12" y="-15.2"/></g>
+<g class="l b3 d"><text x="22" textLength="119.04">$ cat scenar</text><use href="#c" x="141.04" y="-15.2"/></g>
+<g class="l b4 d"><text x="22" textLength="128.96">$ cat scenari</text><use href="#c" x="150.96" y="-15.2"/></g>
+<g class="l b5 d"><text x="22" textLength="138.88">$ cat scenario</text><use href="#c" x="160.88" y="-15.2"/></g>
+<g class="l b6 d"><text x="22" textLength="148.8">$ cat scenario.</text><use href="#c" x="170.8" y="-15.2"/></g>
+<g class="l b7 d"><text x="22" textLength="158.72">$ cat scenario.y</text><use href="#c" x="180.72" y="-15.2"/></g>
+<g class="l b8 d"><text x="22" textLength="168.64">$ cat scenario.ya</text><use href="#c" x="190.64" y="-15.2"/></g>
+<g class="l b9 d"><text x="22" textLength="178.56">$ cat scenario.yam</text><use href="#c" x="200.56" y="-15.2"/></g>
 <text class="l cb d" x="22" textLength="188.48">$ cat scenario.yaml</text>
 <text class="l ac a" x="41.84" textLength="555.52">- name: &quot;[cyan]Styled command typing + output highlight&quot;</text>
-<g class="l ac"><g id="r33"><text x="61.68" y="82.8" textLength="644.8">run: printf 'line1 alpha\nline2 beta gamma\nline3\nline4 delta\n'</text></g></g>
+<g class="l ac"><g id="r33"><text x="61.68" y="85.2" textLength="644.8">run: printf 'line1 alpha\nline2 beta gamma\nline3\nline4 delta\n'</text></g></g>
 <g class="l ac d"><g id="r34"><text x="61.68" textLength="357.12">run-highlight: &quot;bold fg:bright-cyan&quot;</text></g></g>
-<g class="l ac"><g id="r35"><text x="61.68" y="122.8" textLength="99.2">highlight:</text></g></g>
-<g class="l ac"><g id="r36"><text x="81.52" y="142.8" textLength="89.28">- at: &quot;1&quot;</text></g></g>
-<g class="l ac"><g id="r37"><text x="101.36" y="162.8" textLength="238.08">color: &quot;fg:bright-green&quot;</text></g></g>
-<g class="l ac"><g id="r38"><text x="81.52" y="182.8" textLength="138.88">- at: &quot;2:7-10&quot;</text></g></g>
-<g class="l ac"><g id="r39"><text x="101.36" y="202.8" textLength="277.76">color: &quot;underline fg:yellow&quot;</text></g></g>
-<g class="l ac"><g id="r40"><text x="81.52" y="222.8" textLength="128.96">- at: &quot;2:12-&quot;</text></g></g>
-<g class="l ac"><g id="r41"><text x="101.36" y="242.8" textLength="238.08">color: &quot;bold fg:magenta&quot;</text></g></g>
-<g class="l ac"><g id="r42"><text x="81.52" y="262.8" textLength="89.28">- at: &quot;3&quot;</text></g></g>
-<g class="l ac"><g id="r43"><text x="101.36" y="282.8" textLength="238.08">color: &quot;fg:white bg:212&quot;</text></g></g>
-<g class="l ac"><g id="r44"><text x="81.52" y="302.8" textLength="89.28">- at: &quot;4&quot;</text></g></g>
-<g class="l ac"><g id="r45"><text x="101.36" y="322.8" textLength="238.08">color: &quot;fg:black bg:114&quot;</text></g></g>
-<g class="l ac"><g id="r46"><text x="41.84" y="362.8" textLength="456.32">- name: &quot;[bright-yellow]stderr color override&quot;</text></g></g>
-<g class="l ac"><g id="r47"><text x="61.68" y="382.8" textLength="297.6">run: echo &quot;stderr sample&quot; 1&gt;&amp;2</text></g></g>
-<g class="l ac"><g id="r48"><text x="61.68" y="402.8" textLength="267.84">stderr-color: &quot;bold fg:red&quot;</text></g></g>
-<g class="l ac"><g id="r49"><text x="22" y="442.8" textLength="793.6"># Optional teardown commands. They run after the cast file is written, but are n</text></g></g>
-<g class="l ac"><g id="r50"><text x="22" y="462.8" textLength="238.08">ot recorded in the cast.</text></g></g>
-<g class="l ac"><g id="r51"><text x="22" y="482.8" textLength="69.44"># post:</text></g></g>
-<g class="l ac"><g id="r52"><text x="22" y="502.8" textLength="277.76">#   - echo &quot;run after steps&quot;</text></g></g>
-<g class="l cd"><text x="22" y="522.8">$</text><use href="#c" x="41.84" y="510"/></g>
-<g class="l ce"><text x="22 41.84" y="522.8">$s</text><use href="#c" x="51.76" y="510"/></g>
-<g class="l cf"><text x="22 41.84 51.76" y="522.8">$sc</text><use href="#c" x="61.68" y="510"/></g>
+<g class="l ac"><g id="r35"><text x="61.68" y="125.2" textLength="99.2">highlight:</text></g></g>
+<g class="l ac"><g id="r36"><text x="81.52" y="145.2" textLength="89.28">- at: &quot;1&quot;</text></g></g>
+<g class="l ac"><g id="r37"><text x="101.36" y="165.2" textLength="238.08">color: &quot;fg:bright-green&quot;</text></g></g>
+<g class="l ac"><g id="r38"><text x="81.52" y="185.2" textLength="138.88">- at: &quot;2:7-10&quot;</text></g></g>
+<g class="l ac"><g id="r39"><text x="101.36" y="205.2" textLength="277.76">color: &quot;underline fg:yellow&quot;</text></g></g>
+<g class="l ac"><g id="r40"><text x="81.52" y="225.2" textLength="128.96">- at: &quot;2:12-&quot;</text></g></g>
+<g class="l ac"><g id="r41"><text x="101.36" y="245.2" textLength="238.08">color: &quot;bold fg:magenta&quot;</text></g></g>
+<g class="l ac"><g id="r42"><text x="81.52" y="265.2" textLength="89.28">- at: &quot;3&quot;</text></g></g>
+<g class="l ac"><g id="r43"><text x="101.36" y="285.2" textLength="238.08">color: &quot;fg:white bg:212&quot;</text></g></g>
+<g class="l ac"><g id="r44"><text x="81.52" y="305.2" textLength="89.28">- at: &quot;4&quot;</text></g></g>
+<g class="l ac"><g id="r45"><text x="101.36" y="325.2" textLength="238.08">color: &quot;fg:black bg:114&quot;</text></g></g>
+<g class="l ac"><g id="r46"><text x="41.84" y="365.2" textLength="456.32">- name: &quot;[bright-yellow]stderr color override&quot;</text></g></g>
+<g class="l ac"><g id="r47"><text x="61.68" y="385.2" textLength="297.6">run: echo &quot;stderr sample&quot; 1&gt;&amp;2</text></g></g>
+<g class="l ac"><g id="r48"><text x="61.68" y="405.2" textLength="267.84">stderr-color: &quot;bold fg:red&quot;</text></g></g>
+<g class="l ac"><g id="r49"><text x="22" y="445.2" textLength="793.6"># Optional teardown commands. They run after the cast file is written, but are n</text></g></g>
+<g class="l ac"><g id="r50"><text x="22" y="465.2" textLength="238.08">ot recorded in the cast.</text></g></g>
+<g class="l ac"><g id="r51"><text x="22" y="485.2" textLength="69.44"># post:</text></g></g>
+<g class="l ac"><g id="r52"><text x="22" y="505.2" textLength="277.76">#   - echo &quot;run after steps&quot;</text></g></g>
+<g class="l cd"><text x="22" y="525.2">$</text><use href="#c" x="41.84" y="510"/></g>
+<g class="l ce"><text x="22 41.84" y="525.2">$s</text><use href="#c" x="51.76" y="510"/></g>
+<g class="l cf"><text x="22 41.84 51.76" y="525.2">$sc</text><use href="#c" x="61.68" y="510"/></g>
 <use href="#r3" y="460" class="l a7"/>
-<g class="l cg e"><text x="22" textLength="59.52">$ scen</text><use href="#c" x="81.52" y="-12.8"/></g>
-<g class="l ch e"><text x="22" textLength="69.44">$ scene</text><use href="#c" x="91.44" y="-12.8"/></g>
-<g class="l ci e"><text x="22" textLength="79.36">$ scenet</text><use href="#c" x="101.36" y="-12.8"/></g>
+<g class="l cg e"><text x="22" textLength="59.52">$ scen</text><use href="#c" x="81.52" y="-15.2"/></g>
+<g class="l ch e"><text x="22" textLength="69.44">$ scene</text><use href="#c" x="91.44" y="-15.2"/></g>
+<g class="l ci e"><text x="22" textLength="79.36">$ scenet</text><use href="#c" x="101.36" y="-15.2"/></g>
 <use href="#r7" class="l a8 e"/>
 <use href="#r8" class="l a9 e"/>
 <use href="#r9" class="l cj e"/>
-<g class="l ck e"><text x="22" textLength="128.96">$ scenetake s</text><use href="#c" x="150.96" y="-12.8"/></g>
-<g class="l cl e"><text x="22" textLength="138.88">$ scenetake sc</text><use href="#c" x="160.88" y="-12.8"/></g>
-<g class="l cm e"><text x="22" textLength="148.8">$ scenetake sce</text><use href="#c" x="170.8" y="-12.8"/></g>
-<g class="l cn e"><text x="22" textLength="158.72">$ scenetake scen</text><use href="#c" x="180.72" y="-12.8"/></g>
-<g class="l co e"><text x="22" textLength="168.64">$ scenetake scena</text><use href="#c" x="190.64" y="-12.8"/></g>
-<g class="l cp e"><text x="22" textLength="178.56">$ scenetake scenar</text><use href="#c" x="200.56" y="-12.8"/></g>
-<g class="l cq e"><text x="22" textLength="188.48">$ scenetake scenari</text><use href="#c" x="210.48" y="-12.8"/></g>
-<g class="l cr e"><text x="22" textLength="198.4">$ scenetake scenario</text><use href="#c" x="220.4" y="-12.8"/></g>
-<g class="l cs e"><text x="22" textLength="208.32">$ scenetake scenario.</text><use href="#c" x="230.32" y="-12.8"/></g>
-<g class="l ct e"><text x="22" textLength="218.24">$ scenetake scenario.y</text><use href="#c" x="240.24" y="-12.8"/></g>
-<g class="l cu e"><text x="22" textLength="228.16">$ scenetake scenario.ya</text><use href="#c" x="250.16" y="-12.8"/></g>
-<g class="l cv e"><text x="22" textLength="238.08">$ scenetake scenario.yam</text><use href="#c" x="260.08" y="-12.8"/></g>
+<g class="l ck e"><text x="22" textLength="128.96">$ scenetake s</text><use href="#c" x="150.96" y="-15.2"/></g>
+<g class="l cl e"><text x="22" textLength="138.88">$ scenetake sc</text><use href="#c" x="160.88" y="-15.2"/></g>
+<g class="l cm e"><text x="22" textLength="148.8">$ scenetake sce</text><use href="#c" x="170.8" y="-15.2"/></g>
+<g class="l cn e"><text x="22" textLength="158.72">$ scenetake scen</text><use href="#c" x="180.72" y="-15.2"/></g>
+<g class="l co e"><text x="22" textLength="168.64">$ scenetake scena</text><use href="#c" x="190.64" y="-15.2"/></g>
+<g class="l cp e"><text x="22" textLength="178.56">$ scenetake scenar</text><use href="#c" x="200.56" y="-15.2"/></g>
+<g class="l cq e"><text x="22" textLength="188.48">$ scenetake scenari</text><use href="#c" x="210.48" y="-15.2"/></g>
+<g class="l cr e"><text x="22" textLength="198.4">$ scenetake scenario</text><use href="#c" x="220.4" y="-15.2"/></g>
+<g class="l cs e"><text x="22" textLength="208.32">$ scenetake scenario.</text><use href="#c" x="230.32" y="-15.2"/></g>
+<g class="l ct e"><text x="22" textLength="218.24">$ scenetake scenario.y</text><use href="#c" x="240.24" y="-15.2"/></g>
+<g class="l cu e"><text x="22" textLength="228.16">$ scenetake scenario.ya</text><use href="#c" x="250.16" y="-15.2"/></g>
+<g class="l cv e"><text x="22" textLength="238.08">$ scenetake scenario.yam</text><use href="#c" x="260.08" y="-15.2"/></g>
 <text class="l cx e" x="22" textLength="248">$ scenetake scenario.yaml</text>
-<g class="l cy e"><text x="22" textLength="267.84">$ scenetake scenario.yaml -</text><use href="#c" x="289.84" y="-12.8"/></g>
-<g class="l cz e"><text x="22" textLength="277.76">$ scenetake scenario.yaml --</text><use href="#c" x="299.76" y="-12.8"/></g>
-<g class="l c0 e"><text x="22" textLength="287.68">$ scenetake scenario.yaml --f</text><use href="#c" x="309.68" y="-12.8"/></g>
-<g class="l c1 e"><text x="22" textLength="297.6">$ scenetake scenario.yaml --fo</text><use href="#c" x="319.6" y="-12.8"/></g>
-<g class="l c2 e"><text x="22" textLength="307.52">$ scenetake scenario.yaml --for</text><use href="#c" x="329.52" y="-12.8"/></g>
-<g class="l c3 e"><text x="22" textLength="317.44">$ scenetake scenario.yaml --form</text><use href="#c" x="339.44" y="-12.8"/></g>
-<g class="l c4 e"><text x="22" textLength="327.36">$ scenetake scenario.yaml --forma</text><use href="#c" x="349.36" y="-12.8"/></g>
+<g class="l cy e"><text x="22" textLength="267.84">$ scenetake scenario.yaml -</text><use href="#c" x="289.84" y="-15.2"/></g>
+<g class="l cz e"><text x="22" textLength="277.76">$ scenetake scenario.yaml --</text><use href="#c" x="299.76" y="-15.2"/></g>
+<g class="l c0 e"><text x="22" textLength="287.68">$ scenetake scenario.yaml --f</text><use href="#c" x="309.68" y="-15.2"/></g>
+<g class="l c1 e"><text x="22" textLength="297.6">$ scenetake scenario.yaml --fo</text><use href="#c" x="319.6" y="-15.2"/></g>
+<g class="l c2 e"><text x="22" textLength="307.52">$ scenetake scenario.yaml --for</text><use href="#c" x="329.52" y="-15.2"/></g>
+<g class="l c3 e"><text x="22" textLength="317.44">$ scenetake scenario.yaml --form</text><use href="#c" x="339.44" y="-15.2"/></g>
+<g class="l c4 e"><text x="22" textLength="327.36">$ scenetake scenario.yaml --forma</text><use href="#c" x="349.36" y="-15.2"/></g>
 <text class="l c6 e" x="22" textLength="337.28">$ scenetake scenario.yaml --format</text>
-<g class="l c7 e"><text x="22" textLength="357.12">$ scenetake scenario.yaml --format s</text><use href="#c" x="379.12" y="-12.8"/></g>
-<g class="l c8 e"><text x="22" textLength="367.04">$ scenetake scenario.yaml --format sv</text><use href="#c" x="389.04" y="-12.8"/></g>
-<g class="l c9 e"><g id="r86"><text x="22" textLength="376.96">$ scenetake scenario.yaml --format svg</text></g><use href="#c" x="398.96" y="-12.8"/></g>
+<g class="l c7 e"><text x="22" textLength="357.12">$ scenetake scenario.yaml --format s</text><use href="#c" x="379.12" y="-15.2"/></g>
+<g class="l c8 e"><text x="22" textLength="367.04">$ scenetake scenario.yaml --format sv</text><use href="#c" x="389.04" y="-15.2"/></g>
+<g class="l c9 e"><g id="r86"><text x="22" textLength="376.96">$ scenetake scenario.yaml --format svg</text></g><use href="#c" x="398.96" y="-15.2"/></g>
 <use href="#r33" y="-20" class="l ad"/>
 <use href="#r34" class="l ad f"/>
 <use href="#r35" y="-20" class="l ad"/>
@@ -428,86 +429,86 @@ text { dominant-baseline: alphabetic; }
 <use href="#r51" y="-220" class="l ae"/>
 <use href="#r52" y="-220" class="l ae"/>
 <use href="#r86" class="l ae h"/>
-<g class="l ae"><g id="r119"><text class="b" x="22" y="322.8" textLength="218.24">Loading: scenario.yaml</text></g></g>
-<g class="l ae"><g id="r120"><text class="b" x="22" y="342.8" textLength="168.64">Using shell: pwsh</text></g></g>
-<g class="l ae"><g id="r121"><text class="b" x="22" y="362.8" textLength="178.56">Generating cast...</text></g></g>
-<g class="l ae"><g id="r122"><text class="b" x="41.84" y="382.8" textLength="287.68">running: echo &quot;Hello, World!&quot;</text></g></g>
-<g class="l ae"><g id="r123"><text class="b" x="41.84" y="402.8" textLength="119.04">running: pwd</text></g></g>
-<g class="l ae"><g id="r124"><text class="b" x="41.84" y="422.8" textLength="684.48">running: printf 'line1 alpha\nline2 beta gamma\nline3\nline4 delta\n'</text></g></g>
-<g class="l ae"><g id="r125"><text class="b" x="41.84" y="442.8" textLength="337.28">running: echo &quot;stderr sample&quot; 1&gt;&amp;2</text></g></g>
-<g class="l ae"><g id="r126"><text class="b" x="22" y="462.8" textLength="426.56">Written: scenario.cast  (127 events, 11.1s)</text></g></g>
-<g class="l ae"><g id="r127"><text class="b" x="22" y="482.8" textLength="208.32">Written: scenario.svg</text></g></g>
+<g class="l ae"><g id="r119"><text class="b" x="22" y="325.2" textLength="218.24">Loading: scenario.yaml</text></g></g>
+<g class="l ae"><g id="r120"><text class="b" x="22" y="345.2" textLength="168.64">Using shell: pwsh</text></g></g>
+<g class="l ae"><g id="r121"><text class="b" x="22" y="365.2" textLength="178.56">Generating cast...</text></g></g>
+<g class="l ae"><g id="r122"><text class="b" x="41.84" y="385.2" textLength="287.68">running: echo &quot;Hello, World!&quot;</text></g></g>
+<g class="l ae"><g id="r123"><text class="b" x="41.84" y="405.2" textLength="119.04">running: pwd</text></g></g>
+<g class="l ae"><g id="r124"><text class="b" x="41.84" y="425.2" textLength="684.48">running: printf 'line1 alpha\nline2 beta gamma\nline3\nline4 delta\n'</text></g></g>
+<g class="l ae"><g id="r125"><text class="b" x="41.84" y="445.2" textLength="337.28">running: echo &quot;stderr sample&quot; 1&gt;&amp;2</text></g></g>
+<g class="l ae"><g id="r126"><text class="b" x="22" y="465.2" textLength="426.56">Written: scenario.cast  (127 events, 11.1s)</text></g></g>
+<g class="l ae"><g id="r127"><text class="b" x="22" y="485.2" textLength="208.32">Written: scenario.svg</text></g></g>
 <g class="l ae g"><g id="r128"><text class="b" x="22" textLength="327.36">Done: scenario.cast, scenario.svg</text></g></g>
-<g class="l db e"><text x="22">$</text><use href="#c" x="41.84" y="-12.8"/></g>
-<g class="l dc e"><text x="22 41.84">$M</text><use href="#c" x="51.76" y="-12.8"/></g>
-<g class="l dd e"><text x="22 41.84 51.76">$MS</text><use href="#c" x="61.68" y="-12.8"/></g>
-<g class="l de e"><text x="22 41.84 51.76 61.68">$MSY</text><use href="#c" x="71.6" y="-12.8"/></g>
-<g class="l df e"><text x="22" textLength="59.52">$ MSYS</text><use href="#c" x="81.52" y="-12.8"/></g>
-<g class="l dg e"><text x="22" textLength="69.44">$ MSYS_</text><use href="#c" x="91.44" y="-12.8"/></g>
-<g class="l dh e"><text x="22" textLength="79.36">$ MSYS_N</text><use href="#c" x="101.36" y="-12.8"/></g>
-<g class="l di e"><text x="22" textLength="89.28">$ MSYS_NO</text><use href="#c" x="111.28" y="-12.8"/></g>
-<g class="l dj e"><text x="22" textLength="99.2">$ MSYS_NO_</text><use href="#c" x="121.2" y="-12.8"/></g>
-<g class="l dk e"><text x="22" textLength="109.12">$ MSYS_NO_P</text><use href="#c" x="131.12" y="-12.8"/></g>
-<g class="l dl e"><text x="22" textLength="119.04">$ MSYS_NO_PA</text><use href="#c" x="141.04" y="-12.8"/></g>
-<g class="l dm e"><text x="22" textLength="128.96">$ MSYS_NO_PAT</text><use href="#c" x="150.96" y="-12.8"/></g>
-<g class="l dn e"><text x="22" textLength="138.88">$ MSYS_NO_PATH</text><use href="#c" x="160.88" y="-12.8"/></g>
-<g class="l do e"><text x="22" textLength="148.8">$ MSYS_NO_PATHC</text><use href="#c" x="170.8" y="-12.8"/></g>
-<g class="l dp e"><text x="22" textLength="158.72">$ MSYS_NO_PATHCO</text><use href="#c" x="180.72" y="-12.8"/></g>
-<g class="l dq e"><text x="22" textLength="168.64">$ MSYS_NO_PATHCON</text><use href="#c" x="190.64" y="-12.8"/></g>
-<g class="l dr e"><text x="22" textLength="178.56">$ MSYS_NO_PATHCONV</text><use href="#c" x="200.56" y="-12.8"/></g>
-<g class="l ds e"><text x="22" textLength="188.48">$ MSYS_NO_PATHCONV=</text><use href="#c" x="210.48" y="-12.8"/></g>
+<g class="l db e"><text x="22">$</text><use href="#c" x="41.84" y="-15.2"/></g>
+<g class="l dc e"><text x="22 41.84">$M</text><use href="#c" x="51.76" y="-15.2"/></g>
+<g class="l dd e"><text x="22 41.84 51.76">$MS</text><use href="#c" x="61.68" y="-15.2"/></g>
+<g class="l de e"><text x="22 41.84 51.76 61.68">$MSY</text><use href="#c" x="71.6" y="-15.2"/></g>
+<g class="l df e"><text x="22" textLength="59.52">$ MSYS</text><use href="#c" x="81.52" y="-15.2"/></g>
+<g class="l dg e"><text x="22" textLength="69.44">$ MSYS_</text><use href="#c" x="91.44" y="-15.2"/></g>
+<g class="l dh e"><text x="22" textLength="79.36">$ MSYS_N</text><use href="#c" x="101.36" y="-15.2"/></g>
+<g class="l di e"><text x="22" textLength="89.28">$ MSYS_NO</text><use href="#c" x="111.28" y="-15.2"/></g>
+<g class="l dj e"><text x="22" textLength="99.2">$ MSYS_NO_</text><use href="#c" x="121.2" y="-15.2"/></g>
+<g class="l dk e"><text x="22" textLength="109.12">$ MSYS_NO_P</text><use href="#c" x="131.12" y="-15.2"/></g>
+<g class="l dl e"><text x="22" textLength="119.04">$ MSYS_NO_PA</text><use href="#c" x="141.04" y="-15.2"/></g>
+<g class="l dm e"><text x="22" textLength="128.96">$ MSYS_NO_PAT</text><use href="#c" x="150.96" y="-15.2"/></g>
+<g class="l dn e"><text x="22" textLength="138.88">$ MSYS_NO_PATH</text><use href="#c" x="160.88" y="-15.2"/></g>
+<g class="l do e"><text x="22" textLength="148.8">$ MSYS_NO_PATHC</text><use href="#c" x="170.8" y="-15.2"/></g>
+<g class="l dp e"><text x="22" textLength="158.72">$ MSYS_NO_PATHCO</text><use href="#c" x="180.72" y="-15.2"/></g>
+<g class="l dq e"><text x="22" textLength="168.64">$ MSYS_NO_PATHCON</text><use href="#c" x="190.64" y="-15.2"/></g>
+<g class="l dr e"><text x="22" textLength="178.56">$ MSYS_NO_PATHCONV</text><use href="#c" x="200.56" y="-15.2"/></g>
+<g class="l ds e"><text x="22" textLength="188.48">$ MSYS_NO_PATHCONV=</text><use href="#c" x="210.48" y="-15.2"/></g>
 <text class="l dt e" x="22" textLength="198.4">$ MSYS_NO_PATHCONV=1</text>
-<g class="l du e"><text x="22" textLength="218.24">$ MSYS_NO_PATHCONV=1 d</text><use href="#c" x="240.24" y="-12.8"/></g>
-<g class="l dv e"><text x="22" textLength="228.16">$ MSYS_NO_PATHCONV=1 do</text><use href="#c" x="250.16" y="-12.8"/></g>
-<g class="l dw e"><text x="22" textLength="238.08">$ MSYS_NO_PATHCONV=1 doc</text><use href="#c" x="260.08" y="-12.8"/></g>
-<g class="l dx e"><text x="22" textLength="248">$ MSYS_NO_PATHCONV=1 dock</text><use href="#c" x="270" y="-12.8"/></g>
-<g class="l dy e"><text x="22" textLength="257.92">$ MSYS_NO_PATHCONV=1 docke</text><use href="#c" x="279.92" y="-12.8"/></g>
+<g class="l du e"><text x="22" textLength="218.24">$ MSYS_NO_PATHCONV=1 d</text><use href="#c" x="240.24" y="-15.2"/></g>
+<g class="l dv e"><text x="22" textLength="228.16">$ MSYS_NO_PATHCONV=1 do</text><use href="#c" x="250.16" y="-15.2"/></g>
+<g class="l dw e"><text x="22" textLength="238.08">$ MSYS_NO_PATHCONV=1 doc</text><use href="#c" x="260.08" y="-15.2"/></g>
+<g class="l dx e"><text x="22" textLength="248">$ MSYS_NO_PATHCONV=1 dock</text><use href="#c" x="270" y="-15.2"/></g>
+<g class="l dy e"><text x="22" textLength="257.92">$ MSYS_NO_PATHCONV=1 docke</text><use href="#c" x="279.92" y="-15.2"/></g>
 <text class="l d0 e" x="22" textLength="267.84">$ MSYS_NO_PATHCONV=1 docker</text>
-<g class="l d1 e"><text x="22" textLength="287.68">$ MSYS_NO_PATHCONV=1 docker r</text><use href="#c" x="309.68" y="-12.8"/></g>
-<g class="l d2 e"><text x="22" textLength="297.6">$ MSYS_NO_PATHCONV=1 docker ru</text><use href="#c" x="319.6" y="-12.8"/></g>
+<g class="l d1 e"><text x="22" textLength="287.68">$ MSYS_NO_PATHCONV=1 docker r</text><use href="#c" x="309.68" y="-15.2"/></g>
+<g class="l d2 e"><text x="22" textLength="297.6">$ MSYS_NO_PATHCONV=1 docker ru</text><use href="#c" x="319.6" y="-15.2"/></g>
 <text class="l d3 e" x="22" textLength="307.52">$ MSYS_NO_PATHCONV=1 docker run</text>
-<g class="l d4 e"><text x="22" textLength="327.36">$ MSYS_NO_PATHCONV=1 docker run -</text><use href="#c" x="349.36" y="-12.8"/></g>
-<g class="l d5 e"><text x="22" textLength="337.28">$ MSYS_NO_PATHCONV=1 docker run --</text><use href="#c" x="359.28" y="-12.8"/></g>
-<g class="l d6 e"><text x="22" textLength="347.2">$ MSYS_NO_PATHCONV=1 docker run --r</text><use href="#c" x="369.2" y="-12.8"/></g>
+<g class="l d4 e"><text x="22" textLength="327.36">$ MSYS_NO_PATHCONV=1 docker run -</text><use href="#c" x="349.36" y="-15.2"/></g>
+<g class="l d5 e"><text x="22" textLength="337.28">$ MSYS_NO_PATHCONV=1 docker run --</text><use href="#c" x="359.28" y="-15.2"/></g>
+<g class="l d6 e"><text x="22" textLength="347.2">$ MSYS_NO_PATHCONV=1 docker run --r</text><use href="#c" x="369.2" y="-15.2"/></g>
 <text class="l d7 e" x="22" textLength="357.12">$ MSYS_NO_PATHCONV=1 docker run --rm</text>
-<g class="l d8 e"><text x="22" textLength="376.96">$ MSYS_NO_PATHCONV=1 docker run --rm -</text><use href="#c" x="398.96" y="-12.8"/></g>
+<g class="l d8 e"><text x="22" textLength="376.96">$ MSYS_NO_PATHCONV=1 docker run --rm -</text><use href="#c" x="398.96" y="-15.2"/></g>
 <text class="l ea e" x="22" textLength="386.88">$ MSYS_NO_PATHCONV=1 docker run --rm -v</text>
-<g class="l eb e"><text x="22" textLength="406.72">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;</text><use href="#c" x="428.72" y="-12.8"/></g>
-<g class="l ec e"><text x="22" textLength="416.64">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;/</text><use href="#c" x="438.64" y="-12.8"/></g>
-<g class="l ed e"><text x="22" textLength="426.56">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//</text><use href="#c" x="448.56" y="-12.8"/></g>
-<g class="l ee e"><text x="22" textLength="436.48">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//$</text><use href="#c" x="458.48" y="-12.8"/></g>
-<g class="l ef e"><text x="22" textLength="446.4">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${</text><use href="#c" x="468.4" y="-12.8"/></g>
-<g class="l eg e"><text x="22" textLength="456.32">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${P</text><use href="#c" x="478.32" y="-12.8"/></g>
-<g class="l eh e"><text x="22" textLength="466.24">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PW</text><use href="#c" x="488.24" y="-12.8"/></g>
-<g class="l ei e"><text x="22" textLength="476.16">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD</text><use href="#c" x="498.16" y="-12.8"/></g>
-<g class="l ej e"><text x="22" textLength="486.08">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}</text><use href="#c" x="508.08" y="-12.8"/></g>
-<g class="l ek e"><text x="22" textLength="496">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:</text><use href="#c" x="518" y="-12.8"/></g>
-<g class="l el e"><text x="22" textLength="505.92">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/</text><use href="#c" x="527.92" y="-12.8"/></g>
-<g class="l em e"><text x="22" textLength="515.84">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/d</text><use href="#c" x="537.84" y="-12.8"/></g>
-<g class="l en e"><text x="22" textLength="525.76">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/da</text><use href="#c" x="547.76" y="-12.8"/></g>
-<g class="l eo e"><text x="22" textLength="535.68">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/dat</text><use href="#c" x="557.68" y="-12.8"/></g>
-<g class="l ep e"><text x="22" textLength="545.6">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data</text><use href="#c" x="567.6" y="-12.8"/></g>
+<g class="l eb e"><text x="22" textLength="406.72">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;</text><use href="#c" x="428.72" y="-15.2"/></g>
+<g class="l ec e"><text x="22" textLength="416.64">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;/</text><use href="#c" x="438.64" y="-15.2"/></g>
+<g class="l ed e"><text x="22" textLength="426.56">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//</text><use href="#c" x="448.56" y="-15.2"/></g>
+<g class="l ee e"><text x="22" textLength="436.48">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//$</text><use href="#c" x="458.48" y="-15.2"/></g>
+<g class="l ef e"><text x="22" textLength="446.4">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${</text><use href="#c" x="468.4" y="-15.2"/></g>
+<g class="l eg e"><text x="22" textLength="456.32">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${P</text><use href="#c" x="478.32" y="-15.2"/></g>
+<g class="l eh e"><text x="22" textLength="466.24">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PW</text><use href="#c" x="488.24" y="-15.2"/></g>
+<g class="l ei e"><text x="22" textLength="476.16">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD</text><use href="#c" x="498.16" y="-15.2"/></g>
+<g class="l ej e"><text x="22" textLength="486.08">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}</text><use href="#c" x="508.08" y="-15.2"/></g>
+<g class="l ek e"><text x="22" textLength="496">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:</text><use href="#c" x="518" y="-15.2"/></g>
+<g class="l el e"><text x="22" textLength="505.92">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/</text><use href="#c" x="527.92" y="-15.2"/></g>
+<g class="l em e"><text x="22" textLength="515.84">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/d</text><use href="#c" x="537.84" y="-15.2"/></g>
+<g class="l en e"><text x="22" textLength="525.76">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/da</text><use href="#c" x="547.76" y="-15.2"/></g>
+<g class="l eo e"><text x="22" textLength="535.68">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/dat</text><use href="#c" x="557.68" y="-15.2"/></g>
+<g class="l ep e"><text x="22" textLength="545.6">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data</text><use href="#c" x="567.6" y="-15.2"/></g>
 <text class="l eq e" x="22" textLength="555.52">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot;</text>
-<g class="l er e"><text x="22" textLength="575.36">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; g</text><use href="#c" x="597.36" y="-12.8"/></g>
-<g class="l es e"><text x="22" textLength="585.28">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; gh</text><use href="#c" x="607.28" y="-12.8"/></g>
-<g class="l et e"><text x="22" textLength="595.2">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghc</text><use href="#c" x="617.2" y="-12.8"/></g>
-<g class="l eu e"><text x="22" textLength="605.12">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr</text><use href="#c" x="627.12" y="-12.8"/></g>
-<g class="l ev e"><text x="22" textLength="615.04">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr.</text><use href="#c" x="637.04" y="-12.8"/></g>
-<g class="l ew e"><text x="22" textLength="624.96">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr.i</text><use href="#c" x="646.96" y="-12.8"/></g>
-<g class="l ex e"><text x="22" textLength="634.88">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr.io</text><use href="#c" x="656.88" y="-12.8"/></g>
-<g class="l ey e"><text x="22" textLength="644.8">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr.io/</text><use href="#c" x="666.8" y="-12.8"/></g>
-<g class="l ez e"><text x="22" textLength="654.72">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr.io/a</text><use href="#c" x="676.72" y="-12.8"/></g>
-<g class="l e0 e"><text x="22" textLength="664.64">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr.io/as</text><use href="#c" x="686.64" y="-12.8"/></g>
-<g class="l e1 e"><text x="22" textLength="674.56">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr.io/asc</text><use href="#c" x="696.56" y="-12.8"/></g>
-<g class="l e2 e"><text x="22" textLength="684.48">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr.io/asci</text><use href="#c" x="706.48" y="-12.8"/></g>
-<g class="l e3 e"><text x="22" textLength="694.4">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr.io/ascii</text><use href="#c" x="716.4" y="-12.8"/></g>
-<g class="l e4 e"><text x="22" textLength="704.32">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr.io/asciin</text><use href="#c" x="726.32" y="-12.8"/></g>
-<g class="l e5 e"><text x="22" textLength="714.24">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr.io/asciine</text><use href="#c" x="736.24" y="-12.8"/></g>
-<g class="l e6 e"><text x="22" textLength="724.16">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr.io/asciinem</text><use href="#c" x="746.16" y="-12.8"/></g>
-<g class="l e7 e"><text x="22" textLength="734.08">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr.io/asciinema</text><use href="#c" x="756.08" y="-12.8"/></g>
-<g class="l e8 e"><text x="22" textLength="744">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr.io/asciinema/</text><use href="#c" x="766" y="-12.8"/></g>
-<g class="l e9 e"><text x="22" textLength="753.92">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr.io/asciinema/a</text><use href="#c" x="775.92" y="-12.8"/></g>
-<g class="l fa e"><text x="22" textLength="763.84">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr.io/asciinema/ag</text><use href="#c" x="785.84" y="-12.8"/></g>
+<g class="l er e"><text x="22" textLength="575.36">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; g</text><use href="#c" x="597.36" y="-15.2"/></g>
+<g class="l es e"><text x="22" textLength="585.28">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; gh</text><use href="#c" x="607.28" y="-15.2"/></g>
+<g class="l et e"><text x="22" textLength="595.2">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghc</text><use href="#c" x="617.2" y="-15.2"/></g>
+<g class="l eu e"><text x="22" textLength="605.12">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr</text><use href="#c" x="627.12" y="-15.2"/></g>
+<g class="l ev e"><text x="22" textLength="615.04">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr.</text><use href="#c" x="637.04" y="-15.2"/></g>
+<g class="l ew e"><text x="22" textLength="624.96">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr.i</text><use href="#c" x="646.96" y="-15.2"/></g>
+<g class="l ex e"><text x="22" textLength="634.88">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr.io</text><use href="#c" x="656.88" y="-15.2"/></g>
+<g class="l ey e"><text x="22" textLength="644.8">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr.io/</text><use href="#c" x="666.8" y="-15.2"/></g>
+<g class="l ez e"><text x="22" textLength="654.72">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr.io/a</text><use href="#c" x="676.72" y="-15.2"/></g>
+<g class="l e0 e"><text x="22" textLength="664.64">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr.io/as</text><use href="#c" x="686.64" y="-15.2"/></g>
+<g class="l e1 e"><text x="22" textLength="674.56">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr.io/asc</text><use href="#c" x="696.56" y="-15.2"/></g>
+<g class="l e2 e"><text x="22" textLength="684.48">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr.io/asci</text><use href="#c" x="706.48" y="-15.2"/></g>
+<g class="l e3 e"><text x="22" textLength="694.4">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr.io/ascii</text><use href="#c" x="716.4" y="-15.2"/></g>
+<g class="l e4 e"><text x="22" textLength="704.32">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr.io/asciin</text><use href="#c" x="726.32" y="-15.2"/></g>
+<g class="l e5 e"><text x="22" textLength="714.24">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr.io/asciine</text><use href="#c" x="736.24" y="-15.2"/></g>
+<g class="l e6 e"><text x="22" textLength="724.16">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr.io/asciinem</text><use href="#c" x="746.16" y="-15.2"/></g>
+<g class="l e7 e"><text x="22" textLength="734.08">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr.io/asciinema</text><use href="#c" x="756.08" y="-15.2"/></g>
+<g class="l e8 e"><text x="22" textLength="744">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr.io/asciinema/</text><use href="#c" x="766" y="-15.2"/></g>
+<g class="l e9 e"><text x="22" textLength="753.92">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr.io/asciinema/a</text><use href="#c" x="775.92" y="-15.2"/></g>
+<g class="l fa e"><text x="22" textLength="763.84">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr.io/asciinema/ag</text><use href="#c" x="785.84" y="-15.2"/></g>
 <text class="l fc e" x="22" textLength="773.76">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr.io/asciinema/agg</text>
 <g class="l fd e"><g id="r200"><text x="22" textLength="793.6">$ MSYS_NO_PATHCONV=1 docker run --rm -v &quot;//${PWD}:/data&quot; ghcr.io/asciinema/agg /</text></g></g>
 <use href="#r44" y="-240" class="l af"/>
@@ -531,42 +532,42 @@ text { dominant-baseline: alphabetic; }
 <use href="#r127" y="-20" class="l af"/>
 <use href="#r128" class="l af j"/>
 <use href="#r200" class="l af g"/>
-<g class="l ff e"><text x="22">d</text><use href="#c" x="31.92" y="-12.8"/></g>
-<g class="l fg e"><text x="22 31.92">da</text><use href="#c" x="41.84" y="-12.8"/></g>
-<g class="l fh e"><text x="22 31.92 41.84">dat</text><use href="#c" x="51.76" y="-12.8"/></g>
-<g class="l fi e"><text x="22 31.92 41.84 51.76">data</text><use href="#c" x="61.68" y="-12.8"/></g>
-<g class="l fj e"><text x="22" textLength="49.6">data/</text><use href="#c" x="71.6" y="-12.8"/></g>
-<g class="l fk e"><text x="22" textLength="59.52">data/s</text><use href="#c" x="81.52" y="-12.8"/></g>
-<g class="l fl e"><text x="22" textLength="69.44">data/sc</text><use href="#c" x="91.44" y="-12.8"/></g>
-<g class="l fm e"><text x="22" textLength="79.36">data/sce</text><use href="#c" x="101.36" y="-12.8"/></g>
-<g class="l fn e"><text x="22" textLength="89.28">data/scen</text><use href="#c" x="111.28" y="-12.8"/></g>
-<g class="l fo e"><text x="22" textLength="99.2">data/scena</text><use href="#c" x="121.2" y="-12.8"/></g>
-<g class="l fp e"><text x="22" textLength="109.12">data/scenar</text><use href="#c" x="131.12" y="-12.8"/></g>
-<g class="l fq e"><text x="22" textLength="119.04">data/scenari</text><use href="#c" x="141.04" y="-12.8"/></g>
-<g class="l fr e"><text x="22" textLength="128.96">data/scenario</text><use href="#c" x="150.96" y="-12.8"/></g>
-<g class="l fs e"><text x="22" textLength="138.88">data/scenario.</text><use href="#c" x="160.88" y="-12.8"/></g>
-<g class="l ft e"><text x="22" textLength="148.8">data/scenario.c</text><use href="#c" x="170.8" y="-12.8"/></g>
-<g class="l fu e"><text x="22" textLength="158.72">data/scenario.ca</text><use href="#c" x="180.72" y="-12.8"/></g>
-<g class="l fv e"><text x="22" textLength="168.64">data/scenario.cas</text><use href="#c" x="190.64" y="-12.8"/></g>
+<g class="l ff e"><text x="22">d</text><use href="#c" x="31.92" y="-15.2"/></g>
+<g class="l fg e"><text x="22 31.92">da</text><use href="#c" x="41.84" y="-15.2"/></g>
+<g class="l fh e"><text x="22 31.92 41.84">dat</text><use href="#c" x="51.76" y="-15.2"/></g>
+<g class="l fi e"><text x="22 31.92 41.84 51.76">data</text><use href="#c" x="61.68" y="-15.2"/></g>
+<g class="l fj e"><text x="22" textLength="49.6">data/</text><use href="#c" x="71.6" y="-15.2"/></g>
+<g class="l fk e"><text x="22" textLength="59.52">data/s</text><use href="#c" x="81.52" y="-15.2"/></g>
+<g class="l fl e"><text x="22" textLength="69.44">data/sc</text><use href="#c" x="91.44" y="-15.2"/></g>
+<g class="l fm e"><text x="22" textLength="79.36">data/sce</text><use href="#c" x="101.36" y="-15.2"/></g>
+<g class="l fn e"><text x="22" textLength="89.28">data/scen</text><use href="#c" x="111.28" y="-15.2"/></g>
+<g class="l fo e"><text x="22" textLength="99.2">data/scena</text><use href="#c" x="121.2" y="-15.2"/></g>
+<g class="l fp e"><text x="22" textLength="109.12">data/scenar</text><use href="#c" x="131.12" y="-15.2"/></g>
+<g class="l fq e"><text x="22" textLength="119.04">data/scenari</text><use href="#c" x="141.04" y="-15.2"/></g>
+<g class="l fr e"><text x="22" textLength="128.96">data/scenario</text><use href="#c" x="150.96" y="-15.2"/></g>
+<g class="l fs e"><text x="22" textLength="138.88">data/scenario.</text><use href="#c" x="160.88" y="-15.2"/></g>
+<g class="l ft e"><text x="22" textLength="148.8">data/scenario.c</text><use href="#c" x="170.8" y="-15.2"/></g>
+<g class="l fu e"><text x="22" textLength="158.72">data/scenario.ca</text><use href="#c" x="180.72" y="-15.2"/></g>
+<g class="l fv e"><text x="22" textLength="168.64">data/scenario.cas</text><use href="#c" x="190.64" y="-15.2"/></g>
 <text class="l fx e" x="22" textLength="178.56">data/scenario.cast</text>
-<g class="l fy e"><text x="22" textLength="198.4">data/scenario.cast /</text><use href="#c" x="220.4" y="-12.8"/></g>
-<g class="l fz e"><text x="22" textLength="208.32">data/scenario.cast /d</text><use href="#c" x="230.32" y="-12.8"/></g>
-<g class="l f0 e"><text x="22" textLength="218.24">data/scenario.cast /da</text><use href="#c" x="240.24" y="-12.8"/></g>
-<g class="l f1 e"><text x="22" textLength="228.16">data/scenario.cast /dat</text><use href="#c" x="250.16" y="-12.8"/></g>
-<g class="l f2 e"><text x="22" textLength="238.08">data/scenario.cast /data</text><use href="#c" x="260.08" y="-12.8"/></g>
-<g class="l f3 e"><text x="22" textLength="248">data/scenario.cast /data/</text><use href="#c" x="270" y="-12.8"/></g>
-<g class="l f4 e"><text x="22" textLength="257.92">data/scenario.cast /data/s</text><use href="#c" x="279.92" y="-12.8"/></g>
-<g class="l f5 e"><text x="22" textLength="267.84">data/scenario.cast /data/sc</text><use href="#c" x="289.84" y="-12.8"/></g>
-<g class="l f6 e"><text x="22" textLength="277.76">data/scenario.cast /data/sce</text><use href="#c" x="299.76" y="-12.8"/></g>
-<g class="l f7 e"><text x="22" textLength="287.68">data/scenario.cast /data/scen</text><use href="#c" x="309.68" y="-12.8"/></g>
-<g class="l f8 e"><text x="22" textLength="297.6">data/scenario.cast /data/scena</text><use href="#c" x="319.6" y="-12.8"/></g>
-<g class="l f9 e"><text x="22" textLength="307.52">data/scenario.cast /data/scenar</text><use href="#c" x="329.52" y="-12.8"/></g>
-<g class="l ga e"><text x="22" textLength="317.44">data/scenario.cast /data/scenari</text><use href="#c" x="339.44" y="-12.8"/></g>
-<g class="l gb e"><text x="22" textLength="327.36">data/scenario.cast /data/scenario</text><use href="#c" x="349.36" y="-12.8"/></g>
-<g class="l gc e"><text x="22" textLength="337.28">data/scenario.cast /data/scenario.</text><use href="#c" x="359.28" y="-12.8"/></g>
-<g class="l gd e"><text x="22" textLength="347.2">data/scenario.cast /data/scenario.g</text><use href="#c" x="369.2" y="-12.8"/></g>
-<g class="l ge e"><text x="22" textLength="357.12">data/scenario.cast /data/scenario.gi</text><use href="#c" x="379.12" y="-12.8"/></g>
-<g class="l gf e"><g id="r257"><text x="22" textLength="367.04">data/scenario.cast /data/scenario.gif</text></g><use href="#c" x="389.04" y="-12.8"/></g>
+<g class="l fy e"><text x="22" textLength="198.4">data/scenario.cast /</text><use href="#c" x="220.4" y="-15.2"/></g>
+<g class="l fz e"><text x="22" textLength="208.32">data/scenario.cast /d</text><use href="#c" x="230.32" y="-15.2"/></g>
+<g class="l f0 e"><text x="22" textLength="218.24">data/scenario.cast /da</text><use href="#c" x="240.24" y="-15.2"/></g>
+<g class="l f1 e"><text x="22" textLength="228.16">data/scenario.cast /dat</text><use href="#c" x="250.16" y="-15.2"/></g>
+<g class="l f2 e"><text x="22" textLength="238.08">data/scenario.cast /data</text><use href="#c" x="260.08" y="-15.2"/></g>
+<g class="l f3 e"><text x="22" textLength="248">data/scenario.cast /data/</text><use href="#c" x="270" y="-15.2"/></g>
+<g class="l f4 e"><text x="22" textLength="257.92">data/scenario.cast /data/s</text><use href="#c" x="279.92" y="-15.2"/></g>
+<g class="l f5 e"><text x="22" textLength="267.84">data/scenario.cast /data/sc</text><use href="#c" x="289.84" y="-15.2"/></g>
+<g class="l f6 e"><text x="22" textLength="277.76">data/scenario.cast /data/sce</text><use href="#c" x="299.76" y="-15.2"/></g>
+<g class="l f7 e"><text x="22" textLength="287.68">data/scenario.cast /data/scen</text><use href="#c" x="309.68" y="-15.2"/></g>
+<g class="l f8 e"><text x="22" textLength="297.6">data/scenario.cast /data/scena</text><use href="#c" x="319.6" y="-15.2"/></g>
+<g class="l f9 e"><text x="22" textLength="307.52">data/scenario.cast /data/scenar</text><use href="#c" x="329.52" y="-15.2"/></g>
+<g class="l ga e"><text x="22" textLength="317.44">data/scenario.cast /data/scenari</text><use href="#c" x="339.44" y="-15.2"/></g>
+<g class="l gb e"><text x="22" textLength="327.36">data/scenario.cast /data/scenario</text><use href="#c" x="349.36" y="-15.2"/></g>
+<g class="l gc e"><text x="22" textLength="337.28">data/scenario.cast /data/scenario.</text><use href="#c" x="359.28" y="-15.2"/></g>
+<g class="l gd e"><text x="22" textLength="347.2">data/scenario.cast /data/scenario.g</text><use href="#c" x="369.2" y="-15.2"/></g>
+<g class="l ge e"><text x="22" textLength="357.12">data/scenario.cast /data/scenario.gi</text><use href="#c" x="379.12" y="-15.2"/></g>
+<g class="l gf e"><g id="r257"><text x="22" textLength="367.04">data/scenario.cast /data/scenario.gif</text></g><use href="#c" x="389.04" y="-15.2"/></g>
 <use href="#r45" y="-260" class="l ag"/>
 <use href="#r46" y="-260" class="l ag"/>
 <use href="#r47" y="-260" class="l ag"/>
@@ -611,7 +612,7 @@ text { dominant-baseline: alphabetic; }
 <text class="l ab n" x="22" textLength="783.68">123 / 124 [================================================] 99.19 % 64.87/s 0s</text>
 <text class="l ab j" x="22" textLength="783.68">124 / 124 [==================================================] 100.00 % 65.12/s</text>
 <text class="l ab g b" x="22" textLength="605.12">[WARN  fontdb] Fallback to loading from known font dir paths.</text>
-<g class="l gh e"><text x="22">$</text><use href="#c" x="41.84" y="-12.8"/></g>
+<g class="l gh e"><text x="22">$</text><use href="#c" x="41.84" y="-15.2"/></g>
 <use href="#c" x="131.12" y="50" class="l gi"/>
 <use href="#c" x="141.04" y="50" class="l gj"/>
 <use href="#c" x="180.72" y="50" class="l gk"/>

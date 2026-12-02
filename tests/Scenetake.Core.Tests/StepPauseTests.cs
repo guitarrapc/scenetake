@@ -4,8 +4,8 @@ namespace Scenetake.Core.Tests;
 
 // The pauses around a step (.github/docs/spec_scenario.md → settings): a step's comment and prompt show as soon as the
 // step before has paused for its post-delay, and its own pre-delay passes with the prompt on the screen, before the
-// typing. The final screen holds the closing prompt. The recordings come from the composer and the cast writer, and
-// are read back as the renderers read them.
+// typing. The first step shows at once, before the opening pause. The final screen holds the closing prompt. The
+// recordings come from the composer and the cast writer, and are read back as the renderers read them.
 
 public sealed class StepPauseTests
 {
@@ -29,6 +29,15 @@ public sealed class StepPauseTests
 
     [Test]
     public async Task OutputStepPausesBeforeItsOutput() => await Assert.That(StepPauseCases.OutputStepPausesBeforeItsOutput()).IsTrue();
+
+    [Test]
+    public async Task FirstStepShowsAtOnce() => await Assert.That(StepPauseCases.FirstStepShowsAtOnce()).IsTrue();
+
+    [Test]
+    public async Task CommandsYamlReadsAsOtherValues() => await Assert.That(StepPauseCases.CommandsYamlReadsAsOtherValues()).IsTrue();
+
+    [Test]
+    public async Task EmptyStepsWarn() => await Assert.That(StepPauseCases.EmptyStepsWarn()).IsTrue();
 
     [Test]
     public async Task CardShowsAfterItsPreDelay() => await Assert.That(StepPauseCases.CardShowsAfterItsPreDelay()).IsTrue();
@@ -93,10 +102,11 @@ internal static class StepPauseCases
         var commentOne = Index(events, "\u001b[36m# one\u001b[0m\r\n");
         var outputOne = Index(events, "one\r\n");
         var commentTwo = Index(events, "\u001b[36m# two\u001b[0m\r\n");
-        // The comment, the prompt 0.05 s later, then pre-delay and 0.05 s before the first character.
-        return Expect(Near(events[commentOne].Time, 0.5), $"the first comment is at {events[commentOne].Time}, not 0.5")
+        // The comment at 0, the prompt 0.05 s later, then the opening pause of 0.5 s, pre-delay, and 0.05 s before the
+        // first character.
+        return Expect(Near(events[commentOne].Time, 0), $"the first comment is at {events[commentOne].Time}, not 0")
             && Expect(events[commentOne + 1].Data == "$ " && Near(Gap(events, commentOne + 1), 0.05), "the first prompt does not follow its comment")
-            && Expect(Near(Gap(events, commentOne + 2), 0.45), $"step one types {Gap(events, commentOne + 2):F3} s after its prompt, not after its pre-delay 0.4")
+            && Expect(Near(Gap(events, commentOne + 2), 0.5 + 0.45), $"step one types {Gap(events, commentOne + 2):F3} s after its prompt, not after the opening pause 0.5 and its pre-delay 0.4")
             // Step two's comment comes after step one's post-delay, and its own pre-delay passes after its prompt.
             && Expect(Near(events[commentTwo].Time - events[outputOne].Time, 0.7), $"the next comment is {events[commentTwo].Time - events[outputOne].Time:F3} s after the output, not post-delay 0.7")
             && Expect(events[commentTwo + 1].Data == "$ " && Near(Gap(events, commentTwo + 1), 0.05), "the next prompt does not follow its comment")
@@ -169,12 +179,84 @@ internal static class StepPauseCases
         var comment = Index(events, "\u001b[36m# logs\u001b[0m\r\n");
         var output = Index(events, "ready\r\n");
         return Expect(output == comment + 1, "something is drawn between the comment and the output")
-            && Expect(Near(Gap(events, output), 0.05 + 0.6 + 0.05), $"the output is {Gap(events, output):F3} s after the comment, expected 0.7");
+            && Expect(Near(events[comment].Time, 0), $"the comment is at {events[comment].Time}, not 0")
+            && Expect(Near(Gap(events, output), 0.5 + 0.05 + 0.6 + 0.05), $"the output is {Gap(events, output):F3} s after the comment, expected 1.2");
+    }
+
+    internal static bool FirstStepShowsAtOnce()
+    {
+        // The first frame is what a site shows as a video's still image, so it is not an empty screen: the first shown
+        // step draws at 0. The opening pause follows it, so the recording is as long as with the pause before it.
+        static List<CastEvent> Outputs(string steps) =>
+            [.. Read("settings:\n  pre-delay: 0.6\n  post-delay: 0.7\n  execution-duration: 0.05\nsteps:\n" + steps).Events.Where(e => e.Kind == CastEventKind.Output)];
+        var prompt = Outputs("  - echo one\n");
+        var card = Outputs("  - card: Hello\n    post-delay: 2\n  - echo one\n");
+        var clear = Outputs("  - clear: true\n    name: Start\n  - echo one\n");
+        var hidden = Outputs("  - run: echo setup\n    show: none\n  - echo one\n");
+        var output = Outputs("  - run: echo ready\n    show: output\n");
+        return Expect(prompt[0].Data == "$ " && Near(prompt[0].Time, 0), $"the first prompt is at {prompt[0].Time}")
+            && Expect(Near(prompt[1].Time, 0.5 + 0.6 + 0.05), $"the first character is at {prompt[1].Time}, expected 1.15")
+            // An opening card stays through the opening pause, its pre-delay, and its post-delay.
+            && Expect(card[0].Data.Contains("Hello", StringComparison.Ordinal) && Near(card[0].Time, 0), $"the opening card is at {card[0].Time}")
+            && Expect(Near(card[1].Time, 0.5 + 0.6 + 2), $"the opening card stays {card[1].Time} s, expected 3.1")
+            && Expect(Near(clear[0].Time, 0) && clear[1].Data.Contains("# Start", StringComparison.Ordinal) && Near(clear[1].Time, 0), $"the opening clear is at {clear[0].Time}, its comment at {clear[1].Time}")
+            // A step that shows nothing is not the first one shown.
+            && Expect(hidden[0].Data == "$ " && Near(hidden[0].Time, 0), $"the first prompt after a show: none step is at {hidden[0].Time}")
+            // With only output to open with, no opening pause comes before it.
+            && Expect(output[0].Data == "ready\r\n" && Near(output[0].Time, 0.6 + 0.05), $"the output of an opening show: output step is at {output[0].Time}, expected 0.65");
+    }
+
+    internal static bool CommandsYamlReadsAsOtherValues()
+    {
+        // false and true are commands, and 2048 is a game. YAML reads them as a boolean and a number, and as a step they
+        // were skipped without a word. Under run, false ran as False.
+        var scenario = ScenarioCast.ParseScenario("""
+            steps:
+              - echo one
+              - false
+              - 2048
+              - run: true
+              - run: False
+              - run: 1.5
+              - run: echo named
+                name: true
+            """);
+        var commands = (scenario.Steps ?? []).Select(ScenarioCast.ParseCommand).ToList();
+        var ran = string.Join("|", commands.Select(static c => c.Cmd));
+        return Expect(ran == "echo one|false|2048|true|false|1.5|echo named", $"the commands: {ran}")
+            && Expect(commands[^1].Name == "true", $"a name: {commands[^1].Name}")
+            && Expect(ScenarioCast.FindStepKeyError(scenario) is null, $"an error: {ScenarioCast.FindStepKeyError(scenario)}")
+            && Expect(ScenarioCast.FindStepKeyError(ScenarioCast.ParseScenario("steps:\n  - false\n")) is null, "a scenario of only false has a step to record")
+            // As text they are also in another culture, whose decimal point is a comma.
+            && Expect(ScenarioCast.ScalarText(1.5) == "1.5" && ScenarioCast.ScalarText(null) is null && ScenarioCast.ScalarText(new List<object?>()) is null, "the text of a value");
+    }
+
+    internal static bool EmptyStepsWarn()
+    {
+        const string yaml = """
+            steps:
+              - echo one
+              -
+              - # list the files
+              - run:
+              - run: #!/bin/sh
+                pty: true
+              - ""
+              - run: "  "
+              - card: hi
+              - clear: true
+              - false
+              - echo "# quoted"
+            """;
+        var warnings = ScenarioCast.FindUnknownScenarioKeys(yaml);
+        const string none = "has no command, so it records nothing. YAML reads '#' as the start of a comment: quote a command that starts with it.";
+        string[] expected = [$"step 2 {none}", $"step 3 {none}", $"step 4 {none}", $"step 5 {none}", "step 6 has an empty command, so it records nothing.", "step 7 has an empty command, so it records nothing."];
+        return Expect(warnings.SequenceEqual(expected), $"warnings: {string.Join(" / ", warnings)}");
     }
 
     internal static bool CardShowsAfterItsPreDelay()
     {
-        // A card shows after its pre-delay and stays for its post-delay, until the next step clears it.
+        // A card after another step shows after its pre-delay and stays for its post-delay, until the next step clears it.
         const string yaml = """
             settings:
               post-delay: 0.7

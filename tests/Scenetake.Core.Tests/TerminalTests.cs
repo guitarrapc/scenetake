@@ -96,6 +96,24 @@ public sealed class TerminalTests
     public async Task DesignationWithIntermediatePrintsNothing() => await Assert.That(TerminalCases.DesignationWithIntermediatePrintsNothing()).IsTrue();
 
     [Test]
+    public async Task LineDrawingDrawsBoxes() => await Assert.That(TerminalCases.LineDrawingDrawsBoxes()).IsTrue();
+
+    [Test]
+    public async Task LineDrawingSplitAcrossChunks() => await Assert.That(TerminalCases.LineDrawingSplitAcrossChunks()).IsTrue();
+
+    [Test]
+    public async Task LinesThroughAndOverText() => await Assert.That(TerminalCases.LinesThroughAndOverText()).IsTrue();
+
+    [Test]
+    public async Task ConcealedTextIsBlank() => await Assert.That(TerminalCases.ConcealedTextIsBlank()).IsTrue();
+
+    [Test]
+    public async Task StatusQueriesAreCalledWhereTheyAre() => await Assert.That(TerminalCases.StatusQueriesAreCalledWhereTheyAre()).IsTrue();
+
+    [Test]
+    public async Task SoftFontNamedZeroReplacesLineDrawing() => await Assert.That(TerminalCases.SoftFontNamedZeroReplacesLineDrawing()).IsTrue();
+
+    [Test]
     public async Task SoftFontSplitAcrossChunks() => await Assert.That(TerminalCases.SoftFontSplitAcrossChunks()).IsTrue();
 
     [Test]
@@ -250,14 +268,78 @@ internal static class TerminalCases
         parser.Process("\u001b[38:2:0:255:128:0mE\u001b[0m\u001b[48:2::0:0:255mF\u001b[0m\u001b[4;58;5;196mG\u001b[0m\u001b[38:5:1mH");
         var plain = buffer.DefaultStyle;
 
-        return buffer.GetCell(0, 0) is { Text: "A", Bold: true, Underline: false }
-            && buffer.GetCell(0, 1) is { Text: "B", Underline: true, Italic: false }
-            && buffer.GetCell(0, 2).ToStyle() == plain with { Underline = true }
+        return buffer.GetCell(0, 0) is { Text: "A", Bold: true, Decoration: TextDecoration.None }
+            && buffer.GetCell(0, 1) is { Text: "B", Decoration: TextDecoration.Underline, Italic: false }
+            && buffer.GetCell(0, 2).ToStyle() == plain.With(TextDecoration.Underline, true)
             && buffer.GetCell(0, 3).ToStyle() == plain with { Bold = true }
             && buffer.GetCell(0, 4).Foreground == "#FF8000"
             && buffer.GetCell(0, 5).ToStyle() == plain with { Background = "#0000FF" }
-            && buffer.GetCell(0, 6).ToStyle() == plain with { Underline = true }
+            && buffer.GetCell(0, 6).ToStyle() == plain.With(TextDecoration.Underline, true)
             && buffer.GetCell(0, 7).ToStyle() == plain with { Foreground = theme.AnsiPalette[1] };
+    }
+
+    internal static bool LinesThroughAndOverText()
+    {
+        var theme = DarkTheme();
+        var buffer = new ScreenBuffer(20, 2, theme);
+        var parser = new AnsiParser(buffer, theme);
+        // Each line starts and ends on its own: 29 leaves the underline, 24 the strike, and 0 ends all of them.
+        parser.Process("\u001b[9mA\u001b[4mB\u001b[29mC\u001b[24mD\u001b[53mE\u001b[9mF\u001b[55mG\u001b[0mH");
+        // 21 is a double underline, and ends with 24 as any other does.
+        parser.Process("\u001b[1;21mI\u001b[24mJ\u001b[0;4;9;53mK");
+        var expected = new[]
+        {
+            TextDecoration.Strike, TextDecoration.Strike | TextDecoration.Underline, TextDecoration.Underline, TextDecoration.None,
+            TextDecoration.Overline, TextDecoration.Overline | TextDecoration.Strike, TextDecoration.Strike, TextDecoration.None,
+            TextDecoration.Underline, TextDecoration.None, TextDecoration.Underline | TextDecoration.Strike | TextDecoration.Overline,
+        };
+        for (var col = 0; col < expected.Length; col++)
+        {
+            if (buffer.GetCell(0, col).Decoration != expected[col])
+            {
+                Console.Error.WriteLine($"  cell {col} ({buffer.GetCell(0, col).Text}): {buffer.GetCell(0, col).Decoration}, not {expected[col]}");
+                return false;
+            }
+        }
+
+        // A change of the line alone is another row to the renderers.
+        var plain = new ScreenBuffer(20, 2, theme);
+        new AnsiParser(plain, theme).Process("AB");
+        var struck = new ScreenBuffer(20, 2, theme);
+        new AnsiParser(struck, theme).Process("A\u001b[9mB\u001b[0m");
+        return buffer.GetCell(0, 8).Bold
+            && !plain.RowEquals(struck, 0) && plain.RowHash(0) != struck.RowHash(0)
+            && plain.ComputeCanvasSignature(20, 2) != struck.ComputeCanvasSignature(20, 2);
+    }
+
+    internal static bool ConcealedTextIsBlank()
+    {
+        // SGR 8 hides text, and the cells keep their place and background: two for a wide character, none for a mark.
+        var theme = DarkTheme();
+        var buffer = new ScreenBuffer(20, 2, theme);
+        var parser = new AnsiParser(buffer, theme);
+        parser.Process("\u001b[41;4;8mab日e\u0301\u001b[28mc\u001b[8md\u001b[0me\u001b[8m\u2764\ufe0f\u001b[28mX");
+        var occupied = new ScreenBuffer(10, 2, theme);
+        // The concealed B occupies column 2 when the selector tries to widen the preceding glyph.
+        new AnsiParser(occupied, theme).Process("A\u001b[8mB\u001b[28m\u001b[2G\ufe0fX");
+        var soft = new ScreenBuffer(10, 2, theme);
+        var softParser = new AnsiParser(soft, theme);
+        var concealedGlyph = "\u001b[8m\u001b( @!\u001b(B\u001b[28m";
+        softParser.Process(Decdld("1;1;0;5;0;2;6;0", " @", Diagonal()) + $"A{concealedGlyph}\u001b[2G\ufe0fX\r\n{concealedGlyph}\ufe0fX");
+        var plain = buffer.DefaultStyle;
+        var red = plain with { Background = theme.AnsiPalette[1] };
+        return buffer.GetCell(0, 1).Text == " "
+            && buffer.GetCell(0, 0).ToStyle() == red
+            && buffer.GetCell(0, 2) is { Text: " ", IsWide: true } && buffer.GetCell(0, 3).IsWideContinuation
+            && buffer.GetCell(0, 4).Text == " "
+            && buffer.GetCell(0, 5) is { Text: "c", Decoration: TextDecoration.Underline }
+            && buffer.GetCell(0, 6).Text == " "
+            && buffer.GetCell(0, 7).ToStyle() == plain
+            && buffer.GetCell(0, 8) is { Text: " ", IsWide: true } && buffer.GetCell(0, 9).IsWideContinuation
+            && buffer.GetCell(0, 10).Text == "X"
+            && !occupied.GetCell(0, 0).IsWide && occupied.GetCell(0, 1).Text == "X"
+            && !soft.GetCell(0, 0).IsWide && soft.GetCell(0, 1).Text == "X"
+            && soft.GetCell(1, 0) is { Text: " ", Glyph: null, IsWide: false } && soft.GetCell(1, 1).Text == "X";
     }
 
     internal static bool MarkOutsideBmpJoinsPreviousCell()
@@ -940,13 +1022,94 @@ internal static class TerminalCases
     internal static bool DesignationWithIntermediatePrintsNothing()
     {
         // ESC ( SP @ is one sequence. Reading only one byte after "(" used to print the "@".
-        // DEC line drawing (ESC ( 0) is not drawn as lines and stays ASCII.
         var theme = DarkTheme();
         var buffer = new ScreenBuffer(10, 2, theme);
         var parser = new AnsiParser(buffer, theme);
-        parser.Process("\u001b( @AB\u001b(0q\u001b(B");
+        parser.Process("\u001b( @AB\u001b(Bq");
 
         return RowText(buffer, 0) == "ABq" && buffer.CursorCol == 3;
+    }
+
+    internal static bool LineDrawingDrawsBoxes()
+    {
+        // curses with TERM=xterm-256color switches G0 (smacs is ESC ( 0), and with TERM=vt100 or screen it designates G1
+        // once (enacs) and switches with SO and SI. The letters used to show as lqqqk.
+        static string Draw(string text)
+        {
+            var theme = DarkTheme();
+            var buffer = new ScreenBuffer(40, 2, theme);
+            new AnsiParser(buffer, theme).Process(text);
+            return RowText(buffer, 0).TrimEnd();
+        }
+
+        static bool Is(string text, string expected)
+        {
+            var drawn = Draw(text);
+            if (drawn == expected)
+                return true;
+            Console.Error.WriteLine($"  drew {drawn}, expected {expected}");
+            return false;
+        }
+
+        return Is("\u001b(0lqwqk\u001b(B q", "┌─┬─┐ q")
+            & Is("\u001b(B\u001b)0\u000etqnqu\u000f t", "├─┼─┤ t")
+            & Is("\u001b(0mqvqj x\u001b(Bx", "└─┴─┘ │x")
+            // Codes outside 0x5F-0x7E stay ASCII, and every code in it has a drawing of one cell.
+            & Is("\u001b(0A1[^\u001b(B", "A1[^")
+            & Is("\u001b(0_`abcdefghijklmnopqrstuvwxyz{|}~\u001b(B|", " ◆▒␉␌␍␊°±␤␋┘┐┌└┼⎺⎻─⎼⎽├┤┴┬│≤≥π≠£·|")
+            // Colors go on top, and text that is not ASCII is what it is.
+            & Is("\u001b(0\u001b[31mq\u001b[0m日q\u001b(B", "─日 ─")
+            // A single shift draws one character, LS2 and LS3 draw from G2 and G3.
+            & Is("\u001b*0\u001bNqq", "─q")
+            & Is("\u001b+0\u001boq\u000fq", "─q")
+            // DECSC and DECRC keep it with the cursor, RIS goes back to ASCII.
+            & Is("\u001b(0\u001b7\u001b(Bx\u001b8q", "─")
+            & Is("\u001b(0\u001bcq", "q")
+            // A set of 96 characters named 0, and a name with an intermediate, are other sets.
+            & Is("\u001b-0\u000eq\u000f", "q")
+            & Is("\u001b( 0q", "q");
+    }
+
+    internal static bool LineDrawingSplitAcrossChunks()
+    {
+        var theme = DarkTheme();
+        var buffer = new ScreenBuffer(10, 1, theme);
+        var parser = new AnsiParser(buffer, theme);
+        foreach (var chunk in (string[])["\u001b", "(", "0l", "q", "\u001b(", "Bq"])
+            parser.Process(chunk);
+        return RowText(buffer, 0).TrimEnd() == "┌─q";
+    }
+
+    internal static bool StatusQueriesAreCalledWhereTheyAre()
+    {
+        // The cursor is the one at the query, not at the end of the output, also when a query comes in parts.
+        var theme = DarkTheme();
+        var buffer = new ScreenBuffer(10, 4, theme);
+        var queries = new List<string>();
+        var parser = new AnsiParser(buffer, theme) { StatusQuery = code => queries.Add($"{code}@{buffer.CursorRow},{buffer.CursorCol}") };
+        parser.Process("ab\u001b[6ncd\r\n\u001b[5n");
+        parser.Process("x\u001b[");
+        parser.Process("6");
+        parser.Process("ny");
+        // Other reports are not status queries: a private one, device attributes, and text.
+        parser.Process("\u001b[?6n\u001b[c\u001b[>0c6n");
+        // Without a listener they draw nothing, as before.
+        var silent = new ScreenBuffer(10, 1, theme);
+        new AnsiParser(silent, theme).Process("a\u001b[6nb");
+        var found = string.Join(" ", queries);
+        if (found != "6@0,2 5@1,0 6@1,1")
+            Console.Error.WriteLine($"  queries: {found}");
+        return found == "6@0,2 5@1,0 6@1,1" && RowText(silent, 0).TrimEnd() == "ab";
+    }
+
+    internal static bool SoftFontNamedZeroReplacesLineDrawing()
+    {
+        // A soft font may take the name of the line drawing set, before or after it is designated.
+        var theme = DarkTheme();
+        var buffer = new ScreenBuffer(10, 1, theme);
+        var parser = new AnsiParser(buffer, theme);
+        parser.Process("\u001b(0q" + Decdld("1;1;0;5;0;2;6;0", "0", Diagonal()) + "!\u001b(B!");
+        return buffer.GetCell(0, 0) is { Text: "─", Glyph: null } && GlyphIs(buffer.GetCell(0, 1), Diagonal()) && buffer.GetCell(0, 2) is { Text: "!", Glyph: null };
     }
 
     internal static bool SoftFontSplitAcrossChunks()

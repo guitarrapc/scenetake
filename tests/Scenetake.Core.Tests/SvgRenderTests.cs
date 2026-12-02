@@ -38,13 +38,13 @@ public sealed class SvgRenderTests
     public async Task SpeedSampleMatchesItsCast() => await Assert.That(SvgRenderCases.SpeedSampleMatchesItsCast()).IsTrue();
 
     [Test]
+    public async Task DefaultThemeColorsAreReadable() => await Assert.That(SvgRenderCases.DefaultThemeColorsAreReadable()).IsTrue();
+
+    [Test]
     public async Task ThemePresetsAreValidAndPreviewed() => await Assert.That(SvgRenderCases.ThemePresetsAreValidAndPreviewed()).IsTrue();
 
     [Test]
-    public async Task MatrixTintWhiteNearGreen() => await Assert.That(SvgRenderCases.MatrixTintWhiteNearGreen()).IsTrue();
-
-    [Test]
-    public async Task MatrixTintIgnoresVerticalNeighbors() => await Assert.That(SvgRenderCases.MatrixTintIgnoresVerticalNeighbors()).IsTrue();
+    public async Task ColorsStayInTheirCells() => await Assert.That(SvgRenderCases.ColorsStayInTheirCells()).IsTrue();
 
     [Test]
     public async Task CopilotBannerBlockGlyphs() => await Assert.That(SvgRenderCases.CopilotBannerBlockGlyphs()).IsTrue();
@@ -123,6 +123,12 @@ public sealed class SvgRenderTests
 
     [Test]
     public async Task UnderlinedSpacesKeepUnderline() => await Assert.That(SvgRenderCases.UnderlinedSpacesKeepUnderline()).IsTrue();
+
+    [Test]
+    public async Task StruckAndOverlinedTextIsDrawn() => await Assert.That(SvgRenderCases.StruckAndOverlinedTextIsDrawn()).IsTrue();
+
+    [Test]
+    public async Task ConcealedTextIsNotInTheSvg() => await Assert.That(SvgRenderCases.ConcealedTextIsNotInTheSvg()).IsTrue();
 
     [Test]
     public async Task UnderlinedBlocksKeepUnderline() => await Assert.That(SvgRenderCases.UnderlinedBlocksKeepUnderline()).IsTrue();
@@ -272,13 +278,13 @@ internal static class SvgRenderCases
     internal static bool SoftFontGlyphsAreUses()
     {
         // The in-box ConPTY form: the font in G1, its characters between SO and SI. Each glyph is one path in
-        // <defs>, in its own pixels, scaled to the 9.92 × 20 cell and lifted by the 12.8 baseline offset. Each
+        // <defs>, in its own pixels, scaled to the 9.92 × 20 cell and lifted by the 15.2 baseline offset. Each
         // cell is a <use> of it in the cell's color. The codes the program wrote (! and ") are not text.
         string[] corner = ["##...", "##...", "....#", ".....", ".....", "....."];
         string[] bar = ["#####", ".....", ".....", ".....", ".....", "....."];
         var svg = RenderInline(10, 2, OutputEvent(0, Decdld("@", corner, bar) + "\u001b)@\u001b[31m\u000E!\"!\u000F\u001b[0mx"));
         var paths = System.Text.RegularExpressions.Regex.Matches(svg,
-            """<path id="([a-z0-9]+)" transform="translate\(0 -12.8\) scale\(1.984 3.33333\)" d="([^"]+)"/>""");
+            """<path id="([a-z0-9]+)" transform="translate\(0 -15.2\) scale\(1.984 3.33333\)" d="([^"]+)"/>""");
         var pathById = paths.ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value);
         var fills = SvgRenderTestPatterns.FillClassPattern.Matches(svg).ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value);
         var uses = SvgRenderTestPatterns.GlyphUsePattern.Matches(svg).ToList();
@@ -286,7 +292,7 @@ internal static class SvgRenderCases
             && uses.Count == 3
             && uses.Select(u => pathById.GetValueOrDefault(u.Groups[1].Value)).SequenceEqual(["M0 0h2v2h-2zM4 2h1v1h-1z", "M0 0h5v1h-5z", "M0 0h2v2h-2zM4 2h1v1h-1z"])
             && uses.Select(u => u.Groups[2].Value).SequenceEqual(["18", "27.92", "37.84"])
-            && uses.All(u => string.Equals(fills.GetValueOrDefault(u.Groups[4].Value), "#ac4142", StringComparison.OrdinalIgnoreCase))
+            && uses.All(u => string.Equals(fills.GetValueOrDefault(u.Groups[4].Value), "#e66e6c", StringComparison.OrdinalIgnoreCase))
             && DecodeRowLayers(svg).Any(layer => layer is { Row: 0, Text: "□□□x" })
             && !System.Text.RegularExpressions.Regex.IsMatch(svg, """<text[^>]*>[^<]*(!|&quot;|")""");
     }
@@ -617,7 +623,7 @@ internal static class SvgRenderCases
         var fontSize = double.Parse(SvgRenderTestPatterns.FontSizePattern.Match(svg).Groups[1].Value, inv);
         var cellWidth = fontSize * 0.62;
         var lineHeight = fontSize * 1.25;
-        var baselineOffset = fontSize * 0.8;
+        var baselineOffset = fontSize * SvgFrameRenderer.BaselineFactor;
         var terminalTop = double.Parse(SvgRenderTestPatterns.ViewportBackgroundPattern.Match(svg).Groups[1].Value, inv);
         var firstBaseline = terminalTop + Math.Clamp(fontSize * 4 / 16, 2, 8) + baselineOffset;
         var rowRules = SvgRenderTestPatterns.RowClassPattern.Matches(svg).ToDictionary(m => m.Groups[1].Value, m => double.Parse(m.Groups[2].Value, inv));
@@ -908,6 +914,44 @@ internal static class SvgRenderCases
         return condition;
     }
 
+    // Every color of the default theme but black, which is for text on a color, has the contrast with the background that
+    // WCAG AA asks for text, 4.5:1. Red, which errors are in, had 2.4, and bright black, which hints are in, 1.7.
+    internal static bool DefaultThemeColorsAreReadable()
+    {
+        RenderSettingsResolver.TryGetPreset("dark", out var theme);
+        var ok = Contrast("#000000", "#ffffff") is > 20.99 and < 21.01;
+        var colors = theme.Palette.Split(':');
+        for (var i = 1; i < colors.Length; i++)
+        {
+            var contrast = Contrast(colors[i], theme.Bg);
+            if (contrast < 4.5)
+            {
+                Console.Error.WriteLine($"  color {i}, {colors[i]}, has {contrast:0.00}:1 on {theme.Bg}");
+                ok = false;
+            }
+        }
+
+        return ok && Contrast(theme.Fg, theme.Bg) > 7;
+
+        static double Contrast(string a, string b)
+        {
+            var (x, y) = (Luminance(a), Luminance(b));
+            return (Math.Max(x, y) + 0.05) / (Math.Min(x, y) + 0.05);
+        }
+
+        static double Luminance(string color)
+        {
+            CellColors.TryParseHexColor(color, out var r, out var g, out var b);
+            return 0.2126 * Linear(r) + 0.7152 * Linear(g) + 0.0722 * Linear(b);
+        }
+
+        static double Linear(int channel)
+        {
+            var value = channel / 255.0;
+            return value <= 0.04045 ? value / 12.92 : Math.Pow((value + 0.055) / 1.055, 2.4);
+        }
+    }
+
     // Each named theme has 16 palette colors and fg and bg that the cast reader accepts, so a cast written with it reads
     // back the same. samples/theme-presets has one preview per theme, as `scenetake svg --theme NAME --window macos
     // --window-title NAME palette.cast` renders it (samples/regenerate.cs), and no preview of a theme that is gone.
@@ -950,54 +994,39 @@ internal static class SvgRenderCases
         return ok && RenderSettingsResolver.TryGetPreset("Nord", out _) && !RenderSettingsResolver.TryGetPreset("nord-light", out _);
     }
 
-    internal static bool MatrixTintWhiteNearGreen()
+    internal static bool ColorsStayInTheirCells()
     {
-        const string cast = """
-        {"version":3,"term":{"cols":8,"rows":2,"type":"xterm-256color","theme":{"fg":"#d0d0d0","bg":"#282c34","palette":"#151515:#ac4142:#7e8e50:#e5b567:#6c99bb:#9f4e85:#7dd6cf:#d0d0d0:#505050:#ac4142:#7e8e50:#e5b567:#6c99bb:#9f4e85:#7dd6cf:#f5f5f5"}},"timestamp":0,"title":"matrix-tint","env":{}}
-        [0.0, "o", "\u001b[32mA\u001b[37mB\u001b[39m"]
-        """;
+        // Text beside a colored character keeps its own color, in every theme: a prompt's green sign, a check mark, and a
+        // diff's +12 stand next to default-color text. Themes whose foreground is also their white (dark, dracula, and
+        // github-dark) used to draw that text green. Here A, C, and E are green, B and D have no color, and F is white.
+        var ok = true;
+        foreach (var preset in RenderSettingsResolver.PresetNames)
+        {
+            foreach (var code in (int[])[32, 92])
+            {
+                RenderSettingsResolver.TryGetPreset(preset, out var theme);
+                var cast = "{\"version\":3,\"term\":{\"cols\":16,\"rows\":2}}\n"
+                    + $"[0.0,\"o\",\"\\u001b[{code}mA\\u001b[0mB \\u001b[{code}mC \\u001b[0mD\\u001b[{code}mE\\u001b[37mF\\u001b[0m\"]\n";
+                var recording = CastReader.ReadText(cast);
+                var svg = SvgRender.RenderToString(recording.Events, recording.Width, recording.Height, recording.RenderSettings with { Theme = theme }, recording.LoopDuration);
+                var texts = DecodeTextFills(svg);
+                var palette = theme.Palette.Split(':');
+                foreach (var (letters, expected) in new[] { ("ACE", palette[code == 32 ? 2 : 10]), ("BD", theme.Fg), ("F", palette[7]) })
+                {
+                    foreach (var letter in letters)
+                    {
+                        var fill = texts.First(t => t.Text.Contains(letter, StringComparison.Ordinal)).Fill;
+                        if (string.Equals(fill, expected, StringComparison.OrdinalIgnoreCase))
+                            continue;
+                        Console.Error.WriteLine($"  {preset}, {code}: {letter} is {fill}, expected {expected}");
+                        ok = false;
+                    }
+                }
+            }
+        }
 
-        var path = Path.Combine(Path.GetTempPath(), $"scenetake-matrix-tint-{Guid.NewGuid():N}.cast");
-        try
-        {
-            File.WriteAllText(path, cast);
-            // Both A (green) and B (white next to green) render green, and nothing renders in the theme's foreground.
-            var texts = DecodeTextFills(RenderCast(path));
-            return texts.Count > 0
-                && texts.All(t => string.Equals(t.Fill, "#7e8e50", StringComparison.OrdinalIgnoreCase))
-                && string.Concat(texts.Select(t => t.Text)).Contains('A') && string.Concat(texts.Select(t => t.Text)).Contains('B');
-        }
-        finally
-        {
-            File.Delete(path);
-        }
+        return ok;
     }
-
-    internal static bool MatrixTintIgnoresVerticalNeighbors()
-    {
-        const string cast = """
-        {"version":3,"term":{"cols":16,"rows":3,"type":"xterm-256color","theme":{"fg":"#d0d0d0","bg":"#282c34","palette":"#151515:#ac4142:#7e8e50:#e5b567:#6c99bb:#9f4e85:#7dd6cf:#d0d0d0:#505050:#ac4142:#7e8e50:#e5b567:#6c99bb:#9f4e85:#7dd6cf:#f5f5f5"}},"timestamp":0,"title":"matrix-tint-vertical","env":{}}
-        [0.0, "o", "$ \u001b[1;4;32mdate\u001b[0m\r\nFri, Jul  3, 2026\r\n"]
-        """;
-
-        var path = Path.Combine(Path.GetTempPath(), $"scenetake-matrix-tint-vertical-{Guid.NewGuid():N}.cast");
-        try
-        {
-            File.WriteAllText(path, cast);
-            var svg = RenderCast(path);
-            return DecodeRowLayers(svg).Any(r => r.Text.Contains("Fri, Jul", StringComparison.Ordinal))
-                && !svg.Contains(">i, J<", StringComparison.Ordinal)
-                && CountVisibleGreenDateFragments(svg) == 0;
-        }
-        finally
-        {
-            File.Delete(path);
-        }
-    }
-
-    internal static int CountVisibleGreenDateFragments(string svg) =>
-        DecodeTextFills(svg).Count(t => string.Equals(t.Fill, "#7e8e50", StringComparison.OrdinalIgnoreCase)
-            && (t.Text.Contains("Fri", StringComparison.Ordinal) || t.Text.Contains("Jul", StringComparison.Ordinal)));
 
     internal static bool MaxFpsDoesNotChangeLoopDuration()
     {
@@ -1185,7 +1214,7 @@ internal static class SvgRenderCases
 
         var svg = RenderCast(TestEnv.RepoPath("samples/basic.cast"));
         var rowRules = SvgRenderTestPatterns.RowClassPattern.Matches(svg).ToDictionary(m => m.Groups[1].Value, m => double.Parse(m.Groups[2].Value, inv));
-        var baselineOffset = double.Parse(SvgRenderTestPatterns.FontSizePattern.Match(svg).Groups[1].Value, inv) * 0.8;
+        var baselineOffset = double.Parse(SvgRenderTestPatterns.FontSizePattern.Match(svg).Groups[1].Value, inv) * SvgFrameRenderer.BaselineFactor;
         var checkedLocal = 0;
         var checkedAbsolute = 0;
         foreach (System.Text.RegularExpressions.Match layer in SvgRenderTestPatterns.RowLayerPattern.Matches(svg))
@@ -1288,6 +1317,24 @@ internal static class SvgRenderCases
         return leading.Contains("text-decoration=\"underline\" textLength=\"29.76\">   </text>", StringComparison.Ordinal)
             && leading.Contains("text-decoration=\"underline\" textLength=\"9.92\">x</text>", StringComparison.Ordinal)
             && between.Contains("text-decoration=\"underline\" textLength=\"39.68\"> bar</text>", StringComparison.Ordinal);
+    }
+
+    internal static bool StruckAndOverlinedTextIsDrawn()
+    {
+        // A finished todo item. A line of its own per decoration, together in one attribute, and a new run where one ends.
+        var done = RenderInline(40, 2, """[0.0, "o", "\u001b[9mbuy milk\u001b[29m today\u001b[0m"]""");
+        var several = RenderInline(40, 2, """[0.0, "o", "\u001b[4;9mab\u001b[24;53mcd\u001b[29mef\u001b[0m"]""");
+        return done.Contains("text-decoration=\"line-through\" textLength=\"79.36\">buy milk</text>", StringComparison.Ordinal)
+            && done.Contains(" textLength=\"49.6\">today</text>", StringComparison.Ordinal)
+            && several.Contains("text-decoration=\"underline line-through\" textLength=\"19.84\">ab</text>", StringComparison.Ordinal)
+            && several.Contains("text-decoration=\"line-through overline\" textLength=\"19.84\">cd</text>", StringComparison.Ordinal)
+            && several.Contains("text-decoration=\"overline\" textLength=\"19.84\">ef</text>", StringComparison.Ordinal);
+    }
+
+    internal static bool ConcealedTextIsNotInTheSvg()
+    {
+        var svg = RenderInline(40, 2, """[0.0, "o", "key: \u001b[8mhunter2\u001b[28m saved"]""");
+        return !svg.Contains("hunter2", StringComparison.Ordinal) && svg.Contains("saved", StringComparison.Ordinal);
     }
 
     internal static bool UnderlinedBlocksKeepUnderline()

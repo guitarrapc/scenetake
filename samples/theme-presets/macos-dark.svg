@@ -6,9 +6,9 @@ text { dominant-baseline: alphabetic; }
 .bg,rect:not([class]) { shape-rendering: crispEdges; }
 .l { visibility: hidden; animation: 0.001s step-start infinite; }
 .c { fill: #ffffff; fill-opacity: 0.5; }
-.b{transform:translate(0,62.8px)}
-.m{transform:translate(0,82.8px)}
-.u{transform:translate(0,102.8px)}
+.b{transform:translate(0,65.2px)}
+.m{transform:translate(0,85.2px)}
+.u{transform:translate(0,105.2px)}
 .a{fill:#bfbfbf}
 .d{fill:#1a1a1a}
 .e{fill:#cc372e}
@@ -30,7 +30,7 @@ text { dominant-baseline: alphabetic; }
 <defs>
 <filter id="window-shadow" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-opacity="0.22"/></filter>
 <mask id="viewport-mask" x="0" y="0" width="520.16" height="166" maskUnits="userSpaceOnUse">
-<rect class="l v viewport-mask-0" x="12" y="46" width="496.16" height="108" fill="white"/>
+<path d="M 12,46 H 508.16 V 146 A 8,8 0 0 1 500.16,154 H 20 A 8,8 0 0 1 12,146 Z" class="l v viewport-mask-0" fill="white"/>
 </mask>
 </defs>
 <rect class="l v viewport-chrome-0" x="12" y="12" width="496.16" height="142" rx="8" ry="8" fill="none" stroke="#1a1a1a" stroke-width="1" filter="url(#window-shadow)"/>

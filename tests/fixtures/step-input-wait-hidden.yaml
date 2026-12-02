@@ -1,0 +1,15 @@
+title: "step input: a show: none step whose wait finds nothing"
+width: 60
+height: 8
+shell: bash
+
+steps:
+  - run: echo preparing; sleep 30
+    pty: true
+    show: none
+    timeout: 2
+    keys:
+      - wait: "never printed"
+  - echo after-hidden
+post:
+  - echo post-ran

@@ -135,6 +135,15 @@ public sealed class ShellStateTests
     public async Task IntegrationBashLoginAliasesStayOff() => await Assert.That(ShellStateCases.IntegrationBashLoginAliasesStayOff(TestEnv.RepoRoot)).IsTrue();
 
     [Test]
+    public async Task CallerPathScripts() => await Assert.That(ShellStateCases.CallerPathScripts()).IsTrue();
+
+    [Test]
+    public async Task IntegrationCallerPathComesFirst() => await Assert.That(ShellStateCases.IntegrationCallerPathComesFirst(TestEnv.RepoRoot)).IsTrue();
+
+    [Test]
+    public async Task IntegrationReadonlyPathStays() => await Assert.That(ShellStateCases.IntegrationReadonlyPathStays(TestEnv.RepoRoot)).IsTrue();
+
+    [Test]
     public async Task IntegrationPromptFollowsFolder() => await Assert.That(ShellStateCases.IntegrationPromptFollowsFolder(TestEnv.RepoRoot)).IsTrue();
 
     [Test]
@@ -183,6 +192,15 @@ public sealed class ShellStateTests
     public async Task IntegrationPowerShellKeepsNamesThatDifferInCase() => await Assert.That(ShellStateCases.IntegrationPowerShellKeepsNamesThatDifferInCase(TestEnv.RepoRoot)).IsTrue();
 
     [Test]
+    public async Task ZshRestoreCarriesStyles() => await Assert.That(ShellStateCases.ZshRestoreCarriesStyles()).IsTrue();
+
+    [Test]
+    public async Task ZshRestoreCarriesHiddenValues() => await Assert.That(ShellStateCases.ZshRestoreCarriesHiddenValues()).IsTrue();
+
+    [Test]
+    public async Task IntegrationZshVcsInfo() => await Assert.That(ShellStateCases.IntegrationZshVcsInfo(TestEnv.RepoRoot)).IsTrue();
+
+    [Test]
     public async Task IntegrationZshCarriesState() => await Assert.That(ShellStateCases.IntegrationZshCarriesState(TestEnv.RepoRoot)).IsTrue();
 
     [Test]
@@ -208,6 +226,9 @@ public sealed class ShellStateTests
 
     [Test]
     public async Task IntegrationBackgroundContinueOnError() => await Assert.That(ShellStateCases.IntegrationBackgroundContinueOnError(TestEnv.RepoRoot)).IsTrue();
+
+    [Test]
+    public async Task IntegrationBackgroundFailsLater() => await Assert.That(ShellStateCases.IntegrationBackgroundFailsLater(TestEnv.RepoRoot)).IsTrue();
 
     [Test]
     public async Task IntegrationBackgroundWaitReadsTheConsoleCodePage() => await Assert.That(ShellStateCases.IntegrationBackgroundWaitReadsTheConsoleCodePage(TestEnv.RepoRoot)).IsTrue();
@@ -413,6 +434,35 @@ internal static class ShellStateCases
                 && restore.IndexOf("functions[greet]", StringComparison.Ordinal) < restore.IndexOf("aliases[hi]", StringComparison.Ordinal), "variables, then functions, then aliases")
             && Expect(exports.Count == 2 && exports.Any(static e => e.Key == "API_TOKEN" && e.Value == "it's-secret") && exports.Any(static e => e.Key == "OLDPWD"),
                 $"exports: {string.Join(", ", exports.Select(static e => $"{e.Key}={e.Value}"))}");
+    }
+
+    // vcs_info and the prompt themes read their settings from zstyle, which zstyle -L lists as commands.
+    internal static bool ZshRestoreCarriesStyles()
+    {
+        const string before = "zstyle ':completion:*' menu select\nzstyle :gone style value\nzstyle ':a b' same x\n";
+        const string after = "zstyle ':completion:*' menu 'select=2'\nzstyle ':a b' same x\nzstyle ':vcs_info:git:*' formats ' (%b)' 'it'\\''s'\nzstyle -e ':e:*' computed 'reply=(a b)'\nzstyle :nl text $'a\\nb'\nzstyle :empty only\n";
+        var restore = ZshDump.BuildRestore("", "", "", "", "", "", "", "", "/w", [], before, after);
+        var keys = ZshDump.SplitStyles(after).Keys;
+        return Expect(restore.Contains("builtin zstyle ':completion:*' menu 'select=2'\n", StringComparison.Ordinal), $"a changed style: {restore}")
+            && Expect(restore.Contains("builtin zstyle ':vcs_info:git:*' formats ' (%b)' 'it'\\''s'\n", StringComparison.Ordinal) && restore.Contains("builtin zstyle -e ':e:*' computed 'reply=(a b)'\n", StringComparison.Ordinal), $"new styles: {restore}")
+            && Expect(restore.Contains("builtin zstyle -d :gone style\n", StringComparison.Ordinal), $"a removed style: {restore}")
+            && Expect(!restore.Contains("same", StringComparison.Ordinal), $"an unchanged style: {restore}")
+            && Expect(keys.SequenceEqual(["':completion:*' menu", "':a b' same", "':vcs_info:git:*' formats", "':e:*' computed", ":nl text", ":empty only"]), $"keys: {string.Join(" | ", keys)}")
+            && Expect(!ZshDump.BuildRestore("", "", "", "", "", "", "", "", "/w", []).Contains("zstyle", StringComparison.Ordinal), "a shell without styles");
+    }
+
+    // typeset -H hides a value from typeset -p, as the colors function makes $fg. The dump writes it after that line.
+    internal static bool ZshRestoreCarriesHiddenValues()
+    {
+        var exports = new List<KeyValuePair<string, string?>>();
+        const string final = "typeset -g -A fg\nexport TOKEN\ntypeset -g plain=1\ntypeset -gAH fg=( $'red' $'\\033[31m' )\nexport -H TOKEN=$'it\\'s-secret'\n";
+        var restore = ZshDump.BuildRestore("typeset -g plain=1\n", final, "", "", "", "", "", "", "/w", exports);
+        var dump = ZshState.BuildFiles("/s", null, "").Single(static file => file.Name == "finish.zsh").Text;
+        return Expect(restore.Contains("\ntypeset -gAH fg=( $'red' $'\\033[31m' )\n", StringComparison.Ordinal) && !restore.Contains("typeset -g -A fg\n", StringComparison.Ordinal), $"a hidden table: {restore}")
+            && Expect(restore.Contains("\nexport -H TOKEN=$'it\\'s-secret'\n", StringComparison.Ordinal) && !restore.Contains("plain", StringComparison.Ordinal), $"a hidden export: {restore}")
+            && Expect(exports is [{ Key: "TOKEN", Value: "it's-secret" }], $"a hidden export is masked as another one: {string.Join(", ", exports)}")
+            // A body in (q) quotes is read as an assignment's value, where zsh expands =command after a colon.
+            && Expect(dump.Contains("${(qqqq)functions[", StringComparison.Ordinal) && dump.Contains("${(qqqq)aliases[", StringComparison.Ordinal) && !dump.Contains("${(q)functions[", StringComparison.Ordinal), "the quoting of functions and aliases");
     }
 
     // A PROMPT such as '$(git_prompt_info)' needs prompt_subst in every later shell, and only the prompt options carry.
@@ -1158,6 +1208,25 @@ internal static class ShellStateCases
             && Expect(run.Text.Contains("after", StringComparison.Ordinal), "the next step");
     }
 
+    internal static bool IntegrationBackgroundFailsLater(string repoRoot)
+    {
+        if (!TryGetBinary(out var bin))
+            return true;
+
+        var plain = RunFixture(bin, repoRoot, "background-fails-later.yaml");
+        var strict = RunFixture(bin, repoRoot, "background-fails-later.yaml", options: ["--strict"]);
+        return Expect(plain.ExitCode == 0, $"exit {plain.ExitCode}\n{plain.Stderr}")
+            && Expect(plain.Stderr.Contains("Warning: background step 1 exited 3 before the recording ended", StringComparison.Ordinal), plain.Stderr)
+            && Expect(plain.Text.Contains("second", StringComparison.Ordinal), "without --strict the steps go on")
+            && Expect(strict.ExitCode == 1 && strict.Text.Length == 0, $"--strict: exit {strict.ExitCode}, a cast of {strict.Text.Length} characters\n{strict.Stderr}")
+            && Expect(strict.Stderr.Contains("Error: --strict stopped: background step 1 exited 3 before the recording ended: echo \"Listening\"", StringComparison.Ordinal), strict.Stderr)
+            // The end of what it printed after it was ready, stderr last.
+            && Expect(strict.Stderr.Contains("| 20000", StringComparison.Ordinal) && strict.Stderr.Contains("| Error, port in use", StringComparison.Ordinal), $"the output tail:\n{strict.Stderr}")
+            && Expect(!strict.Stderr.Contains("Warning: background step", StringComparison.Ordinal), $"said twice:\n{strict.Stderr}")
+            && Expect(strict.Stderr.Contains("running: sleep 4", StringComparison.Ordinal) && !strict.Stderr.Contains("running: echo second", StringComparison.Ordinal), $"it stopped at another step:\n{strict.Stderr}")
+            && Expect(strict.Stderr.Contains("post-ran", StringComparison.Ordinal), "post did not run");
+    }
+
     internal static bool IntegrationBackgroundWaitReadsTheConsoleCodePage(string repoRoot)
     {
         // cmd writes the code page of its console, not UTF-8, as it does in a pipe step, which reads it with
@@ -1321,6 +1390,101 @@ internal static class ShellStateCases
         {
             Directory.Delete(home, recursive: true);
         }
+    }
+
+    // The caller's PATH comes before the shell is noted, so it is no change of the steps, and before the caller's BASH_ENV,
+    // which may add to it.
+    internal static bool CallerPathScripts()
+    {
+        const string path = "/my tools/bin:/it's/bin";
+        var bash = BashState.BuildScript("x=1\n", null, path);
+        var zsh = ZshState.BuildFiles("/s", null, "x=1\n", null, path).Single(static file => file.Name == "finish.zsh").Text;
+        var sh = PosixShellState.BuildScript("/s", "x=1\n", path);
+        const string call = "__scenetake_path '/my tools/bin:/it'\\''s/bin'\n";
+        static int At(string text, string part) => text.IndexOf(part, StringComparison.Ordinal);
+        return Expect(At(bash, call) is >= 0 and var b && b < At(bash, ". \"$BASH_ENV\"") && b < At(bash, "base.vars"), bash)
+            && Expect(At(zsh, call) is >= 0 and var z && z < At(zsh, "__scenetake_dump base\n"), zsh)
+            && Expect(At(sh, call) is >= 0 and var s && s < At(sh, "__scenetake_dump base\n"), sh)
+            && Expect(!BashState.BuildScript("").Contains("__scenetake_path", StringComparison.Ordinal) && ShellText.KeepPath("").Length == 0 && ShellText.KeepPath(null).Length == 0, "no caller's path, as on Windows");
+    }
+
+    // Debian's /etc/profile replaces PATH, so a tool of a virtual environment was not found in a step. The login file here
+    // replaces it too, whatever the system's own files do, and adds a folder of its own and one that the caller has.
+    internal static bool IntegrationCallerPathComesFirst(string repoRoot)
+    {
+        if (!TryGetBinary(out var bin))
+            return true;
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test("not on Windows: Git Bash's own tools come first");
+            return true;
+        }
+
+        var home = Path.Combine(Path.GetTempPath(), $"scenetake-path-{Guid.NewGuid():N}");
+        var tools = Path.Combine(home, "my tools");
+        Directory.CreateDirectory(tools);
+        try
+        {
+            var tool = Path.Combine(tools, "scenetake-path-tool");
+            File.WriteAllText(tool, "#!/bin/sh\necho tool-found\n");
+            File.SetUnixFileMode(tool, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            const string login = "PATH=/usr/bin:/only-login:/bin::/usr/sbin\nexport PATH\n";
+            foreach (var file in new[] { ".bash_profile", ".profile", ".zprofile" })
+                File.WriteAllText(Path.Combine(home, file), login);
+
+            var ok = true;
+            var tested = 0;
+            foreach (var shell in new[] { "bash", "zsh", "sh", "dash", "ksh", "mksh" })
+            {
+                if (!IsOnPath(shell))
+                    continue;
+
+                tested++;
+                var fixture = Path.Combine(home, "scenario.yaml");
+                File.WriteAllText(fixture,
+                    $"shell: {shell}\nsettings:\n  typing-speed: 0.001\n  typing-jitter: 0\npre:\n  - scenetake-path-tool\nsteps:\n"
+                    + "  - scenetake-path-tool\n  - echo \"path=$PATH.\"\n  - export PATH=/step:$PATH\n  - echo \"then=$PATH.\"\n"
+                    + "  - run: scenetake-path-tool\n    pty: true\n");
+                var caller = tools + ":/usr/sbin:/usr/bin:/bin";
+                var run = RunFixture(bin, repoRoot, fixture, new() { ["HOME"] = home, ["ZDOTDIR"] = null, ["BASH_ENV"] = null, ["ENV"] = null, ["PATH"] = caller }, ["--strict"]);
+                var expected = caller + ":/only-login";
+                ok &= Expect(run.ExitCode == 0, $"{shell}: exit {run.ExitCode}\n{run.Stderr}")
+                    && Expect(Regex.Matches(run.Text, "tool-found").Count == 2, $"{shell}, the tool: {Show(run.Text)}")
+                    && Expect(run.Text.Contains($"path={expected}", StringComparison.Ordinal), $"{shell}, PATH: {Show(run.Text)}")
+                    && Expect(run.Text.Contains($"then=/step:{expected}", StringComparison.Ordinal), $"{shell}, a step's PATH: {Show(run.Text)}");
+            }
+
+            return ok & Expect(tested > 0, "no shell to test");
+        }
+        finally
+        {
+            Directory.Delete(home, recursive: true);
+        }
+    }
+
+    // A PATH that a login file made readonly cannot be put back, and the state after it still carries, without a word.
+    internal static bool IntegrationReadonlyPathStays(string repoRoot)
+    {
+        if (!TryGetBinary(out var bin))
+            return true;
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test("not on Windows: PATH is not put back there");
+            return true;
+        }
+
+        var ok = true;
+        foreach (var (shell, file) in new[] { ("bash", ".bash_profile"), ("zsh", ".zshenv") })
+        {
+            if (!IsOnPath(shell))
+                continue;
+
+            var run = RunWithLoginFile(bin, repoRoot, file, "PATH=/usr/bin:/bin:/only-login\nreadonly PATH\n", $"shell: {shell}", "  - x=carried\n  - echo \"x=$x PATH=$PATH.\"\n");
+            ok &= Expect(run.ExitCode == 0 && !run.Stderr.Contains("Warning", StringComparison.Ordinal), $"{shell}: exit {run.ExitCode}\n{run.Stderr}")
+                && Expect(Regex.IsMatch(run.Text, "x=carried PATH=[^ ]*/only-login"), $"{shell}: {Show(run.Text)}");
+        }
+
+        return ok;
     }
 
     internal static bool IntegrationPowerShellPromptFollowsFolder(string repoRoot)
@@ -1687,6 +1851,28 @@ internal static class ShellStateCases
             && Expect(!text.Contains("__scenetake", StringComparison.Ordinal), $"scenetake's own names show: {Show(text)}");
     }
 
+    internal static bool IntegrationZshVcsInfo(string repoRoot)
+    {
+        if (!TryGetBinary(out var bin))
+            return true;
+        if (OperatingSystem.IsWindows() || !IsOnPath("zsh") || !IsOnPath("git"))
+        {
+            Skip.Test("zsh or git is not on PATH");
+            return true;
+        }
+
+        var run = RecordAndReplay(bin, repoRoot, "shell-state-zsh-vcs-info.yaml");
+        var text = run.Text;
+        bool Prompt(string folder, string branch, string command) => text.Contains($"\u001b[36m{folder}\u001b[00m{branch} > {command}", StringComparison.Ordinal);
+        return Expect(run.Ran && run.ReplaySame, $"the record or the replay failed, or the replay drew other prompts:\n{run.Stderr}")
+            && Expect(Prompt("repo", " (main)", "git checkout"), $"the shell that set it: {Show(text)}")
+            && Expect(Prompt("repo", " (topic)", "echo hi"), $"the branch after a checkout: {Show(text)}")
+            && Expect(Prompt("repo", " (topic+)", "cd .."), $"a staged file: {Show(text)}")
+            && Expect(Prompt("repo", " (topic+)", "echo \"alias"), $"back in the repository: {Show(text)}")
+            && Expect(text.Contains("alias=git push origin HEAD:=gone hidden=it's hidden removed=[]", StringComparison.Ordinal), $"the alias, the hidden variable, and the removed style: {Show(text)}")
+            && Expect(!run.Stderr.Contains("Warning", StringComparison.Ordinal), $"a warning: {run.Stderr}");
+    }
+
     internal static bool IntegrationPowerShellShellPrompt(string repoRoot)
     {
         if (!TryGetBinary(out var bin))
@@ -1886,7 +2072,7 @@ internal static class ShellStateCases
     }
 
     // environment: variables to set for scenetake, a null value removes one.
-    internal static (int ExitCode, string Stderr, string Text) RunFixture(string bin, string repoRoot, string fixture, Dictionary<string, string?>? environment = null)
+    internal static (int ExitCode, string Stderr, string Text) RunFixture(string bin, string repoRoot, string fixture, Dictionary<string, string?>? environment = null, string[]? options = null)
     {
         var stem = Path.Combine(Path.GetTempPath(), $"scenetake-shell-state-{Guid.NewGuid():N}");
         var psi = new ProcessStartInfo(bin)
@@ -1903,6 +2089,8 @@ internal static class ShellStateCases
             else
                 psi.Environment[name] = value;
         }
+        foreach (var option in options ?? [])
+            psi.ArgumentList.Add(option);
         psi.ArgumentList.Add(Path.Combine("tests", "fixtures", fixture));
         psi.ArgumentList.Add(stem);
 

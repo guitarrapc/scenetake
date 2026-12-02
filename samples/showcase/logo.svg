@@ -6,16 +6,16 @@ text { dominant-baseline: alphabetic; }
 .bg,rect:not([class]) { shape-rendering: crispEdges; }
 .l { visibility: hidden; animation: 14.542s step-start infinite; }
 .c { fill: #d0d0d0; fill-opacity: 0.5; }
-.a{transform:translate(0,24.8px)}
-.g{transform:translate(0,44.8px)}
-.aw{transform:translate(0,64.8px)}
-.bo{transform:translate(0,84.8px)}
-.bs{transform:translate(0,104.8px)}
-.bw{transform:translate(0,124.8px)}
-.b1{transform:translate(0,164.8px)}
-.b8{transform:translate(0,184.8px)}
-.b9{transform:translate(0,204.8px)}
-.ca{transform:translate(0,224.8px)}
+.a{transform:translate(0,27.2px)}
+.g{transform:translate(0,47.2px)}
+.aw{transform:translate(0,67.2px)}
+.bo{transform:translate(0,87.2px)}
+.bs{transform:translate(0,107.2px)}
+.bw{transform:translate(0,127.2px)}
+.b1{transform:translate(0,167.2px)}
+.b8{transform:translate(0,187.2px)}
+.b9{transform:translate(0,207.2px)}
+.ca{transform:translate(0,227.2px)}
 .b{fill:#079ADE}
 .d{fill:#059EDB}
 .e{fill:#01C1BD}
@@ -96,119 +96,120 @@ text { dominant-baseline: alphabetic; }
 .by{fill:#60FA25}
 .bz{fill:#75F217}
 .b0{fill:#79F115}
-.b2{fill:#bf5ea0}
-.b3{fill:#ce4e4f}
+.b2{fill:#f88cd4}
+.b3{fill:#ff8482}
 .b4{fill:#ffd97c}
-.b5{fill:#97aa60}
+.b5{fill:#a4b86d}
 .b6{fill:#96fff8}
 .b7{fill:#82b8e0}
-@keyframes cz{4.469812%{visibility:visible}}
-.dc{animation-delay:0.5s;animation-name:cz}
+@keyframes db{7.908129%{visibility:visible}}
+.db{animation-name:db}
 @keyframes ci{0.171916%{visibility:visible}}
-.dd{animation-delay:1.15s;animation-name:ci}
+.dc{animation-delay:1.15s;animation-name:ci}
 @keyframes ce{0.18567%{visibility:visible}}
-.de{animation-delay:1.175s;animation-name:ce}
+.dd{animation-delay:1.175s;animation-name:ce}
 @keyframes cj{0.110027%{visibility:visible}}
-.df{animation-delay:1.202s;animation-name:cj}
-.dg{animation-delay:1.218s;animation-name:ce}
+.de{animation-delay:1.202s;animation-name:cj}
+.df{animation-delay:1.218s;animation-name:ce}
 @keyframes cf{0.261313%{visibility:visible}}
-.dh{animation-delay:1.245s;animation-name:cf}
+.dg{animation-delay:1.245s;animation-name:cf}
 @keyframes cq{0.281942%{visibility:visible}}
-.di{animation-delay:1.283s;animation-name:cq}
-@keyframes c0{0.158163%{visibility:visible}}
-.dj{animation-delay:1.324s;animation-name:c0}
-@keyframes c1{0.412598%{visibility:visible}}
-.dk{animation-delay:1.347s;animation-name:c1}
-.dl{animation-delay:1.407s;animation-name:ce}
+.dh{animation-delay:1.283s;animation-name:cq}
+@keyframes cz{0.158163%{visibility:visible}}
+.di{animation-delay:1.324s;animation-name:cz}
+@keyframes c0{0.412598%{visibility:visible}}
+.dj{animation-delay:1.347s;animation-name:c0}
+.dk{animation-delay:1.407s;animation-name:ce}
 @keyframes ck{0.220053%{visibility:visible}}
-.dm{animation-delay:1.434s;animation-name:ck}
+.dl{animation-delay:1.434s;animation-name:ck}
 @keyframes cg{0.213176%{visibility:visible}}
-.dn{animation-delay:1.466s;animation-name:cg}
-@keyframes c2{0.178793%{visibility:visible}}
-.do{animation-delay:1.497s;animation-name:c2}
-.dp{animation-delay:1.523s;animation-name:cf}
+.dm{animation-delay:1.466s;animation-name:cg}
+@keyframes c1{0.178793%{visibility:visible}}
+.dn{animation-delay:1.497s;animation-name:c1}
+.do{animation-delay:1.523s;animation-name:cf}
 @keyframes cd{0.116903%{visibility:visible}}
-.dq{animation-delay:1.561s;animation-name:cd}
+.dp{animation-delay:1.561s;animation-name:cd}
 @keyframes cl{0.192546%{visibility:visible}}
-.dr{animation-delay:1.578s;animation-name:cl}
+.dq{animation-delay:1.578s;animation-name:cl}
 @keyframes cb{0.233806%{visibility:visible}}
-.ds{animation-delay:1.606s;animation-name:cb}
-.dt{animation-delay:1.64s;animation-name:cj}
-@keyframes du{0.288819%{visibility:visible}}
-.dv{animation-delay:1.656s;animation-name:du}
-.dw{animation-delay:1.698s;animation-name:ck}
-.dx{animation-delay:1.73s;animation-name:cf}
-.dy{animation-delay:1.768s;animation-name:cl}
-@keyframes dz{0.419475%{visibility:visible}}
-.d0{animation-delay:1.796s;animation-name:dz}
+.dr{animation-delay:1.606s;animation-name:cb}
+.ds{animation-delay:1.64s;animation-name:cj}
+@keyframes dt{0.288819%{visibility:visible}}
+.du{animation-delay:1.656s;animation-name:dt}
+.dv{animation-delay:1.698s;animation-name:ck}
+.dw{animation-delay:1.73s;animation-name:cf}
+.dx{animation-delay:1.768s;animation-name:cl}
+@keyframes dy{0.419475%{visibility:visible}}
+.dz{animation-delay:1.796s;animation-name:dy}
 @keyframes cm{0.254436%{visibility:visible}}
-.d1{animation-delay:1.857s;animation-name:cm}
+.d0{animation-delay:1.857s;animation-name:cm}
 @keyframes cr{0.199423%{visibility:visible}}
-.d2{animation-delay:1.894s;animation-name:cr}
-@keyframes c3{0.10315%{visibility:visible}}
-.d3{animation-delay:1.923s;animation-name:c3}
+.d1{animation-delay:1.894s;animation-name:cr}
+@keyframes c2{0.10315%{visibility:visible}}
+.d2{animation-delay:1.923s;animation-name:c2}
 @keyframes cn{0.268189%{visibility:visible}}
-.d4{animation-delay:1.938s;animation-name:cn}
+.d3{animation-delay:1.938s;animation-name:cn}
 @keyframes ch{0.226929%{visibility:visible}}
-.d5{animation-delay:1.977s;animation-name:ch}
-.d6{animation-delay:2.01s;animation-name:c0}
-@keyframes c4{0.357585%{visibility:visible}}
-.d7{animation-delay:2.033s;animation-name:c4}
-.d8{animation-delay:2.085s;animation-name:cd}
-@keyframes c5{0.364462%{visibility:visible}}
-.d9{animation-delay:2.102s;animation-name:c5}
+.d4{animation-delay:1.977s;animation-name:ch}
+.d5{animation-delay:2.01s;animation-name:cz}
+@keyframes c3{0.357585%{visibility:visible}}
+.d6{animation-delay:2.033s;animation-name:c3}
+.d7{animation-delay:2.085s;animation-name:cd}
+@keyframes c4{0.364462%{visibility:visible}}
+.d8{animation-delay:2.102s;animation-name:c4}
 @keyframes co{0.130657%{visibility:visible}}
-.ea{animation-delay:2.155s;animation-name:co}
-.eb{animation-delay:2.174s;animation-name:c4}
-@keyframes c6{0.405722%{visibility:visible}}
-.ec{animation-delay:2.226s;animation-name:c6}
-.ed{animation-delay:2.285s;animation-name:cq}
-@keyframes ee{0.378215%{visibility:visible}}
-.ef{animation-delay:2.326s;animation-name:ee}
-.eg{animation-delay:2.381s;animation-name:cm}
-.eh{animation-delay:2.418s;animation-name:c1}
-.ei{animation-delay:2.478s;animation-name:cd}
-@keyframes ej{0.460735%{visibility:visible}}
-.ek{animation-delay:2.495s;animation-name:ej}
-.el{animation-delay:2.562s;animation-name:ch}
-@keyframes em{0.557008%{visibility:visible}}
-.en{animation-delay:2.595s;animation-name:em}
-.eo{animation-delay:2.676s;animation-name:cf}
-@keyframes ep{18.663182%{visibility:hidden}to{visibility:visible}}
-.ep{animation-name:ep}
+.d9{animation-delay:2.155s;animation-name:co}
+.ea{animation-delay:2.174s;animation-name:c3}
+@keyframes c5{0.405722%{visibility:visible}}
+.eb{animation-delay:2.226s;animation-name:c5}
+.ec{animation-delay:2.285s;animation-name:cq}
+@keyframes ed{0.378215%{visibility:visible}}
+.ee{animation-delay:2.326s;animation-name:ed}
+.ef{animation-delay:2.381s;animation-name:cm}
+.eg{animation-delay:2.418s;animation-name:c0}
+.eh{animation-delay:2.478s;animation-name:cd}
+@keyframes ei{0.460735%{visibility:visible}}
+.ej{animation-delay:2.495s;animation-name:ei}
+.ek{animation-delay:2.562s;animation-name:ch}
+@keyframes el{0.557008%{visibility:visible}}
+.em{animation-delay:2.595s;animation-name:el}
+.en{animation-delay:2.676s;animation-name:cf}
+@keyframes eo{18.663182%{visibility:hidden}to{visibility:visible}}
+.eo{animation-name:eo}
 @keyframes cs{0.006877%{visibility:visible}}
-.eq{animation-delay:2.948s;animation-name:cs}
-.er{animation-delay:2.949s;animation-name:ch}
-.es{animation-delay:2.982s;animation-name:cb}
+.ep{animation-delay:2.948s;animation-name:cs}
+.eq{animation-delay:2.949s;animation-name:ch}
+.er{animation-delay:2.982s;animation-name:cb}
 @keyframes cc{0.240683%{visibility:visible}}
-.et{animation-delay:3.016s;animation-name:cc}
-.eu{animation-delay:3.051s;animation-name:cs}
-@keyframes ev{20.987484%{visibility:hidden}to{visibility:visible}}
-.ev{animation-name:ev}
-.ew{animation-delay:3.087s;animation-name:cb}
-@keyframes ex{0.013754%{visibility:visible}}
-.ey{animation-delay:3.121s;animation-name:ex}
-.ez{animation-delay:3.123s;animation-name:ch}
+.es{animation-delay:3.016s;animation-name:cc}
+.et{animation-delay:3.051s;animation-name:cs}
+@keyframes eu{20.987484%{visibility:hidden}to{visibility:visible}}
+.eu{animation-name:eu}
+.ev{animation-delay:3.087s;animation-name:cb}
+@keyframes ew{0.013754%{visibility:visible}}
+.ex{animation-delay:3.121s;animation-name:ew}
+.ey{animation-delay:3.123s;animation-name:ch}
 @keyframes cp{0.247559%{visibility:visible}}
-.e0{animation-delay:3.156s;animation-name:cp}
-@keyframes e1{21.950213%{visibility:hidden}to{visibility:visible}}
-.e1{animation-name:e1}
-.e2{animation-delay:3.227s;animation-name:cb}
-.e3{animation-delay:3.261s;animation-name:cp}
-.e4{animation-delay:3.297s;animation-name:cc}
-@keyframes e5{22.912941%{visibility:hidden}to{visibility:visible}}
-.e5{animation-name:e5}
-.e6{animation-delay:3.367s;animation-name:cc}
-.e7{animation-delay:3.402s;animation-name:cc}
-.e8{animation-delay:3.437s;animation-name:cc}
-@keyframes e9{23.87567%{visibility:hidden}to{visibility:visible}}
-.e9{animation-name:e9}
-.fa{animation-delay:3.507s;animation-name:cc}
-.fb{animation-delay:3.542s;animation-name:cc}
-.fc{animation-delay:3.577s;animation-name:cb}
-@keyframes fd{24.831522%{visibility:hidden}to{visibility:visible}}
-.fd{animation-name:fd}
-.fe{animation-delay:6.286s;animation-name:cz}
+.ez{animation-delay:3.156s;animation-name:cp}
+@keyframes e0{21.950213%{visibility:hidden}to{visibility:visible}}
+.e0{animation-name:e0}
+.e1{animation-delay:3.227s;animation-name:cb}
+.e2{animation-delay:3.261s;animation-name:cp}
+.e3{animation-delay:3.297s;animation-name:cc}
+@keyframes e4{22.912941%{visibility:hidden}to{visibility:visible}}
+.e4{animation-name:e4}
+.e5{animation-delay:3.367s;animation-name:cc}
+.e6{animation-delay:3.402s;animation-name:cc}
+.e7{animation-delay:3.437s;animation-name:cc}
+@keyframes e8{23.87567%{visibility:hidden}to{visibility:visible}}
+.e8{animation-name:e8}
+.e9{animation-delay:3.507s;animation-name:cc}
+.fa{animation-delay:3.542s;animation-name:cc}
+.fb{animation-delay:3.577s;animation-name:cb}
+@keyframes fc{24.831522%{visibility:hidden}to{visibility:visible}}
+.fc{animation-name:fc}
+@keyframes fd{4.469812%{visibility:visible}}
+.fe{animation-delay:6.286s;animation-name:fd}
 @keyframes ct{0.302572%{visibility:visible}}
 .ff{animation-delay:6.936s;animation-name:ct}
 .fg{animation-delay:6.98s;animation-name:cg}
@@ -228,7 +229,7 @@ text { dominant-baseline: alphabetic; }
 .ft{animation-delay:7.352s;animation-name:ce}
 @keyframes cv{0.12378%{visibility:visible}}
 .fu{animation-delay:7.379s;animation-name:cv}
-.fv{animation-delay:7.397s;animation-name:c5}
+.fv{animation-delay:7.397s;animation-name:c4}
 @keyframes cw{0.151286%{visibility:visible}}
 .fw{animation-delay:7.45s;animation-name:cw}
 .fx{animation-delay:7.472s;animation-name:cu}
@@ -247,12 +248,12 @@ text { dominant-baseline: alphabetic; }
 .f9{animation-delay:7.829s;animation-name:ct}
 @keyframes ga{0.309449%{visibility:visible}}
 .gb{animation-delay:7.873s;animation-name:ga}
-.gc{animation-delay:7.918s;animation-name:c6}
+.gc{animation-delay:7.918s;animation-name:c5}
 .gd{animation-delay:7.977s;animation-name:cn}
 .ge{animation-delay:8.016s;animation-name:ck}
 .gf{animation-delay:8.048s;animation-name:cg}
-@keyframes c7{0.137533%{visibility:visible}}
-.gg{animation-delay:8.079s;animation-name:c7}
+@keyframes c6{0.137533%{visibility:visible}}
+.gg{animation-delay:8.079s;animation-name:c6}
 @keyframes gh{55.693852%{visibility:hidden}to{visibility:visible}}
 .gh{animation-name:gh}
 @keyframes cy{57.364874%{visibility:hidden}to{visibility:visible}}
@@ -265,9 +266,9 @@ text { dominant-baseline: alphabetic; }
 .gn{animation-delay:1.523s;animation-name:gm}
 .go{animation-delay:1.544s;animation-name:cd}
 .gp{animation-delay:1.796s;animation-name:cc}
-.gq{animation-delay:1.831s;animation-name:c2}
+.gq{animation-delay:1.831s;animation-name:c1}
 .gr{animation-delay:1.857s;animation-name:cw}
-.gs{animation-delay:1.879s;animation-name:c3}
+.gs{animation-delay:1.879s;animation-name:c2}
 .gt{animation-delay:2.033s;animation-name:cb}
 .gu{animation-delay:2.067s;animation-name:cv}
 .gv{animation-delay:2.102s;animation-name:co}
@@ -285,26 +286,26 @@ text { dominant-baseline: alphabetic; }
 .g7{animation-delay:2.595s;animation-name:cf}
 .g8{animation-delay:2.633s;animation-name:cx}
 .g9{animation-delay:2.714s;animation-name:cb}
-@keyframes c8{1.375327%{visibility:visible}}
-.ha{animation-delay:2.748s;animation-name:c8}
+@keyframes c7{1.375327%{visibility:visible}}
+.ha{animation-delay:2.748s;animation-name:c7}
 @keyframes hb{0.701417%{visibility:visible}}
 .hc{animation-delay:2.949s;animation-name:hb}
 .hd{animation-delay:3.052s;animation-name:cc}
 @keyframes he{0.708294%{visibility:visible}}
 .hf{animation-delay:3.123s;animation-name:he}
 .hg{animation-delay:3.226s;animation-name:cs}
-@keyframes c9{0.962729%{visibility:visible}}
-.hh{animation-delay:3.227s;animation-name:c9}
-.hi{animation-delay:3.367s;animation-name:c9}
-@keyframes da{0.955853%{visibility:visible}}
-.hj{animation-delay:3.507s;animation-name:da}
-.hk{animation-delay:3.646s;animation-name:da}
+@keyframes c8{0.962729%{visibility:visible}}
+.hh{animation-delay:3.227s;animation-name:c8}
+.hi{animation-delay:3.367s;animation-name:c8}
+@keyframes c9{0.955853%{visibility:visible}}
+.hj{animation-delay:3.507s;animation-name:c9}
+.hk{animation-delay:3.646s;animation-name:c9}
 @keyframes hl{17.19846%{visibility:visible}}
 .hm{animation-delay:3.785s;animation-name:hl}
 .hn{animation-delay:7.105s;animation-name:ck}
 .ho{animation-delay:7.137s;animation-name:cm}
 .hp{animation-delay:7.21s;animation-name:ce}
-.hq{animation-delay:7.237s;animation-name:c7}
+.hq{animation-delay:7.237s;animation-name:c6}
 .hr{animation-delay:7.397s;animation-name:ci}
 .hs{animation-delay:7.422s;animation-name:cl}
 .ht{animation-delay:7.564s;animation-name:cd}
@@ -314,119 +315,119 @@ text { dominant-baseline: alphabetic; }
 .hx{animation-delay:7.918s;animation-name:cq}
 .hy{animation-delay:7.959s;animation-name:cv}
 .hz{animation-delay:8.099s;animation-name:cx}
-.h0{animation-delay:8.142s;animation-name:c8}
-.db{visibility:visible}
+.h0{animation-delay:8.142s;animation-name:c7}
+.da{visibility:visible}
 </style>
 <defs>
 <rect id="c" class="c" width="9.92" height="20"/>
 <mask id="viewport-mask" x="0" y="0" width="631.2" height="244" maskUnits="userSpaceOnUse">
-<rect class="l db viewport-mask-0" x="8" y="8" width="615.2" height="228" fill="white"/>
+<rect x="8" y="8" width="615.2" height="228" class="l da viewport-mask-0" fill="white"/>
 </mask>
 </defs>
 <g mask="url(#viewport-mask)" fill="#d0d0d0">
-<rect class="bg l db viewport-bg-0" x="8" y="8" width="615.2" height="228" fill="#282c34"/>
-<g class="l dc"><text x="18" y="24.8">$</text><use href="#c" x="37.84" y="12"/></g>
-<g class="l dd"><text x="18 37.84" y="24.8">$f</text><use href="#c" x="47.76" y="12"/></g>
-<g class="l de"><text x="18 37.84 47.76" y="24.8">$fi</text><use href="#c" x="57.68" y="12"/></g>
-<g class="l df"><text x="18 37.84 47.76 57.68" y="24.8">$fig</text><use href="#c" x="67.6" y="12"/></g>
-<g class="l dg a"><text x="18" textLength="59.52">$ figl</text><use href="#c" x="77.52" y="-12.8"/></g>
-<g class="l dh a"><text x="18" textLength="69.44">$ figle</text><use href="#c" x="87.44" y="-12.8"/></g>
-<text class="l di a" x="18" textLength="79.36">$ figlet</text>
-<g class="l dj a"><text x="18" textLength="99.2">$ figlet -</text><use href="#c" x="117.2" y="-12.8"/></g>
-<text class="l dk a" x="18" textLength="109.12">$ figlet -f</text>
-<g class="l dl a"><text x="18" textLength="128.96">$ figlet -f s</text><use href="#c" x="146.96" y="-12.8"/></g>
-<g class="l dm a"><text x="18" textLength="138.88">$ figlet -f sl</text><use href="#c" x="156.88" y="-12.8"/></g>
-<g class="l dn a"><text x="18" textLength="148.8">$ figlet -f sla</text><use href="#c" x="166.8" y="-12.8"/></g>
-<g class="l do a"><text x="18" textLength="158.72">$ figlet -f slan</text><use href="#c" x="176.72" y="-12.8"/></g>
-<text class="l dp a" x="18" textLength="168.64">$ figlet -f slant</text>
-<g class="l dq a"><text x="18" textLength="188.48">$ figlet -f slant s</text><use href="#c" x="206.48" y="-12.8"/></g>
-<g class="l dr a"><text x="18" textLength="198.4">$ figlet -f slant sc</text><use href="#c" x="216.4" y="-12.8"/></g>
-<g class="l ds a"><text x="18" textLength="208.32">$ figlet -f slant sce</text><use href="#c" x="226.32" y="-12.8"/></g>
-<g class="l dt a"><text x="18" textLength="218.24">$ figlet -f slant scen</text><use href="#c" x="236.24" y="-12.8"/></g>
-<g class="l dv a"><text x="18" textLength="228.16">$ figlet -f slant scene</text><use href="#c" x="246.16" y="-12.8"/></g>
-<g class="l dw a"><text x="18" textLength="238.08">$ figlet -f slant scenet</text><use href="#c" x="256.08" y="-12.8"/></g>
-<g class="l dx a"><text x="18" textLength="248">$ figlet -f slant sceneta</text><use href="#c" x="266" y="-12.8"/></g>
-<g class="l dy a"><text x="18" textLength="257.92">$ figlet -f slant scenetak</text><use href="#c" x="275.92" y="-12.8"/></g>
-<text class="l d0 a" x="18" textLength="267.84">$ figlet -f slant scenetake</text>
-<text class="l d1 a" x="18" textLength="287.68">$ figlet -f slant scenetake |</text>
-<g class="l d2 a"><text x="18" textLength="307.52">$ figlet -f slant scenetake | l</text><use href="#c" x="325.52" y="-12.8"/></g>
-<g class="l d3 a"><text x="18" textLength="317.44">$ figlet -f slant scenetake | lo</text><use href="#c" x="335.44" y="-12.8"/></g>
-<g class="l d4 a"><text x="18" textLength="327.36">$ figlet -f slant scenetake | lol</text><use href="#c" x="345.36" y="-12.8"/></g>
-<g class="l d5 a"><text x="18" textLength="337.28">$ figlet -f slant scenetake | lolc</text><use href="#c" x="355.28" y="-12.8"/></g>
-<g class="l d6 a"><text x="18" textLength="347.2">$ figlet -f slant scenetake | lolca</text><use href="#c" x="365.2" y="-12.8"/></g>
-<text class="l d7 a" x="18" textLength="357.12">$ figlet -f slant scenetake | lolcat</text>
-<g class="l d8 a"><text x="18" textLength="376.96">$ figlet -f slant scenetake | lolcat -</text><use href="#c" x="394.96" y="-12.8"/></g>
-<text class="l d9 a" x="18" textLength="386.88">$ figlet -f slant scenetake | lolcat -a</text>
-<g class="l ea a"><text x="18" textLength="406.72">$ figlet -f slant scenetake | lolcat -a -</text><use href="#c" x="424.72" y="-12.8"/></g>
-<text class="l eb a" x="18" textLength="416.64">$ figlet -f slant scenetake | lolcat -a -d</text>
-<text class="l ec a" x="18" textLength="436.48">$ figlet -f slant scenetake | lolcat -a -d 4</text>
-<g class="l ed a"><text x="18" textLength="456.32">$ figlet -f slant scenetake | lolcat -a -d 4 -</text><use href="#c" x="474.32" y="-12.8"/></g>
-<text class="l ef a" x="18" textLength="466.24">$ figlet -f slant scenetake | lolcat -a -d 4 -s</text>
-<g class="l eg a"><text x="18" textLength="486.08">$ figlet -f slant scenetake | lolcat -a -d 4 -s 3</text><use href="#c" x="504.08" y="-12.8"/></g>
-<text class="l eh a" x="18" textLength="496">$ figlet -f slant scenetake | lolcat -a -d 4 -s 30</text>
-<g class="l ei a"><text x="18" textLength="515.84">$ figlet -f slant scenetake | lolcat -a -d 4 -s 30 -</text><use href="#c" x="533.84" y="-12.8"/></g>
-<text class="l ek a" x="18" textLength="525.76">$ figlet -f slant scenetake | lolcat -a -d 4 -s 30 -t</text>
-<g class="l el a"><text x="18" textLength="545.6">$ figlet -f slant scenetake | lolcat -a -d 4 -s 30 -t -</text><use href="#c" x="563.6" y="-12.8"/></g>
-<text class="l en a" x="18" textLength="555.52">$ figlet -f slant scenetake | lolcat -a -d 4 -s 30 -t -S</text>
-<g class="l eo a"><text x="18" textLength="575.36">$ figlet -f slant scenetake | lolcat -a -d 4 -s 30 -t -S 3</text><use href="#c" x="593.36" y="-12.8"/></g>
-<text class="l ep a" x="18" textLength="585.28">$ figlet -f slant scenetake | lolcat -a -d 4 -s 30 -t -S 30</text>
-<g class="l eq"><text class="b" x="315.6" y="44.8">_</text><text class="d" x="325.52" y="44.8">_</text><text class="e" x="414.8" y="44.8">_</text><use href="#c" x="424.72" y="32"/></g>
-<g class="l er g"><text class="b" x="315.6">_</text><text class="d" x="325.52">_</text><text class="e" x="414.8">_</text><text class="f" x="424.72">_</text></g>
-<g class="l es g"><text class="h" x="315.6">_</text><text class="e" x="325.52">_</text><text class="i" x="414.8">_</text><text class="j" x="424.72">_</text></g>
-<g class="l et g"><text class="k" x="315.6">_</text><text class="i" x="325.52">_</text><text class="m" x="414.8">_</text><text class="n" x="424.72">_</text></g>
-<g class="l eu g"><text class="k" x="315.6">_</text><text class="i" x="325.52">_</text><text class="m" x="414.8">_</text><text class="n" x="424.72">_</text><use href="#c" x="117.2" y="-12.8"/></g>
-<g class="l ev g"><text class="o" x="315.6">_</text><text class="m" x="325.52">_</text><text class="p" x="414.8">_</text><text class="q" x="424.72">_</text></g>
-<g class="l ew aw"><text class="r" x="47.76">_</text><text class="s" x="57.68">_</text><text class="t" x="67.6">_</text><text class="u" x="77.52">_</text><text class="v" x="87.44">_</text><text class="w" x="97.36">_</text><text class="x" x="107.28">_</text><text class="y" x="117.2">_</text><text class="z" x="127.12">_</text><text class="aa" x="137.04">_</text><text class="ab" x="146.96">_</text><text class="ac" x="156.88">_</text><text class="ad" x="166.8">_</text><text class="ae" x="196.56">_</text><text class="af" x="206.48">_</text><text class="ag" x="216.4">_</text><text class="ah" x="226.32">_</text><text class="ai" x="256.08">_</text><text class="aj" x="266">_</text><text class="ak" x="275.92">_</text><text class="al" x="305.68">/</text><text class="am" x="325.52">/</text><text class="an" x="335.44">_</text><text class="ao" x="345.36">_</text><text class="ap" x="355.28">_</text><text class="aq" x="365.2">_</text><text class="h" x="375.12">_</text><text class="f" x="394.96">_</text><text class="ar" x="404.88">/</text><text class="as" x="424.72">/</text><text class="at" x="434.64">_</text><text class="au" x="444.56">_</text><text class="av" x="454.48">_</text><text class="k" x="464.4">_</text><text class="i" x="474.32">_</text><use href="#c" x="494.16" y="-12.8"/></g>
-<g class="l ey aw"><text class="aa" x="47.76">_</text><text class="ab" x="57.68">_</text><text class="ac" x="67.6">_</text><text class="ad" x="77.52">_</text><text class="ax" x="87.44">_</text><text class="ay" x="97.36">_</text><text class="ae" x="107.28">_</text><text class="af" x="117.2">_</text><text class="ag" x="127.12">_</text><text class="ah" x="137.04">_</text><text class="az" x="146.96">_</text><text class="a0" x="156.88">_</text><text class="ai" x="166.8">_</text><text class="b" x="196.56">_</text><text class="d" x="206.48">_</text><text class="al" x="216.4">_</text><text class="a1" x="226.32">_</text><text class="ao" x="256.08 345.36">__</text><text class="ap" x="266 355.28">__</text><text class="aq" x="275.92 365.2">__</text><text class="f" x="305.68 394.96">/_</text><text class="am" x="325.52">/</text><text class="an" x="335.44">_</text><text class="h" x="375.12">_</text><text class="ar" x="404.88">/</text><text class="as" x="424.72">/</text><text class="at" x="434.64">_</text><text class="au" x="444.56">_</text><text class="av" x="454.48">_</text><text class="k" x="464.4">_</text><text class="i" x="474.32">_</text><use href="#c" x="325.52" y="-12.8"/></g>
-<g class="l ez aw"><text class="aa" x="47.76">_</text><text class="ab" x="57.68">_</text><text class="ac" x="67.6">_</text><text class="ad" x="77.52">_</text><text class="ax" x="87.44">_</text><text class="ay" x="97.36">_</text><text class="ae" x="107.28">_</text><text class="af" x="117.2">_</text><text class="ag" x="127.12">_</text><text class="ah" x="137.04">_</text><text class="az" x="146.96">_</text><text class="a0" x="156.88">_</text><text class="ai" x="166.8">_</text><text class="b" x="196.56">_</text><text class="d" x="206.48">_</text><text class="al" x="216.4">_</text><text class="a1" x="226.32">_</text><text class="ao" x="256.08">_</text><text class="ap" x="266">_</text><text class="aq" x="275.92">_</text><text class="f" x="305.68">/</text><text class="a2" x="325.52">/</text><text class="as" x="335.44">_</text><text class="at" x="345.36">_</text><text class="au" x="355.28">_</text><text class="av" x="365.2">_</text><text class="k" x="375.12">_</text><text class="j" x="394.96">_</text><text class="a3" x="404.88">/</text><text class="a4" x="424.72">/</text><text class="a5" x="434.64">_</text><text class="a6" x="444.56">_</text><text class="a7" x="454.48">_</text><text class="o" x="464.4">_</text><text class="m" x="474.32">_</text></g>
-<g class="l e0 aw"><text class="ah" x="47.76">_</text><text class="az" x="57.68">_</text><text class="a0" x="67.6">_</text><text class="ai" x="77.52">_</text><text class="aj" x="87.44">_</text><text class="ak" x="97.36">_</text><text class="b" x="107.28">_</text><text class="d" x="117.2">_</text><text class="al" x="127.12">_</text><text class="a1" x="137.04">_</text><text class="am" x="146.96">_</text><text class="an" x="156.88">_</text><text class="ao" x="166.8">_</text><text class="h" x="196.56">_</text><text class="e" x="206.48">_</text><text class="f" x="216.4">_</text><text class="ar" x="226.32">_</text><text class="at" x="256.08">_</text><text class="au" x="266">_</text><text class="av" x="275.92">_</text><text class="j" x="305.68">/</text><text class="a8" x="325.52">/</text><text class="a4" x="335.44">_</text><text class="a5" x="345.36">_</text><text class="a6" x="355.28">_</text><text class="a7" x="365.2">_</text><text class="o" x="375.12">_</text><text class="n" x="394.96">_</text><text class="a9" x="404.88">/</text><text class="ba" x="424.72">/</text><text class="bb" x="434.64">_</text><text class="bc" x="444.56">_</text><text class="bd" x="454.48">_</text><text class="be" x="464.4">_</text><text class="p" x="474.32">_</text></g>
-<g class="l e1 aw"><text class="a1" x="47.76">_</text><text class="am" x="57.68">_</text><text class="an" x="67.6">_</text><text class="ao" x="77.52">_</text><text class="ap" x="87.44">_</text><text class="aq" x="97.36">_</text><text class="h" x="107.28">_</text><text class="e" x="117.2">_</text><text class="f" x="127.12">_</text><text class="ar" x="137.04">_</text><text class="a2" x="146.96">_</text><text class="as" x="156.88">_</text><text class="at" x="166.8">_</text><text class="k" x="196.56">_</text><text class="i" x="206.48">_</text><text class="j" x="216.4">_</text><text class="a3" x="226.32">_</text><text class="a5" x="256.08">_</text><text class="a6" x="266">_</text><text class="a7" x="275.92">_</text><text class="n" x="305.68">/</text><text class="bf" x="325.52">/</text><text class="ba" x="335.44">_</text><text class="bb" x="345.36">_</text><text class="bc" x="355.28">_</text><text class="bd" x="365.2">_</text><text class="be" x="375.12">_</text><text class="q" x="394.96">_</text><text class="bh" x="404.88">/</text><text class="bi" x="424.72">/</text><text class="bj" x="434.64">_</text><text class="bk" x="444.56">_</text><text class="bl" x="454.48">_</text><text class="bm" x="464.4">_</text><text class="bn" x="474.32">_</text></g>
-<g class="l e2 bo"><text class="t" x="37.84">/</text><text class="v" x="57.68">_</text><text class="w" x="67.6">_</text><text class="x" x="77.52">_</text><text class="y" x="87.44">/</text><text class="aa" x="107.28">_</text><text class="ab" x="117.2">_</text><text class="ac" x="127.12">_</text><text class="ad" x="137.04">/</text><text class="ay" x="156.88">_</text><text class="af" x="176.72">\</text><text class="ag" x="186.64">/</text><text class="az" x="206.48">_</text><text class="a0" x="216.4">_</text><text class="aj" x="236.24">\</text><text class="ak" x="246.16">/</text><text class="d" x="266">_</text><text class="a1" x="285.84">\</text><text class="am" x="295.76">/</text><text class="ao" x="315.6">_</text><text class="ap" x="325.52">_</text><text class="aq" x="335.44">/</text><text class="e" x="355.28">_</text><text class="f" x="365.2">_</text><text class="a2" x="385.04">`</text><text class="as" x="394.96">/</text><text class="au" x="414.8">/</text><text class="av" x="424.72">/</text><text class="k" x="434.64">_</text><text class="i" x="444.56">/</text><text class="a3" x="464.4">_</text><text class="a4" x="484.24">\</text></g>
-<g class="l e3 bo"><text class="ac" x="37.84">/</text><text class="ax" x="57.68">_</text><text class="ay" x="67.6">_</text><text class="ae" x="77.52">_</text><text class="af" x="87.44">/</text><text class="ah" x="107.28">_</text><text class="az" x="117.2">_</text><text class="a0" x="127.12">_</text><text class="ai" x="137.04">/</text><text class="ak" x="156.88">_</text><text class="d" x="176.72">\</text><text class="al" x="186.64">/</text><text class="am" x="206.48">_</text><text class="an" x="216.4">_</text><text class="ap" x="236.24">\</text><text class="aq" x="246.16">/</text><text class="e" x="266">_</text><text class="ar" x="285.84">\</text><text class="a2" x="295.76">/</text><text class="at" x="315.6">_</text><text class="au" x="325.52">_</text><text class="av" x="335.44">/</text><text class="i" x="355.28">_</text><text class="j" x="365.2">_</text><text class="a8" x="385.04">`</text><text class="a4" x="394.96">/</text><text class="a6" x="414.8">/</text><text class="a7" x="424.72">/</text><text class="o" x="434.64">_</text><text class="m" x="444.56">/</text><text class="a9" x="464.4">_</text><text class="ba" x="484.24">\</text></g>
-<g class="l e4 bo"><text class="a0" x="37.84">/</text><text class="aj" x="57.68">_</text><text class="ak" x="67.6">_</text><text class="b" x="77.52">_</text><text class="d" x="87.44">/</text><text class="a1" x="107.28">_</text><text class="am" x="117.2">_</text><text class="an" x="127.12">_</text><text class="ao" x="137.04">/</text><text class="aq" x="156.88">_</text><text class="e" x="176.72">\</text><text class="f" x="186.64">/</text><text class="a2" x="206.48">_</text><text class="as" x="216.4">_</text><text class="au" x="236.24">\</text><text class="av" x="246.16">/</text><text class="i" x="266">_</text><text class="a3" x="285.84">\</text><text class="a8" x="295.76">/</text><text class="a5" x="315.6">_</text><text class="a6" x="325.52">_</text><text class="a7" x="335.44">/</text><text class="m" x="355.28">_</text><text class="n" x="365.2">_</text><text class="bf" x="385.04">`</text><text class="ba" x="394.96">/</text><text class="bc" x="414.8">/</text><text class="bd" x="424.72">/</text><text class="be" x="434.64">_</text><text class="p" x="444.56">/</text><text class="bh" x="464.4">_</text><text class="bi" x="484.24">\</text></g>
-<g class="l e5 bo"><text class="an" x="37.84">/</text><text class="ap" x="57.68">_</text><text class="aq" x="67.6">_</text><text class="h" x="77.52">_</text><text class="e" x="87.44">/</text><text class="ar" x="107.28">_</text><text class="a2" x="117.2">_</text><text class="as" x="127.12">_</text><text class="at" x="137.04">/</text><text class="av" x="156.88">_</text><text class="i" x="176.72">\</text><text class="j" x="186.64">/</text><text class="a8" x="206.48">_</text><text class="a4" x="216.4">_</text><text class="a6" x="236.24">\</text><text class="a7" x="246.16">/</text><text class="m" x="266">_</text><text class="a9" x="285.84">\</text><text class="bf" x="295.76">/</text><text class="bb" x="315.6">_</text><text class="bc" x="325.52">_</text><text class="bd" x="335.44">/</text><text class="p" x="355.28">_</text><text class="q" x="365.2">_</text><text class="bp" x="385.04">`</text><text class="bi" x="394.96">/</text><text class="bk" x="414.8">/</text><text class="bl" x="424.72">/</text><text class="bm" x="434.64">_</text><text class="bn" x="444.56">/</text><text class="bq" x="464.4">_</text><text class="br" x="484.24">\</text></g>
-<g class="l e6 bs"><text class="v" x="27.92">(</text><text class="w" x="37.84">_</text><text class="x" x="47.76">_</text><text class="aa" x="77.52">)</text><text class="ac" x="97.36">/</text><text class="ad" x="107.28">_</text><text class="ax" x="117.2">_</text><text class="ay" x="127.12">/</text><text class="ag" x="156.88">_</text><text class="ah" x="166.8">_</text><text class="az" x="176.72">/</text><text class="ai" x="196.56">/</text><text class="ak" x="216.4">/</text><text class="d" x="236.24">/</text><text class="am" x="266">_</text><text class="an" x="275.92">_</text><text class="ao" x="285.84">/</text><text class="aq" x="305.68">/</text><text class="h" x="315.6">_</text><text class="e" x="325.52">/</text><text class="ar" x="345.36">/</text><text class="a2" x="355.28">_</text><text class="as" x="365.2">/</text><text class="au" x="385.04">/</text><text class="k" x="404.88">,</text><text class="i" x="414.8">&lt;</text><text class="a3" x="434.64">/</text><text class="a5" x="464.4">_</text><text class="a6" x="474.32">_</text><text class="a7" x="484.24">/</text></g>
-<g class="l e7 bs"><text class="ax" x="27.92">(</text><text class="ay" x="37.84">_</text><text class="ae" x="47.76">_</text><text class="ah" x="77.52">)</text><text class="a0" x="97.36">/</text><text class="ai" x="107.28">_</text><text class="aj" x="117.2">_</text><text class="ak" x="127.12">/</text><text class="al" x="156.88">_</text><text class="a1" x="166.8">_</text><text class="am" x="176.72">/</text><text class="ao" x="196.56">/</text><text class="aq" x="216.4">/</text><text class="e" x="236.24">/</text><text class="a2" x="266">_</text><text class="as" x="275.92">_</text><text class="at" x="285.84">/</text><text class="av" x="305.68">/</text><text class="k" x="315.6">_</text><text class="i" x="325.52">/</text><text class="a3" x="345.36">/</text><text class="a8" x="355.28">_</text><text class="a4" x="365.2">/</text><text class="a6" x="385.04">/</text><text class="o" x="404.88">,</text><text class="m" x="414.8">&lt;</text><text class="a9" x="434.64">/</text><text class="bb" x="464.4">_</text><text class="bc" x="474.32">_</text><text class="bd" x="484.24">/</text></g>
-<g class="l e8 bs"><text class="aj" x="27.92">(</text><text class="ak" x="37.84">_</text><text class="b" x="47.76">_</text><text class="a1" x="77.52">)</text><text class="an" x="97.36">/</text><text class="ao" x="107.28">_</text><text class="ap" x="117.2">_</text><text class="aq" x="127.12">/</text><text class="f" x="156.88">_</text><text class="ar" x="166.8">_</text><text class="a2" x="176.72">/</text><text class="at" x="196.56">/</text><text class="av" x="216.4">/</text><text class="i" x="236.24">/</text><text class="a8" x="266">_</text><text class="a4" x="275.92">_</text><text class="a5" x="285.84">/</text><text class="a7" x="305.68">/</text><text class="o" x="315.6">_</text><text class="m" x="325.52">/</text><text class="a9" x="345.36">/</text><text class="bf" x="355.28">_</text><text class="ba" x="365.2">/</text><text class="bc" x="385.04">/</text><text class="be" x="404.88">,</text><text class="p" x="414.8">&lt;</text><text class="bh" x="434.64">/</text><text class="bj" x="464.4">_</text><text class="bk" x="474.32">_</text><text class="bl" x="484.24">/</text></g>
-<g class="l e9 bs"><text class="ap" x="27.92">(</text><text class="aq" x="37.84">_</text><text class="h" x="47.76">_</text><text class="ar" x="77.52">)</text><text class="as" x="97.36">/</text><text class="at" x="107.28">_</text><text class="au" x="117.2">_</text><text class="av" x="127.12">/</text><text class="j" x="156.88">_</text><text class="a3" x="166.8">_</text><text class="a8" x="176.72">/</text><text class="a5" x="196.56">/</text><text class="a7" x="216.4">/</text><text class="m" x="236.24">/</text><text class="bf" x="266">_</text><text class="ba" x="275.92">_</text><text class="bb" x="285.84">/</text><text class="bd" x="305.68">/</text><text class="be" x="315.6">_</text><text class="p" x="325.52">/</text><text class="bh" x="345.36">/</text><text class="bp" x="355.28">_</text><text class="bi" x="365.2">/</text><text class="bk" x="385.04">/</text><text class="bm" x="404.88">,</text><text class="bn" x="414.8">&lt;</text><text class="bq" x="434.64">/</text><text class="bt" x="464.4">_</text><text class="bu" x="474.32">_</text><text class="bv" x="484.24">/</text></g>
-<g class="l fa bw"><text class="x" x="18">/</text><text class="y" x="27.92">_</text><text class="z" x="37.84">_</text><text class="aa" x="47.76">_</text><text class="ab" x="57.68">_</text><text class="ac" x="67.6">/</text><text class="ad" x="77.52">\</text><text class="ax" x="87.44">_</text><text class="ay" x="97.36">_</text><text class="ae" x="107.28">_</text><text class="af" x="117.2">/</text><text class="ag" x="127.12">\</text><text class="ah" x="137.04">_</text><text class="az" x="146.96">_</text><text class="a0" x="156.88">_</text><text class="ai" x="166.8">/</text><text class="aj" x="176.72">_</text><text class="ak" x="186.64">/</text><text class="d" x="206.48">/</text><text class="al" x="216.4">_</text><text class="a1" x="226.32">/</text><text class="am" x="236.24">\</text><text class="an" x="246.16">_</text><text class="ao" x="256.08">_</text><text class="ap" x="266">_</text><text class="aq" x="275.92">/</text><text class="h" x="285.84">\</text><text class="e" x="295.76">_</text><text class="f" x="305.68">_</text><text class="ar" x="315.6">/</text><text class="a2" x="325.52">\</text><text class="as" x="335.44">_</text><text class="at" x="345.36">_</text><text class="au" x="355.28">,</text><text class="av" x="365.2">_</text><text class="k" x="375.12">/</text><text class="i" x="385.04">_</text><text class="j" x="394.96">/</text><text class="a3" x="404.88">|</text><text class="a8" x="414.8">_</text><text class="a4" x="424.72">|</text><text class="a5" x="434.64">\</text><text class="a6" x="444.56">_</text><text class="a7" x="454.48">_</text><text class="o" x="464.4">_</text><text class="m" x="474.32">/</text></g>
-<g class="l fb bw"><text class="ae" x="18">/</text><text class="af" x="27.92">_</text><text class="ag" x="37.84">_</text><text class="ah" x="47.76">_</text><text class="az" x="57.68">_</text><text class="a0" x="67.6">/</text><text class="ai" x="77.52">\</text><text class="aj" x="87.44">_</text><text class="ak" x="97.36">_</text><text class="b" x="107.28">_</text><text class="d" x="117.2">/</text><text class="al" x="127.12">\</text><text class="a1" x="137.04">_</text><text class="am" x="146.96">_</text><text class="an" x="156.88">_</text><text class="ao" x="166.8">/</text><text class="ap" x="176.72">_</text><text class="aq" x="186.64">/</text><text class="e" x="206.48">/</text><text class="f" x="216.4">_</text><text class="ar" x="226.32">/</text><text class="a2" x="236.24">\</text><text class="as" x="246.16">_</text><text class="at" x="256.08">_</text><text class="au" x="266">_</text><text class="av" x="275.92">/</text><text class="k" x="285.84">\</text><text class="i" x="295.76">_</text><text class="j" x="305.68">_</text><text class="a3" x="315.6">/</text><text class="a8" x="325.52">\</text><text class="a4" x="335.44">_</text><text class="a5" x="345.36">_</text><text class="a6" x="355.28">,</text><text class="a7" x="365.2">_</text><text class="o" x="375.12">/</text><text class="m" x="385.04">_</text><text class="n" x="394.96">/</text><text class="a9" x="404.88">|</text><text class="bf" x="414.8">_</text><text class="ba" x="424.72">|</text><text class="bb" x="434.64">\</text><text class="bc" x="444.56">_</text><text class="bd" x="454.48">_</text><text class="be" x="464.4">_</text><text class="p" x="474.32">/</text></g>
-<g class="l fc bw"><text class="b" x="18">/</text><text class="d" x="27.92">_</text><text class="al" x="37.84">_</text><text class="a1" x="47.76">_</text><text class="am" x="57.68">_</text><text class="an" x="67.6">/</text><text class="ao" x="77.52">\</text><text class="ap" x="87.44">_</text><text class="aq" x="97.36">_</text><text class="h" x="107.28">_</text><text class="e" x="117.2">/</text><text class="f" x="127.12">\</text><text class="ar" x="137.04">_</text><text class="a2" x="146.96">_</text><text class="as" x="156.88">_</text><text class="at" x="166.8">/</text><text class="au" x="176.72">_</text><text class="av" x="186.64">/</text><text class="i" x="206.48">/</text><text class="j" x="216.4">_</text><text class="a3" x="226.32">/</text><text class="a8" x="236.24">\</text><text class="a4" x="246.16">_</text><text class="a5" x="256.08">_</text><text class="a6" x="266">_</text><text class="a7" x="275.92">/</text><text class="o" x="285.84">\</text><text class="m" x="295.76">_</text><text class="n" x="305.68">_</text><text class="a9" x="315.6">/</text><text class="bf" x="325.52">\</text><text class="ba" x="335.44">_</text><text class="bb" x="345.36">_</text><text class="bc" x="355.28">,</text><text class="bd" x="365.2">_</text><text class="be" x="375.12">/</text><text class="p" x="385.04">_</text><text class="q" x="394.96">/</text><text class="bh" x="404.88">|</text><text class="bp" x="414.8">_</text><text class="bi" x="424.72">|</text><text class="bj" x="434.64">\</text><text class="bk" x="444.56">_</text><text class="bl" x="454.48">_</text><text class="bm" x="464.4">_</text><text class="bn" x="474.32">/</text></g>
-<g class="l fd bw"><text class="h" x="18">/</text><text class="e" x="27.92">_</text><text class="f" x="37.84">_</text><text class="ar" x="47.76">_</text><text class="a2" x="57.68">_</text><text class="as" x="67.6">/</text><text class="at" x="77.52">\</text><text class="au" x="87.44">_</text><text class="av" x="97.36">_</text><text class="k" x="107.28">_</text><text class="i" x="117.2">/</text><text class="j" x="127.12">\</text><text class="a3" x="137.04">_</text><text class="a8" x="146.96">_</text><text class="a4" x="156.88">_</text><text class="a5" x="166.8">/</text><text class="a6" x="176.72">_</text><text class="a7" x="186.64">/</text><text class="m" x="206.48">/</text><text class="n" x="216.4">_</text><text class="a9" x="226.32">/</text><text class="bf" x="236.24">\</text><text class="ba" x="246.16">_</text><text class="bb" x="256.08">_</text><text class="bc" x="266">_</text><text class="bd" x="275.92">/</text><text class="be" x="285.84">\</text><text class="p" x="295.76">_</text><text class="q" x="305.68">_</text><text class="bh" x="315.6">/</text><text class="bp" x="325.52">\</text><text class="bi" x="335.44">_</text><text class="bj" x="345.36">_</text><text class="bk" x="355.28">,</text><text class="bl" x="365.2">_</text><text class="bm" x="375.12">/</text><text class="bn" x="385.04">_</text><text class="bx" x="394.96">/</text><text class="bq" x="404.88">|</text><text class="by" x="414.8">_</text><text class="br" x="424.72">|</text><text class="bt" x="434.64">\</text><text class="bu" x="444.56">_</text><text class="bv" x="454.48">_</text><text class="bz" x="464.4">_</text><text class="b0" x="474.32">/</text></g>
-<g class="l fe"><text x="18" y="164.8">$</text><use href="#c" x="37.84" y="152"/></g>
-<g class="l ff"><text x="18 37.84" y="164.8">$t</text><use href="#c" x="47.76" y="152"/></g>
-<g class="l fg"><text x="18 37.84 47.76" y="164.8">$to</text><use href="#c" x="57.68" y="152"/></g>
-<g class="l fh"><text x="18 37.84 47.76 57.68" y="164.8">$toi</text><use href="#c" x="67.6" y="152"/></g>
-<g class="l fj"><text x="18" y="164.8" textLength="59.52">$ toil</text><use href="#c" x="77.52" y="152"/></g>
-<g class="l fk b1"><text x="18" textLength="69.44">$ toile</text><use href="#c" x="87.44" y="-12.8"/></g>
+<rect class="bg l da viewport-bg-0" x="8" y="8" width="615.2" height="228" fill="#282c34"/>
+<g class="l db"><text x="18" y="27.2">$</text><use href="#c" x="37.84" y="12"/></g>
+<g class="l dc"><text x="18 37.84" y="27.2">$f</text><use href="#c" x="47.76" y="12"/></g>
+<g class="l dd"><text x="18 37.84 47.76" y="27.2">$fi</text><use href="#c" x="57.68" y="12"/></g>
+<g class="l de"><text x="18 37.84 47.76 57.68" y="27.2">$fig</text><use href="#c" x="67.6" y="12"/></g>
+<g class="l df a"><text x="18" textLength="59.52">$ figl</text><use href="#c" x="77.52" y="-15.2"/></g>
+<g class="l dg a"><text x="18" textLength="69.44">$ figle</text><use href="#c" x="87.44" y="-15.2"/></g>
+<text class="l dh a" x="18" textLength="79.36">$ figlet</text>
+<g class="l di a"><text x="18" textLength="99.2">$ figlet -</text><use href="#c" x="117.2" y="-15.2"/></g>
+<text class="l dj a" x="18" textLength="109.12">$ figlet -f</text>
+<g class="l dk a"><text x="18" textLength="128.96">$ figlet -f s</text><use href="#c" x="146.96" y="-15.2"/></g>
+<g class="l dl a"><text x="18" textLength="138.88">$ figlet -f sl</text><use href="#c" x="156.88" y="-15.2"/></g>
+<g class="l dm a"><text x="18" textLength="148.8">$ figlet -f sla</text><use href="#c" x="166.8" y="-15.2"/></g>
+<g class="l dn a"><text x="18" textLength="158.72">$ figlet -f slan</text><use href="#c" x="176.72" y="-15.2"/></g>
+<text class="l do a" x="18" textLength="168.64">$ figlet -f slant</text>
+<g class="l dp a"><text x="18" textLength="188.48">$ figlet -f slant s</text><use href="#c" x="206.48" y="-15.2"/></g>
+<g class="l dq a"><text x="18" textLength="198.4">$ figlet -f slant sc</text><use href="#c" x="216.4" y="-15.2"/></g>
+<g class="l dr a"><text x="18" textLength="208.32">$ figlet -f slant sce</text><use href="#c" x="226.32" y="-15.2"/></g>
+<g class="l ds a"><text x="18" textLength="218.24">$ figlet -f slant scen</text><use href="#c" x="236.24" y="-15.2"/></g>
+<g class="l du a"><text x="18" textLength="228.16">$ figlet -f slant scene</text><use href="#c" x="246.16" y="-15.2"/></g>
+<g class="l dv a"><text x="18" textLength="238.08">$ figlet -f slant scenet</text><use href="#c" x="256.08" y="-15.2"/></g>
+<g class="l dw a"><text x="18" textLength="248">$ figlet -f slant sceneta</text><use href="#c" x="266" y="-15.2"/></g>
+<g class="l dx a"><text x="18" textLength="257.92">$ figlet -f slant scenetak</text><use href="#c" x="275.92" y="-15.2"/></g>
+<text class="l dz a" x="18" textLength="267.84">$ figlet -f slant scenetake</text>
+<text class="l d0 a" x="18" textLength="287.68">$ figlet -f slant scenetake |</text>
+<g class="l d1 a"><text x="18" textLength="307.52">$ figlet -f slant scenetake | l</text><use href="#c" x="325.52" y="-15.2"/></g>
+<g class="l d2 a"><text x="18" textLength="317.44">$ figlet -f slant scenetake | lo</text><use href="#c" x="335.44" y="-15.2"/></g>
+<g class="l d3 a"><text x="18" textLength="327.36">$ figlet -f slant scenetake | lol</text><use href="#c" x="345.36" y="-15.2"/></g>
+<g class="l d4 a"><text x="18" textLength="337.28">$ figlet -f slant scenetake | lolc</text><use href="#c" x="355.28" y="-15.2"/></g>
+<g class="l d5 a"><text x="18" textLength="347.2">$ figlet -f slant scenetake | lolca</text><use href="#c" x="365.2" y="-15.2"/></g>
+<text class="l d6 a" x="18" textLength="357.12">$ figlet -f slant scenetake | lolcat</text>
+<g class="l d7 a"><text x="18" textLength="376.96">$ figlet -f slant scenetake | lolcat -</text><use href="#c" x="394.96" y="-15.2"/></g>
+<text class="l d8 a" x="18" textLength="386.88">$ figlet -f slant scenetake | lolcat -a</text>
+<g class="l d9 a"><text x="18" textLength="406.72">$ figlet -f slant scenetake | lolcat -a -</text><use href="#c" x="424.72" y="-15.2"/></g>
+<text class="l ea a" x="18" textLength="416.64">$ figlet -f slant scenetake | lolcat -a -d</text>
+<text class="l eb a" x="18" textLength="436.48">$ figlet -f slant scenetake | lolcat -a -d 4</text>
+<g class="l ec a"><text x="18" textLength="456.32">$ figlet -f slant scenetake | lolcat -a -d 4 -</text><use href="#c" x="474.32" y="-15.2"/></g>
+<text class="l ee a" x="18" textLength="466.24">$ figlet -f slant scenetake | lolcat -a -d 4 -s</text>
+<g class="l ef a"><text x="18" textLength="486.08">$ figlet -f slant scenetake | lolcat -a -d 4 -s 3</text><use href="#c" x="504.08" y="-15.2"/></g>
+<text class="l eg a" x="18" textLength="496">$ figlet -f slant scenetake | lolcat -a -d 4 -s 30</text>
+<g class="l eh a"><text x="18" textLength="515.84">$ figlet -f slant scenetake | lolcat -a -d 4 -s 30 -</text><use href="#c" x="533.84" y="-15.2"/></g>
+<text class="l ej a" x="18" textLength="525.76">$ figlet -f slant scenetake | lolcat -a -d 4 -s 30 -t</text>
+<g class="l ek a"><text x="18" textLength="545.6">$ figlet -f slant scenetake | lolcat -a -d 4 -s 30 -t -</text><use href="#c" x="563.6" y="-15.2"/></g>
+<text class="l em a" x="18" textLength="555.52">$ figlet -f slant scenetake | lolcat -a -d 4 -s 30 -t -S</text>
+<g class="l en a"><text x="18" textLength="575.36">$ figlet -f slant scenetake | lolcat -a -d 4 -s 30 -t -S 3</text><use href="#c" x="593.36" y="-15.2"/></g>
+<text class="l eo a" x="18" textLength="585.28">$ figlet -f slant scenetake | lolcat -a -d 4 -s 30 -t -S 30</text>
+<g class="l ep"><text class="b" x="315.6" y="47.2">_</text><text class="d" x="325.52" y="47.2">_</text><text class="e" x="414.8" y="47.2">_</text><use href="#c" x="424.72" y="32"/></g>
+<g class="l eq g"><text class="b" x="315.6">_</text><text class="d" x="325.52">_</text><text class="e" x="414.8">_</text><text class="f" x="424.72">_</text></g>
+<g class="l er g"><text class="h" x="315.6">_</text><text class="e" x="325.52">_</text><text class="i" x="414.8">_</text><text class="j" x="424.72">_</text></g>
+<g class="l es g"><text class="k" x="315.6">_</text><text class="i" x="325.52">_</text><text class="m" x="414.8">_</text><text class="n" x="424.72">_</text></g>
+<g class="l et g"><text class="k" x="315.6">_</text><text class="i" x="325.52">_</text><text class="m" x="414.8">_</text><text class="n" x="424.72">_</text><use href="#c" x="117.2" y="-15.2"/></g>
+<g class="l eu g"><text class="o" x="315.6">_</text><text class="m" x="325.52">_</text><text class="p" x="414.8">_</text><text class="q" x="424.72">_</text></g>
+<g class="l ev aw"><text class="r" x="47.76">_</text><text class="s" x="57.68">_</text><text class="t" x="67.6">_</text><text class="u" x="77.52">_</text><text class="v" x="87.44">_</text><text class="w" x="97.36">_</text><text class="x" x="107.28">_</text><text class="y" x="117.2">_</text><text class="z" x="127.12">_</text><text class="aa" x="137.04">_</text><text class="ab" x="146.96">_</text><text class="ac" x="156.88">_</text><text class="ad" x="166.8">_</text><text class="ae" x="196.56">_</text><text class="af" x="206.48">_</text><text class="ag" x="216.4">_</text><text class="ah" x="226.32">_</text><text class="ai" x="256.08">_</text><text class="aj" x="266">_</text><text class="ak" x="275.92">_</text><text class="al" x="305.68">/</text><text class="am" x="325.52">/</text><text class="an" x="335.44">_</text><text class="ao" x="345.36">_</text><text class="ap" x="355.28">_</text><text class="aq" x="365.2">_</text><text class="h" x="375.12">_</text><text class="f" x="394.96">_</text><text class="ar" x="404.88">/</text><text class="as" x="424.72">/</text><text class="at" x="434.64">_</text><text class="au" x="444.56">_</text><text class="av" x="454.48">_</text><text class="k" x="464.4">_</text><text class="i" x="474.32">_</text><use href="#c" x="494.16" y="-15.2"/></g>
+<g class="l ex aw"><text class="aa" x="47.76">_</text><text class="ab" x="57.68">_</text><text class="ac" x="67.6">_</text><text class="ad" x="77.52">_</text><text class="ax" x="87.44">_</text><text class="ay" x="97.36">_</text><text class="ae" x="107.28">_</text><text class="af" x="117.2">_</text><text class="ag" x="127.12">_</text><text class="ah" x="137.04">_</text><text class="az" x="146.96">_</text><text class="a0" x="156.88">_</text><text class="ai" x="166.8">_</text><text class="b" x="196.56">_</text><text class="d" x="206.48">_</text><text class="al" x="216.4">_</text><text class="a1" x="226.32">_</text><text class="ao" x="256.08 345.36">__</text><text class="ap" x="266 355.28">__</text><text class="aq" x="275.92 365.2">__</text><text class="f" x="305.68 394.96">/_</text><text class="am" x="325.52">/</text><text class="an" x="335.44">_</text><text class="h" x="375.12">_</text><text class="ar" x="404.88">/</text><text class="as" x="424.72">/</text><text class="at" x="434.64">_</text><text class="au" x="444.56">_</text><text class="av" x="454.48">_</text><text class="k" x="464.4">_</text><text class="i" x="474.32">_</text><use href="#c" x="325.52" y="-15.2"/></g>
+<g class="l ey aw"><text class="aa" x="47.76">_</text><text class="ab" x="57.68">_</text><text class="ac" x="67.6">_</text><text class="ad" x="77.52">_</text><text class="ax" x="87.44">_</text><text class="ay" x="97.36">_</text><text class="ae" x="107.28">_</text><text class="af" x="117.2">_</text><text class="ag" x="127.12">_</text><text class="ah" x="137.04">_</text><text class="az" x="146.96">_</text><text class="a0" x="156.88">_</text><text class="ai" x="166.8">_</text><text class="b" x="196.56">_</text><text class="d" x="206.48">_</text><text class="al" x="216.4">_</text><text class="a1" x="226.32">_</text><text class="ao" x="256.08">_</text><text class="ap" x="266">_</text><text class="aq" x="275.92">_</text><text class="f" x="305.68">/</text><text class="a2" x="325.52">/</text><text class="as" x="335.44">_</text><text class="at" x="345.36">_</text><text class="au" x="355.28">_</text><text class="av" x="365.2">_</text><text class="k" x="375.12">_</text><text class="j" x="394.96">_</text><text class="a3" x="404.88">/</text><text class="a4" x="424.72">/</text><text class="a5" x="434.64">_</text><text class="a6" x="444.56">_</text><text class="a7" x="454.48">_</text><text class="o" x="464.4">_</text><text class="m" x="474.32">_</text></g>
+<g class="l ez aw"><text class="ah" x="47.76">_</text><text class="az" x="57.68">_</text><text class="a0" x="67.6">_</text><text class="ai" x="77.52">_</text><text class="aj" x="87.44">_</text><text class="ak" x="97.36">_</text><text class="b" x="107.28">_</text><text class="d" x="117.2">_</text><text class="al" x="127.12">_</text><text class="a1" x="137.04">_</text><text class="am" x="146.96">_</text><text class="an" x="156.88">_</text><text class="ao" x="166.8">_</text><text class="h" x="196.56">_</text><text class="e" x="206.48">_</text><text class="f" x="216.4">_</text><text class="ar" x="226.32">_</text><text class="at" x="256.08">_</text><text class="au" x="266">_</text><text class="av" x="275.92">_</text><text class="j" x="305.68">/</text><text class="a8" x="325.52">/</text><text class="a4" x="335.44">_</text><text class="a5" x="345.36">_</text><text class="a6" x="355.28">_</text><text class="a7" x="365.2">_</text><text class="o" x="375.12">_</text><text class="n" x="394.96">_</text><text class="a9" x="404.88">/</text><text class="ba" x="424.72">/</text><text class="bb" x="434.64">_</text><text class="bc" x="444.56">_</text><text class="bd" x="454.48">_</text><text class="be" x="464.4">_</text><text class="p" x="474.32">_</text></g>
+<g class="l e0 aw"><text class="a1" x="47.76">_</text><text class="am" x="57.68">_</text><text class="an" x="67.6">_</text><text class="ao" x="77.52">_</text><text class="ap" x="87.44">_</text><text class="aq" x="97.36">_</text><text class="h" x="107.28">_</text><text class="e" x="117.2">_</text><text class="f" x="127.12">_</text><text class="ar" x="137.04">_</text><text class="a2" x="146.96">_</text><text class="as" x="156.88">_</text><text class="at" x="166.8">_</text><text class="k" x="196.56">_</text><text class="i" x="206.48">_</text><text class="j" x="216.4">_</text><text class="a3" x="226.32">_</text><text class="a5" x="256.08">_</text><text class="a6" x="266">_</text><text class="a7" x="275.92">_</text><text class="n" x="305.68">/</text><text class="bf" x="325.52">/</text><text class="ba" x="335.44">_</text><text class="bb" x="345.36">_</text><text class="bc" x="355.28">_</text><text class="bd" x="365.2">_</text><text class="be" x="375.12">_</text><text class="q" x="394.96">_</text><text class="bh" x="404.88">/</text><text class="bi" x="424.72">/</text><text class="bj" x="434.64">_</text><text class="bk" x="444.56">_</text><text class="bl" x="454.48">_</text><text class="bm" x="464.4">_</text><text class="bn" x="474.32">_</text></g>
+<g class="l e1 bo"><text class="t" x="37.84">/</text><text class="v" x="57.68">_</text><text class="w" x="67.6">_</text><text class="x" x="77.52">_</text><text class="y" x="87.44">/</text><text class="aa" x="107.28">_</text><text class="ab" x="117.2">_</text><text class="ac" x="127.12">_</text><text class="ad" x="137.04">/</text><text class="ay" x="156.88">_</text><text class="af" x="176.72">\</text><text class="ag" x="186.64">/</text><text class="az" x="206.48">_</text><text class="a0" x="216.4">_</text><text class="aj" x="236.24">\</text><text class="ak" x="246.16">/</text><text class="d" x="266">_</text><text class="a1" x="285.84">\</text><text class="am" x="295.76">/</text><text class="ao" x="315.6">_</text><text class="ap" x="325.52">_</text><text class="aq" x="335.44">/</text><text class="e" x="355.28">_</text><text class="f" x="365.2">_</text><text class="a2" x="385.04">`</text><text class="as" x="394.96">/</text><text class="au" x="414.8">/</text><text class="av" x="424.72">/</text><text class="k" x="434.64">_</text><text class="i" x="444.56">/</text><text class="a3" x="464.4">_</text><text class="a4" x="484.24">\</text></g>
+<g class="l e2 bo"><text class="ac" x="37.84">/</text><text class="ax" x="57.68">_</text><text class="ay" x="67.6">_</text><text class="ae" x="77.52">_</text><text class="af" x="87.44">/</text><text class="ah" x="107.28">_</text><text class="az" x="117.2">_</text><text class="a0" x="127.12">_</text><text class="ai" x="137.04">/</text><text class="ak" x="156.88">_</text><text class="d" x="176.72">\</text><text class="al" x="186.64">/</text><text class="am" x="206.48">_</text><text class="an" x="216.4">_</text><text class="ap" x="236.24">\</text><text class="aq" x="246.16">/</text><text class="e" x="266">_</text><text class="ar" x="285.84">\</text><text class="a2" x="295.76">/</text><text class="at" x="315.6">_</text><text class="au" x="325.52">_</text><text class="av" x="335.44">/</text><text class="i" x="355.28">_</text><text class="j" x="365.2">_</text><text class="a8" x="385.04">`</text><text class="a4" x="394.96">/</text><text class="a6" x="414.8">/</text><text class="a7" x="424.72">/</text><text class="o" x="434.64">_</text><text class="m" x="444.56">/</text><text class="a9" x="464.4">_</text><text class="ba" x="484.24">\</text></g>
+<g class="l e3 bo"><text class="a0" x="37.84">/</text><text class="aj" x="57.68">_</text><text class="ak" x="67.6">_</text><text class="b" x="77.52">_</text><text class="d" x="87.44">/</text><text class="a1" x="107.28">_</text><text class="am" x="117.2">_</text><text class="an" x="127.12">_</text><text class="ao" x="137.04">/</text><text class="aq" x="156.88">_</text><text class="e" x="176.72">\</text><text class="f" x="186.64">/</text><text class="a2" x="206.48">_</text><text class="as" x="216.4">_</text><text class="au" x="236.24">\</text><text class="av" x="246.16">/</text><text class="i" x="266">_</text><text class="a3" x="285.84">\</text><text class="a8" x="295.76">/</text><text class="a5" x="315.6">_</text><text class="a6" x="325.52">_</text><text class="a7" x="335.44">/</text><text class="m" x="355.28">_</text><text class="n" x="365.2">_</text><text class="bf" x="385.04">`</text><text class="ba" x="394.96">/</text><text class="bc" x="414.8">/</text><text class="bd" x="424.72">/</text><text class="be" x="434.64">_</text><text class="p" x="444.56">/</text><text class="bh" x="464.4">_</text><text class="bi" x="484.24">\</text></g>
+<g class="l e4 bo"><text class="an" x="37.84">/</text><text class="ap" x="57.68">_</text><text class="aq" x="67.6">_</text><text class="h" x="77.52">_</text><text class="e" x="87.44">/</text><text class="ar" x="107.28">_</text><text class="a2" x="117.2">_</text><text class="as" x="127.12">_</text><text class="at" x="137.04">/</text><text class="av" x="156.88">_</text><text class="i" x="176.72">\</text><text class="j" x="186.64">/</text><text class="a8" x="206.48">_</text><text class="a4" x="216.4">_</text><text class="a6" x="236.24">\</text><text class="a7" x="246.16">/</text><text class="m" x="266">_</text><text class="a9" x="285.84">\</text><text class="bf" x="295.76">/</text><text class="bb" x="315.6">_</text><text class="bc" x="325.52">_</text><text class="bd" x="335.44">/</text><text class="p" x="355.28">_</text><text class="q" x="365.2">_</text><text class="bp" x="385.04">`</text><text class="bi" x="394.96">/</text><text class="bk" x="414.8">/</text><text class="bl" x="424.72">/</text><text class="bm" x="434.64">_</text><text class="bn" x="444.56">/</text><text class="bq" x="464.4">_</text><text class="br" x="484.24">\</text></g>
+<g class="l e5 bs"><text class="v" x="27.92">(</text><text class="w" x="37.84">_</text><text class="x" x="47.76">_</text><text class="aa" x="77.52">)</text><text class="ac" x="97.36">/</text><text class="ad" x="107.28">_</text><text class="ax" x="117.2">_</text><text class="ay" x="127.12">/</text><text class="ag" x="156.88">_</text><text class="ah" x="166.8">_</text><text class="az" x="176.72">/</text><text class="ai" x="196.56">/</text><text class="ak" x="216.4">/</text><text class="d" x="236.24">/</text><text class="am" x="266">_</text><text class="an" x="275.92">_</text><text class="ao" x="285.84">/</text><text class="aq" x="305.68">/</text><text class="h" x="315.6">_</text><text class="e" x="325.52">/</text><text class="ar" x="345.36">/</text><text class="a2" x="355.28">_</text><text class="as" x="365.2">/</text><text class="au" x="385.04">/</text><text class="k" x="404.88">,</text><text class="i" x="414.8">&lt;</text><text class="a3" x="434.64">/</text><text class="a5" x="464.4">_</text><text class="a6" x="474.32">_</text><text class="a7" x="484.24">/</text></g>
+<g class="l e6 bs"><text class="ax" x="27.92">(</text><text class="ay" x="37.84">_</text><text class="ae" x="47.76">_</text><text class="ah" x="77.52">)</text><text class="a0" x="97.36">/</text><text class="ai" x="107.28">_</text><text class="aj" x="117.2">_</text><text class="ak" x="127.12">/</text><text class="al" x="156.88">_</text><text class="a1" x="166.8">_</text><text class="am" x="176.72">/</text><text class="ao" x="196.56">/</text><text class="aq" x="216.4">/</text><text class="e" x="236.24">/</text><text class="a2" x="266">_</text><text class="as" x="275.92">_</text><text class="at" x="285.84">/</text><text class="av" x="305.68">/</text><text class="k" x="315.6">_</text><text class="i" x="325.52">/</text><text class="a3" x="345.36">/</text><text class="a8" x="355.28">_</text><text class="a4" x="365.2">/</text><text class="a6" x="385.04">/</text><text class="o" x="404.88">,</text><text class="m" x="414.8">&lt;</text><text class="a9" x="434.64">/</text><text class="bb" x="464.4">_</text><text class="bc" x="474.32">_</text><text class="bd" x="484.24">/</text></g>
+<g class="l e7 bs"><text class="aj" x="27.92">(</text><text class="ak" x="37.84">_</text><text class="b" x="47.76">_</text><text class="a1" x="77.52">)</text><text class="an" x="97.36">/</text><text class="ao" x="107.28">_</text><text class="ap" x="117.2">_</text><text class="aq" x="127.12">/</text><text class="f" x="156.88">_</text><text class="ar" x="166.8">_</text><text class="a2" x="176.72">/</text><text class="at" x="196.56">/</text><text class="av" x="216.4">/</text><text class="i" x="236.24">/</text><text class="a8" x="266">_</text><text class="a4" x="275.92">_</text><text class="a5" x="285.84">/</text><text class="a7" x="305.68">/</text><text class="o" x="315.6">_</text><text class="m" x="325.52">/</text><text class="a9" x="345.36">/</text><text class="bf" x="355.28">_</text><text class="ba" x="365.2">/</text><text class="bc" x="385.04">/</text><text class="be" x="404.88">,</text><text class="p" x="414.8">&lt;</text><text class="bh" x="434.64">/</text><text class="bj" x="464.4">_</text><text class="bk" x="474.32">_</text><text class="bl" x="484.24">/</text></g>
+<g class="l e8 bs"><text class="ap" x="27.92">(</text><text class="aq" x="37.84">_</text><text class="h" x="47.76">_</text><text class="ar" x="77.52">)</text><text class="as" x="97.36">/</text><text class="at" x="107.28">_</text><text class="au" x="117.2">_</text><text class="av" x="127.12">/</text><text class="j" x="156.88">_</text><text class="a3" x="166.8">_</text><text class="a8" x="176.72">/</text><text class="a5" x="196.56">/</text><text class="a7" x="216.4">/</text><text class="m" x="236.24">/</text><text class="bf" x="266">_</text><text class="ba" x="275.92">_</text><text class="bb" x="285.84">/</text><text class="bd" x="305.68">/</text><text class="be" x="315.6">_</text><text class="p" x="325.52">/</text><text class="bh" x="345.36">/</text><text class="bp" x="355.28">_</text><text class="bi" x="365.2">/</text><text class="bk" x="385.04">/</text><text class="bm" x="404.88">,</text><text class="bn" x="414.8">&lt;</text><text class="bq" x="434.64">/</text><text class="bt" x="464.4">_</text><text class="bu" x="474.32">_</text><text class="bv" x="484.24">/</text></g>
+<g class="l e9 bw"><text class="x" x="18">/</text><text class="y" x="27.92">_</text><text class="z" x="37.84">_</text><text class="aa" x="47.76">_</text><text class="ab" x="57.68">_</text><text class="ac" x="67.6">/</text><text class="ad" x="77.52">\</text><text class="ax" x="87.44">_</text><text class="ay" x="97.36">_</text><text class="ae" x="107.28">_</text><text class="af" x="117.2">/</text><text class="ag" x="127.12">\</text><text class="ah" x="137.04">_</text><text class="az" x="146.96">_</text><text class="a0" x="156.88">_</text><text class="ai" x="166.8">/</text><text class="aj" x="176.72">_</text><text class="ak" x="186.64">/</text><text class="d" x="206.48">/</text><text class="al" x="216.4">_</text><text class="a1" x="226.32">/</text><text class="am" x="236.24">\</text><text class="an" x="246.16">_</text><text class="ao" x="256.08">_</text><text class="ap" x="266">_</text><text class="aq" x="275.92">/</text><text class="h" x="285.84">\</text><text class="e" x="295.76">_</text><text class="f" x="305.68">_</text><text class="ar" x="315.6">/</text><text class="a2" x="325.52">\</text><text class="as" x="335.44">_</text><text class="at" x="345.36">_</text><text class="au" x="355.28">,</text><text class="av" x="365.2">_</text><text class="k" x="375.12">/</text><text class="i" x="385.04">_</text><text class="j" x="394.96">/</text><text class="a3" x="404.88">|</text><text class="a8" x="414.8">_</text><text class="a4" x="424.72">|</text><text class="a5" x="434.64">\</text><text class="a6" x="444.56">_</text><text class="a7" x="454.48">_</text><text class="o" x="464.4">_</text><text class="m" x="474.32">/</text></g>
+<g class="l fa bw"><text class="ae" x="18">/</text><text class="af" x="27.92">_</text><text class="ag" x="37.84">_</text><text class="ah" x="47.76">_</text><text class="az" x="57.68">_</text><text class="a0" x="67.6">/</text><text class="ai" x="77.52">\</text><text class="aj" x="87.44">_</text><text class="ak" x="97.36">_</text><text class="b" x="107.28">_</text><text class="d" x="117.2">/</text><text class="al" x="127.12">\</text><text class="a1" x="137.04">_</text><text class="am" x="146.96">_</text><text class="an" x="156.88">_</text><text class="ao" x="166.8">/</text><text class="ap" x="176.72">_</text><text class="aq" x="186.64">/</text><text class="e" x="206.48">/</text><text class="f" x="216.4">_</text><text class="ar" x="226.32">/</text><text class="a2" x="236.24">\</text><text class="as" x="246.16">_</text><text class="at" x="256.08">_</text><text class="au" x="266">_</text><text class="av" x="275.92">/</text><text class="k" x="285.84">\</text><text class="i" x="295.76">_</text><text class="j" x="305.68">_</text><text class="a3" x="315.6">/</text><text class="a8" x="325.52">\</text><text class="a4" x="335.44">_</text><text class="a5" x="345.36">_</text><text class="a6" x="355.28">,</text><text class="a7" x="365.2">_</text><text class="o" x="375.12">/</text><text class="m" x="385.04">_</text><text class="n" x="394.96">/</text><text class="a9" x="404.88">|</text><text class="bf" x="414.8">_</text><text class="ba" x="424.72">|</text><text class="bb" x="434.64">\</text><text class="bc" x="444.56">_</text><text class="bd" x="454.48">_</text><text class="be" x="464.4">_</text><text class="p" x="474.32">/</text></g>
+<g class="l fb bw"><text class="b" x="18">/</text><text class="d" x="27.92">_</text><text class="al" x="37.84">_</text><text class="a1" x="47.76">_</text><text class="am" x="57.68">_</text><text class="an" x="67.6">/</text><text class="ao" x="77.52">\</text><text class="ap" x="87.44">_</text><text class="aq" x="97.36">_</text><text class="h" x="107.28">_</text><text class="e" x="117.2">/</text><text class="f" x="127.12">\</text><text class="ar" x="137.04">_</text><text class="a2" x="146.96">_</text><text class="as" x="156.88">_</text><text class="at" x="166.8">/</text><text class="au" x="176.72">_</text><text class="av" x="186.64">/</text><text class="i" x="206.48">/</text><text class="j" x="216.4">_</text><text class="a3" x="226.32">/</text><text class="a8" x="236.24">\</text><text class="a4" x="246.16">_</text><text class="a5" x="256.08">_</text><text class="a6" x="266">_</text><text class="a7" x="275.92">/</text><text class="o" x="285.84">\</text><text class="m" x="295.76">_</text><text class="n" x="305.68">_</text><text class="a9" x="315.6">/</text><text class="bf" x="325.52">\</text><text class="ba" x="335.44">_</text><text class="bb" x="345.36">_</text><text class="bc" x="355.28">,</text><text class="bd" x="365.2">_</text><text class="be" x="375.12">/</text><text class="p" x="385.04">_</text><text class="q" x="394.96">/</text><text class="bh" x="404.88">|</text><text class="bp" x="414.8">_</text><text class="bi" x="424.72">|</text><text class="bj" x="434.64">\</text><text class="bk" x="444.56">_</text><text class="bl" x="454.48">_</text><text class="bm" x="464.4">_</text><text class="bn" x="474.32">/</text></g>
+<g class="l fc bw"><text class="h" x="18">/</text><text class="e" x="27.92">_</text><text class="f" x="37.84">_</text><text class="ar" x="47.76">_</text><text class="a2" x="57.68">_</text><text class="as" x="67.6">/</text><text class="at" x="77.52">\</text><text class="au" x="87.44">_</text><text class="av" x="97.36">_</text><text class="k" x="107.28">_</text><text class="i" x="117.2">/</text><text class="j" x="127.12">\</text><text class="a3" x="137.04">_</text><text class="a8" x="146.96">_</text><text class="a4" x="156.88">_</text><text class="a5" x="166.8">/</text><text class="a6" x="176.72">_</text><text class="a7" x="186.64">/</text><text class="m" x="206.48">/</text><text class="n" x="216.4">_</text><text class="a9" x="226.32">/</text><text class="bf" x="236.24">\</text><text class="ba" x="246.16">_</text><text class="bb" x="256.08">_</text><text class="bc" x="266">_</text><text class="bd" x="275.92">/</text><text class="be" x="285.84">\</text><text class="p" x="295.76">_</text><text class="q" x="305.68">_</text><text class="bh" x="315.6">/</text><text class="bp" x="325.52">\</text><text class="bi" x="335.44">_</text><text class="bj" x="345.36">_</text><text class="bk" x="355.28">,</text><text class="bl" x="365.2">_</text><text class="bm" x="375.12">/</text><text class="bn" x="385.04">_</text><text class="bx" x="394.96">/</text><text class="bq" x="404.88">|</text><text class="by" x="414.8">_</text><text class="br" x="424.72">|</text><text class="bt" x="434.64">\</text><text class="bu" x="444.56">_</text><text class="bv" x="454.48">_</text><text class="bz" x="464.4">_</text><text class="b0" x="474.32">/</text></g>
+<g class="l fe"><text x="18" y="167.2">$</text><use href="#c" x="37.84" y="152"/></g>
+<g class="l ff"><text x="18 37.84" y="167.2">$t</text><use href="#c" x="47.76" y="152"/></g>
+<g class="l fg"><text x="18 37.84 47.76" y="167.2">$to</text><use href="#c" x="57.68" y="152"/></g>
+<g class="l fh"><text x="18 37.84 47.76 57.68" y="167.2">$toi</text><use href="#c" x="67.6" y="152"/></g>
+<g class="l fj"><text x="18" y="167.2" textLength="59.52">$ toil</text><use href="#c" x="77.52" y="152"/></g>
+<g class="l fk b1"><text x="18" textLength="69.44">$ toile</text><use href="#c" x="87.44" y="-15.2"/></g>
 <text class="l fm b1" x="18" textLength="79.36">$ toilet</text>
-<g class="l fn b1"><text x="18" textLength="99.2">$ toilet -</text><use href="#c" x="117.2" y="-12.8"/></g>
+<g class="l fn b1"><text x="18" textLength="99.2">$ toilet -</text><use href="#c" x="117.2" y="-15.2"/></g>
 <text class="l fp b1" x="18" textLength="109.12">$ toilet -f</text>
-<g class="l fq b1"><text x="18" textLength="128.96">$ toilet -f f</text><use href="#c" x="146.96" y="-12.8"/></g>
-<g class="l fr b1"><text x="18" textLength="138.88">$ toilet -f fu</text><use href="#c" x="156.88" y="-12.8"/></g>
-<g class="l fs b1"><text x="18" textLength="148.8">$ toilet -f fut</text><use href="#c" x="166.8" y="-12.8"/></g>
-<g class="l ft b1"><text x="18" textLength="158.72">$ toilet -f futu</text><use href="#c" x="176.72" y="-12.8"/></g>
-<g class="l fu b1"><text x="18" textLength="168.64">$ toilet -f futur</text><use href="#c" x="186.64" y="-12.8"/></g>
+<g class="l fq b1"><text x="18" textLength="128.96">$ toilet -f f</text><use href="#c" x="146.96" y="-15.2"/></g>
+<g class="l fr b1"><text x="18" textLength="138.88">$ toilet -f fu</text><use href="#c" x="156.88" y="-15.2"/></g>
+<g class="l fs b1"><text x="18" textLength="148.8">$ toilet -f fut</text><use href="#c" x="166.8" y="-15.2"/></g>
+<g class="l ft b1"><text x="18" textLength="158.72">$ toilet -f futu</text><use href="#c" x="176.72" y="-15.2"/></g>
+<g class="l fu b1"><text x="18" textLength="168.64">$ toilet -f futur</text><use href="#c" x="186.64" y="-15.2"/></g>
 <text class="l fv b1" x="18" textLength="178.56">$ toilet -f future</text>
-<g class="l fw b1"><text x="18" textLength="198.4">$ toilet -f future -</text><use href="#c" x="216.4" y="-12.8"/></g>
-<g class="l fx b1"><text x="18" textLength="208.32">$ toilet -f future --</text><use href="#c" x="226.32" y="-12.8"/></g>
-<g class="l fy b1"><text x="18" textLength="218.24">$ toilet -f future --g</text><use href="#c" x="236.24" y="-12.8"/></g>
-<g class="l fz b1"><text x="18" textLength="228.16">$ toilet -f future --ga</text><use href="#c" x="246.16" y="-12.8"/></g>
+<g class="l fw b1"><text x="18" textLength="198.4">$ toilet -f future -</text><use href="#c" x="216.4" y="-15.2"/></g>
+<g class="l fx b1"><text x="18" textLength="208.32">$ toilet -f future --</text><use href="#c" x="226.32" y="-15.2"/></g>
+<g class="l fy b1"><text x="18" textLength="218.24">$ toilet -f future --g</text><use href="#c" x="236.24" y="-15.2"/></g>
+<g class="l fz b1"><text x="18" textLength="228.16">$ toilet -f future --ga</text><use href="#c" x="246.16" y="-15.2"/></g>
 <text class="l f0 b1" x="18" textLength="238.08">$ toilet -f future --gay</text>
-<g class="l f1 b1"><text x="18" textLength="257.92">$ toilet -f future --gay &quot;</text><use href="#c" x="275.92" y="-12.8"/></g>
-<g class="l f2 b1"><text x="18" textLength="267.84">$ toilet -f future --gay &quot;d</text><use href="#c" x="285.84" y="-12.8"/></g>
-<g class="l f3 b1"><text x="18" textLength="277.76">$ toilet -f future --gay &quot;de</text><use href="#c" x="295.76" y="-12.8"/></g>
-<g class="l f4 b1"><text x="18" textLength="287.68">$ toilet -f future --gay &quot;dem</text><use href="#c" x="305.68" y="-12.8"/></g>
-<g class="l f5 b1"><text x="18" textLength="297.6">$ toilet -f future --gay &quot;demo</text><use href="#c" x="315.6" y="-12.8"/></g>
+<g class="l f1 b1"><text x="18" textLength="257.92">$ toilet -f future --gay &quot;</text><use href="#c" x="275.92" y="-15.2"/></g>
+<g class="l f2 b1"><text x="18" textLength="267.84">$ toilet -f future --gay &quot;d</text><use href="#c" x="285.84" y="-15.2"/></g>
+<g class="l f3 b1"><text x="18" textLength="277.76">$ toilet -f future --gay &quot;de</text><use href="#c" x="295.76" y="-15.2"/></g>
+<g class="l f4 b1"><text x="18" textLength="287.68">$ toilet -f future --gay &quot;dem</text><use href="#c" x="305.68" y="-15.2"/></g>
+<g class="l f5 b1"><text x="18" textLength="297.6">$ toilet -f future --gay &quot;demo</text><use href="#c" x="315.6" y="-15.2"/></g>
 <text class="l f7 b1" x="18" textLength="307.52">$ toilet -f future --gay &quot;demos</text>
-<g class="l f8 b1"><text x="18" textLength="327.36">$ toilet -f future --gay &quot;demos f</text><use href="#c" x="345.36" y="-12.8"/></g>
-<g class="l f9 b1"><text x="18" textLength="337.28">$ toilet -f future --gay &quot;demos fr</text><use href="#c" x="355.28" y="-12.8"/></g>
-<g class="l gb b1"><text x="18" textLength="347.2">$ toilet -f future --gay &quot;demos fro</text><use href="#c" x="365.2" y="-12.8"/></g>
+<g class="l f8 b1"><text x="18" textLength="327.36">$ toilet -f future --gay &quot;demos f</text><use href="#c" x="345.36" y="-15.2"/></g>
+<g class="l f9 b1"><text x="18" textLength="337.28">$ toilet -f future --gay &quot;demos fr</text><use href="#c" x="355.28" y="-15.2"/></g>
+<g class="l gb b1"><text x="18" textLength="347.2">$ toilet -f future --gay &quot;demos fro</text><use href="#c" x="365.2" y="-15.2"/></g>
 <text class="l gc b1" x="18" textLength="357.12">$ toilet -f future --gay &quot;demos from</text>
-<g class="l gd b1"><text x="18" textLength="376.96">$ toilet -f future --gay &quot;demos from Y</text><use href="#c" x="394.96" y="-12.8"/></g>
-<g class="l ge b1"><text x="18" textLength="386.88">$ toilet -f future --gay &quot;demos from YA</text><use href="#c" x="404.88" y="-12.8"/></g>
-<g class="l gf b1"><text x="18" textLength="396.8">$ toilet -f future --gay &quot;demos from YAM</text><use href="#c" x="414.8" y="-12.8"/></g>
-<g class="l gg b1"><text x="18" textLength="406.72">$ toilet -f future --gay &quot;demos from YAML</text><use href="#c" x="424.72" y="-12.8"/></g>
+<g class="l gd b1"><text x="18" textLength="376.96">$ toilet -f future --gay &quot;demos from Y</text><use href="#c" x="394.96" y="-15.2"/></g>
+<g class="l ge b1"><text x="18" textLength="386.88">$ toilet -f future --gay &quot;demos from YA</text><use href="#c" x="404.88" y="-15.2"/></g>
+<g class="l gf b1"><text x="18" textLength="396.8">$ toilet -f future --gay &quot;demos from YAM</text><use href="#c" x="414.8" y="-15.2"/></g>
+<g class="l gg b1"><text x="18" textLength="406.72">$ toilet -f future --gay &quot;demos from YAML</text><use href="#c" x="424.72" y="-15.2"/></g>
 <text class="l gh b1" x="18" textLength="416.64">$ toilet -f future --gay &quot;demos from YAML&quot;</text>
 <g class="l cy b8"><text class="b2" x="18 27.92 137.04 146.96 256.08 266 375.12 385.04" font-weight="bold">╺┳┏━┏━┏━</text><text class="b3" x="37.84 47.76 156.88 275.92 285.84 394.96 404.88" font-weight="bold">┓┏┓┓┏┓┏</text><text class="b4" x="57.68 67.6 295.76 305.68 414.8 424.72" font-weight="bold">━╸┳┓┳┓</text><text class="b5" x="77.52 87.44 196.56 206.48 434.64" font-weight="bold">┏┳┏━╻</text><text class="b6" x="97.36 107.28 216.4 226.32 345.36" font-weight="bold">┓┏╸┏╻</text><text class="b7" x="117.2 127.12 236.24 246.16 365.2" font-weight="bold">━┓━┓╻</text></g>
 <g class="l cy b9"><text class="b3" x="27.92 137.04 146.96 256.08 375.12 385.04" font-weight="bold">┃┗━┃┣━</text><text class="b4" x="37.84 47.76 156.88 275.92 285.84 394.96 404.88" font-weight="bold">┃┣┓┃┃┫┃</text><text class="b5" x="57.68 295.76 305.68 414.8 424.72" font-weight="bold">╸┃┃┃┃</text><text class="b6" x="77.52 87.44 196.56 206.48 434.64" font-weight="bold">┃┃┣╸┃</text><text class="b7" x="97.36 107.28 226.32 345.36" font-weight="bold">┃┃┣┗</text><text class="b2" x="127.12 236.24 246.16 355.28 365.2" font-weight="bold">┃┳┛┳┛</text></g>

@@ -376,10 +376,13 @@ internal static class Mp4FfmpegCases
         var cast = Path.Combine(work, "noise.cast");
         File.WriteAllText(cast, "{\"version\":3,\"term\":{\"cols\":80,\"rows\":24,\"type\":\"xterm-256color\"}}\n" + events);
         var (exit, stderr) = Exec(scenetake, repoRoot, ["gif", cast, Path.Combine(work, "noise.gif")]);
+        // With --size WxH the frame sets the size of the text, so the warning names --size.
+        var (sizedExit, sizedStderr) = Exec(scenetake, repoRoot, ["gif", "--size", "960x540", cast, Path.Combine(work, "noise-sized.gif")]);
         var ok = exit == 0 && stderr.Contains("over the 3MB that Zenn takes. A smaller --font-size makes it smaller", StringComparison.Ordinal)
-            && stderr.Contains("scenetake mp4 <cast>", StringComparison.Ordinal);
+            && stderr.Contains("scenetake mp4 <cast>", StringComparison.Ordinal)
+            && sizedExit == 0 && sizedStderr.Contains("over the 3MB that Zenn takes. A smaller --size makes it smaller", StringComparison.Ordinal);
         if (!ok)
-            Console.Error.WriteLine(stderr);
+            Console.Error.WriteLine(stderr + sizedStderr);
         return ok;
     }
 
@@ -519,8 +522,8 @@ internal static class Mp4FfmpegCases
 
     internal static bool SizeEncodesExactFrame(string scenetake, string repoRoot, string work)
     {
-        // pty.cast is 60×14, 620×288 at 16px. 640×360 pads it; 320×180 pads it to 16:9 and scales it down.
-        // The scenario path takes --size too: its 40×6 terminal is 420×128.
+        // pty.cast is 60×14, 620×288 at 16px. 640×360 pads it. 320×180 pads it to 16:9 and scales it down.
+        // The scenario path takes --size too: its 40×6 terminal is 420×128, and is enlarged.
         var padded = Path.Combine(work, "padded.mp4");
         var scaled = Path.Combine(work, "scaled.mp4");
         var (paddedExit, paddedStderr) = Exec(scenetake, repoRoot, ["mp4", "--size", "640x360", "--fps", "12", "samples/pty.cast", padded]);
@@ -1061,17 +1064,17 @@ internal static class Mp4FfmpegCases
             && wordsText.Contains("it's", StringComparison.Ordinal), $"words: exit {wordsExit}{Environment.NewLine}{wordsStderr}{wordsText}");
 
         // --save-scenario writes the scenario before the command runs, with the style options as render keys, names the
-        // files after it, and never replaces a file. Running the saved file gives the same SVG.
+        // files after it, and never replaces a file. Running the saved file gives the same SVG (CaptureTests has the rest).
         var saved = Path.Combine(directory, "saved", "demo.yaml");
         var (saveExit, saveStderr) = Exec(scenetake, directory, ["capture", "--pipe", "--window", "macos", "--theme", "dracula", "--fit", "none", "--save-scenario", saved, "--", "echo", "a: b"]);
         var savedText = File.Exists(saved) ? File.ReadAllText(saved) : "";
         var savedSvg = Path.ChangeExtension(saved, ".svg");
         var firstSvg = File.Exists(savedSvg) ? File.ReadAllText(savedSvg) : "";
-        ok &= Check(saveExit == 0 && savedText.Contains("render:\n  window: macos\n  fit: none\n  theme:\n    preset: \"dracula\"\n", StringComparison.Ordinal)
+        ok &= Check(saveExit == 0 && savedText.Contains("render:\n  window: macos\n  fit: none\n  theme:\n    preset: \"dracula\"\noutputs:\n  - format: svg\nsteps:\n", StringComparison.Ordinal)
             && savedText.Contains("  - run: \"echo 'a: b'\"\n", StringComparison.Ordinal) && !savedText.Contains("pty:", StringComparison.Ordinal)
             && File.Exists(Path.ChangeExtension(saved, ".cast")) && firstSvg.Length > 0 && !File.Exists(Path.Combine(directory, "echo.svg")),
             $"--save-scenario: exit {saveExit}{Environment.NewLine}{saveStderr}{savedText}");
-        var (againExit, againStderr) = Exec(scenetake, directory, ["--format", "svg", saved]);
+        var (againExit, againStderr) = Exec(scenetake, directory, [saved]);
         ok &= Check(againExit == 0 && File.ReadAllText(savedSvg) == firstSvg, $"the saved scenario records the same SVG: exit {againExit}{Environment.NewLine}{againStderr}");
         var (existsExit, existsStderr) = Exec(scenetake, directory, ["capture", "--save-scenario", saved, "--", "echo", "other"]);
         ok &= Check(existsExit == 1 && existsStderr.Contains("saved/demo.yaml already exists", StringComparison.Ordinal) && File.ReadAllText(saved) == savedText,
@@ -1505,7 +1508,7 @@ internal static class Mp4FfmpegCases
         string[] mp4 = ["--fps N", "--crf N", "--max-size WxH", "--size WxH", "--font-file PATH", "SCENETAKE_FFMPEG"];
         string[] png = ["--at TIME", "--font-file PATH", "SCENETAKE_FFMPEG"];
         string[] gif = ["--fps N", "--max-size WxH", "--size WxH", "--no-loop", "--loop ", "--font-file PATH", "SCENETAKE_FFMPEG"];
-        string[] capture = ["--width N", "--height N", "--shell NAME", "--pipe", "--timeout N", "-o, --output NAME", "(svg, the default)"];
+        string[] capture = ["--width N", "--height N", "--shell NAME", "--pipe", "--interactive", "--timeout N", "-o, --output NAME", "--save-scenario FILE", "(svg, the default)"];
         var commands = new (string[] Args, string[] Options)[]
         {
         (["--help"], ["--format cast|svg|mp4|png|gif", "--strict", "--verbose", .. render, .. svg, .. mp4, .. gif, "scenetake svg", "scenetake mp4", "scenetake png", "scenetake gif", "scenetake capture", "scenetake init", "--version"]),
@@ -2105,7 +2108,10 @@ internal static class Mp4FfmpegCases
         ("render:\n  font-size: 16.5\n", "'render.font-size' must be a whole number, not '16.5'."),
         ("settings:\n  stream-output: maybe\n", "'settings.stream-output' must be true or false, not 'maybe'."),
         ("settings: fast\n", "'settings' must be a mapping of keys, not 'fast'."),
-        ("render:\n  theme: dark\n", "'render.theme' must be a mapping of keys, not 'dark'."),
+        // An outputs entry names its theme this way, and render.theme has the name under preset.
+        ("render:\n  theme: Dracula\n", "'render.theme' must be a mapping of keys, not 'Dracula'. Name a theme under preset: theme: { preset: Dracula }"),
+        ("render:\n  theme: drakula\n", "'render.theme' must be a mapping of keys, not 'drakula'. Name a theme under preset, such as theme: { preset: dracula }. Themes: dark, light, macos-dark,"),
+        ("render:\n  theme: [dark]\n", "'render.theme' must be a mapping of keys, not a list. Name a theme under preset, such as theme: { preset: dracula }."),
     ];
         var results = new List<string>();
         for (var i = 0; i < stops.Length; i++)
@@ -2589,13 +2595,13 @@ internal static class Mp4FfmpegCases
 
     internal static bool ScenarioChecksSizeFrameBeforePre(string scenetake, string repoRoot, string work)
     {
-        // 512 columns at font size 50 are 15904 pixels wide. Padding that to the shape of 16×16384 before
-        // scaling is far over ffmpeg's raw frame limit, so the run stops before pre or any recording.
+        // 512 columns at font size 50 are 15872 pixels wide, and 15934 with the padding of 10 at 16px enlarged as much.
+        // Padding that to the shape of 16×16384 before scaling is far over ffmpeg's raw frame limit, so the run stops before pre or any recording.
         var directory = Directory.CreateDirectory(Path.Combine(work, "size-frame")).FullName;
         var fake = WriteFakeFfmpeg(directory, "ffmpeg-ok", hasLibx264: true);
         var scenario = WriteScenarioWithHooks(directory, "s.yaml", width: 512);
         var (exit, stderr) = Exec(scenetake, repoRoot, ["--format", "mp4", "--font-size", "50", "--size", "16x16384", scenario], new() { ["SCENETAKE_FFMPEG"] = fake });
-        return exit == 1 && stderr.Contains("too large for ffmpeg: --size 16x16384 pads the 15904x", StringComparison.Ordinal)
+        return exit == 1 && stderr.Contains("too large for ffmpeg: --size 16x16384 pads the 15934x", StringComparison.Ordinal)
             && !File.Exists(Path.Combine(directory, "s.cast")) && !File.Exists(Path.Combine(directory, "pre-ran.txt"));
     }
 

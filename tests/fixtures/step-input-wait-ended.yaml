@@ -1,0 +1,14 @@
+title: "step input: the command ends before a wait finds its text"
+width: 60
+height: 8
+shell: bash
+
+steps:
+  - run: printf 'one\ntwo\n'
+    pty: true
+    keys:
+      - wait: "name?"
+        type: "abc\n"
+  - echo after-ended
+post:
+  - echo post-ran

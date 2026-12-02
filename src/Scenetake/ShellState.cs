@@ -9,6 +9,8 @@ namespace Scenetake;
 /// terminal session: <c>cd app</c>, then <c>npm test</c>.
 /// </summary>
 /// <remarks>
+/// Where the shell is started as a login shell, the same script first puts the caller's PATH back, which login files may
+/// have replaced (<see cref="ShellText.KeepPath"/>).
 /// bash reads the state through <c>BASH_ENV</c>, and zsh through startup files that scenetake puts in
 /// <c>ZDOTDIR</c>. Both save it from an EXIT trap, so the command's text, and the line numbers in its error
 /// messages, stay as written. PowerShell restores the state before the command and saves it after, from a script of
@@ -67,6 +69,12 @@ internal abstract class ShellState : IDisposable
 
     /// <summary>False for a shell that carries the folder and the variables only.</summary>
     internal virtual bool CarriesFunctionsAndAliases => true;
+
+    /// <summary>
+    /// The PATH scenetake was started with, which the commands get whatever the login files set. Null on Windows, where
+    /// Git Bash's login files put its own tools in front of Windows's of the same name, such as find and sort.
+    /// </summary>
+    private protected string? CallerPath { get; } = OperatingSystem.IsWindows() ? null : Environment.GetEnvironmentVariable("PATH");
 
     /// <summary>Whether each command ends by drawing the shell's prompt (<see cref="Prompt"/>).</summary>
     internal bool DrawsPrompt => PromptColumns is not null;
@@ -245,7 +253,7 @@ internal sealed class BashState(int? promptColumns) : ShellState(promptColumns)
     protected override PreparedCommand Prepare(string command, string folder)
     {
         var script = Path.Combine(folder, "restore.sh");
-        File.WriteAllText(script, BuildScript(_restore, PromptColumns), new UTF8Encoding(false));
+        File.WriteAllText(script, BuildScript(_restore, PromptColumns, CallerPath), new UTF8Encoding(false));
         return new PreparedCommand(command, new(StringComparer.Ordinal)
         {
             ["BASH_ENV"] = ScriptPath(script),
@@ -277,11 +285,13 @@ internal sealed class BashState(int? promptColumns) : ShellState(promptColumns)
     /// The script bash reads through BASH_ENV. Every line keeps quiet: what bash prints here would be recorded. With
     /// <paramref name="promptColumns"/>, the EXIT trap draws the prompt first (<see cref="DrawPromptFunction"/>).
     /// </summary>
-    internal static string BuildScript(string restore, int? promptColumns = null)
+    internal static string BuildScript(string restore, int? promptColumns = null, string? callerPath = null)
     {
         var script = new StringBuilder();
         script.Append("# Written by scenetake: the state of the commands before this one (ShellState.cs).\n");
         script.Append("__scenetake_dir=$__SCENETAKE_STATE_DIR\n");
+        // Before the caller's own BASH_ENV, which may add to PATH.
+        script.Append(ShellText.KeepPath(callerPath));
         // Children do not read this file: a bash script that the command runs gets the BASH_ENV of the caller, if any.
         script.Append("if [ -n \"$__SCENETAKE_USER_BASH_ENV\" ]; then BASH_ENV=$__SCENETAKE_USER_BASH_ENV; else unset BASH_ENV; fi\n");
         script.Append("unset __SCENETAKE_STATE_DIR __SCENETAKE_USER_BASH_ENV\n");
@@ -620,6 +630,42 @@ internal static class BashDump
 internal static class ShellText
 {
     /// <summary>
+    /// The statements that put <paramref name="callerPath"/> back as PATH after the login files, with the folders that
+    /// only they have after it. They read the same in bash, zsh, and the sh family, before the state is noted, so the
+    /// PATH is part of the fresh shell and not of what the steps changed. Empty without a path.
+    /// </summary>
+    /// <remarks>
+    /// Debian's /etc/profile replaces PATH, so a tool in a virtual environment, or in the PATH that a container image
+    /// sets, was not found. macOS's path_helper puts the system folders in front of it. Each assignment is tried in a
+    /// subshell first: one to a PATH that a login file made readonly would end the script. An empty entry, which stands
+    /// for the current folder, is not taken from the login files.
+    /// </remarks>
+    internal static string KeepPath(string? callerPath)
+    {
+        if (string.IsNullOrEmpty(callerPath))
+            return "";
+
+        return "__scenetake_path() {\n" +
+            "  __scenetake_new=$1\n" +
+            "  __scenetake_rest=${PATH-}:\n" +
+            "  while [ -n \"$__scenetake_rest\" ]; do\n" +
+            "    __scenetake_entry=${__scenetake_rest%%:*}\n" +
+            "    __scenetake_rest=${__scenetake_rest#*:}\n" +
+            "    if [ -n \"$__scenetake_entry\" ]; then\n" +
+            "      case \":${__scenetake_new}:\" in\n" +
+            "        *\":${__scenetake_entry}:\"*) ;;\n" +
+            "        *) __scenetake_new=${__scenetake_new}:${__scenetake_entry} ;;\n" +
+            "      esac\n" +
+            "    fi\n" +
+            "  done\n" +
+            "  if [ \"$__scenetake_new\" != \"${PATH-}\" ] && (PATH=$__scenetake_new) 2>/dev/null; then PATH=$__scenetake_new; export PATH; fi\n" +
+            "}\n" +
+            "__scenetake_path " + BashDump.Quote(callerPath) + "\n" +
+            "unset -f __scenetake_path\n" +
+            "unset __scenetake_new __scenetake_rest __scenetake_entry\n";
+    }
+
+    /// <summary>
     /// The statements of a dump. A statement ends at a line break outside quotes: dash writes a value with a line
     /// break inside single quotes, and bash 3.2 inside double quotes.
     /// </summary>
@@ -672,6 +718,35 @@ internal static class ShellText
         }
 
         return statements;
+    }
+
+    /// <summary>Where the word that starts at <paramref name="start"/> ends: at the next space outside quotes, or at the end.</summary>
+    internal static int WordEnd(string text, int start)
+    {
+        var quote = '\0';
+        for (var i = start; i < text.Length; i++)
+        {
+            var c = text[i];
+            if (quote == '\0')
+            {
+                if (c == ' ')
+                    return i;
+                if (c == '\\')
+                    i++;
+                else if (c is '"' or '\'')
+                    quote = c == '\'' && i > 0 && text[i - 1] == '$' ? '$' : c;
+            }
+            else if (c == '\\' && quote is '"' or '$')
+            {
+                i++;
+            }
+            else if ((quote == '"' && c == '"') || (quote is '\'' or '$' && c == '\''))
+            {
+                quote = '\0';
+            }
+        }
+
+        return text.Length;
     }
 
     /// <summary>
@@ -774,7 +849,7 @@ internal sealed class ZshState(int? promptColumns) : ShellState(promptColumns)
 
     protected override PreparedCommand Prepare(string command, string folder)
     {
-        foreach (var (name, text) in BuildFiles(ScriptPath(folder), _userZdotdir, _restore, PromptColumns))
+        foreach (var (name, text) in BuildFiles(ScriptPath(folder), _userZdotdir, _restore, PromptColumns, CallerPath))
             File.WriteAllText(Path.Combine(folder, name), text, new UTF8Encoding(false));
         return new PreparedCommand(command, new(StringComparer.Ordinal) { ["ZDOTDIR"] = ScriptPath(folder) });
     }
@@ -796,7 +871,8 @@ internal sealed class ZshState(int? promptColumns) : ShellState(promptColumns)
             Read("base.alias"), Read("final.alias"),
             ReadOptional("base.opts"), ReadOptional("final.opts"),
             Folder,
-            exports);
+            exports,
+            ReadOptional("base.styles"), ReadOptional("final.styles"));
     }
 
     /// <summary>
@@ -805,7 +881,7 @@ internal sealed class ZshState(int? promptColumns) : ShellState(promptColumns)
     /// ends the chain early: the state is restored there instead. Every line keeps quiet: what zsh prints here would
     /// be recorded.
     /// </summary>
-    internal static List<(string Name, string Text)> BuildFiles(string folder, string? userZdotdir, string restore, int? promptColumns = null)
+    internal static List<(string Name, string Text)> BuildFiles(string folder, string? userZdotdir, string restore, int? promptColumns = null, string? callerPath = null)
     {
         // A user file reads ZDOTDIR as zsh gives it: unset, or the value scenetake started with.
         var user = string.IsNullOrEmpty(userZdotdir) ? "builtin unset ZDOTDIR\n" : "ZDOTDIR=" + BashDump.Quote(userZdotdir) + "\n";
@@ -831,18 +907,36 @@ internal sealed class ZshState(int? promptColumns) : ShellState(promptColumns)
         var finish = new StringBuilder();
         finish.Append("# Written by scenetake: the state of the commands before this one (ShellState.cs).\n");
         finish.Append("builtin unset __scenetake_zdotdir\n");
+        finish.Append(ShellText.KeepPath(callerPath));
         // The dumps run with zsh's own options, whatever the steps set. Both run in this function, so both write
         // the global variables as typeset -g, and argv is the function's. The options that prompt expansion reads
         // are noted before emulate sets zsh's own.
+        // The bodies are quoted as $'...' (qqqq), which the restore assigns as they are. With (q), an unquoted body in an
+        // assignment still gets filename expansion after each colon: ${patches:="patches"} in vcs_info read as =command,
+        // was not found, and ended the restore.
         finish.Append("__scenetake_dump() {\n");
         finish.Append("  builtin print -r -- \"promptsubst=${options[promptsubst]} promptbang=${options[promptbang]} promptpercent=${options[promptpercent]}\" >|\"$__scenetake_dir/$1.opts\" 2>/dev/null\n");
         finish.Append("  builtin emulate -L zsh\n");
-        finish.Append("  builtin typeset -p >|\"$__scenetake_dir/$1.vars\" 2>/dev/null\n");
-        finish.Append("  builtin local __scenetake_k\n");
-        finish.Append("  { for __scenetake_k in ${(ok)functions}; do builtin print -r -- \"functions[${(q)__scenetake_k}]=${(q)functions[$__scenetake_k]}\"; done } >|\"$__scenetake_dir/$1.funcs\" 2>/dev/null\n");
-        finish.Append("  { for __scenetake_k in ${(ok)aliases}; do builtin print -r -- \"aliases[${(q)__scenetake_k}]=${(q)aliases[$__scenetake_k]}\"; done\n");
-        finish.Append("    for __scenetake_k in ${(ok)galiases}; do builtin print -r -- \"galiases[${(q)__scenetake_k}]=${(q)galiases[$__scenetake_k]}\"; done\n");
-        finish.Append("    for __scenetake_k in ${(ok)saliases}; do builtin print -r -- \"saliases[${(q)__scenetake_k}]=${(q)saliases[$__scenetake_k]}\"; done } >|\"$__scenetake_dir/$1.alias\" 2>/dev/null\n");
+        finish.Append("  builtin local __scenetake_k __scenetake_t\n");
+        // typeset -p leaves out the value of a variable that hides it (typeset -H), as the colors function makes $fg and
+        // $reset_color.
+        finish.Append("  { builtin typeset -p; for __scenetake_k in ${(ok)parameters[(R)*hideval*]}; do\n");
+        finish.Append("    __scenetake_t=${parameters[$__scenetake_k]}; [[ $__scenetake_t == *(special|readonly)* ]] && builtin continue\n");
+        finish.Append("    case $__scenetake_t in\n");
+        finish.Append("      association*) builtin print -r -- \"typeset -gAH $__scenetake_k=( ${(@Pkvqqqq)__scenetake_k} )\";;\n");
+        finish.Append("      array*) builtin print -r -- \"typeset -gaH $__scenetake_k=( ${(@Pqqqq)__scenetake_k} )\";;\n");
+        finish.Append("      *-export*) builtin print -r -- \"export -H $__scenetake_k=${(Pqqqq)__scenetake_k}\";;\n");
+        finish.Append("      integer*) builtin print -r -- \"typeset -giH $__scenetake_k=${(Pqqqq)__scenetake_k}\";;\n");
+        finish.Append("      float*) builtin print -r -- \"typeset -gFH $__scenetake_k=${(Pqqqq)__scenetake_k}\";;\n");
+        finish.Append("      *) builtin print -r -- \"typeset -gH $__scenetake_k=${(Pqqqq)__scenetake_k}\";;\n");
+        finish.Append("    esac; done } >|\"$__scenetake_dir/$1.vars\" 2>/dev/null\n");
+        // zstyle -L lists the styles, which vcs_info and the prompt themes read their settings from, as commands. A shell
+        // that has not used zstyle has none, and does not load its module for this.
+        finish.Append("  builtin zmodload -e zsh/zutil && builtin zstyle -L >|\"$__scenetake_dir/$1.styles\" 2>/dev/null\n");
+        finish.Append("  { for __scenetake_k in ${(ok)functions}; do builtin print -r -- \"functions[${(q)__scenetake_k}]=${(qqqq)functions[$__scenetake_k]}\"; done } >|\"$__scenetake_dir/$1.funcs\" 2>/dev/null\n");
+        finish.Append("  { for __scenetake_k in ${(ok)aliases}; do builtin print -r -- \"aliases[${(q)__scenetake_k}]=${(qqqq)aliases[$__scenetake_k]}\"; done\n");
+        finish.Append("    for __scenetake_k in ${(ok)galiases}; do builtin print -r -- \"galiases[${(q)__scenetake_k}]=${(qqqq)galiases[$__scenetake_k]}\"; done\n");
+        finish.Append("    for __scenetake_k in ${(ok)saliases}; do builtin print -r -- \"saliases[${(q)__scenetake_k}]=${(qqqq)saliases[$__scenetake_k]}\"; done } >|\"$__scenetake_dir/$1.alias\" 2>/dev/null\n");
         finish.Append("}\n");
         // Without the login files' prompt, as for bash (BashState.BuildScript). zsh stops reading this file at an
         // assignment to a readonly parameter, so a readonly one is left as it is. PS1, PROMPT, and prompt share one
@@ -921,8 +1015,8 @@ internal static class ZshDump
 
     /// <summary>
     /// The statements that restore what changed between the base dumps (the shell after its login files) and the
-    /// final ones (the shell at exit): the folder, the variables, the prompt options, the functions, then the
-    /// aliases. Exported variables that changed are added to <paramref name="exports"/>.
+    /// final ones (the shell at exit): the folder, the variables, the prompt options, the functions, the aliases, then
+    /// the styles. Exported variables that changed are added to <paramref name="exports"/>.
     /// </summary>
     internal static string BuildRestore(
         string baseVars, string finalVars,
@@ -930,7 +1024,8 @@ internal static class ZshDump
         string baseAliases, string finalAliases,
         string baseOptions, string finalOptions,
         string folder,
-        List<KeyValuePair<string, string?>> exports)
+        List<KeyValuePair<string, string?>> exports,
+        string baseStyles = "", string finalStyles = "")
     {
         var restore = new StringBuilder();
         // -q runs no chpwd hook, which could print.
@@ -971,7 +1066,42 @@ internal static class ZshDump
 
         AppendEntries(restore, SplitEntries(baseFunctions), SplitEntries(finalFunctions));
         AppendEntries(restore, SplitEntries(baseAliases), SplitEntries(finalAliases));
+        AppendStyles(restore, SplitStyles(baseStyles), SplitStyles(finalStyles));
         return restore.ToString();
+    }
+
+    private static void AppendStyles(StringBuilder restore, Dictionary<string, string> before, Dictionary<string, string> after)
+    {
+        foreach (var (key, statement) in after)
+        {
+            if (!before.TryGetValue(key, out var old) || old != statement)
+                restore.Append("builtin ").Append(statement).Append('\n');
+        }
+
+        foreach (var key in before.Keys)
+        {
+            if (!after.ContainsKey(key))
+                restore.Append("builtin zstyle -d ").Append(key).Append('\n');
+        }
+    }
+
+    /// <summary>The <c>zstyle</c> commands of a <c>zstyle -L</c> dump, by their pattern and style as they are written.</summary>
+    internal static Dictionary<string, string> SplitStyles(string dump)
+    {
+        var styles = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var statement in ShellText.SplitStatements(dump))
+        {
+            if (!statement.StartsWith("zstyle ", StringComparison.Ordinal))
+                continue;
+            // -e: the value is code that zstyle runs for each lookup.
+            var start = statement.StartsWith("zstyle -e ", StringComparison.Ordinal) ? 10 : 7;
+            var patternEnd = ShellText.WordEnd(statement, start);
+            if (patternEnd >= statement.Length)
+                continue;
+            styles[statement[start..ShellText.WordEnd(statement, patternEnd + 1)]] = statement;
+        }
+
+        return styles;
     }
 
     /// <summary>
@@ -1048,7 +1178,8 @@ internal static class ZshDump
         {
             if (DeclarationName(statement) is not { } name)
                 continue;
-            statements[name] = statements.TryGetValue(name, out var first) ? first + "\n" + statement : statement;
+            // A variable that hides its value is declared without it first.
+            statements[name] = statements.TryGetValue(name, out var first) && first.Contains('=') ? first + "\n" + statement : statement;
         }
 
         return statements;
@@ -1178,7 +1309,7 @@ internal sealed class PosixShellState() : ShellState(promptColumns: null)
     protected override PreparedCommand Prepare(string command, string folder)
     {
         var script = Path.Combine(folder, "restore.sh");
-        File.WriteAllText(script, BuildScript(ScriptPath(folder), _restore), new UTF8Encoding(false));
+        File.WriteAllText(script, BuildScript(ScriptPath(folder), _restore, CallerPath), new UTF8Encoding(false));
         return new PreparedCommand(". " + BashDump.Quote(ScriptPath(script)) + "; " + command, null);
     }
 
@@ -1199,13 +1330,14 @@ internal sealed class PosixShellState() : ShellState(promptColumns: null)
     }
 
     /// <summary>The script the command's first line reads. Every line keeps quiet: what the shell prints here would be recorded.</summary>
-    internal static string BuildScript(string folder, string restore)
+    internal static string BuildScript(string folder, string restore, string? callerPath = null)
     {
         // dash has no `builtin`. `command` passes over a function named cd or printf, and special built-ins, such as
         // set, export, unset, and trap, come before functions anyway.
         var script = new StringBuilder();
         script.Append("# Written by scenetake: the state of the commands before this one (ShellState.cs).\n");
         script.Append("__scenetake_dir=").Append(BashDump.Quote(folder)).Append('\n');
+        script.Append(ShellText.KeepPath(callerPath));
         script.Append("__scenetake_dump() { { set >|\"$__scenetake_dir/$1.vars\"; export -p >|\"$__scenetake_dir/$1.exports\"; } 2>/dev/null; }\n");
         script.Append("__scenetake_dump base\n");
         script.Append("{\n").Append(restore).Append(":\n} 2>>\"$__scenetake_dir/restore.err\" || :\n");

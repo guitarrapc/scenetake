@@ -6,24 +6,24 @@ text { dominant-baseline: alphabetic; }
 .bg,rect:not([class]) { shape-rendering: crispEdges; }
 .l { visibility: hidden; animation: 15.428s step-start infinite; }
 .c { fill: #d0d0d0; fill-opacity: 0.5; }
-.a{transform:translate(0,82.8px)}
-.d{transform:translate(0,122.8px)}
-.e{transform:translate(0,142.8px)}
-.j{transform:translate(0,162.8px)}
-.k{transform:translate(0,182.8px)}
-.m{transform:translate(0,202.8px)}
-.q{transform:translate(0,222.8px)}
-.r{transform:translate(0,242.8px)}
+.a{transform:translate(0,85.2px)}
+.d{transform:translate(0,125.2px)}
+.e{transform:translate(0,145.2px)}
+.j{transform:translate(0,165.2px)}
+.k{transform:translate(0,185.2px)}
+.m{transform:translate(0,205.2px)}
+.q{transform:translate(0,225.2px)}
+.r{transform:translate(0,245.2px)}
 .b{fill:#82b8e0}
-.f{fill:#ac4142}
-.g{fill:#7e8e50}
+.f{fill:#e66e6c}
+.g{fill:#89995b}
 .h{fill:#e5b567}
 .i{fill:#6c99bb}
 .n{fill:#FF0000}
 .o{fill:#00FF00}
 .p{fill:#005FFF}
-@keyframes ao{2.268603%{visibility:visible}}
-.a0{animation-delay:0.5s;animation-name:ao}
+@keyframes a0{5.509464%{visibility:visible}}
+.a0{animation-name:a0}
 @keyframes af{0.246306%{visibility:visible}}
 .a1{animation-delay:0.85s;animation-name:af}
 @keyframes ah{0.162044%{visibility:visible}}
@@ -70,8 +70,8 @@ text { dominant-baseline: alphabetic; }
 .bt{animation-delay:1.757s;animation-name:ac}
 .bu{animation-delay:1.78s;animation-name:ac}
 .bv{animation-delay:1.803s;animation-name:u}
-@keyframes aq{0.37594%{visibility:visible}}
-.bw{animation-delay:1.827s;animation-name:aq}
+@keyframes ap{0.37594%{visibility:visible}}
+.bw{animation-delay:1.827s;animation-name:ap}
 @keyframes am{0.129635%{visibility:visible}}
 .bx{animation-delay:1.885s;animation-name:am}
 .by{animation-delay:1.905s;animation-name:t}
@@ -79,7 +79,7 @@ text { dominant-baseline: alphabetic; }
 .b0{animation-delay:1.959s;animation-name:w}
 .b1{animation-delay:1.985s;animation-name:al}
 .b2{animation-delay:2.022s;animation-name:x}
-.b3{animation-delay:2.049s;animation-name:aq}
+.b3{animation-delay:2.049s;animation-name:ap}
 .b4{animation-delay:2.107s;animation-name:aa}
 .b5{animation-delay:2.14s;animation-name:x}
 .b6{animation-delay:2.167s;animation-name:s}
@@ -109,7 +109,8 @@ text { dominant-baseline: alphabetic; }
 .cp{animation-name:cp}
 @keyframes cq{19.548872%{visibility:hidden}to{visibility:visible}}
 .cq{animation-name:cq}
-.cr{animation-delay:3.817s;animation-name:ao}
+@keyframes aq{2.268603%{visibility:visible}}
+.cr{animation-delay:3.817s;animation-name:aq}
 .cs{animation-delay:4.167s;animation-name:aa}
 .ct{animation-delay:4.2s;animation-name:ad}
 .au{animation-delay:4.239s;animation-name:ae}
@@ -217,7 +218,7 @@ text { dominant-baseline: alphabetic; }
 .fh{animation-name:fh}
 @keyframes fi{47.912885%{visibility:hidden}to{visibility:visible}}
 .fi{animation-name:fi}
-.fj{animation-delay:8.193s;animation-name:ao}
+.fj{animation-delay:8.193s;animation-name:aq}
 .fk{animation-delay:8.543s;animation-name:ae}
 .fl{animation-delay:8.565s;animation-name:af}
 .ax{animation-delay:8.603s;animation-name:y}
@@ -314,11 +315,11 @@ text { dominant-baseline: alphabetic; }
 .h0{animation-name:h0}
 @keyframes h1{74.637023%{visibility:hidden}to{visibility:visible}}
 .h1{animation-name:h1}
-.h2{animation-delay:12.316s;animation-name:ao}
+.h2{animation-delay:12.316s;animation-name:aq}
 .h3{animation-delay:12.666s;animation-name:ak}
 .h4{animation-delay:12.697s;animation-name:u}
 .h5{animation-delay:12.721s;animation-name:u}
-.h6{animation-delay:12.745s;animation-name:aq}
+.h6{animation-delay:12.745s;animation-name:ap}
 .h7{animation-delay:12.803s;animation-name:v}
 .h8{animation-delay:12.837s;animation-name:t}
 .h9{animation-delay:12.866s;animation-name:ac}
@@ -342,8 +343,8 @@ text { dominant-baseline: alphabetic; }
 .ip{animation-delay:2.263s;animation-name:an}
 .iq{animation-delay:2.293s;animation-name:u}
 .ir{animation-delay:2.786s;animation-name:an}
-@keyframes ap{1.296345%{visibility:visible}}
-.is{animation-delay:2.816s;animation-name:ap}
+@keyframes ao{1.296345%{visibility:visible}}
+.is{animation-delay:2.816s;animation-name:ao}
 @keyframes ar{5.191859%{visibility:visible}}
 .it{animation-delay:3.016s;animation-name:ar}
 .iu{animation-delay:4.317s;animation-name:ad}
@@ -358,7 +359,7 @@ text { dominant-baseline: alphabetic; }
 .i3{animation-delay:6.494s;animation-name:v}
 .i4{animation-delay:6.528s;animation-name:t}
 .i5{animation-delay:7.171s;animation-name:ab}
-.i6{animation-delay:7.192s;animation-name:ap}
+.i6{animation-delay:7.192s;animation-name:ao}
 .i7{animation-delay:7.392s;animation-name:ar}
 .i8{animation-delay:8.702s;animation-name:af}
 .i9{animation-delay:8.74s;animation-name:y}
@@ -370,12 +371,12 @@ text { dominant-baseline: alphabetic; }
 .jf{animation-delay:10.538s;animation-name:v}
 .jg{animation-delay:10.815s;animation-name:az}
 .jh{animation-delay:11.277s;animation-name:af}
-.ji{animation-delay:11.315s;animation-name:ap}
+.ji{animation-delay:11.315s;animation-name:ao}
 .jj{animation-delay:11.515s;animation-name:ar}
 .jk{animation-delay:12.745s;animation-name:w}
 .jl{animation-delay:12.771s;animation-name:s}
 .jm{animation-delay:12.992s;animation-name:y}
-.jn{animation-delay:13.028s;animation-name:ap}
+.jn{animation-delay:13.028s;animation-name:ao}
 .z{visibility:visible}
 </style>
 <defs>
@@ -386,7 +387,7 @@ text { dominant-baseline: alphabetic; }
 </linearGradient>
 <rect id="c" class="c" width="9.92" height="20"/>
 <mask id="viewport-mask" x="0" y="0" width="877.6" height="306" maskUnits="userSpaceOnUse">
-<rect class="l z viewport-mask-0" x="32" y="66" width="813.6" height="208" fill="white"/>
+<path d="M 32,66 H 845.6 V 266 A 8,8 0 0 1 837.6,274 H 40 A 8,8 0 0 1 32,266 Z" class="l z viewport-mask-0" fill="white"/>
 </mask>
 </defs>
 <rect x="0" y="0" width="877.6" height="306" fill="url(#desktop)"/>
@@ -405,269 +406,269 @@ text { dominant-baseline: alphabetic; }
 <path class="l z viewport-chrome-0" d="M 817.6,44.5 L 827.6,54.5 M 827.6,44.5 L 817.6,54.5" fill="none" stroke="#d6d6d6" stroke-width="1"/>
 <g mask="url(#viewport-mask)" fill="#d0d0d0">
 <rect class="bg l z viewport-bg-0" x="32" y="66" width="813.6" height="208" fill="#282c34"/>
-<g class="l a0"><text x="42" y="82.8">$</text><use href="#c" x="61.84" y="70"/></g>
-<g class="l a1"><text x="42 61.84" y="82.8">$p</text><use href="#c" x="71.76" y="70"/></g>
-<g class="l a2"><text x="42 61.84 71.76" y="82.8">$pr</text><use href="#c" x="81.68" y="70"/></g>
-<g class="l a3"><g id="r3"><text x="42 61.84 71.76 81.68" y="82.8">$pri</text></g><use href="#c" x="91.6" y="70"/></g>
-<g class="l a4 a"><text x="42" textLength="59.52">$ prin</text><use href="#c" x="101.52" y="-12.8"/></g>
-<g class="l a5 a"><text x="42" textLength="69.44">$ print</text><use href="#c" x="111.44" y="-12.8"/></g>
+<g class="l a0"><text x="42" y="85.2">$</text><use href="#c" x="61.84" y="70"/></g>
+<g class="l a1"><text x="42 61.84" y="85.2">$p</text><use href="#c" x="71.76" y="70"/></g>
+<g class="l a2"><text x="42 61.84 71.76" y="85.2">$pr</text><use href="#c" x="81.68" y="70"/></g>
+<g class="l a3"><g id="r3"><text x="42 61.84 71.76 81.68" y="85.2">$pri</text></g><use href="#c" x="91.6" y="70"/></g>
+<g class="l a4 a"><text x="42" textLength="59.52">$ prin</text><use href="#c" x="101.52" y="-15.2"/></g>
+<g class="l a5 a"><text x="42" textLength="69.44">$ print</text><use href="#c" x="111.44" y="-15.2"/></g>
 <text class="l a6 a" x="42" textLength="79.36">$ printf</text>
-<g class="l a7 a"><g id="r7"><text x="42" textLength="99.2">$ printf '</text></g><use href="#c" x="141.2" y="-12.8"/></g>
-<g class="l a8 a"><text x="42" textLength="109.12">$ printf '\</text><use href="#c" x="151.12" y="-12.8"/></g>
-<g class="l a9 a"><text x="42" textLength="119.04">$ printf '\0</text><use href="#c" x="161.04" y="-12.8"/></g>
-<g class="l ba a"><text x="42" textLength="128.96">$ printf '\03</text><use href="#c" x="170.96" y="-12.8"/></g>
-<g class="l bb a"><text x="42" textLength="138.88">$ printf '\033</text><use href="#c" x="180.88" y="-12.8"/></g>
-<g class="l bc a"><text x="42" textLength="148.8">$ printf '\033[</text><use href="#c" x="190.8" y="-12.8"/></g>
-<g class="l bd a"><text x="42" textLength="158.72">$ printf '\033[1</text><use href="#c" x="200.72" y="-12.8"/></g>
-<g class="l be a"><text x="42" textLength="168.64">$ printf '\033[1;</text><use href="#c" x="210.64" y="-12.8"/></g>
-<g class="l bf a"><text x="42" textLength="178.56">$ printf '\033[1;3</text><use href="#c" x="220.56" y="-12.8"/></g>
-<g class="l bh a"><text x="42" textLength="188.48">$ printf '\033[1;34</text><use href="#c" x="230.48" y="-12.8"/></g>
-<g class="l bi a"><text x="42" textLength="198.4">$ printf '\033[1;34m</text><use href="#c" x="240.4" y="-12.8"/></g>
-<g class="l bj a"><text x="42" textLength="208.32">$ printf '\033[1;34mD</text><use href="#c" x="250.32" y="-12.8"/></g>
-<g class="l bk a"><text x="42" textLength="218.24">$ printf '\033[1;34mDa</text><use href="#c" x="260.24" y="-12.8"/></g>
-<g class="l bl a"><text x="42" textLength="228.16">$ printf '\033[1;34mDar</text><use href="#c" x="270.16" y="-12.8"/></g>
+<g class="l a7 a"><g id="r7"><text x="42" textLength="99.2">$ printf '</text></g><use href="#c" x="141.2" y="-15.2"/></g>
+<g class="l a8 a"><text x="42" textLength="109.12">$ printf '\</text><use href="#c" x="151.12" y="-15.2"/></g>
+<g class="l a9 a"><text x="42" textLength="119.04">$ printf '\0</text><use href="#c" x="161.04" y="-15.2"/></g>
+<g class="l ba a"><text x="42" textLength="128.96">$ printf '\03</text><use href="#c" x="170.96" y="-15.2"/></g>
+<g class="l bb a"><text x="42" textLength="138.88">$ printf '\033</text><use href="#c" x="180.88" y="-15.2"/></g>
+<g class="l bc a"><text x="42" textLength="148.8">$ printf '\033[</text><use href="#c" x="190.8" y="-15.2"/></g>
+<g class="l bd a"><text x="42" textLength="158.72">$ printf '\033[1</text><use href="#c" x="200.72" y="-15.2"/></g>
+<g class="l be a"><text x="42" textLength="168.64">$ printf '\033[1;</text><use href="#c" x="210.64" y="-15.2"/></g>
+<g class="l bf a"><text x="42" textLength="178.56">$ printf '\033[1;3</text><use href="#c" x="220.56" y="-15.2"/></g>
+<g class="l bh a"><text x="42" textLength="188.48">$ printf '\033[1;34</text><use href="#c" x="230.48" y="-15.2"/></g>
+<g class="l bi a"><text x="42" textLength="198.4">$ printf '\033[1;34m</text><use href="#c" x="240.4" y="-15.2"/></g>
+<g class="l bj a"><text x="42" textLength="208.32">$ printf '\033[1;34mD</text><use href="#c" x="250.32" y="-15.2"/></g>
+<g class="l bk a"><text x="42" textLength="218.24">$ printf '\033[1;34mDa</text><use href="#c" x="260.24" y="-15.2"/></g>
+<g class="l bl a"><text x="42" textLength="228.16">$ printf '\033[1;34mDar</text><use href="#c" x="270.16" y="-15.2"/></g>
 <text class="l bm a" x="42" textLength="238.08">$ printf '\033[1;34mDark</text>
-<g class="l bn a"><text x="42" textLength="257.92">$ printf '\033[1;34mDark t</text><use href="#c" x="299.92" y="-12.8"/></g>
-<g class="l bo a"><text x="42" textLength="267.84">$ printf '\033[1;34mDark th</text><use href="#c" x="309.84" y="-12.8"/></g>
-<g class="l bp a"><text x="42" textLength="277.76">$ printf '\033[1;34mDark the</text><use href="#c" x="319.76" y="-12.8"/></g>
-<g class="l bq a"><text x="42" textLength="287.68">$ printf '\033[1;34mDark them</text><use href="#c" x="329.68" y="-12.8"/></g>
+<g class="l bn a"><text x="42" textLength="257.92">$ printf '\033[1;34mDark t</text><use href="#c" x="299.92" y="-15.2"/></g>
+<g class="l bo a"><text x="42" textLength="267.84">$ printf '\033[1;34mDark th</text><use href="#c" x="309.84" y="-15.2"/></g>
+<g class="l bp a"><text x="42" textLength="277.76">$ printf '\033[1;34mDark the</text><use href="#c" x="319.76" y="-15.2"/></g>
+<g class="l bq a"><text x="42" textLength="287.68">$ printf '\033[1;34mDark them</text><use href="#c" x="329.68" y="-15.2"/></g>
 <text class="l bs a" x="42" textLength="297.6">$ printf '\033[1;34mDark theme</text>
-<g class="l bt a"><text x="42" textLength="317.44">$ printf '\033[1;34mDark theme w</text><use href="#c" x="359.44" y="-12.8"/></g>
-<g class="l bu a"><text x="42" textLength="327.36">$ printf '\033[1;34mDark theme wi</text><use href="#c" x="369.36" y="-12.8"/></g>
-<g class="l bv a"><text x="42" textLength="337.28">$ printf '\033[1;34mDark theme wit</text><use href="#c" x="379.28" y="-12.8"/></g>
+<g class="l bt a"><text x="42" textLength="317.44">$ printf '\033[1;34mDark theme w</text><use href="#c" x="359.44" y="-15.2"/></g>
+<g class="l bu a"><text x="42" textLength="327.36">$ printf '\033[1;34mDark theme wi</text><use href="#c" x="369.36" y="-15.2"/></g>
+<g class="l bv a"><text x="42" textLength="337.28">$ printf '\033[1;34mDark theme wit</text><use href="#c" x="379.28" y="-15.2"/></g>
 <text class="l bw a" x="42" textLength="347.2">$ printf '\033[1;34mDark theme with</text>
-<g class="l bx a"><text x="42" textLength="367.04">$ printf '\033[1;34mDark theme with W</text><use href="#c" x="409.04" y="-12.8"/></g>
-<g class="l by a"><text x="42" textLength="376.96">$ printf '\033[1;34mDark theme with Wi</text><use href="#c" x="418.96" y="-12.8"/></g>
-<g class="l bz a"><text x="42" textLength="386.88">$ printf '\033[1;34mDark theme with Win</text><use href="#c" x="428.88" y="-12.8"/></g>
-<g class="l b0 a"><text x="42" textLength="396.8">$ printf '\033[1;34mDark theme with Wind</text><use href="#c" x="438.8" y="-12.8"/></g>
-<g class="l b1 a"><text x="42" textLength="406.72">$ printf '\033[1;34mDark theme with Windo</text><use href="#c" x="448.72" y="-12.8"/></g>
-<g class="l b2 a"><text x="42" textLength="416.64">$ printf '\033[1;34mDark theme with Window</text><use href="#c" x="458.64" y="-12.8"/></g>
+<g class="l bx a"><text x="42" textLength="367.04">$ printf '\033[1;34mDark theme with W</text><use href="#c" x="409.04" y="-15.2"/></g>
+<g class="l by a"><text x="42" textLength="376.96">$ printf '\033[1;34mDark theme with Wi</text><use href="#c" x="418.96" y="-15.2"/></g>
+<g class="l bz a"><text x="42" textLength="386.88">$ printf '\033[1;34mDark theme with Win</text><use href="#c" x="428.88" y="-15.2"/></g>
+<g class="l b0 a"><text x="42" textLength="396.8">$ printf '\033[1;34mDark theme with Wind</text><use href="#c" x="438.8" y="-15.2"/></g>
+<g class="l b1 a"><text x="42" textLength="406.72">$ printf '\033[1;34mDark theme with Windo</text><use href="#c" x="448.72" y="-15.2"/></g>
+<g class="l b2 a"><text x="42" textLength="416.64">$ printf '\033[1;34mDark theme with Window</text><use href="#c" x="458.64" y="-15.2"/></g>
 <text class="l b3 a" x="42" textLength="426.56">$ printf '\033[1;34mDark theme with Windows</text>
-<g class="l b4 a"><text x="42" textLength="446.4">$ printf '\033[1;34mDark theme with Windows w</text><use href="#c" x="488.4" y="-12.8"/></g>
-<g class="l b5 a"><text x="42" textLength="456.32">$ printf '\033[1;34mDark theme with Windows wi</text><use href="#c" x="498.32" y="-12.8"/></g>
-<g class="l b6 a"><text x="42" textLength="466.24">$ printf '\033[1;34mDark theme with Windows win</text><use href="#c" x="508.24" y="-12.8"/></g>
-<g class="l b7 a"><text x="42" textLength="476.16">$ printf '\033[1;34mDark theme with Windows wind</text><use href="#c" x="518.16" y="-12.8"/></g>
-<g class="l b8 a"><text x="42" textLength="486.08">$ printf '\033[1;34mDark theme with Windows windo</text><use href="#c" x="528.08" y="-12.8"/></g>
+<g class="l b4 a"><text x="42" textLength="446.4">$ printf '\033[1;34mDark theme with Windows w</text><use href="#c" x="488.4" y="-15.2"/></g>
+<g class="l b5 a"><text x="42" textLength="456.32">$ printf '\033[1;34mDark theme with Windows wi</text><use href="#c" x="498.32" y="-15.2"/></g>
+<g class="l b6 a"><text x="42" textLength="466.24">$ printf '\033[1;34mDark theme with Windows win</text><use href="#c" x="508.24" y="-15.2"/></g>
+<g class="l b7 a"><text x="42" textLength="476.16">$ printf '\033[1;34mDark theme with Windows wind</text><use href="#c" x="518.16" y="-15.2"/></g>
+<g class="l b8 a"><text x="42" textLength="486.08">$ printf '\033[1;34mDark theme with Windows windo</text><use href="#c" x="528.08" y="-15.2"/></g>
 <text class="l b9 a" x="42" textLength="496">$ printf '\033[1;34mDark theme with Windows window</text>
-<g class="l ca a"><text x="42" textLength="515.84">$ printf '\033[1;34mDark theme with Windows window c</text><use href="#c" x="557.84" y="-12.8"/></g>
-<g class="l cb a"><text x="42" textLength="525.76">$ printf '\033[1;34mDark theme with Windows window ch</text><use href="#c" x="567.76" y="-12.8"/></g>
-<g class="l cc a"><text x="42" textLength="535.68">$ printf '\033[1;34mDark theme with Windows window chr</text><use href="#c" x="577.68" y="-12.8"/></g>
-<g class="l cd a"><text x="42" textLength="545.6">$ printf '\033[1;34mDark theme with Windows window chro</text><use href="#c" x="587.6" y="-12.8"/></g>
-<g class="l ce a"><text x="42" textLength="555.52">$ printf '\033[1;34mDark theme with Windows window chrom</text><use href="#c" x="597.52" y="-12.8"/></g>
-<g class="l cf a"><text x="42" textLength="565.44">$ printf '\033[1;34mDark theme with Windows window chrome</text><use href="#c" x="607.44" y="-12.8"/></g>
-<g class="l cg a"><text x="42" textLength="575.36">$ printf '\033[1;34mDark theme with Windows window chrome\</text><use href="#c" x="617.36" y="-12.8"/></g>
-<g class="l ch a"><text x="42" textLength="585.28">$ printf '\033[1;34mDark theme with Windows window chrome\0</text><use href="#c" x="627.28" y="-12.8"/></g>
-<g class="l ci a"><text x="42" textLength="595.2">$ printf '\033[1;34mDark theme with Windows window chrome\03</text><use href="#c" x="637.2" y="-12.8"/></g>
-<g class="l cj a"><text x="42" textLength="605.12">$ printf '\033[1;34mDark theme with Windows window chrome\033</text><use href="#c" x="647.12" y="-12.8"/></g>
-<g class="l ck a"><text x="42" textLength="615.04">$ printf '\033[1;34mDark theme with Windows window chrome\033[</text><use href="#c" x="657.04" y="-12.8"/></g>
-<g class="l cl a"><text x="42" textLength="624.96">$ printf '\033[1;34mDark theme with Windows window chrome\033[0</text><use href="#c" x="666.96" y="-12.8"/></g>
-<g class="l cm a"><text x="42" textLength="634.88">$ printf '\033[1;34mDark theme with Windows window chrome\033[0m</text><use href="#c" x="676.88" y="-12.8"/></g>
-<g class="l cn a"><text x="42" textLength="644.8">$ printf '\033[1;34mDark theme with Windows window chrome\033[0m\</text><use href="#c" x="686.8" y="-12.8"/></g>
-<g class="l co a"><text x="42" textLength="654.72">$ printf '\033[1;34mDark theme with Windows window chrome\033[0m\n</text><use href="#c" x="696.72" y="-12.8"/></g>
+<g class="l ca a"><text x="42" textLength="515.84">$ printf '\033[1;34mDark theme with Windows window c</text><use href="#c" x="557.84" y="-15.2"/></g>
+<g class="l cb a"><text x="42" textLength="525.76">$ printf '\033[1;34mDark theme with Windows window ch</text><use href="#c" x="567.76" y="-15.2"/></g>
+<g class="l cc a"><text x="42" textLength="535.68">$ printf '\033[1;34mDark theme with Windows window chr</text><use href="#c" x="577.68" y="-15.2"/></g>
+<g class="l cd a"><text x="42" textLength="545.6">$ printf '\033[1;34mDark theme with Windows window chro</text><use href="#c" x="587.6" y="-15.2"/></g>
+<g class="l ce a"><text x="42" textLength="555.52">$ printf '\033[1;34mDark theme with Windows window chrom</text><use href="#c" x="597.52" y="-15.2"/></g>
+<g class="l cf a"><text x="42" textLength="565.44">$ printf '\033[1;34mDark theme with Windows window chrome</text><use href="#c" x="607.44" y="-15.2"/></g>
+<g class="l cg a"><text x="42" textLength="575.36">$ printf '\033[1;34mDark theme with Windows window chrome\</text><use href="#c" x="617.36" y="-15.2"/></g>
+<g class="l ch a"><text x="42" textLength="585.28">$ printf '\033[1;34mDark theme with Windows window chrome\0</text><use href="#c" x="627.28" y="-15.2"/></g>
+<g class="l ci a"><text x="42" textLength="595.2">$ printf '\033[1;34mDark theme with Windows window chrome\03</text><use href="#c" x="637.2" y="-15.2"/></g>
+<g class="l cj a"><text x="42" textLength="605.12">$ printf '\033[1;34mDark theme with Windows window chrome\033</text><use href="#c" x="647.12" y="-15.2"/></g>
+<g class="l ck a"><text x="42" textLength="615.04">$ printf '\033[1;34mDark theme with Windows window chrome\033[</text><use href="#c" x="657.04" y="-15.2"/></g>
+<g class="l cl a"><text x="42" textLength="624.96">$ printf '\033[1;34mDark theme with Windows window chrome\033[0</text><use href="#c" x="666.96" y="-15.2"/></g>
+<g class="l cm a"><text x="42" textLength="634.88">$ printf '\033[1;34mDark theme with Windows window chrome\033[0m</text><use href="#c" x="676.88" y="-15.2"/></g>
+<g class="l cn a"><text x="42" textLength="644.8">$ printf '\033[1;34mDark theme with Windows window chrome\033[0m\</text><use href="#c" x="686.8" y="-15.2"/></g>
+<g class="l co a"><text x="42" textLength="654.72">$ printf '\033[1;34mDark theme with Windows window chrome\033[0m\n</text><use href="#c" x="696.72" y="-15.2"/></g>
 <text class="l cp a" x="42" textLength="664.64">$ printf '\033[1;34mDark theme with Windows window chrome\033[0m\n'</text>
-<text class="l cq b" x="42" y="102.8" font-weight="bold" textLength="367.04">Dark theme with Windows window chrome</text>
-<g class="l cr"><text x="42" y="122.8">$</text><use href="#c" x="61.84" y="110"/></g>
-<g class="l cs"><text x="42 61.84" y="122.8">$p</text><use href="#c" x="71.76" y="110"/></g>
-<g class="l ct"><text x="42 61.84 71.76" y="122.8">$pr</text><use href="#c" x="81.68" y="110"/></g>
+<text class="l cq b" x="42" y="105.2" font-weight="bold" textLength="367.04">Dark theme with Windows window chrome</text>
+<g class="l cr"><text x="42" y="125.2">$</text><use href="#c" x="61.84" y="110"/></g>
+<g class="l cs"><text x="42 61.84" y="125.2">$p</text><use href="#c" x="71.76" y="110"/></g>
+<g class="l ct"><text x="42 61.84 71.76" y="125.2">$pr</text><use href="#c" x="81.68" y="110"/></g>
 <use href="#r3" y="40" class="l au"/>
-<g class="l cu d"><text x="42" textLength="59.52">$ prin</text><use href="#c" x="101.52" y="-12.8"/></g>
-<g class="l cv d"><text x="42" textLength="69.44">$ print</text><use href="#c" x="111.44" y="-12.8"/></g>
+<g class="l cu d"><text x="42" textLength="59.52">$ prin</text><use href="#c" x="101.52" y="-15.2"/></g>
+<g class="l cv d"><text x="42" textLength="69.44">$ print</text><use href="#c" x="111.44" y="-15.2"/></g>
 <text class="l cx d" x="42" textLength="79.36">$ printf</text>
 <use href="#r7" class="l av d"/>
-<g class="l cy d"><text x="42" textLength="109.12">$ printf '1</text><use href="#c" x="151.12" y="-12.8"/></g>
-<g class="l cz d"><text x="42" textLength="119.04">$ printf '16</text><use href="#c" x="161.04" y="-12.8"/></g>
-<g class="l c0 d"><text x="42" textLength="128.96">$ printf '16-</text><use href="#c" x="170.96" y="-12.8"/></g>
-<g class="l c1 d"><text x="42" textLength="138.88">$ printf '16-c</text><use href="#c" x="180.88" y="-12.8"/></g>
-<g class="l c2 d"><text x="42" textLength="148.8">$ printf '16-co</text><use href="#c" x="190.8" y="-12.8"/></g>
-<g class="l c3 d"><text x="42" textLength="158.72">$ printf '16-col</text><use href="#c" x="200.72" y="-12.8"/></g>
-<g class="l c4 d"><text x="42" textLength="168.64">$ printf '16-colo</text><use href="#c" x="210.64" y="-12.8"/></g>
-<g class="l c5 d"><text x="42" textLength="178.56">$ printf '16-color</text><use href="#c" x="220.56" y="-12.8"/></g>
+<g class="l cy d"><text x="42" textLength="109.12">$ printf '1</text><use href="#c" x="151.12" y="-15.2"/></g>
+<g class="l cz d"><text x="42" textLength="119.04">$ printf '16</text><use href="#c" x="161.04" y="-15.2"/></g>
+<g class="l c0 d"><text x="42" textLength="128.96">$ printf '16-</text><use href="#c" x="170.96" y="-15.2"/></g>
+<g class="l c1 d"><text x="42" textLength="138.88">$ printf '16-c</text><use href="#c" x="180.88" y="-15.2"/></g>
+<g class="l c2 d"><text x="42" textLength="148.8">$ printf '16-co</text><use href="#c" x="190.8" y="-15.2"/></g>
+<g class="l c3 d"><text x="42" textLength="158.72">$ printf '16-col</text><use href="#c" x="200.72" y="-15.2"/></g>
+<g class="l c4 d"><text x="42" textLength="168.64">$ printf '16-colo</text><use href="#c" x="210.64" y="-15.2"/></g>
+<g class="l c5 d"><text x="42" textLength="178.56">$ printf '16-color</text><use href="#c" x="220.56" y="-15.2"/></g>
 <text class="l c7 d" x="42" textLength="188.48">$ printf '16-color:</text>
-<g class="l c8 d"><text x="42" textLength="208.32">$ printf '16-color: \</text><use href="#c" x="250.32" y="-12.8"/></g>
-<g class="l c9 d"><text x="42" textLength="218.24">$ printf '16-color: \0</text><use href="#c" x="260.24" y="-12.8"/></g>
-<g class="l da d"><text x="42" textLength="228.16">$ printf '16-color: \03</text><use href="#c" x="270.16" y="-12.8"/></g>
-<g class="l db d"><text x="42" textLength="238.08">$ printf '16-color: \033</text><use href="#c" x="280.08" y="-12.8"/></g>
-<g class="l dc d"><text x="42" textLength="248">$ printf '16-color: \033[</text><use href="#c" x="290" y="-12.8"/></g>
-<g class="l dd d"><text x="42" textLength="257.92">$ printf '16-color: \033[3</text><use href="#c" x="299.92" y="-12.8"/></g>
-<g class="l de d"><text x="42" textLength="267.84">$ printf '16-color: \033[31</text><use href="#c" x="309.84" y="-12.8"/></g>
-<g class="l df d"><text x="42" textLength="277.76">$ printf '16-color: \033[31m</text><use href="#c" x="319.76" y="-12.8"/></g>
-<g class="l dg d"><text x="42" textLength="287.68">$ printf '16-color: \033[31mr</text><use href="#c" x="329.68" y="-12.8"/></g>
-<g class="l dh d"><text x="42" textLength="297.6">$ printf '16-color: \033[31mre</text><use href="#c" x="339.6" y="-12.8"/></g>
-<g class="l di d"><text x="42" textLength="307.52">$ printf '16-color: \033[31mred</text><use href="#c" x="349.52" y="-12.8"/></g>
-<g class="l dj d"><text x="42" textLength="317.44">$ printf '16-color: \033[31mred\</text><use href="#c" x="359.44" y="-12.8"/></g>
-<g class="l dk d"><text x="42" textLength="327.36">$ printf '16-color: \033[31mred\0</text><use href="#c" x="369.36" y="-12.8"/></g>
-<g class="l dl d"><text x="42" textLength="337.28">$ printf '16-color: \033[31mred\03</text><use href="#c" x="379.28" y="-12.8"/></g>
-<g class="l dm d"><text x="42" textLength="347.2">$ printf '16-color: \033[31mred\033</text><use href="#c" x="389.2" y="-12.8"/></g>
-<g class="l dn d"><text x="42" textLength="357.12">$ printf '16-color: \033[31mred\033[</text><use href="#c" x="399.12" y="-12.8"/></g>
-<g class="l do d"><text x="42" textLength="367.04">$ printf '16-color: \033[31mred\033[0</text><use href="#c" x="409.04" y="-12.8"/></g>
+<g class="l c8 d"><text x="42" textLength="208.32">$ printf '16-color: \</text><use href="#c" x="250.32" y="-15.2"/></g>
+<g class="l c9 d"><text x="42" textLength="218.24">$ printf '16-color: \0</text><use href="#c" x="260.24" y="-15.2"/></g>
+<g class="l da d"><text x="42" textLength="228.16">$ printf '16-color: \03</text><use href="#c" x="270.16" y="-15.2"/></g>
+<g class="l db d"><text x="42" textLength="238.08">$ printf '16-color: \033</text><use href="#c" x="280.08" y="-15.2"/></g>
+<g class="l dc d"><text x="42" textLength="248">$ printf '16-color: \033[</text><use href="#c" x="290" y="-15.2"/></g>
+<g class="l dd d"><text x="42" textLength="257.92">$ printf '16-color: \033[3</text><use href="#c" x="299.92" y="-15.2"/></g>
+<g class="l de d"><text x="42" textLength="267.84">$ printf '16-color: \033[31</text><use href="#c" x="309.84" y="-15.2"/></g>
+<g class="l df d"><text x="42" textLength="277.76">$ printf '16-color: \033[31m</text><use href="#c" x="319.76" y="-15.2"/></g>
+<g class="l dg d"><text x="42" textLength="287.68">$ printf '16-color: \033[31mr</text><use href="#c" x="329.68" y="-15.2"/></g>
+<g class="l dh d"><text x="42" textLength="297.6">$ printf '16-color: \033[31mre</text><use href="#c" x="339.6" y="-15.2"/></g>
+<g class="l di d"><text x="42" textLength="307.52">$ printf '16-color: \033[31mred</text><use href="#c" x="349.52" y="-15.2"/></g>
+<g class="l dj d"><text x="42" textLength="317.44">$ printf '16-color: \033[31mred\</text><use href="#c" x="359.44" y="-15.2"/></g>
+<g class="l dk d"><text x="42" textLength="327.36">$ printf '16-color: \033[31mred\0</text><use href="#c" x="369.36" y="-15.2"/></g>
+<g class="l dl d"><text x="42" textLength="337.28">$ printf '16-color: \033[31mred\03</text><use href="#c" x="379.28" y="-15.2"/></g>
+<g class="l dm d"><text x="42" textLength="347.2">$ printf '16-color: \033[31mred\033</text><use href="#c" x="389.2" y="-15.2"/></g>
+<g class="l dn d"><text x="42" textLength="357.12">$ printf '16-color: \033[31mred\033[</text><use href="#c" x="399.12" y="-15.2"/></g>
+<g class="l do d"><text x="42" textLength="367.04">$ printf '16-color: \033[31mred\033[0</text><use href="#c" x="409.04" y="-15.2"/></g>
 <text class="l dq d" x="42" textLength="376.96">$ printf '16-color: \033[31mred\033[0m</text>
-<g class="l dr d"><text x="42" textLength="396.8">$ printf '16-color: \033[31mred\033[0m \</text><use href="#c" x="438.8" y="-12.8"/></g>
-<g class="l ds d"><text x="42" textLength="406.72">$ printf '16-color: \033[31mred\033[0m \0</text><use href="#c" x="448.72" y="-12.8"/></g>
-<g class="l dt d"><text x="42" textLength="416.64">$ printf '16-color: \033[31mred\033[0m \03</text><use href="#c" x="458.64" y="-12.8"/></g>
-<g class="l du d"><text x="42" textLength="426.56">$ printf '16-color: \033[31mred\033[0m \033</text><use href="#c" x="468.56" y="-12.8"/></g>
-<g class="l dv d"><text x="42" textLength="436.48">$ printf '16-color: \033[31mred\033[0m \033[</text><use href="#c" x="478.48" y="-12.8"/></g>
-<g class="l dw d"><text x="42" textLength="446.4">$ printf '16-color: \033[31mred\033[0m \033[3</text><use href="#c" x="488.4" y="-12.8"/></g>
-<g class="l dx d"><text x="42" textLength="456.32">$ printf '16-color: \033[31mred\033[0m \033[32</text><use href="#c" x="498.32" y="-12.8"/></g>
-<g class="l dy d"><text x="42" textLength="466.24">$ printf '16-color: \033[31mred\033[0m \033[32m</text><use href="#c" x="508.24" y="-12.8"/></g>
-<g class="l dz d"><text x="42" textLength="476.16">$ printf '16-color: \033[31mred\033[0m \033[32mg</text><use href="#c" x="518.16" y="-12.8"/></g>
-<g class="l d0 d"><text x="42" textLength="486.08">$ printf '16-color: \033[31mred\033[0m \033[32mgr</text><use href="#c" x="528.08" y="-12.8"/></g>
-<g class="l d1 d"><text x="42" textLength="496">$ printf '16-color: \033[31mred\033[0m \033[32mgre</text><use href="#c" x="538" y="-12.8"/></g>
-<g class="l d2 d"><text x="42" textLength="505.92">$ printf '16-color: \033[31mred\033[0m \033[32mgree</text><use href="#c" x="547.92" y="-12.8"/></g>
-<g class="l d3 d"><text x="42" textLength="515.84">$ printf '16-color: \033[31mred\033[0m \033[32mgreen</text><use href="#c" x="557.84" y="-12.8"/></g>
-<g class="l d4 d"><text x="42" textLength="525.76">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\</text><use href="#c" x="567.76" y="-12.8"/></g>
-<g class="l d5 d"><text x="42" textLength="535.68">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\0</text><use href="#c" x="577.68" y="-12.8"/></g>
-<g class="l d6 d"><text x="42" textLength="545.6">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\03</text><use href="#c" x="587.6" y="-12.8"/></g>
-<g class="l d7 d"><text x="42" textLength="555.52">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033</text><use href="#c" x="597.52" y="-12.8"/></g>
-<g class="l d8 d"><text x="42" textLength="565.44">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[</text><use href="#c" x="607.44" y="-12.8"/></g>
-<g class="l d9 d"><text x="42" textLength="575.36">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0</text><use href="#c" x="617.36" y="-12.8"/></g>
+<g class="l dr d"><text x="42" textLength="396.8">$ printf '16-color: \033[31mred\033[0m \</text><use href="#c" x="438.8" y="-15.2"/></g>
+<g class="l ds d"><text x="42" textLength="406.72">$ printf '16-color: \033[31mred\033[0m \0</text><use href="#c" x="448.72" y="-15.2"/></g>
+<g class="l dt d"><text x="42" textLength="416.64">$ printf '16-color: \033[31mred\033[0m \03</text><use href="#c" x="458.64" y="-15.2"/></g>
+<g class="l du d"><text x="42" textLength="426.56">$ printf '16-color: \033[31mred\033[0m \033</text><use href="#c" x="468.56" y="-15.2"/></g>
+<g class="l dv d"><text x="42" textLength="436.48">$ printf '16-color: \033[31mred\033[0m \033[</text><use href="#c" x="478.48" y="-15.2"/></g>
+<g class="l dw d"><text x="42" textLength="446.4">$ printf '16-color: \033[31mred\033[0m \033[3</text><use href="#c" x="488.4" y="-15.2"/></g>
+<g class="l dx d"><text x="42" textLength="456.32">$ printf '16-color: \033[31mred\033[0m \033[32</text><use href="#c" x="498.32" y="-15.2"/></g>
+<g class="l dy d"><text x="42" textLength="466.24">$ printf '16-color: \033[31mred\033[0m \033[32m</text><use href="#c" x="508.24" y="-15.2"/></g>
+<g class="l dz d"><text x="42" textLength="476.16">$ printf '16-color: \033[31mred\033[0m \033[32mg</text><use href="#c" x="518.16" y="-15.2"/></g>
+<g class="l d0 d"><text x="42" textLength="486.08">$ printf '16-color: \033[31mred\033[0m \033[32mgr</text><use href="#c" x="528.08" y="-15.2"/></g>
+<g class="l d1 d"><text x="42" textLength="496">$ printf '16-color: \033[31mred\033[0m \033[32mgre</text><use href="#c" x="538" y="-15.2"/></g>
+<g class="l d2 d"><text x="42" textLength="505.92">$ printf '16-color: \033[31mred\033[0m \033[32mgree</text><use href="#c" x="547.92" y="-15.2"/></g>
+<g class="l d3 d"><text x="42" textLength="515.84">$ printf '16-color: \033[31mred\033[0m \033[32mgreen</text><use href="#c" x="557.84" y="-15.2"/></g>
+<g class="l d4 d"><text x="42" textLength="525.76">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\</text><use href="#c" x="567.76" y="-15.2"/></g>
+<g class="l d5 d"><text x="42" textLength="535.68">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\0</text><use href="#c" x="577.68" y="-15.2"/></g>
+<g class="l d6 d"><text x="42" textLength="545.6">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\03</text><use href="#c" x="587.6" y="-15.2"/></g>
+<g class="l d7 d"><text x="42" textLength="555.52">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033</text><use href="#c" x="597.52" y="-15.2"/></g>
+<g class="l d8 d"><text x="42" textLength="565.44">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[</text><use href="#c" x="607.44" y="-15.2"/></g>
+<g class="l d9 d"><text x="42" textLength="575.36">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0</text><use href="#c" x="617.36" y="-15.2"/></g>
 <text class="l ea d" x="42" textLength="585.28">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m</text>
-<g class="l eb d"><text x="42" textLength="605.12">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \</text><use href="#c" x="647.12" y="-12.8"/></g>
-<g class="l ec d"><text x="42" textLength="615.04">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \0</text><use href="#c" x="657.04" y="-12.8"/></g>
-<g class="l ed d"><text x="42" textLength="624.96">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \03</text><use href="#c" x="666.96" y="-12.8"/></g>
-<g class="l ee d"><text x="42" textLength="634.88">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \033</text><use href="#c" x="676.88" y="-12.8"/></g>
-<g class="l ef d"><text x="42" textLength="644.8">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \033[</text><use href="#c" x="686.8" y="-12.8"/></g>
-<g class="l eg d"><text x="42" textLength="654.72">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \033[3</text><use href="#c" x="696.72" y="-12.8"/></g>
-<g class="l eh d"><text x="42" textLength="664.64">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \033[33</text><use href="#c" x="706.64" y="-12.8"/></g>
-<g class="l ei d"><text x="42" textLength="674.56">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \033[33m</text><use href="#c" x="716.56" y="-12.8"/></g>
-<g class="l ej d"><text x="42" textLength="684.48">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \033[33my</text><use href="#c" x="726.48" y="-12.8"/></g>
-<g class="l ek d"><text x="42" textLength="694.4">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \033[33mye</text><use href="#c" x="736.4" y="-12.8"/></g>
-<g class="l el d"><text x="42" textLength="704.32">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \033[33myel</text><use href="#c" x="746.32" y="-12.8"/></g>
-<g class="l em d"><text x="42" textLength="714.24">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \033[33myell</text><use href="#c" x="756.24" y="-12.8"/></g>
-<g class="l en d"><text x="42" textLength="724.16">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \033[33myello</text><use href="#c" x="766.16" y="-12.8"/></g>
-<g class="l eo d"><text x="42" textLength="734.08">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \033[33myellow</text><use href="#c" x="776.08" y="-12.8"/></g>
-<g class="l ep d"><text x="42" textLength="744">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \033[33myellow\</text><use href="#c" x="786" y="-12.8"/></g>
-<g class="l eq d"><text x="42" textLength="753.92">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \033[33myellow\0</text><use href="#c" x="795.92" y="-12.8"/></g>
-<g class="l er d"><text x="42" textLength="763.84">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \033[33myellow\03</text><use href="#c" x="805.84" y="-12.8"/></g>
-<g class="l es d"><text x="42" textLength="773.76">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \033[33myellow\033</text><use href="#c" x="815.76" y="-12.8"/></g>
+<g class="l eb d"><text x="42" textLength="605.12">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \</text><use href="#c" x="647.12" y="-15.2"/></g>
+<g class="l ec d"><text x="42" textLength="615.04">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \0</text><use href="#c" x="657.04" y="-15.2"/></g>
+<g class="l ed d"><text x="42" textLength="624.96">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \03</text><use href="#c" x="666.96" y="-15.2"/></g>
+<g class="l ee d"><text x="42" textLength="634.88">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \033</text><use href="#c" x="676.88" y="-15.2"/></g>
+<g class="l ef d"><text x="42" textLength="644.8">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \033[</text><use href="#c" x="686.8" y="-15.2"/></g>
+<g class="l eg d"><text x="42" textLength="654.72">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \033[3</text><use href="#c" x="696.72" y="-15.2"/></g>
+<g class="l eh d"><text x="42" textLength="664.64">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \033[33</text><use href="#c" x="706.64" y="-15.2"/></g>
+<g class="l ei d"><text x="42" textLength="674.56">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \033[33m</text><use href="#c" x="716.56" y="-15.2"/></g>
+<g class="l ej d"><text x="42" textLength="684.48">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \033[33my</text><use href="#c" x="726.48" y="-15.2"/></g>
+<g class="l ek d"><text x="42" textLength="694.4">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \033[33mye</text><use href="#c" x="736.4" y="-15.2"/></g>
+<g class="l el d"><text x="42" textLength="704.32">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \033[33myel</text><use href="#c" x="746.32" y="-15.2"/></g>
+<g class="l em d"><text x="42" textLength="714.24">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \033[33myell</text><use href="#c" x="756.24" y="-15.2"/></g>
+<g class="l en d"><text x="42" textLength="724.16">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \033[33myello</text><use href="#c" x="766.16" y="-15.2"/></g>
+<g class="l eo d"><text x="42" textLength="734.08">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \033[33myellow</text><use href="#c" x="776.08" y="-15.2"/></g>
+<g class="l ep d"><text x="42" textLength="744">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \033[33myellow\</text><use href="#c" x="786" y="-15.2"/></g>
+<g class="l eq d"><text x="42" textLength="753.92">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \033[33myellow\0</text><use href="#c" x="795.92" y="-15.2"/></g>
+<g class="l er d"><text x="42" textLength="763.84">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \033[33myellow\03</text><use href="#c" x="805.84" y="-15.2"/></g>
+<g class="l es d"><text x="42" textLength="773.76">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \033[33myellow\033</text><use href="#c" x="815.76" y="-15.2"/></g>
 <text class="l et d" x="42" textLength="783.68">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \033[33myellow\033[</text>
 <text class="l eu d" x="42" textLength="793.6">$ printf '16-color: \033[31mred\033[0m \033[32mgreen\033[0m \033[33myellow\033[0</text>
-<text class="l ev" x="42" y="142.8">m</text>
-<g class="l ew"><text x="42 61.84" y="142.8">m\</text><use href="#c" x="71.76" y="130"/></g>
-<g class="l ex"><text x="42 61.84 71.76" y="142.8">m\0</text><use href="#c" x="81.68" y="130"/></g>
-<g class="l ey"><text x="42 61.84 71.76 81.68" y="142.8">m\03</text><use href="#c" x="91.6" y="130"/></g>
-<g class="l ez e"><text x="42" textLength="59.52">m \033</text><use href="#c" x="101.52" y="-12.8"/></g>
-<g class="l e0 e"><text x="42" textLength="69.44">m \033[</text><use href="#c" x="111.44" y="-12.8"/></g>
-<g class="l e1 e"><text x="42" textLength="79.36">m \033[3</text><use href="#c" x="121.36" y="-12.8"/></g>
-<g class="l e2 e"><text x="42" textLength="89.28">m \033[34</text><use href="#c" x="131.28" y="-12.8"/></g>
-<g class="l e3 e"><text x="42" textLength="99.2">m \033[34m</text><use href="#c" x="141.2" y="-12.8"/></g>
-<g class="l e4 e"><text x="42" textLength="109.12">m \033[34mb</text><use href="#c" x="151.12" y="-12.8"/></g>
-<g class="l e5 e"><text x="42" textLength="119.04">m \033[34mbl</text><use href="#c" x="161.04" y="-12.8"/></g>
-<g class="l e6 e"><text x="42" textLength="128.96">m \033[34mblu</text><use href="#c" x="170.96" y="-12.8"/></g>
-<g class="l e7 e"><text x="42" textLength="138.88">m \033[34mblue</text><use href="#c" x="180.88" y="-12.8"/></g>
-<g class="l e8 e"><text x="42" textLength="148.8">m \033[34mblue\</text><use href="#c" x="190.8" y="-12.8"/></g>
-<g class="l e9 e"><text x="42" textLength="158.72">m \033[34mblue\0</text><use href="#c" x="200.72" y="-12.8"/></g>
-<g class="l fa e"><text x="42" textLength="168.64">m \033[34mblue\03</text><use href="#c" x="210.64" y="-12.8"/></g>
-<g class="l fb e"><text x="42" textLength="178.56">m \033[34mblue\033</text><use href="#c" x="220.56" y="-12.8"/></g>
-<g class="l fc e"><text x="42" textLength="188.48">m \033[34mblue\033[</text><use href="#c" x="230.48" y="-12.8"/></g>
-<g class="l fd e"><text x="42" textLength="198.4">m \033[34mblue\033[0</text><use href="#c" x="240.4" y="-12.8"/></g>
-<g class="l fe e"><text x="42" textLength="208.32">m \033[34mblue\033[0m</text><use href="#c" x="250.32" y="-12.8"/></g>
-<g class="l ff e"><text x="42" textLength="218.24">m \033[34mblue\033[0m\</text><use href="#c" x="260.24" y="-12.8"/></g>
-<g class="l fg e"><text x="42" textLength="228.16">m \033[34mblue\033[0m\n</text><use href="#c" x="270.16" y="-12.8"/></g>
+<text class="l ev" x="42" y="145.2">m</text>
+<g class="l ew"><text x="42 61.84" y="145.2">m\</text><use href="#c" x="71.76" y="130"/></g>
+<g class="l ex"><text x="42 61.84 71.76" y="145.2">m\0</text><use href="#c" x="81.68" y="130"/></g>
+<g class="l ey"><text x="42 61.84 71.76 81.68" y="145.2">m\03</text><use href="#c" x="91.6" y="130"/></g>
+<g class="l ez e"><text x="42" textLength="59.52">m \033</text><use href="#c" x="101.52" y="-15.2"/></g>
+<g class="l e0 e"><text x="42" textLength="69.44">m \033[</text><use href="#c" x="111.44" y="-15.2"/></g>
+<g class="l e1 e"><text x="42" textLength="79.36">m \033[3</text><use href="#c" x="121.36" y="-15.2"/></g>
+<g class="l e2 e"><text x="42" textLength="89.28">m \033[34</text><use href="#c" x="131.28" y="-15.2"/></g>
+<g class="l e3 e"><text x="42" textLength="99.2">m \033[34m</text><use href="#c" x="141.2" y="-15.2"/></g>
+<g class="l e4 e"><text x="42" textLength="109.12">m \033[34mb</text><use href="#c" x="151.12" y="-15.2"/></g>
+<g class="l e5 e"><text x="42" textLength="119.04">m \033[34mbl</text><use href="#c" x="161.04" y="-15.2"/></g>
+<g class="l e6 e"><text x="42" textLength="128.96">m \033[34mblu</text><use href="#c" x="170.96" y="-15.2"/></g>
+<g class="l e7 e"><text x="42" textLength="138.88">m \033[34mblue</text><use href="#c" x="180.88" y="-15.2"/></g>
+<g class="l e8 e"><text x="42" textLength="148.8">m \033[34mblue\</text><use href="#c" x="190.8" y="-15.2"/></g>
+<g class="l e9 e"><text x="42" textLength="158.72">m \033[34mblue\0</text><use href="#c" x="200.72" y="-15.2"/></g>
+<g class="l fa e"><text x="42" textLength="168.64">m \033[34mblue\03</text><use href="#c" x="210.64" y="-15.2"/></g>
+<g class="l fb e"><text x="42" textLength="178.56">m \033[34mblue\033</text><use href="#c" x="220.56" y="-15.2"/></g>
+<g class="l fc e"><text x="42" textLength="188.48">m \033[34mblue\033[</text><use href="#c" x="230.48" y="-15.2"/></g>
+<g class="l fd e"><text x="42" textLength="198.4">m \033[34mblue\033[0</text><use href="#c" x="240.4" y="-15.2"/></g>
+<g class="l fe e"><text x="42" textLength="208.32">m \033[34mblue\033[0m</text><use href="#c" x="250.32" y="-15.2"/></g>
+<g class="l ff e"><text x="42" textLength="218.24">m \033[34mblue\033[0m\</text><use href="#c" x="260.24" y="-15.2"/></g>
+<g class="l fg e"><text x="42" textLength="228.16">m \033[34mblue\033[0m\n</text><use href="#c" x="270.16" y="-15.2"/></g>
 <text class="l fh e" x="42" textLength="238.08">m \033[34mblue\033[0m\n'</text>
 <g class="l fi j"><text x="42" textLength="89.28">16-color:</text><text class="f" x="141.2" textLength="29.76">red</text><text class="g" x="180.88" textLength="49.6">green</text><text class="h" x="240.4" textLength="59.52">yellow</text><text class="i" x="309.84" textLength="39.68">blue</text></g>
-<g class="l fj"><text x="42" y="182.8">$</text><use href="#c" x="61.84" y="170"/></g>
-<g class="l fk"><text x="42 61.84" y="182.8">$p</text><use href="#c" x="71.76" y="170"/></g>
-<g class="l fl"><text x="42 61.84 71.76" y="182.8">$pr</text><use href="#c" x="81.68" y="170"/></g>
+<g class="l fj"><text x="42" y="185.2">$</text><use href="#c" x="61.84" y="170"/></g>
+<g class="l fk"><text x="42 61.84" y="185.2">$p</text><use href="#c" x="71.76" y="170"/></g>
+<g class="l fl"><text x="42 61.84 71.76" y="185.2">$pr</text><use href="#c" x="81.68" y="170"/></g>
 <use href="#r3" y="100" class="l ax"/>
-<g class="l fm k"><text x="42" textLength="59.52">$ prin</text><use href="#c" x="101.52" y="-12.8"/></g>
-<g class="l fn k"><text x="42" textLength="69.44">$ print</text><use href="#c" x="111.44" y="-12.8"/></g>
+<g class="l fm k"><text x="42" textLength="59.52">$ prin</text><use href="#c" x="101.52" y="-15.2"/></g>
+<g class="l fn k"><text x="42" textLength="69.44">$ print</text><use href="#c" x="111.44" y="-15.2"/></g>
 <text class="l fp k" x="42" textLength="79.36">$ printf</text>
 <use href="#r7" class="l ay k"/>
-<g class="l fq k"><text x="42" textLength="109.12">$ printf '2</text><use href="#c" x="151.12" y="-12.8"/></g>
-<g class="l fr k"><text x="42" textLength="119.04">$ printf '25</text><use href="#c" x="161.04" y="-12.8"/></g>
-<g class="l fs k"><text x="42" textLength="128.96">$ printf '256</text><use href="#c" x="170.96" y="-12.8"/></g>
-<g class="l ft k"><text x="42" textLength="138.88">$ printf '256-</text><use href="#c" x="180.88" y="-12.8"/></g>
-<g class="l fu k"><text x="42" textLength="148.8">$ printf '256-c</text><use href="#c" x="190.8" y="-12.8"/></g>
-<g class="l fv k"><text x="42" textLength="158.72">$ printf '256-co</text><use href="#c" x="200.72" y="-12.8"/></g>
-<g class="l fw k"><text x="42" textLength="168.64">$ printf '256-col</text><use href="#c" x="210.64" y="-12.8"/></g>
-<g class="l fx k"><text x="42" textLength="178.56">$ printf '256-colo</text><use href="#c" x="220.56" y="-12.8"/></g>
-<g class="l fy k"><text x="42" textLength="188.48">$ printf '256-color</text><use href="#c" x="230.48" y="-12.8"/></g>
+<g class="l fq k"><text x="42" textLength="109.12">$ printf '2</text><use href="#c" x="151.12" y="-15.2"/></g>
+<g class="l fr k"><text x="42" textLength="119.04">$ printf '25</text><use href="#c" x="161.04" y="-15.2"/></g>
+<g class="l fs k"><text x="42" textLength="128.96">$ printf '256</text><use href="#c" x="170.96" y="-15.2"/></g>
+<g class="l ft k"><text x="42" textLength="138.88">$ printf '256-</text><use href="#c" x="180.88" y="-15.2"/></g>
+<g class="l fu k"><text x="42" textLength="148.8">$ printf '256-c</text><use href="#c" x="190.8" y="-15.2"/></g>
+<g class="l fv k"><text x="42" textLength="158.72">$ printf '256-co</text><use href="#c" x="200.72" y="-15.2"/></g>
+<g class="l fw k"><text x="42" textLength="168.64">$ printf '256-col</text><use href="#c" x="210.64" y="-15.2"/></g>
+<g class="l fx k"><text x="42" textLength="178.56">$ printf '256-colo</text><use href="#c" x="220.56" y="-15.2"/></g>
+<g class="l fy k"><text x="42" textLength="188.48">$ printf '256-color</text><use href="#c" x="230.48" y="-15.2"/></g>
 <text class="l f0 k" x="42" textLength="198.4">$ printf '256-color:</text>
-<g class="l f1 k"><text x="42" textLength="218.24">$ printf '256-color: \</text><use href="#c" x="260.24" y="-12.8"/></g>
-<g class="l f2 k"><text x="42" textLength="228.16">$ printf '256-color: \0</text><use href="#c" x="270.16" y="-12.8"/></g>
-<g class="l f3 k"><text x="42" textLength="238.08">$ printf '256-color: \03</text><use href="#c" x="280.08" y="-12.8"/></g>
-<g class="l f4 k"><text x="42" textLength="248">$ printf '256-color: \033</text><use href="#c" x="290" y="-12.8"/></g>
-<g class="l f5 k"><text x="42" textLength="257.92">$ printf '256-color: \033[</text><use href="#c" x="299.92" y="-12.8"/></g>
-<g class="l f6 k"><text x="42" textLength="267.84">$ printf '256-color: \033[3</text><use href="#c" x="309.84" y="-12.8"/></g>
-<g class="l f7 k"><text x="42" textLength="277.76">$ printf '256-color: \033[38</text><use href="#c" x="319.76" y="-12.8"/></g>
-<g class="l f8 k"><text x="42" textLength="287.68">$ printf '256-color: \033[38;</text><use href="#c" x="329.68" y="-12.8"/></g>
-<g class="l f9 k"><text x="42" textLength="297.6">$ printf '256-color: \033[38;5</text><use href="#c" x="339.6" y="-12.8"/></g>
-<g class="l ga k"><text x="42" textLength="307.52">$ printf '256-color: \033[38;5;</text><use href="#c" x="349.52" y="-12.8"/></g>
-<g class="l gb k"><text x="42" textLength="317.44">$ printf '256-color: \033[38;5;1</text><use href="#c" x="359.44" y="-12.8"/></g>
-<g class="l gc k"><text x="42" textLength="327.36">$ printf '256-color: \033[38;5;19</text><use href="#c" x="369.36" y="-12.8"/></g>
-<g class="l gd k"><text x="42" textLength="337.28">$ printf '256-color: \033[38;5;196</text><use href="#c" x="379.28" y="-12.8"/></g>
-<g class="l ge k"><text x="42" textLength="347.2">$ printf '256-color: \033[38;5;196m</text><use href="#c" x="389.2" y="-12.8"/></g>
-<g class="l gf k"><text x="42" textLength="357.12">$ printf '256-color: \033[38;5;196m1</text><use href="#c" x="399.12" y="-12.8"/></g>
-<g class="l gg k"><text x="42" textLength="367.04">$ printf '256-color: \033[38;5;196m19</text><use href="#c" x="409.04" y="-12.8"/></g>
-<g class="l gh k"><text x="42" textLength="376.96">$ printf '256-color: \033[38;5;196m196</text><use href="#c" x="418.96" y="-12.8"/></g>
-<g class="l gi k"><text x="42" textLength="386.88">$ printf '256-color: \033[38;5;196m196\</text><use href="#c" x="428.88" y="-12.8"/></g>
-<g class="l gj k"><text x="42" textLength="396.8">$ printf '256-color: \033[38;5;196m196\0</text><use href="#c" x="438.8" y="-12.8"/></g>
-<g class="l gk k"><text x="42" textLength="406.72">$ printf '256-color: \033[38;5;196m196\03</text><use href="#c" x="448.72" y="-12.8"/></g>
-<g class="l gl k"><text x="42" textLength="416.64">$ printf '256-color: \033[38;5;196m196\033</text><use href="#c" x="458.64" y="-12.8"/></g>
-<g class="l gm k"><text x="42" textLength="426.56">$ printf '256-color: \033[38;5;196m196\033[</text><use href="#c" x="468.56" y="-12.8"/></g>
-<g class="l gn k"><text x="42" textLength="436.48">$ printf '256-color: \033[38;5;196m196\033[0</text><use href="#c" x="478.48" y="-12.8"/></g>
+<g class="l f1 k"><text x="42" textLength="218.24">$ printf '256-color: \</text><use href="#c" x="260.24" y="-15.2"/></g>
+<g class="l f2 k"><text x="42" textLength="228.16">$ printf '256-color: \0</text><use href="#c" x="270.16" y="-15.2"/></g>
+<g class="l f3 k"><text x="42" textLength="238.08">$ printf '256-color: \03</text><use href="#c" x="280.08" y="-15.2"/></g>
+<g class="l f4 k"><text x="42" textLength="248">$ printf '256-color: \033</text><use href="#c" x="290" y="-15.2"/></g>
+<g class="l f5 k"><text x="42" textLength="257.92">$ printf '256-color: \033[</text><use href="#c" x="299.92" y="-15.2"/></g>
+<g class="l f6 k"><text x="42" textLength="267.84">$ printf '256-color: \033[3</text><use href="#c" x="309.84" y="-15.2"/></g>
+<g class="l f7 k"><text x="42" textLength="277.76">$ printf '256-color: \033[38</text><use href="#c" x="319.76" y="-15.2"/></g>
+<g class="l f8 k"><text x="42" textLength="287.68">$ printf '256-color: \033[38;</text><use href="#c" x="329.68" y="-15.2"/></g>
+<g class="l f9 k"><text x="42" textLength="297.6">$ printf '256-color: \033[38;5</text><use href="#c" x="339.6" y="-15.2"/></g>
+<g class="l ga k"><text x="42" textLength="307.52">$ printf '256-color: \033[38;5;</text><use href="#c" x="349.52" y="-15.2"/></g>
+<g class="l gb k"><text x="42" textLength="317.44">$ printf '256-color: \033[38;5;1</text><use href="#c" x="359.44" y="-15.2"/></g>
+<g class="l gc k"><text x="42" textLength="327.36">$ printf '256-color: \033[38;5;19</text><use href="#c" x="369.36" y="-15.2"/></g>
+<g class="l gd k"><text x="42" textLength="337.28">$ printf '256-color: \033[38;5;196</text><use href="#c" x="379.28" y="-15.2"/></g>
+<g class="l ge k"><text x="42" textLength="347.2">$ printf '256-color: \033[38;5;196m</text><use href="#c" x="389.2" y="-15.2"/></g>
+<g class="l gf k"><text x="42" textLength="357.12">$ printf '256-color: \033[38;5;196m1</text><use href="#c" x="399.12" y="-15.2"/></g>
+<g class="l gg k"><text x="42" textLength="367.04">$ printf '256-color: \033[38;5;196m19</text><use href="#c" x="409.04" y="-15.2"/></g>
+<g class="l gh k"><text x="42" textLength="376.96">$ printf '256-color: \033[38;5;196m196</text><use href="#c" x="418.96" y="-15.2"/></g>
+<g class="l gi k"><text x="42" textLength="386.88">$ printf '256-color: \033[38;5;196m196\</text><use href="#c" x="428.88" y="-15.2"/></g>
+<g class="l gj k"><text x="42" textLength="396.8">$ printf '256-color: \033[38;5;196m196\0</text><use href="#c" x="438.8" y="-15.2"/></g>
+<g class="l gk k"><text x="42" textLength="406.72">$ printf '256-color: \033[38;5;196m196\03</text><use href="#c" x="448.72" y="-15.2"/></g>
+<g class="l gl k"><text x="42" textLength="416.64">$ printf '256-color: \033[38;5;196m196\033</text><use href="#c" x="458.64" y="-15.2"/></g>
+<g class="l gm k"><text x="42" textLength="426.56">$ printf '256-color: \033[38;5;196m196\033[</text><use href="#c" x="468.56" y="-15.2"/></g>
+<g class="l gn k"><text x="42" textLength="436.48">$ printf '256-color: \033[38;5;196m196\033[0</text><use href="#c" x="478.48" y="-15.2"/></g>
 <text class="l gp k" x="42" textLength="446.4">$ printf '256-color: \033[38;5;196m196\033[0m</text>
-<g class="l gq k"><text x="42" textLength="466.24">$ printf '256-color: \033[38;5;196m196\033[0m \</text><use href="#c" x="508.24" y="-12.8"/></g>
-<g class="l gr k"><text x="42" textLength="476.16">$ printf '256-color: \033[38;5;196m196\033[0m \0</text><use href="#c" x="518.16" y="-12.8"/></g>
-<g class="l gs k"><text x="42" textLength="486.08">$ printf '256-color: \033[38;5;196m196\033[0m \03</text><use href="#c" x="528.08" y="-12.8"/></g>
-<g class="l gt k"><text x="42" textLength="496">$ printf '256-color: \033[38;5;196m196\033[0m \033</text><use href="#c" x="538" y="-12.8"/></g>
-<g class="l gu k"><text x="42" textLength="505.92">$ printf '256-color: \033[38;5;196m196\033[0m \033[</text><use href="#c" x="547.92" y="-12.8"/></g>
-<g class="l gv k"><text x="42" textLength="515.84">$ printf '256-color: \033[38;5;196m196\033[0m \033[3</text><use href="#c" x="557.84" y="-12.8"/></g>
-<g class="l gw k"><text x="42" textLength="525.76">$ printf '256-color: \033[38;5;196m196\033[0m \033[38</text><use href="#c" x="567.76" y="-12.8"/></g>
-<g class="l gx k"><text x="42" textLength="535.68">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;</text><use href="#c" x="577.68" y="-12.8"/></g>
-<g class="l gy k"><text x="42" textLength="545.6">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5</text><use href="#c" x="587.6" y="-12.8"/></g>
-<g class="l gz k"><text x="42" textLength="555.52">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;</text><use href="#c" x="597.52" y="-12.8"/></g>
-<g class="l g0 k"><text x="42" textLength="565.44">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;4</text><use href="#c" x="607.44" y="-12.8"/></g>
-<g class="l g1 k"><text x="42" textLength="575.36">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46</text><use href="#c" x="617.36" y="-12.8"/></g>
-<g class="l g2 k"><text x="42" textLength="585.28">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m</text><use href="#c" x="627.28" y="-12.8"/></g>
-<g class="l g3 k"><text x="42" textLength="595.2">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m4</text><use href="#c" x="637.2" y="-12.8"/></g>
-<g class="l g4 k"><text x="42" textLength="605.12">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m46</text><use href="#c" x="647.12" y="-12.8"/></g>
-<g class="l g5 k"><text x="42" textLength="615.04">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m46\</text><use href="#c" x="657.04" y="-12.8"/></g>
-<g class="l g6 k"><text x="42" textLength="624.96">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m46\0</text><use href="#c" x="666.96" y="-12.8"/></g>
-<g class="l g7 k"><text x="42" textLength="634.88">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m46\03</text><use href="#c" x="676.88" y="-12.8"/></g>
-<g class="l g8 k"><text x="42" textLength="644.8">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m46\033</text><use href="#c" x="686.8" y="-12.8"/></g>
-<g class="l g9 k"><text x="42" textLength="654.72">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m46\033[</text><use href="#c" x="696.72" y="-12.8"/></g>
-<g class="l ha k"><text x="42" textLength="664.64">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m46\033[0</text><use href="#c" x="706.64" y="-12.8"/></g>
+<g class="l gq k"><text x="42" textLength="466.24">$ printf '256-color: \033[38;5;196m196\033[0m \</text><use href="#c" x="508.24" y="-15.2"/></g>
+<g class="l gr k"><text x="42" textLength="476.16">$ printf '256-color: \033[38;5;196m196\033[0m \0</text><use href="#c" x="518.16" y="-15.2"/></g>
+<g class="l gs k"><text x="42" textLength="486.08">$ printf '256-color: \033[38;5;196m196\033[0m \03</text><use href="#c" x="528.08" y="-15.2"/></g>
+<g class="l gt k"><text x="42" textLength="496">$ printf '256-color: \033[38;5;196m196\033[0m \033</text><use href="#c" x="538" y="-15.2"/></g>
+<g class="l gu k"><text x="42" textLength="505.92">$ printf '256-color: \033[38;5;196m196\033[0m \033[</text><use href="#c" x="547.92" y="-15.2"/></g>
+<g class="l gv k"><text x="42" textLength="515.84">$ printf '256-color: \033[38;5;196m196\033[0m \033[3</text><use href="#c" x="557.84" y="-15.2"/></g>
+<g class="l gw k"><text x="42" textLength="525.76">$ printf '256-color: \033[38;5;196m196\033[0m \033[38</text><use href="#c" x="567.76" y="-15.2"/></g>
+<g class="l gx k"><text x="42" textLength="535.68">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;</text><use href="#c" x="577.68" y="-15.2"/></g>
+<g class="l gy k"><text x="42" textLength="545.6">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5</text><use href="#c" x="587.6" y="-15.2"/></g>
+<g class="l gz k"><text x="42" textLength="555.52">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;</text><use href="#c" x="597.52" y="-15.2"/></g>
+<g class="l g0 k"><text x="42" textLength="565.44">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;4</text><use href="#c" x="607.44" y="-15.2"/></g>
+<g class="l g1 k"><text x="42" textLength="575.36">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46</text><use href="#c" x="617.36" y="-15.2"/></g>
+<g class="l g2 k"><text x="42" textLength="585.28">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m</text><use href="#c" x="627.28" y="-15.2"/></g>
+<g class="l g3 k"><text x="42" textLength="595.2">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m4</text><use href="#c" x="637.2" y="-15.2"/></g>
+<g class="l g4 k"><text x="42" textLength="605.12">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m46</text><use href="#c" x="647.12" y="-15.2"/></g>
+<g class="l g5 k"><text x="42" textLength="615.04">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m46\</text><use href="#c" x="657.04" y="-15.2"/></g>
+<g class="l g6 k"><text x="42" textLength="624.96">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m46\0</text><use href="#c" x="666.96" y="-15.2"/></g>
+<g class="l g7 k"><text x="42" textLength="634.88">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m46\03</text><use href="#c" x="676.88" y="-15.2"/></g>
+<g class="l g8 k"><text x="42" textLength="644.8">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m46\033</text><use href="#c" x="686.8" y="-15.2"/></g>
+<g class="l g9 k"><text x="42" textLength="654.72">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m46\033[</text><use href="#c" x="696.72" y="-15.2"/></g>
+<g class="l ha k"><text x="42" textLength="664.64">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m46\033[0</text><use href="#c" x="706.64" y="-15.2"/></g>
 <text class="l hb k" x="42" textLength="674.56">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m46\033[0m</text>
-<g class="l hc k"><text x="42" textLength="694.4">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m46\033[0m \</text><use href="#c" x="736.4" y="-12.8"/></g>
-<g class="l hd k"><text x="42" textLength="704.32">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m46\033[0m \0</text><use href="#c" x="746.32" y="-12.8"/></g>
-<g class="l he k"><text x="42" textLength="714.24">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m46\033[0m \03</text><use href="#c" x="756.24" y="-12.8"/></g>
-<g class="l hf k"><text x="42" textLength="724.16">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m46\033[0m \033</text><use href="#c" x="766.16" y="-12.8"/></g>
-<g class="l hg k"><text x="42" textLength="734.08">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m46\033[0m \033[</text><use href="#c" x="776.08" y="-12.8"/></g>
-<g class="l hh k"><text x="42" textLength="744">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m46\033[0m \033[3</text><use href="#c" x="786" y="-12.8"/></g>
-<g class="l hi k"><text x="42" textLength="753.92">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m46\033[0m \033[38</text><use href="#c" x="795.92" y="-12.8"/></g>
-<g class="l hj k"><text x="42" textLength="763.84">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m46\033[0m \033[38;</text><use href="#c" x="805.84" y="-12.8"/></g>
-<g class="l hk k"><text x="42" textLength="773.76">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m46\033[0m \033[38;5</text><use href="#c" x="815.76" y="-12.8"/></g>
+<g class="l hc k"><text x="42" textLength="694.4">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m46\033[0m \</text><use href="#c" x="736.4" y="-15.2"/></g>
+<g class="l hd k"><text x="42" textLength="704.32">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m46\033[0m \0</text><use href="#c" x="746.32" y="-15.2"/></g>
+<g class="l he k"><text x="42" textLength="714.24">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m46\033[0m \03</text><use href="#c" x="756.24" y="-15.2"/></g>
+<g class="l hf k"><text x="42" textLength="724.16">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m46\033[0m \033</text><use href="#c" x="766.16" y="-15.2"/></g>
+<g class="l hg k"><text x="42" textLength="734.08">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m46\033[0m \033[</text><use href="#c" x="776.08" y="-15.2"/></g>
+<g class="l hh k"><text x="42" textLength="744">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m46\033[0m \033[3</text><use href="#c" x="786" y="-15.2"/></g>
+<g class="l hi k"><text x="42" textLength="753.92">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m46\033[0m \033[38</text><use href="#c" x="795.92" y="-15.2"/></g>
+<g class="l hj k"><text x="42" textLength="763.84">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m46\033[0m \033[38;</text><use href="#c" x="805.84" y="-15.2"/></g>
+<g class="l hk k"><text x="42" textLength="773.76">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m46\033[0m \033[38;5</text><use href="#c" x="815.76" y="-15.2"/></g>
 <text class="l hl k" x="42" textLength="783.68">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m46\033[0m \033[38;5;</text>
 <text class="l hm k" x="42" textLength="793.6">$ printf '256-color: \033[38;5;196m196\033[0m \033[38;5;46m46\033[0m \033[38;5;2</text>
-<g class="l hn"><text x="42" y="202.8">7</text><use href="#c" x="51.92" y="190"/></g>
-<g class="l ho"><text x="42 51.92" y="202.8">7m</text><use href="#c" x="61.84" y="190"/></g>
-<g class="l hp"><text x="42 51.92 61.84" y="202.8">7m2</text><use href="#c" x="71.76" y="190"/></g>
-<g class="l hq"><text x="42 51.92 61.84 71.76" y="202.8">7m27</text><use href="#c" x="81.68" y="190"/></g>
-<g class="l hr m"><text x="42" textLength="49.6">7m27\</text><use href="#c" x="91.6" y="-12.8"/></g>
-<g class="l hs m"><text x="42" textLength="59.52">7m27\0</text><use href="#c" x="101.52" y="-12.8"/></g>
-<g class="l ht m"><text x="42" textLength="69.44">7m27\03</text><use href="#c" x="111.44" y="-12.8"/></g>
-<g class="l hu m"><text x="42" textLength="79.36">7m27\033</text><use href="#c" x="121.36" y="-12.8"/></g>
-<g class="l hv m"><text x="42" textLength="89.28">7m27\033[</text><use href="#c" x="131.28" y="-12.8"/></g>
-<g class="l hw m"><text x="42" textLength="99.2">7m27\033[0</text><use href="#c" x="141.2" y="-12.8"/></g>
-<g class="l hx m"><text x="42" textLength="109.12">7m27\033[0m</text><use href="#c" x="151.12" y="-12.8"/></g>
-<g class="l hy m"><text x="42" textLength="119.04">7m27\033[0m\</text><use href="#c" x="161.04" y="-12.8"/></g>
-<g class="l hz m"><text x="42" textLength="128.96">7m27\033[0m\n</text><use href="#c" x="170.96" y="-12.8"/></g>
+<g class="l hn"><text x="42" y="205.2">7</text><use href="#c" x="51.92" y="190"/></g>
+<g class="l ho"><text x="42 51.92" y="205.2">7m</text><use href="#c" x="61.84" y="190"/></g>
+<g class="l hp"><text x="42 51.92 61.84" y="205.2">7m2</text><use href="#c" x="71.76" y="190"/></g>
+<g class="l hq"><text x="42 51.92 61.84 71.76" y="205.2">7m27</text><use href="#c" x="81.68" y="190"/></g>
+<g class="l hr m"><text x="42" textLength="49.6">7m27\</text><use href="#c" x="91.6" y="-15.2"/></g>
+<g class="l hs m"><text x="42" textLength="59.52">7m27\0</text><use href="#c" x="101.52" y="-15.2"/></g>
+<g class="l ht m"><text x="42" textLength="69.44">7m27\03</text><use href="#c" x="111.44" y="-15.2"/></g>
+<g class="l hu m"><text x="42" textLength="79.36">7m27\033</text><use href="#c" x="121.36" y="-15.2"/></g>
+<g class="l hv m"><text x="42" textLength="89.28">7m27\033[</text><use href="#c" x="131.28" y="-15.2"/></g>
+<g class="l hw m"><text x="42" textLength="99.2">7m27\033[0</text><use href="#c" x="141.2" y="-15.2"/></g>
+<g class="l hx m"><text x="42" textLength="109.12">7m27\033[0m</text><use href="#c" x="151.12" y="-15.2"/></g>
+<g class="l hy m"><text x="42" textLength="119.04">7m27\033[0m\</text><use href="#c" x="161.04" y="-15.2"/></g>
+<g class="l hz m"><text x="42" textLength="128.96">7m27\033[0m\n</text><use href="#c" x="170.96" y="-15.2"/></g>
 <text class="l h0 m" x="42" textLength="138.88">7m27\033[0m\n'</text>
 <g class="l h1 q"><text x="42" textLength="99.2">256-color:</text><text class="n" x="151.12" textLength="29.76">196</text><text class="o" x="190.8" textLength="19.84">46</text><text class="p" x="220.56" textLength="19.84">27</text></g>
-<g class="l h2"><text x="42" y="242.8">$</text><use href="#c" x="61.84" y="230"/></g>
-<g class="l h3"><text x="42 61.84" y="242.8">$e</text><use href="#c" x="71.76" y="230"/></g>
-<g class="l h4"><text x="42 61.84 71.76" y="242.8">$ec</text><use href="#c" x="81.68" y="230"/></g>
-<g class="l h5"><text x="42 61.84 71.76 81.68" y="242.8">$ech</text><use href="#c" x="91.6" y="230"/></g>
+<g class="l h2"><text x="42" y="245.2">$</text><use href="#c" x="61.84" y="230"/></g>
+<g class="l h3"><text x="42 61.84" y="245.2">$e</text><use href="#c" x="71.76" y="230"/></g>
+<g class="l h4"><text x="42 61.84 71.76" y="245.2">$ec</text><use href="#c" x="81.68" y="230"/></g>
+<g class="l h5"><text x="42 61.84 71.76 81.68" y="245.2">$ech</text><use href="#c" x="91.6" y="230"/></g>
 <text class="l h6 r" x="42" textLength="59.52">$ echo</text>
-<g class="l h7 r"><text x="42" textLength="79.36">$ echo &quot;</text><use href="#c" x="121.36" y="-12.8"/></g>
-<g class="l h8 r"><text x="42" textLength="89.28">$ echo &quot;D</text><use href="#c" x="131.28" y="-12.8"/></g>
-<g class="l h9 r"><text x="42" textLength="99.2">$ echo &quot;Do</text><use href="#c" x="141.2" y="-12.8"/></g>
-<g class="l ia r"><text x="42" textLength="109.12">$ echo &quot;Don</text><use href="#c" x="151.12" y="-12.8"/></g>
-<g class="l ib r"><text x="42" textLength="119.04">$ echo &quot;Done</text><use href="#c" x="161.04" y="-12.8"/></g>
-<g class="l ic r"><text x="42" textLength="128.96">$ echo &quot;Done!</text><use href="#c" x="170.96" y="-12.8"/></g>
+<g class="l h7 r"><text x="42" textLength="79.36">$ echo &quot;</text><use href="#c" x="121.36" y="-15.2"/></g>
+<g class="l h8 r"><text x="42" textLength="89.28">$ echo &quot;D</text><use href="#c" x="131.28" y="-15.2"/></g>
+<g class="l h9 r"><text x="42" textLength="99.2">$ echo &quot;Do</text><use href="#c" x="141.2" y="-15.2"/></g>
+<g class="l ia r"><text x="42" textLength="109.12">$ echo &quot;Don</text><use href="#c" x="151.12" y="-15.2"/></g>
+<g class="l ib r"><text x="42" textLength="119.04">$ echo &quot;Done</text><use href="#c" x="161.04" y="-15.2"/></g>
+<g class="l ic r"><text x="42" textLength="128.96">$ echo &quot;Done!</text><use href="#c" x="170.96" y="-15.2"/></g>
 <text class="l id r" x="42" textLength="138.88">$ echo &quot;Done!&quot;</text>
-<text class="l ie" x="42" y="262.8" textLength="49.6">Done!</text>
+<text class="l ie" x="42" y="265.2" textLength="49.6">Done!</text>
 <use href="#c" x="121.36" y="70" class="l if"/>
 <use href="#c" x="131.28" y="70" class="l ig"/>
 <use href="#c" x="280.08" y="70" class="l ih"/>

@@ -204,9 +204,9 @@ internal sealed class Mp4FrameRenderer
     /// that are installed here, at the title's size. With none of them and no fallback font installed either, the
     /// terminal's font, as the title used before.
     /// </summary>
-    internal static GlyphSource CreateTitleGlyphs(WindowStyle window, string fontFamily, string? fontFile)
+    internal static GlyphSource CreateTitleGlyphs(RasterLayout layout, string fontFamily, string? fontFile)
     {
-        var titleLayout = RasterLayout.Create((int)SvgFrameRenderer.TitleFontSize(window), 1, 1);
+        var titleLayout = RasterLayout.Create(layout.TitleFontSize, 1, 1);
         try
         {
             return GlyphSource.Create(SvgFrameRenderer.ChromeTitleFontFamily, null, titleLayout);
@@ -233,7 +233,7 @@ internal sealed class Mp4FrameRenderer
 
             GlyphSource? titleGlyphs = null;
             if (Layout.Window != WindowStyle.None && !string.IsNullOrEmpty(_render.WindowTitle))
-                titleGlyphs = CreateTitleGlyphs(Layout.Window, _render.FontFamily, _fontFile);
+                titleGlyphs = CreateTitleGlyphs(Layout, _render.FontFamily, _fontFile);
 
             _raster = raster = new FrameRasterizer(Layout, _theme, Glyphs, desktop, titleGlyphs, _render.WindowTitle, _render.WindowOpacity, _render.WindowBlur);
         }
@@ -461,20 +461,22 @@ internal static class Mp4Render
         return chosen;
     }
 
-    /// <summary>The drawn frame: the terminal at its own size, or inside the <c>--size</c> frame.</summary>
+    /// <summary>The drawn frame: the terminal at its own size, or as large as it fits the <c>--size</c> frame.</summary>
     internal static RasterLayout CreateLayout(int fontSize, int cols, int rows, WindowStyle window, Mp4Settings settings) =>
         CreateLayout(new ResolvedRenderSettings(fontSize, RenderSettingsResolver.DefaultFontFamily, default, window), cols, rows, settings);
 
     /// <summary>
-    /// The drawn frame for <paramref name="render"/>'s font size, window, padding, margin, and background: inside the
-    /// <c>--size WxH</c> frame, padded to the <c>--size W:H</c> shape, or for an mp4 without either, padded to at most
+    /// The drawn frame for <paramref name="render"/>'s font size, window, padding, margin, and background: as large as
+    /// it fits the <c>--size WxH</c> frame, padded to the <c>--size W:H</c> shape, or for an mp4 without either, padded to at most
     /// 3:1 (<see cref="Mp4Settings.LimitAspect"/>).
     /// </summary>
     internal static RasterLayout CreateLayout(ResolvedRenderSettings render, int cols, int rows, Mp4Settings settings)
     {
-        var layout = RasterLayout.Create(render.FontSize, cols, rows, render.Window, render.Padding, render.Margin, render.Background is not null);
+        var desktop = render.Background is not null;
         if (settings.FrameWidth > 0)
-            return layout.FitFrame(settings.FrameWidth, settings.FrameHeight);
+            return RasterLayout.CreateForFrame(render.FontSize, cols, rows, render.Window, render.Padding, render.Margin, desktop, settings.FrameWidth, settings.FrameHeight);
+
+        var layout = RasterLayout.Create(render.FontSize, cols, rows, render.Window, render.Padding, render.Margin, desktop);
         if (settings.ShapeWidth > 0)
             return layout.PadToShape(settings.ShapeWidth, settings.ShapeHeight);
         return settings.LimitAspect ? layout.PadToAspect(Mp4Settings.MaxAspect) : layout;

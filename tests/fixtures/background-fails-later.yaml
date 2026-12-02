@@ -1,0 +1,17 @@
+# A background step that is ready and then fails is a warning, and stops a --strict run before the next step
+# (spec_scenario.md → Background steps). It prints more than scenetake keeps between its wait text and its error.
+title: "background step fails later"
+shell: bash
+settings:
+  typing-speed: 0.001
+  pre-delay: 0
+  post-delay: 0
+steps:
+  - run: echo "Listening"; sleep 0.5; seq 1 20000; echo "Error, port in use" >&2; exit 3
+    background: true
+    wait: "Listening"
+  # Long enough for the command to fail while it runs.
+  - sleep 4; echo first
+  - echo second
+post:
+  - echo post-ran

@@ -83,6 +83,12 @@ if (args[0] is "svg")
         return 1;
     }
 
+    if (OutputName.CommandError(svgOutputArg, OutputFormat.Svg) is { } svgNameError)
+    {
+        Console.Error.WriteLine($"Error: {svgNameError}");
+        return 1;
+    }
+
     var svgOutputPath = RenderSettingsResolver.ResolveCastSvgOutputPath(castPath, svgOutputArg);
     if (!TryCheckOutputPaths(castPath, [svgOutputPath], out var svgOutputError))
     {
@@ -168,6 +174,12 @@ if (args[0] is "mp4")
     if (ScenarioGivenForCast(mp4CastPath, "mp4") is { } mp4ScenarioError)
     {
         Console.Error.WriteLine($"Error: {mp4ScenarioError}");
+        return 1;
+    }
+
+    if (OutputName.CommandError(mp4OutputArg, OutputFormat.Mp4) is { } mp4NameError)
+    {
+        Console.Error.WriteLine($"Error: {mp4NameError}");
         return 1;
     }
 
@@ -263,6 +275,12 @@ if (args[0] is "gif")
         return 1;
     }
 
+    if (OutputName.CommandError(gifOutputArg, OutputFormat.Gif) is { } gifNameError)
+    {
+        Console.Error.WriteLine($"Error: {gifNameError}");
+        return 1;
+    }
+
     var gifOutputPath = RenderSettingsResolver.ResolveCastGifOutputPath(gifCastPath, gifOutputArg);
     if (!TryCheckOutputPaths(gifCastPath, [gifOutputPath], out var gifOutputError))
     {
@@ -355,6 +373,12 @@ if (args[0] is "png")
     if (ScenarioGivenForCast(pngCastPath, "png") is { } pngScenarioError)
     {
         Console.Error.WriteLine($"Error: {pngScenarioError}");
+        return 1;
+    }
+
+    if (OutputName.CommandError(pngOutputArg, OutputFormat.Png) is { } pngNameError)
+    {
+        Console.Error.WriteLine($"Error: {pngNameError}");
         return 1;
     }
 
@@ -515,7 +539,9 @@ if (capture?.SavePath is not null)
 {
     if (File.Exists(scenarioPath))
     {
-        Console.Error.WriteLine($"Error: {FormatDisplayPath(scenarioPath)} already exists. Record it with: {RecordCommand(outputFormat, scenarioPath)}");
+        // A saved scenario lists its output, which --format would replace.
+        var recordFormat = ListsOutputs(scenarioPath) ? OutputFormat.Cast : outputFormat;
+        Console.Error.WriteLine($"Error: {FormatDisplayPath(scenarioPath)} already exists. Record it with: {RecordCommand(recordFormat, scenarioPath)}");
         return 1;
     }
 
@@ -531,7 +557,11 @@ if (capture?.SavePath is not null)
 }
 
 var outputStem = RenderSettingsResolver.ResolveOutputStem(scenarioPath, outputArg);
-var outputPath = outputStem + ".cast";
+// With --save-scenario, -o names the image, which the scenario's outputs entry keeps. The cast goes next to the
+// scenario, where recording it again finds it to compare with, and writes it.
+var outputPath = (capture?.SavePath is not null && outputFormat != OutputFormat.Cast
+    ? RenderSettingsResolver.ResolveOutputStem(scenarioPath, null)
+    : outputStem) + ".cast";
 
 Console.Error.WriteLine(capture is null ? $"Loading: {FormatDisplayPath(scenarioPath)}" : $"Capturing: {capture.CommandLine}");
 string? yaml = null;
@@ -616,7 +646,7 @@ if (replayOutputs is null && (Console.IsInputRedirected || Console.IsOutputRedir
         SecretMasker.ForScenario(scenario, SecretMasker.ProcessEnvironment(), CollectPersonalDetails(scenario), CollectPathStandIns(scenario, scenarioPath)),
         rerunAll))
 {
-    Console.Error.WriteLine($"Error: {InteractiveNeedsTerminalError}");
+    Console.Error.WriteLine($"Error: {(capture is null ? InteractiveNeedsTerminalError : CaptureWait.InteractiveNeedsTerminal)}");
     return 1;
 }
 
@@ -699,9 +729,16 @@ if (formatGiven || capture is not null || scenario.Outputs is not { Count: > 0 }
 {
     outputPlans = outputFormat == OutputFormat.Cast
         ? []
-        : [new OutputPlan("", outputFormat, outputStem + OutputExtension(outputFormat), renderSettings, runMp4Options, runStillAt, null)];
-    if (formatGiven && scenario.Outputs is { Count: > 0 })
-        Console.Error.WriteLine($"Note: --format {outputFormat.ToString().ToLowerInvariant()} writes only that file: the scenario's outputs are not written.");
+        : [new OutputPlan("", outputFormat, outputStem + OutputName.Extension(outputFormat), renderSettings, runMp4Options, runStillAt, null)];
+    // A capture's outputs entry is that same file, for the saved scenario.
+    if (formatGiven && capture is null && scenario.Outputs is { Count: > 0 })
+    {
+        // The output name's extension asks for a format as --format does.
+        var asked = outputArg is not null && OutputName.Format(outputArg) == outputFormat && outputFormat != OutputFormat.Cast
+            ? $"the output name {Path.GetFileName(outputArg)}"
+            : $"--format {OutputName.Extension(outputFormat)[1..]}";
+        Console.Error.WriteLine($"Note: {asked} writes only that file: the scenario's outputs are not written.");
+    }
 }
 else if (!TryReadOutputEntries(scenario.Outputs, Path.GetDirectoryName(scenarioPath)!, outputStem, renderSettings, out outputPlans, out var outputsError))
 {
@@ -863,7 +900,8 @@ if (capture?.SavePath is not null)
         return 1;
     }
 
-    Console.Error.WriteLine($"Written: {FormatDisplayPath(scenarioPath)}  (the scenario. Add steps to it, then record it again with: {RecordCommand(outputFormat, scenarioPath)})");
+    // Its outputs entry writes the image, so recording it needs no --format.
+    Console.Error.WriteLine($"Written: {FormatDisplayPath(scenarioPath)}  (the scenario. Add steps to it, then record it again with: {RecordCommand(OutputFormat.Cast, scenarioPath)})");
 }
 
 var preExitCode = await RunScenarioCommandsAsync(scenario.Pre, "pre", scenario.Cwd, shell, shellState, verbose);
@@ -982,6 +1020,7 @@ var generateOptions = new GenerateOptions
     Verbose = verbose,
     Strict = strict,
     TrackPtyCursor = OperatingSystem.IsWindows(),
+    AnswerCursorQueries = !OperatingSystem.IsWindows(),
     Fit = renderSettings.Fit,
     Crop = renderSettings.Crop,
     PromptFolder = PromptFolderName,
@@ -991,18 +1030,30 @@ var generateOptions = new GenerateOptions
     SavedKeys = savedKeys,
     Rerecorder = rerecorder,
     RerunAll = rerunAll,
+    BackgroundFailure = strict ? backgroundSteps.FindFailure : null,
 };
 try
 {
-    (events, strictFailure) = await GenerateAsync(scenario, generateOptions, step => AfterStep(step switch
+    (events, strictFailure) = await GenerateAsync(scenario, generateOptions, step =>
     {
-        { Background: true } => RunBackgroundAsync(step, scenario.Cwd, shell, shellState, backgroundSteps),
-        { UseInteractive: true } => RunInteractivePtyAsync(step.Command.Cmd, scenario.Cwd, shell, shellState, step.Width, step.Height, verbose),
-        { UsePty: true } when step.Keys.Count > 0 || step.Timeout is not null => RunPtyWithInputAsync(step, scenario.Cwd, shell, shellState, verbose),
-        _ => RunCommandCoreAsync(step.Command.Cmd, scenario.Cwd, shell, shellState, step.UsePty, step.Width, step.Height, verbose, step.PtyStartCursor, step.Timeout),
-    }));
+        if (step is { UsePty: true, Background: false } && LeftRunning.EndsInAmpersand(step.Command.Cmd, shell.FileName))
+            Console.Error.WriteLine(LeftRunning.TerminalWarning(step.Index + 1, capture is not null));
+        return AfterStep(step switch
+        {
+            { Background: true } => RunBackgroundAsync(step, scenario.Cwd, shell, shellState, backgroundSteps),
+            { UseInteractive: true } => RunInteractivePtyAsync(step.Command.Cmd, scenario.Cwd, shell, shellState, step.Width, step.Height, verbose),
+            { UsePty: true } when step.Keys.Count > 0 || step.Timeout is not null => RunPtyWithInputAsync(step, scenario.Cwd, shell, shellState, verbose),
+            _ => RunCommandCoreAsync(step.Command.Cmd, scenario.Cwd, shell, shellState, step.UsePty, step.Width, step.Height, verbose, step.PtyStartCursor, step.Timeout,
+                LeftRunning.StepWarning(step.Index + 1, step.Command.Cmd, capture is not null),
+                capture is null ? null : CaptureWait.Note(
+                    capture.SavePath is null ? null : FormatDisplayPath(scenarioPath),
+                    terminal: !Console.IsInputRedirected && !Console.IsOutputRedirected,
+                    finalScreen: runStillAt is null ? outputFormat == OutputFormat.Png : double.IsPositiveInfinity(runStillAt.Seconds))),
+        });
+    });
     // The steps are over: what ran in the background is no longer needed, and post comes after the outputs.
-    backgroundSteps.StopAll();
+    var shutdownFailure = backgroundSteps.StopAll(strict: strict && strictFailure is null);
+    strictFailure ??= shutdownFailure;
 }
 catch (Exception ex)
 {
@@ -1350,12 +1401,9 @@ static bool TryCheckOutputPlan(OutputPlan plan, int width, int height, out strin
     }
 }
 
-static string OutputExtension(OutputFormat format) => "." + format.ToString().ToLowerInvariant();
-
 /// <summary>
-/// The scenario's outputs list as plans. Each entry is read by the same parser as the command line, as the options
-/// of its name, so an entry takes the same values, ranges, and format rules as `--format FORMAT --KEY VALUE`, and
-/// an error names the entry and its key. A file (<c>file</c>, <c>font-file</c>, an image <c>background</c>) is
+/// The scenario's outputs list as plans. Each entry uses the command-line format rules and names its own keys in
+/// errors. A numeric YAML <c>at</c> may use exponent notation. A file (<c>file</c>, <c>font-file</c>, an image <c>background</c>) is
 /// found from the scenario's folder, as render.background's image is. A key the entry does not read is left to
 /// the unknown-key warning.
 /// </summary>
@@ -1391,7 +1439,7 @@ static bool TryReadOutputEntries(List<object?> entries, string scenarioFolder, s
             return false;
         }
 
-        var extension = OutputExtension(format);
+        var extension = OutputName.Extension(format);
         var path = outputStem + extension;
         if (entry.TryGetValue("file", out var fileValue) && fileValue is not null)
         {
@@ -1407,7 +1455,7 @@ static bool TryReadOutputEntries(List<object?> entries, string scenarioFolder, s
                 return false;
             }
 
-            path = Path.GetFullPath(fileText.Trim(), stemFolder);
+            path = Path.GetFullPath(fileText, stemFolder);
             var given = Path.GetExtension(path);
             // Another format's extension is a mistake. Any other dot is part of the name, as in demo.light.
             if (given.ToLowerInvariant() is ".svg" or ".mp4" or ".gif" or ".png" or ".cast" && !given.Equals(extension, StringComparison.OrdinalIgnoreCase))
@@ -1421,6 +1469,7 @@ static bool TryReadOutputEntries(List<object?> entries, string scenarioFolder, s
         }
 
         var args = new List<string> { $"--format={extension[1..]}" };
+        var allowAtExponent = false;
         foreach (var (rawKey, value) in entry)
         {
             var key = rawKey?.ToString() ?? "";
@@ -1458,14 +1507,18 @@ static bool TryReadOutputEntries(List<object?> entries, string scenarioFolder, s
                 return false;
             }
 
-            if (key == "font-file" || (key == "background" && RenderSettingsResolver.IsBackgroundImageName(text.Trim())))
+            if (key == "at")
+                allowAtExponent = value is double or float;
+            if (key == "font-file")
+                text = Path.GetFullPath(text, scenarioFolder);
+            else if (key == "background" && RenderSettingsResolver.IsBackgroundImageName(text.Trim()))
                 text = Path.GetFullPath(text.Trim(), scenarioFolder);
             // The --key=value form keeps an empty window-title and a value that starts with a dash.
             args.Add($"--{key}={text}");
         }
 
         args.Add("outputs-entry.yaml");
-        if (!TryParseRunArgs([.. args], out _, out _, out _, out _, out _, out var fontSize, out var fontFamily, out var theme, out var window, out var maxFps, out var mp4, out var style, out var at, out _, out _, out _, out _, out _, out var parseError, out _, out _))
+        if (!TryParseRunArgs([.. args], out _, out _, out _, out _, out _, out var fontSize, out var fontFamily, out var theme, out var window, out var maxFps, out var mp4, out var style, out var at, out _, out _, out _, out _, out _, out var parseError, out _, out _, allowAtExponent))
         {
             error = $"{where} ({extension[1..]}): {AsEntryKeys(parseError)}";
             return false;
@@ -1789,7 +1842,8 @@ static bool TryParseRunArgs(
     out bool rerunAll,
     out string error,
     out bool formatGiven,
-    out List<int> scenarioIndexes)
+    out List<int> scenarioIndexes,
+    bool allowAtExponent = false)
 {
     scenarioPath = "";
     scenarioIndexes = [];
@@ -1835,7 +1889,7 @@ static bool TryParseRunArgs(
                 continue;
             }
         }
-        // capture has no interactive step, so it has no keys to save.
+        // The saved scenario is the entry point for keeping keys from an interactive capture.
         else if (TryTakeOptionValue(args, ref i, "--save-keys", out var keysPath, out error))
         {
             if (error.Length == 0 && saveKeysPath is not null)
@@ -1932,7 +1986,7 @@ static bool TryParseRunArgs(
             continue;
         }
 
-        if (TryConsumeAtArg(args, ref i, ref stillAt, out error))
+        if (TryConsumeAtArg(args, ref i, ref stillAt, out error, allowAtExponent))
         {
             if (error.Length != 0)
                 return false;
@@ -2008,6 +2062,10 @@ static bool TryParseRunArgs(
         return false;
     }
 
+    // Before the checks below, which are the format's: -o demo.gif takes --fps as --format gif does.
+    if (outputPath is not null && !OutputName.TryTakeFormat(outputPath, ref outputFormat, ref formatGiven, out error))
+        return false;
+
     if (Mp4OptionError(mp4Options, outputFormat) is string mp4OptionError)
     {
         error = mp4OptionError;
@@ -2077,7 +2135,7 @@ static bool TryParseRunArgs(
     }
 
     if (capture is not null)
-        return capture.TryFinish(fontSizeOverride, fontFamilyOverride, themePresetOverride, windowOverride, style, out scenarioPath, out error);
+        return capture.TryFinish(fontSizeOverride, fontFamilyOverride, themePresetOverride, windowOverride, style, outputFormat, outputPath, mp4Options, maxFpsOverride, stillAt, out scenarioPath, out error);
 
     if (scenarioPath.Length != 0)
         return true;
@@ -2088,8 +2146,8 @@ static bool TryParseRunArgs(
 
 /// <summary>
 /// The options only <c>capture</c> takes: the terminal's <c>--width</c> and <c>--height</c>, <c>--shell</c>,
-/// <c>--timeout</c>, <c>--pipe</c>, <c>-o</c> / <c>--output</c>, which names the files as the scenario path's
-/// [output] does, and <c>--save-scenario</c>, which writes the scenario it records.
+/// <c>--timeout</c>, <c>--pipe</c>, <c>--interactive</c>, <c>-o</c> / <c>--output</c>, which names the files as the
+/// scenario path's [output] does, and <c>--save-scenario</c>, which writes the scenario it records.
 /// </summary>
 static bool TryConsumeCaptureArg(string[] args, ref int i, CaptureRequest capture, ref string? outputPath, out string error)
 {
@@ -2100,6 +2158,14 @@ static bool TryConsumeCaptureArg(string[] args, ref int i, CaptureRequest captur
         if (capture.Pipe)
             error = "duplicate option: --pipe";
         capture.Pipe = true;
+        return true;
+    }
+
+    if (arg == "--interactive")
+    {
+        if (capture.Interactive)
+            error = "duplicate option: --interactive";
+        capture.Interactive = true;
         return true;
     }
 
@@ -2289,6 +2355,20 @@ static string RecordCommand(OutputFormat format, string scenarioPath)
     return $"scenetake {option}{path}";
 }
 
+/// <summary>Whether the scenario file lists outputs, so that recording it needs no <c>--format</c>.</summary>
+static bool ListsOutputs(string path)
+{
+    try
+    {
+        return ParseScenario(File.ReadAllText(path, Encoding.UTF8)).Outputs is { Count: > 0 };
+    }
+    catch (Exception)
+    {
+        // As where a scenario is read to record it: the YAML library throws several types. This only words a message.
+        return false;
+    }
+}
+
 static bool TryParseOutputFormat(string value, out OutputFormat format, out string error)
 {
     format = OutputFormat.Cast;
@@ -2348,7 +2428,7 @@ static bool ScenarioHasStepId(Scenario scenario, string id)
     return false;
 }
 
-static bool TryConsumeAtArg(string[] args, ref int i, ref StillTime? at, out string error)
+static bool TryConsumeAtArg(string[] args, ref int i, ref StillTime? at, out string error, bool allowExponent = false)
 {
     if (!TryTakeOptionValue(args, ref i, "--at", out var value, out error))
         return false;
@@ -2357,27 +2437,29 @@ static bool TryConsumeAtArg(string[] args, ref int i, ref StillTime? at, out str
         return true;
     if (at is not null)
         error = "duplicate option: --at";
-    else if (RenderSettingsResolver.TryParseStillAt(value, out var parsed, out error))
+    else if (RenderSettingsResolver.TryParseStillAt(value, out var parsed, out error, allowExponent))
         at = parsed;
     return true;
 }
 
 
 
-static Task<CommandExecution> RunCommand(string cmd, string? cwd, ShellLaunch shell, ShellState? state) =>
-    RunCommandCoreAsync(cmd, cwd, shell, state, false, 120, 24);
+static Task<CommandExecution> RunCommand(string cmd, string? cwd, ShellLaunch shell, ShellState? state, string leftRunningWarning) =>
+    RunCommandCoreAsync(cmd, cwd, shell, state, false, 120, 24, leftRunningWarning: leftRunningWarning);
 
 /// <param name="ptyStartCursor">
 /// For a PTY step on Windows, the recording's cursor as a 1-based row and column. ConPTY then starts drawing
 /// there (<see cref="PtyStartInfo.InheritCursor"/>) instead of on an empty screen of its own. Null elsewhere.
 /// </param>
 /// <param name="timeout">For a pipe step, seconds after which its process tree is ended (<c>timeout</c>). A PTY step with a timeout runs in <see cref="RunPtyWithInputAsync"/>.</param>
-static async Task<CommandExecution> RunCommandCoreAsync(string cmd, string? cwd, ShellLaunch shell, ShellState? state, bool usePty, int width, int height, bool verbose = false, (int Row, int Column)? ptyStartCursor = null, double? timeout = null)
+/// <param name="leftRunningWarning">For a pipe step, what to say when its shell ended and a program it started keeps the output open.</param>
+/// <param name="stillRunningNote">For a PTY step, what to say when its command goes on, as one that waits for a key does.</param>
+static async Task<CommandExecution> RunCommandCoreAsync(string cmd, string? cwd, ShellLaunch shell, ShellState? state, bool usePty, int width, int height, bool verbose = false, (int Row, int Column)? ptyStartCursor = null, double? timeout = null, string? leftRunningWarning = null, string? stillRunningNote = null)
 {
     var prepared = PrepareCommand(state, cmd);
     if (usePty)
     {
-        var result = await PtyCapture.RunAsync(new PtyStartInfo
+        var run = PtyCapture.RunAsync(new PtyStartInfo
         {
             FileName = shell.FileName,
             Arguments = BuildPtyShellArguments(shell, prepared.Command),
@@ -2396,6 +2478,9 @@ static async Task<CommandExecution> RunCommandCoreAsync(string cmd, string? cwd,
                 SendEofAfterInput = false,
             },
         });
+        if (stillRunningNote is not null)
+            await CaptureWait.NoteAsync(run, stillRunningNote);
+        var result = await run;
         state?.Complete(keep: true);
         if (verbose)
             Console.Error.WriteLine($"scenetake: pty verbose: chunks={result.Chunks.Count} bytes={result.Output.Length}");
@@ -2425,13 +2510,18 @@ static async Task<CommandExecution> RunCommandCoreAsync(string cmd, string? cwd,
         // A pipe has no terminal to press Ctrl+C in. The whole tree ends, so no grandchild keeps the pipes open, and
         // what it printed so far is the step's output.
         using var limit = new CancellationTokenSource(Delays.Of(seconds));
+        var exited = false;
         try
         {
             await proc.WaitForExitAsync(limit.Token);
+            exited = true;
+            // A program that the shell left running keeps the output open, and the timeout ends that wait too.
+            await LeftRunning.WaitForEndAsync(readTask, leftRunningWarning, limit.Token);
         }
         catch (OperationCanceledException)
         {
-            stopped = true;
+            // A shell that ended by itself has its own exit code, and its state goes on.
+            stopped = !exited;
             try
             {
                 if (job is not null)
@@ -2447,6 +2537,11 @@ static async Task<CommandExecution> RunCommandCoreAsync(string cmd, string? cwd,
             drain.CancelAfter(TimeSpan.FromSeconds(2));
             PrintTimeoutStop(seconds);
         }
+    }
+    else
+    {
+        await proc.WaitForExitAsync();
+        await LeftRunning.WaitForEndAsync(readTask, leftRunningWarning, CancellationToken.None);
     }
 
     var pipeChunks = await readTask;
@@ -2491,34 +2586,37 @@ static async Task<CommandExecution> RunPtyWithInputAsync(StepStart step, string?
         {
             if (key.Wait is not null)
             {
-                output = new PtyOutputWatcher();
+                output = OperatingSystem.IsWindows() ? new PtyOutputWatcher(step.Width, step.Height, step.PtyStartCursor) : new PtyOutputWatcher();
                 break;
             }
         }
-        var pump = PumpPtyOutputAsync(session, chunks, stopwatch, output);
+        var replies = step.QueryCursor is { } queryCursor ? new TerminalReplies(session, step.Width, step.Height, queryCursor) : null;
+        var cursorKeys = step.Keys.Count == 0 ? null : new CursorKeyMode();
+        var pump = PumpPtyOutputAsync(session, chunks, stopwatch, output, replies, cursorKeys);
         // As in RunCommandCoreAsync: ConPTY waits for this report before it draws, and consumes it before the child reads.
         if (step.PtyStartCursor is { } cursor)
             await session.WriteInputAsync($"\u001b[{cursor.Row};{cursor.Column}R", Encoding.UTF8);
 
         var exit = session.WaitForExitAsync();
         using var stopKeys = new CancellationTokenSource();
-        var keys = WriteKeysAsync(session, step, exit, stopwatch, output, stopKeys.Token);
-        var stopped = false;
-        if (step.Timeout is { } timeout)
+        var play = new KeysPlay(step.Keys);
+        var keys = WriteKeysAsync(session, step, exit, stopwatch, output, play, cursorKeys, stopKeys.Token);
+        string? keysProblem = null;
+        TimeSpan? stoppedAt = null;
+        var timeout = step.Timeout is { } seconds ? Delays.Of(seconds - stopwatch.Elapsed.TotalSeconds) : Timeout.InfiniteTimeSpan;
+        var first = await Task.WhenAny(exit, play.GaveUp, Task.Delay(timeout, stopKeys.Token));
+        if (first != exit)
         {
-            var left = timeout - stopwatch.Elapsed.TotalSeconds;
-            var timedOut = left > 0
-                ? await Task.WhenAny(exit, Task.Delay(Delays.Of(left))) != exit
-                : !exit.IsCompleted;
-            if (timedOut)
-            {
-                stopped = true;
-                stopKeys.Cancel();
-                PrintTimeoutStop(timeout);
-                await StopPtyChildAsync(session, exit);
-            }
+            // Before Ctrl+C, whose answer may print what a wait looks for.
+            keysProblem = first == play.GaveUp ? play.GaveUp.Result : play.ProblemAtTimeout(step.Timeout!.Value);
+            stoppedAt = stopwatch.Elapsed;
+            stopKeys.Cancel();
+            if (first != play.GaveUp)
+                PrintTimeoutStop(step.Timeout!.Value);
+            await StopPtyChildAsync(session, exit);
         }
 
+        var stopped = stoppedAt is not null;
         var status = await exit;
         stopKeys.Cancel();
         try
@@ -2535,12 +2633,17 @@ static async Task<CommandExecution> RunPtyWithInputAsync(StepStart step, string?
         if (await Task.WhenAny(pump, Task.Delay(TimeSpan.FromSeconds(5))) != pump)
             session.Dispose();
         await pump;
+        output?.Complete();
+
+        // All of the output is here now, so a wait for text that came just before the end has found it.
+        if (!stopped)
+            keysProblem = play.ProblemAtExit(output);
 
         // A command that scenetake stopped leaves the state as it was.
         state?.Complete(keep: !stopped);
         if (verbose)
             Console.Error.WriteLine($"scenetake: pty verbose: chunks={chunks.Count} keys={step.Keys.Count} stopped={stopped}");
-        return new CommandExecution(stopped ? 0 : status.ExitCode, true, "", "", ToTimedBytes(chunks), null, null);
+        return new CommandExecution(stopped ? 0 : status.ExitCode, true, "", "", ToTimedBytes(chunks), null, null) { KeysProblem = keysProblem, StoppedAt = stoppedAt };
     }
     finally
     {
@@ -2548,13 +2651,16 @@ static async Task<CommandExecution> RunPtyWithInputAsync(StepStart step, string?
     }
 }
 
-static async Task PumpPtyOutputAsync(PtySession session, List<PtyCaptureChunk> chunks, Stopwatch stopwatch, PtyOutputWatcher? output = null)
+static async Task PumpPtyOutputAsync(PtySession session, List<PtyCaptureChunk> chunks, Stopwatch stopwatch, PtyOutputWatcher? output = null, TerminalReplies? replies = null, CursorKeyMode? cursorKeys = null)
 {
     try
     {
         await foreach (var chunk in session.ReadOutputAsync().ConfigureAwait(false))
         {
             chunks.Add(new PtyCaptureChunk(stopwatch.Elapsed, chunk.Data.ToArray()));
+            replies?.Append(chunk.Data);
+            // Before the text that a wait finds, so the key after the wait goes out in the mode that came with it.
+            cursorKeys?.Append(chunk.Data.Span);
             output?.Append(chunk.Data.Span);
         }
     }
@@ -2567,13 +2673,14 @@ static async Task PumpPtyOutputAsync(PtySession session, List<PtyCaptureChunk> c
 /// <summary>
 /// Writes each key at its time since the command started. Times are kept against the start, so a slow write does
 /// not push the later keys back. A wait for text restarts the count where the text appeared. Stops when the
-/// command exits, as a person stops typing into a closed program.
+/// command exits, as a person stops typing into a closed program. <paramref name="play"/> says how far it came.
 /// </summary>
-static async Task WriteKeysAsync(PtySession session, StepStart step, Task exit, Stopwatch stopwatch, PtyOutputWatcher? output, CancellationToken cancel)
+static async Task WriteKeysAsync(PtySession session, StepStart step, Task exit, Stopwatch stopwatch, PtyOutputWatcher? output, KeysPlay play, CursorKeyMode? cursorKeys, CancellationToken cancel)
 {
     var due = 0.0;
-    foreach (var key in step.Keys)
+    for (; play.Next < step.Keys.Count; play.Done())
     {
+        var key = step.Keys[play.Next];
         due += key.Delay;
         var wait = due - stopwatch.Elapsed.TotalSeconds;
         if (wait > 0)
@@ -2591,15 +2698,22 @@ static async Task WriteKeysAsync(PtySession session, StepStart step, Task exit, 
         {
             // With a timeout the step waits until it. Without one a wait gives up after a while, so a text that
             // never appears does not hold the recording up forever.
-            var found = output.WaitAsync(text);
+            var found = play.StartWait(output, text);
             var limit = Task.Delay(step.Timeout is null ? TimeSpan.FromSeconds(ScenarioCast.KeyWaitLimit) : Timeout.InfiniteTimeSpan, cancel);
             var first = await Task.WhenAny(found, exit, limit);
             if (first != found)
             {
-                output.StopWaiting();
+                // The wait stays open: the last of the output may still come.
                 if (first == exit)
                     return;
                 cancel.ThrowIfCancellationRequested();
+                output.StopWaiting();
+                if (step.StopAtKeysProblem)
+                {
+                    play.GiveUp($"keys entry {key.Entry} waited {ScenarioCast.KeyWaitLimit:0} s for {JsonEscape.JsonString(text)}, and the output did not show it");
+                    return;
+                }
+
                 Console.Error.WriteLine($"Warning: step {step.Index + 1} keys entry {key.Entry} waited {ScenarioCast.KeyWaitLimit:0} s for {JsonEscape.JsonString(text)} and goes on without it. Give the step a 'timeout' to wait longer.");
             }
 
@@ -2611,7 +2725,7 @@ static async Task WriteKeysAsync(PtySession session, StepStart step, Task exit, 
         output?.Clear();
         try
         {
-            await session.WriteInputAsync(key.Text, Encoding.UTF8, cancel);
+            await session.WriteInputAsync(cursorKeys?.TextOf(key.Text) ?? key.Text, Encoding.UTF8, cancel);
         }
         catch (IOException)
         {
@@ -2806,7 +2920,7 @@ static async Task<int> RunScenarioCommandsAsync(List<string>? commands, string p
         CommandExecution execution;
         try
         {
-            execution = await RunCommand(cmd, cwd, shell, state);
+            execution = await RunCommand(cmd, cwd, shell, state, LeftRunning.PhaseWarning(phase, cmd));
             ReportShellStateWarnings(state);
         }
         catch (Exception ex)
@@ -2849,14 +2963,19 @@ static string FormatStrictFailure(FailedStep failure, CaptureRequest? capture = 
 {
     var plainCapture = capture is not null && !failure.Background && !failure.Hidden;
     var builder = new StringBuilder(
-        failure.Background ? $"background step {failure.Number} {failure.Problem}: {failure.Cmd}"
-        : failure.Hidden ? $"step {failure.Number} (show: none) exited {failure.ExitCode}, and the steps after it may rely on it: {failure.Cmd}"
+        failure.AfterReady ? $"--strict stopped: background step {failure.Number} {failure.Problem}: {failure.Cmd}"
+        : failure.Background ? $"background step {failure.Number} {failure.Problem}: {failure.Cmd}"
+        : failure.Hidden ? $"step {failure.Number} (show: none) {failure.Problem ?? $"exited {failure.ExitCode}, and the steps after it may rely on it"}: {failure.Cmd}"
+        : failure.Problem is not null ? $"--strict stopped at step {failure.Number}: {failure.Problem}: {failure.Cmd}"
         : plainCapture ? $"--strict stopped: the command exited {failure.ExitCode}: {failure.Cmd}"
         : $"--strict stopped at step {failure.Number}, which exited {failure.ExitCode}: {failure.Cmd}");
     foreach (var line in failure.OutputTail)
         builder.Append(Environment.NewLine).Append("  | ").Append(line);
     builder.Append(Environment.NewLine).Append(
-        failure.Background ? "Nothing was written. Set 'continue-on-error: true' on the step if the steps after it can do without it, or raise 'wait-timeout'."
+        failure.AfterReady ? "Nothing was written. Set 'continue-on-error: true' on the step if its command may end."
+        : failure.Background ? "Nothing was written. Set 'continue-on-error: true' on the step if the steps after it can do without it, or raise 'wait-timeout'."
+        : failure.Hidden && failure.Problem is not null ? "Nothing was written. The steps after it may rely on what it prepares: set 'continue-on-error: true' on the step if they can do without it."
+        : failure.Problem is not null ? "Nothing was written. Set 'continue-on-error: true' on a step whose keys may not match what it shows."
         : failure.Hidden ? "Nothing was written. Set 'continue-on-error: true' on the step if it may fail."
         : plainCapture ? $"{(capture!.SavePath is not null ? "Nothing was written but the scenario." : "Nothing was written.")} Without --strict, the recording keeps a command that fails."
         : "Nothing was written. Set 'continue-on-error: true' on a step that is meant to fail.");
@@ -3368,7 +3487,7 @@ static void PrintUsage()
 
 static void PrintCaptureUsage()
 {
-    Console.Error.WriteLine("Usage: scenetake capture [--width N] [--height N] [--shell NAME] [--pipe] [--timeout N] [-o output] [options] -- <command>");
+    Console.Error.WriteLine("Usage: scenetake capture [--width N] [--height N] [--shell NAME] [--pipe] [--interactive] [--timeout N] [-o output] [options] -- <command>");
     Console.Error.WriteLine("       scenetake capture [options] \"<command>\"");
     Console.Error.WriteLine("Run 'scenetake capture --help' for what each option does.");
 }
@@ -3444,13 +3563,13 @@ static void PrintGifWritten(string path, GifResult result, ResolvedRenderSetting
 {
     Console.Error.WriteLine(
         $"Written: {FormatDisplayPath(path)}  ({result.Width}x{result.Height}, {result.Fps}fps, {result.Frames} frames, {PlayedLength((double)result.Frames / result.Fps, render)}, {FormatBytes(result.Bytes)}, font: {result.Font.Family})");
-    // A smaller font keeps text sharp and shrinks the GIF most. Scaling blurs text, and its blended colors can even
+    // A smaller font, or with --size WxH a smaller frame, keeps text sharp and shrinks the GIF most. Scaling blurs text, and its blended colors can even
     // make the GIF larger. A lower frame rate helps full-screen programs, whose screen changes every frame.
     if (result.Bytes > GifRender.LargeGifBytes)
     {
         var fps = result.Fps > 10 ? $", and a lower --fps (now {result.Fps}) helps a full-screen program" : "";
         var mp4 = fromCast ? "scenetake mp4 <cast>" : "--format mp4";
-        Console.Error.WriteLine($"Warning: GIF is {FormatBytes(result.Bytes)}, over the 3MB that Zenn takes. A smaller --font-size makes it smaller and keeps the text sharp{fps}. X and Reddit take mp4 ({mp4}).");
+        Console.Error.WriteLine($"Warning: GIF is {FormatBytes(result.Bytes)}, over the 3MB that Zenn takes. A smaller {(result.Sized ? "--size" : "--font-size")} makes it smaller and keeps the text sharp{fps}. X and Reddit take mp4 ({mp4}).");
     }
 }
 

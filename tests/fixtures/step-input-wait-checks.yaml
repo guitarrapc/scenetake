@@ -1,0 +1,27 @@
+title: "step input: a last wait checks what the command showed"
+width: 60
+height: 8
+shell: bash
+
+# --strict records this: every wait finds its text, also in what the command prints as it ends.
+steps:
+  - run: echo hello world
+    pty: true
+    keys:
+      - wait: "hello world"
+  - run: read -r -p "name? " name; echo "hello:$name"
+    pty: true
+    timeout: 20
+    keys:
+      - wait: "name?"
+        type: "abc\n"
+      - wait: "hello:abc"
+      # Dropped: the command has ended by now.
+      - type: "left over"
+  # The timeout ends a command whose keys were all played.
+  - run: echo started; sleep 30
+    pty: true
+    timeout: 2
+    keys:
+      - wait: "started"
+  - echo after-checks

@@ -27,8 +27,9 @@ static class HelpText
           scenetake --version                            Print the version
           scenetake svg|mp4|png|gif|capture|init --help  Show the options of that command
 
-        [output] names the files without an extension: 'out' writes out.cast and out.svg, and an
-        extension given is replaced. Without it, the files are named after the scenario, next to it.
+        [output] names the files: 'out' writes out.cast, and with --format svg out.svg too. An
+        extension sets the format: 'out.gif' is 'out' with --format gif. Without [output], the files
+        are named after the scenario, next to it.
 
         Several scenarios, or a wildcard in the file name such as 'docs/*.yaml', are recorded one
         after another with the same options, each next to its YAML. One that fails does not stop
@@ -56,21 +57,22 @@ static class HelpText
                                    (default: $SHELL or bash, pwsh on Windows)
           --pipe                   Capture the output through pipes instead of a PTY. In a PTY, the
                                    default, tools see a terminal and color their output.
+          --interactive            Type into the command yourself, in this terminal, until it ends,
+                                   such as vim, a pager, or a prompt. Not with --pipe or --timeout.
           --timeout N              Stop the command after N seconds, as a step's timeout does, for a
                                    command that does not end by itself (default: none)
-          -o, --output NAME        Name the files without an extension: '-o demo' writes demo.cast
-                                   and demo.svg
-          --save-scenario FILE     Write the command as a scenario to FILE first, with the style
-                                   options as its render keys, and name the files after FILE.
-                                   'scenetake --format svg FILE' then records it again. FILE must
-                                   not exist.
+          -o, --output NAME        Name the files: '-o demo' writes demo.cast and demo.svg. An
+                                   extension sets the format: '-o demo.gif' writes a GIF.
+          --save-scenario FILE     Write the command as a scenario to FILE first, with the options
+                                   for its look and its output. 'scenetake FILE' then records it
+                                   again. The files are named after FILE and go next to it, and
+                                   with -o the image has that name. FILE must not exist.
 
         """;
 
     /// <summary>
-    /// The recording options. <c>capture</c> writes an SVG when no format is given, a scenario only the cast. A
-    /// capture has no steps of its own to set <c>continue-on-error</c> on, no <c>post</c>, and no interactive step,
-    /// so its <c>--strict</c> and <c>--verbose</c> say only what applies to one command.
+    /// The recording options. <c>capture</c> defaults to SVG and describes <c>--strict</c> and <c>--verbose</c>
+    /// for a single command.
     /// </summary>
     internal static string Recording(bool capture = false) =>
         capture
@@ -106,10 +108,11 @@ static class HelpText
                                            pre and post do not run.
                   --rerun                  Run every step, also those that set 'rerun: false' and show the
                                            earlier cast's output without running
-                  --strict                 Stop at the first step that exits non-zero unless it sets
-                                           'continue-on-error: true'. Write no output but the --save-keys
-                                           file, and run post. Exit 1. If a post command fails, return that
-                                           command's exit code.
+                  --strict                 Stop at the first step that exits non-zero, whose keys wait for
+                                           text that does not come, or whose background command fails,
+                                           unless it sets 'continue-on-error: true'. Write no output but
+                                           the --save-keys file, and run post. Exit 1. If a post command
+                                           fails, return that command's exit code.
                   --verbose                Show pre and post labels and phase markers, and the type and stack
                                            of an error that stops the run
 
@@ -234,9 +237,9 @@ static class HelpText
           --crf N                  H.264 quality, 1-51, where a higher value makes a smaller file (default 23)
           --max-size WxH           Scale down to fit in WxH, keeping the shape and never scaling up.
                                    1280x1024 fits X (Twitter) uploads.
-          --size WxH               Make the video exactly WxH (both even): the terminal is centered on
-                                   the theme background, and a larger one is scaled down to fit.
-                                   Not with --max-size.
+          --size WxH               Make the video exactly WxH (both even): the text, the title bar, and
+                                   the space around them are drawn as large as they fit, so it needs
+                                   no larger --font-size. Not with --max-size.
           --size W:H               Pad the video to the shape W:H, such as 16:9, at the terminal's own
                                    size, with the terminal centered. --max-size can scale it down.
                                    Without --size, a video wider than 3:1, the widest X takes, gets

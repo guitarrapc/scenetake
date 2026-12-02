@@ -1,4 +1,5 @@
 using System.Text;
+using Scenetake.Core;
 
 namespace Scenetake;
 
@@ -15,7 +16,8 @@ internal static class Delays
 /// <summary>
 /// A PTY step's output as plain text, for the <c>wait</c> entries of its <c>keys</c>. Escape sequences are left
 /// out. Line breaks, cursor moves, and runs of spaces all count as one space, because a program can move the
-/// cursor where it could print spaces (ConPTY does), and a line can wrap anywhere. A wait looks for its text in the
+/// cursor where it could print spaces (ConPTY does), and a line can wrap anywhere. The box a curses program draws with DEC
+/// line drawing is the lines it shows, not the letters it writes for them. A wait looks for its text in the
 /// output that arrived after the previous entry, and takes everything up to the end of the match, so the next wait
 /// looks further on, as expect does.
 /// </summary>
@@ -37,8 +39,56 @@ internal sealed class PtyOutputWatcher
     // program drew a lot.
     private int searched;
     private State state;
+    // Which of G0 and G1 are DEC line drawing, and which of the two draws: SO and SI choose it.
+    // A set's name with an intermediate, as a soft font has (ESC ( SP 0), is another set.
+    private char designating;
+    private bool longName;
+    private bool g0DrawsLines;
+    private bool g1DrawsLines;
+    private bool shiftedOut;
     private string? pending;
     private TaskCompletionSource? found;
+
+    // A line that wraps on the last row of ConPTY's screen (ConPtyWraps): a line break, a move back to the end of the row
+    // it scrolled, and the last character again. The moves to look for, none without a ConPTY.
+    private readonly string? wrapMove;
+    private readonly string? wideWrapMove;
+    private readonly ScreenBuffer? screen;
+    private readonly AnsiParser? screenParser;
+    private readonly StringBuilder parameters = new();
+    private Wrap wrap;
+    private char last;
+    private char previous;
+    private bool repeatBeforeClear;
+
+    private enum Wrap
+    {
+        None,
+        Return,
+        LineBreak,
+        Moved,
+        SecondHalf,
+        Repeated,
+    }
+
+    internal PtyOutputWatcher()
+    {
+    }
+
+    /// <summary>For output that ConPTY writes on a screen of this size.</summary>
+    internal PtyOutputWatcher(int width, int height, (int Row, int Column)? cursor = null)
+    {
+        if (height < 2)
+            return;
+
+        wrapMove = $"{height - 1};{width}";
+        wideWrapMove = $"{height - 1};{width - 1}";
+        var theme = TerminalTheme.ForMeasuring();
+        screen = new ScreenBuffer(width, height, theme);
+        if (cursor is { } start)
+            screen.MoveCursorTo(start.Row - 1, start.Column - 1);
+        screenParser = new AnsiParser(screen, theme);
+    }
 
     private enum State
     {
@@ -55,11 +105,23 @@ internal sealed class PtyOutputWatcher
     {
         lock (gate)
         {
-            var count = decoder.GetCharCount(data, flush: false);
-            if (decoded.Length < count)
-                decoded = new char[Math.Max(count, 4096)];
-            count = decoder.GetChars(data, decoded, flush: false);
-            AppendLocked(decoded.AsSpan(0, count));
+            if (screenParser is not null)
+            {
+                // A carriage return clears the pending wrap, so read the cursor just before it.
+                while (data.IndexOf((byte)'\r') is var end && end >= 0)
+                {
+                    screenParser.ProcessUtf8(data[..end]);
+                    var canWrap = screen!.PendingWrap && screen.CursorRow == screen.Height - 1 && !screen.IsAlternateScreen;
+                    Decode(data[..(end + 1)], canWrap);
+                    screenParser.ProcessUtf8(data.Slice(end, 1));
+                    data = data[(end + 1)..];
+                }
+
+                screenParser.ProcessUtf8(data);
+            }
+
+            Decode(data);
+            CheckWait();
         }
     }
 
@@ -70,14 +132,25 @@ internal sealed class PtyOutputWatcher
     internal void Append(ReadOnlySpan<char> chars)
     {
         lock (gate)
-            AppendLocked(chars);
+        {
+            foreach (var c in chars)
+                Feed(c);
+            CheckWait();
+        }
     }
 
-    private void AppendLocked(ReadOnlySpan<char> chars)
+    private void Decode(ReadOnlySpan<byte> data, bool canWrap = false)
     {
-        foreach (var c in chars)
-            Feed(c);
+        var count = decoder.GetCharCount(data, flush: false);
+        if (decoded.Length < count)
+            decoded = new char[Math.Max(count, 4096)];
+        count = decoder.GetChars(data, decoded, flush: false);
+        for (var i = 0; i < count; i++)
+            Feed(decoded[i], canWrap && i == count - 1);
+    }
 
+    private void CheckWait()
+    {
         if (text.Length > MaxText)
         {
             var dropped = text.Length - MaxText / 2;
@@ -100,6 +173,18 @@ internal sealed class PtyOutputWatcher
         {
             text.Clear();
             searched = 0;
+            // The terminal can still redraw the last glyph written before the key.
+            repeatBeforeClear = wrap is Wrap.SecondHalf or Wrap.Repeated;
+        }
+    }
+
+    /// <summary>At EOF, a putative wrap without a following character is an ordinary cursor move.</summary>
+    internal void Complete()
+    {
+        lock (gate)
+        {
+            EndWrap();
+            CheckWait();
         }
     }
 
@@ -183,17 +268,25 @@ internal sealed class PtyOutputWatcher
         return true;
     }
 
-    private void Feed(char c)
+    private void Feed(char c, bool canWrap = false)
     {
         switch (state)
         {
             case State.Ground:
                 if (c == '\u001b')
+                {
                     state = State.Escape;
-                else if (char.IsWhiteSpace(c))
+                    break;
+                }
+
+                if (wrapMove is not null && IsWrappedAgain(c, canWrap))
+                    break;
+                if (char.IsWhiteSpace(c))
                     AddSpace();
                 else if (!char.IsControl(c))
-                    text.Append(c);
+                    text.Append((shiftedOut ? g1DrawsLines : g0DrawsLines) ? CharsetState.DrawLine(c) : c);
+                else if (c is '\u000e' or '\u000f')
+                    shiftedOut = c == '\u000e';
                 // Other control characters, such as BEL or backspace, print nothing.
                 break;
 
@@ -205,6 +298,15 @@ internal sealed class PtyOutputWatcher
                     >= ' ' and <= '/' => State.EscapeIntermediate,
                     _ => State.Ground,
                 };
+                designating = c;
+                longName = false;
+                parameters.Clear();
+                // A hyperlink (OSC) draws nothing.
+                if (c is not ('[' or ']'))
+                    EndWrap();
+                // RIS designates ASCII again.
+                if (c == 'c')
+                    g0DrawsLines = g1DrawsLines = shiftedOut = false;
                 // Index, next line, and reverse index move the cursor to another line.
                 if (c is 'D' or 'E' or 'M')
                     AddSpace();
@@ -217,17 +319,43 @@ internal sealed class PtyOutputWatcher
                 }
                 else if (c is >= '@' and <= '~')
                 {
+                    // Colors and the cursor's visibility leave it where it is.
+                    if (wrap == Wrap.LineBreak && c == 'H' && IsParameters(ExpectedWrapMove()))
+                    {
+                        wrap = Wrap.Moved;
+                        state = State.Ground;
+                        break;
+                    }
+
+                    if (c != 'm' && !(c is 'h' or 'l' && IsParameters("?25")))
+                        EndWrap();
                     // Cursor moves part what is on either side, as a line break does. Forward (C) stands for spaces.
                     if (c is 'A' or 'B' or 'C' or 'D' or 'E' or 'F' or 'G' or 'H' or 'd' or 'f')
                         AddSpace();
                     state = State.Ground;
+                }
+                else if (wrapMove is not null && parameters.Length < 16)
+                {
+                    parameters.Append(c);
                 }
 
                 break;
 
             case State.EscapeIntermediate:
                 if (c is >= '0' and <= '~')
+                {
+                    var drawsLines = c == '0' && !longName;
+                    if (designating == '(')
+                        g0DrawsLines = drawsLines;
+                    else if (designating == ')')
+                        g1DrawsLines = drawsLines;
                     state = State.Ground;
+                }
+                else
+                {
+                    longName = true;
+                }
+
                 break;
 
             case State.String:
@@ -257,5 +385,68 @@ internal sealed class PtyOutputWatcher
     {
         if (text.Length > 0 && text[^1] != ' ')
             text.Append(' ');
+    }
+
+    private bool IsParameters(string? move) => move is not null && parameters.Equals(move);
+
+    private string? ExpectedWrapMove()
+    {
+        if (!Rune.TryCreate(last, out var rune) && !Rune.TryCreate(previous, last, out rune))
+            return null;
+
+        return ScreenBuffer.IsWideCodePoint(rune.Value) ? wideWrapMove : wrapMove;
+    }
+
+    /// <summary>
+    /// Holds a possible wrap until another character would make the terminal scroll.
+    /// </summary>
+    private bool IsWrappedAgain(char c, bool canWrap)
+    {
+        switch (wrap)
+        {
+            case Wrap.Return when c == '\n':
+                wrap = Wrap.LineBreak;
+                return true;
+
+            case Wrap.Moved when c == previous && char.IsSurrogatePair(previous, last):
+                wrap = Wrap.SecondHalf;
+                return true;
+
+            case Wrap.Moved when c == last && !char.IsSurrogate(c):
+            case Wrap.SecondHalf when c == last:
+                wrap = Wrap.Repeated;
+                return true;
+
+            case Wrap.Repeated when !char.IsControl(c):
+                wrap = Wrap.None;
+                repeatBeforeClear = false;
+                break;
+        }
+
+        EndWrap();
+        if (canWrap && c == '\r' && last != '\0')
+        {
+            wrap = Wrap.Return;
+            return true;
+        }
+
+        previous = last;
+        last = !char.IsControl(c) ? c : '\0';
+        return false;
+    }
+
+    private void EndWrap()
+    {
+        if (wrap == Wrap.None)
+            return;
+
+        // A pending wait only sees finalized text, so a later read cannot invalidate a match.
+        AddSpace();
+        if (!repeatBeforeClear && wrap is Wrap.SecondHalf or Wrap.Repeated && char.IsSurrogatePair(previous, last))
+            text.Append(previous);
+        if (!repeatBeforeClear && wrap == Wrap.Repeated && !char.IsWhiteSpace(last))
+            text.Append(last);
+        wrap = Wrap.None;
+        repeatBeforeClear = false;
     }
 }

@@ -592,9 +592,11 @@ internal static class RenderSettingsResolver
     internal const string DefaultFontFamily =
         "ui-monospace, \"Cascadia Mono\", \"Cascadia Code\", \"JetBrains Mono\", \"Noto Sans Mono\", SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", monospace";
 
+    // Every color but black reads as text on the background: at least 4.5:1, the contrast WCAG AA asks for. An error in
+    // red had 2.4:1, and a hint in gray (bright black) 1.7:1.
     private static readonly ResolvedTheme DarkTheme = new(
         "#d0d0d0", "#282c34",
-        "#151515:#ac4142:#7e8e50:#e5b567:#6c99bb:#9f4e85:#7dd6cf:#d0d0d0:#505050:#ac4142:#7e8e50:#e5b567:#6c99bb:#9f4e85:#7dd6cf:#f5f5f5");
+        "#151515:#e66e6c:#89995b:#e5b567:#6c99bb:#cf75b1:#7dd6cf:#d0d0d0:#939393:#e66e6c:#89995b:#e5b567:#6c99bb:#cf75b1:#7dd6cf:#f5f5f5");
     private static readonly ResolvedTheme LightTheme = new(
         "#383838", "#fafafa",
         "#383838:#c82828:#548b2e:#a88800:#2871aa:#9a4a96:#008787:#585858:#686868:#e74c3c:#69a845:#d4a017:#3498db:#c678dd:#20b2aa:#fafafa");
@@ -1511,7 +1513,7 @@ internal static class RenderSettingsResolver
     /// (<see cref="double.PositiveInfinity"/>), or a step's <c>id</c>, which the cast gives a time
     /// (<see cref="TryResolveStillAt"/>). A time past the end gives the final screen too.
     /// </summary>
-    internal static bool TryParseStillAt(string text, out StillTime at, out string error)
+    internal static bool TryParseStillAt(string text, out StillTime at, out string error, bool allowExponent = false)
     {
         error = "";
         var value = text.Trim();
@@ -1521,7 +1523,8 @@ internal static class RenderSettingsResolver
             return true;
         }
 
-        if (double.TryParse(value, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var seconds) && double.IsFinite(seconds))
+        var numberStyle = allowExponent ? NumberStyles.AllowDecimalPoint | NumberStyles.AllowExponent : NumberStyles.AllowDecimalPoint;
+        if (double.TryParse(value, numberStyle, CultureInfo.InvariantCulture, out var seconds) && double.IsFinite(seconds))
         {
             at = new StillTime(seconds, null);
             return true;
@@ -1569,14 +1572,19 @@ internal static class RenderSettingsResolver
     internal static string ResolveOutputStem(string scenarioPath, string? outputArg) =>
         ResolveOutputPath(scenarioPath, outputArg, null);
 
+    /// <summary>The extensions of the files scenetake writes.</summary>
+    private static readonly string[] OutputExtensions = [".cast", ".svg", ".mp4", ".png", ".gif"];
+
     private static string ResolveOutputPath(string inputPath, string? outputArg, string? extension)
     {
         if (outputArg is not null)
         {
+            // Only the extension of a format is replaced. Any other dot is part of the name, as in demo.v2, which used to
+            // write demo.svg.
             var full = Path.GetFullPath(outputArg);
-            var dir = Path.GetDirectoryName(full) ?? ".";
-            var stem = Path.GetFileNameWithoutExtension(full);
-            return extension is null ? Path.Combine(dir, stem) : Path.Combine(dir, stem + extension);
+            var given = Path.GetExtension(full);
+            var stem = OutputExtensions.Contains(given, StringComparer.OrdinalIgnoreCase) ? full[..^given.Length] : full;
+            return stem + extension;
         }
 
         var resolved = Path.GetFullPath(inputPath);
@@ -1589,7 +1597,9 @@ internal static class SvgFrameRenderer
     // Cell metrics in units of font-size. The mp4 rasterizer rounds the same values to whole pixels.
     internal const double LineHeightFactor = 1.25;
     internal const double CharWidthFactor = 0.62;
-    internal const double BaselineFactor = 0.8;
+    // The letters of the usual monospace fonts reach from 0.93 above the baseline (an accent on a capital) to 0.24 below
+    // it, so this centers them in the row: nothing sticks out of a background color, the cursor, or a table's row.
+    internal const double BaselineFactor = 0.95;
     private const double Padding = 8.0;
     private const double InnerPaddingHorizontalMin = 4.0;
     private const double InnerPaddingHorizontalMax = 16.0;
@@ -2140,9 +2150,6 @@ internal static class SvgFrameRenderer
         var windowBlur = render.WindowBlur;
         var fillOpacity = FillOpacityAttribute(windowOpacity);
 
-        // A translucent window clips its background, and its blurred copy of the background, to the window's shape.
-        var clipsWindow = windowOpacity < 1 && (metrics.HasChrome || windowBlur > 0);
-
         // With chrome on a background, the window casts a shape's shadow; a translucent window keeps it outside.
         var chrome = metrics.HasChrome ? ResolveChromePalette(render.Window, render.Theme.Bg) : default;
         var castsShadow = metrics.HasChrome && render.Background is not null;
@@ -2207,7 +2214,7 @@ internal static class SvgFrameRenderer
             AppendShadowFilter(sb, metrics, castsShadow);
         if (render.Background is { } backgroundDefs)
             AppendBackgroundDefs(sb, metrics, backgroundDefs, windowBlur);
-        if (clipsWindow)
+        if (windowBlur > 0)
         {
             for (var i = 0; i < viewportLayers.Count; i++)
                 AppendWindowClip(sb, metrics, viewportLayers[i].P0, viewportLayers[i].P1, i);
@@ -2232,10 +2239,8 @@ internal static class SvgFrameRenderer
         for (var i = 0; i < viewportLayers.Count; i++)
         {
             var viewport = viewportLayers[i];
-            var viewportWidth = metrics.ViewportPixelWidth(viewport.P0);
-            var viewportHeight = metrics.ViewportPixelHeight(viewport.P1);
             sb.AppendLf(CultureInfo.InvariantCulture,
-                $"<rect class=\"l {keyframes.Name(viewportKeyframeIds[i])} viewport-mask-{i}\" x=\"{metrics.TerminalOriginX:0.##}\" y=\"{metrics.TerminalOriginY:0.##}\" width=\"{viewportWidth:0.##}\" height=\"{viewportHeight:0.##}\" fill=\"white\"/>");
+                $"<{TerminalShape(metrics, viewport.P0, viewport.P1)} class=\"l {keyframes.Name(viewportKeyframeIds[i])} viewport-mask-{i}\" fill=\"white\"/>");
         }
 
         sb.AppendLf("</mask>");
@@ -2267,7 +2272,7 @@ internal static class SvgFrameRenderer
             var viewportWidth = metrics.ViewportPixelWidth(viewport.P0);
             var viewportHeight = metrics.ViewportPixelHeight(viewport.P1);
             sb.AppendLf(CultureInfo.InvariantCulture,
-                $"<rect class=\"bg l {keyframes.Name(viewportKeyframeIds[i])} viewport-bg-{i}\" x=\"{metrics.TerminalOriginX:0.##}\" y=\"{metrics.TerminalOriginY:0.##}\" width=\"{viewportWidth:0.##}\" height=\"{viewportHeight:0.##}\" fill=\"{render.Theme.Bg}\"{fillOpacity}{(clipsWindow && metrics.HasChrome ? $" clip-path=\"url(#window-clip-{i})\"" : "")}/>");
+                $"<rect class=\"bg l {keyframes.Name(viewportKeyframeIds[i])} viewport-bg-{i}\" x=\"{metrics.TerminalOriginX:0.##}\" y=\"{metrics.TerminalOriginY:0.##}\" width=\"{viewportWidth:0.##}\" height=\"{viewportHeight:0.##}\" fill=\"{render.Theme.Bg}\"{fillOpacity}/>");
         }
 
         // The rows and cursors go in the fade group, over the terminal's background, which does not fade.
@@ -2837,10 +2842,28 @@ internal static class SvgFrameRenderer
             $"<rect{id} x=\"0\" y=\"0\" width=\"{metrics.SvgWidth:0.##}\" height=\"{metrics.SvgHeight:0.##}\" fill=\"{fill}\"/>");
     }
 
+    /// <summary>
+    /// A viewport layer's terminal, under the title bar, as the start of an element: the window's bottom corners round
+    /// it off. Masked to it, the terminal's background and the cells in its corners stay inside the window's border.
+    /// </summary>
+    private static string TerminalShape(SvgMetrics metrics, int cols, int rows)
+    {
+        var (x, y, width, height) = metrics.TerminalBackgroundRect(cols, rows);
+        var rx = metrics.ViewportCornerRadius(cols, rows);
+        if (rx <= 0)
+            return string.Create(CultureInfo.InvariantCulture, $"rect x=\"{x:0.##}\" y=\"{y:0.##}\" width=\"{width:0.##}\" height=\"{height:0.##}\"");
+
+        var right = x + width;
+        var bottom = y + height;
+        return string.Create(
+            CultureInfo.InvariantCulture,
+            $"path d=\"M {x:0.##},{y:0.##} H {right:0.##} V {bottom - rx:0.##} A {rx:0.##},{rx:0.##} 0 0 1 {right - rx:0.##},{bottom:0.##} H {x + rx:0.##} A {rx:0.##},{rx:0.##} 0 0 1 {x:0.##},{bottom - rx:0.##} Z\"");
+    }
+
     /// <summary>The shape of a viewport layer's window: the title bar and terminal, with the window's corners.</summary>
     private static void AppendWindowClip(StringBuilder sb, SvgMetrics metrics, int cols, int rows, int layerIndex)
     {
-        var rx = metrics.CornerRadius;
+        var rx = metrics.ViewportCornerRadius(cols, rows);
         sb.AppendLf(CultureInfo.InvariantCulture,
             $"<clipPath id=\"window-clip-{layerIndex}\"><rect x=\"{metrics.OuterMargin:0.##}\" y=\"{metrics.OuterMargin:0.##}\" width=\"{metrics.ViewportPixelWidth(cols):0.##}\" height=\"{metrics.TitleBarHeight + metrics.ViewportPixelHeight(rows):0.##}\" rx=\"{rx:0.##}\" ry=\"{rx:0.##}\"/></clipPath>");
     }
@@ -2864,7 +2887,7 @@ internal static class SvgFrameRenderer
     /// <summary>Everything but a viewport layer's window, for the shadow of a translucent window.</summary>
     private static void AppendOutsideWindowMask(StringBuilder sb, SvgMetrics metrics, int cols, int rows, int layerIndex)
     {
-        var rx = metrics.CornerRadius;
+        var rx = metrics.ViewportCornerRadius(cols, rows);
         sb.AppendLf(CultureInfo.InvariantCulture,
             $"<mask id=\"window-outside-{layerIndex}\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"{metrics.SvgWidth:0.##}\" height=\"{metrics.SvgHeight:0.##}\"><rect width=\"{metrics.SvgWidth:0.##}\" height=\"{metrics.SvgHeight:0.##}\" fill=\"white\"/><rect x=\"{metrics.OuterMargin:0.##}\" y=\"{metrics.OuterMargin:0.##}\" width=\"{metrics.ViewportPixelWidth(cols):0.##}\" height=\"{metrics.TitleBarHeight + metrics.ViewportPixelHeight(rows):0.##}\" rx=\"{rx:0.##}\" ry=\"{rx:0.##}\" fill=\"black\"/></mask>");
     }
@@ -2873,7 +2896,7 @@ internal static class SvgFrameRenderer
     private static void AppendEdgeHighlight(StringBuilder sb, SvgMetrics metrics, ChromePalette chrome, int cols, int rows, int layerIndex, string? keyframe)
     {
         var cls = keyframe is null ? $"viewport-chrome-{layerIndex}" : $"l {keyframe} viewport-chrome-{layerIndex}";
-        var rx = Math.Max(metrics.CornerRadius - 0.5, 0);
+        var rx = Math.Max(metrics.ViewportCornerRadius(cols, rows) - 0.5, 0);
         sb.AppendLf(CultureInfo.InvariantCulture,
             $"<rect class=\"{cls}\" x=\"{metrics.OuterMargin + 0.5:0.##}\" y=\"{metrics.OuterMargin + 0.5:0.##}\" width=\"{metrics.ViewportPixelWidth(cols) - 1:0.##}\" height=\"{metrics.TitleBarHeight + metrics.ViewportPixelHeight(rows) - 1:0.##}\" rx=\"{rx:0.##}\" ry=\"{rx:0.##}\" fill=\"none\" stroke=\"#ffffff\" stroke-opacity=\"{chrome.EdgeHighlight:0.##}\"/>");
     }
@@ -2911,7 +2934,7 @@ internal static class SvgFrameRenderer
         var terminalHeight = metrics.ViewportPixelHeight(rows);
         var barH = metrics.TitleBarHeight;
         var totalHeight = barH + terminalHeight;
-        var rx = metrics.CornerRadius;
+        var rx = metrics.ViewportCornerRadius(cols, rows);
         var right = x + width;
         var barBottom = y + barH;
         var cls = keyframe is null ? $"viewport-chrome-{layerIndex}" : $"l {keyframe} viewport-chrome-{layerIndex}";
@@ -3053,7 +3076,6 @@ internal static class SvgFrameRenderer
         var metrics = CreateMetrics(render, width, height);
         var windowBlur = render.WindowBlur;
         var fillOpacity = FillOpacityAttribute(render.WindowOpacity);
-        var clipsWindow = render.WindowOpacity < 1 && (metrics.HasChrome || windowBlur > 0);
         var castsShadow = metrics.HasChrome && render.Background is not null;
         var masksShadow = castsShadow && render.WindowOpacity < 1;
         var sb = new StringBuilder();
@@ -3068,7 +3090,7 @@ internal static class SvgFrameRenderer
                 AppendShadowFilter(sb, metrics, castsShadow);
             if (render.Background is { } backgroundDefs)
                 AppendBackgroundDefs(sb, metrics, backgroundDefs, windowBlur);
-            if (clipsWindow)
+            if (windowBlur > 0)
                 AppendWindowClip(sb, metrics, width, height, 0);
             if (masksShadow)
                 AppendOutsideWindowMask(sb, metrics, width, height, 0);
@@ -3084,9 +3106,8 @@ internal static class SvgFrameRenderer
         {
             var chrome = ResolveChromePalette(render.Window, render.Theme.Bg);
             AppendWindowChrome(sb, metrics, chrome, render.Window, render.WindowTitle, width, height, 0, keyframe: null, fillOpacity, castsShadow, masksShadow, render.Theme.Bg);
-            var bgRect = metrics.TerminalBackgroundRect(width, height);
             sb.AppendLf(CultureInfo.InvariantCulture,
-                $"<rect x=\"{bgRect.X:0.##}\" y=\"{bgRect.Y:0.##}\" width=\"{bgRect.Width:0.##}\" height=\"{bgRect.Height:0.##}\" fill=\"{render.Theme.Bg}\"{fillOpacity}{(clipsWindow ? " clip-path=\"url(#window-clip-0)\"" : "")}/>");
+                $"<{TerminalShape(metrics, width, height)} fill=\"{render.Theme.Bg}\"{fillOpacity}/>");
             if (chrome.EdgeHighlight > 0)
                 AppendEdgeHighlight(sb, metrics, chrome, width, height, 0, keyframe: null);
         }
@@ -3133,16 +3154,15 @@ internal static class SvgFrameRenderer
         double absoluteRowTop)
     {
         var metrics = context.Metrics;
-        var theme = context.Theme;
         var start = sb.Length;
         var absoluteTextY = string.Create(CultureInfo.InvariantCulture, $" y=\"{absoluteRowTop + metrics.BaselineOffset:0.##}\"");
         var textYAttribute = rowLocal ? "" : absoluteTextY;
         // Each cell's foreground, resolved once for the forms below, which each looked it up again.
-        var foregrounds = ResolveRowForegrounds(buffer, row, theme);
+        var foregrounds = ResolveRowForegrounds(buffer, row);
         // What AppendRowAt needs to make the absolute encodings of this row from this one.
         var parts = t_rowParts ??= new RowParts();
         parts.Clear(foregrounds);
-        var hasUnderline = AppendBackgroundSpans(sb, buffer, row, originX, rowTop, context, out var backgroundRects);
+        var hasDecoration = AppendBackgroundSpans(sb, buffer, row, originX, rowTop, context, out var backgroundRects);
         var blockRects = AppendBlockRects(sb, buffer, row, originX, rowTop, metrics, foregrounds, absoluteRowTop, out var blockYGrowth);
         parts.UsesStart = sb.Length;
         var glyphUses = AppendSoftGlyphs(sb, buffer, row, originX, textYAttribute, context, foregrounds, parts.UseYs);
@@ -3155,9 +3175,9 @@ internal static class SvgFrameRenderer
         var texts = runTexts;
         var listLength = int.MaxValue;
         var listTexts = 0;
-        parts.HasUnderline = hasUnderline;
+        parts.HasDecoration = hasDecoration;
         parts.GlyphUses = glyphUses;
-        if (hasUnderline)
+        if (hasDecoration)
         {
             sb.Append(runForm);
         }
@@ -3185,7 +3205,7 @@ internal static class SvgFrameRenderer
             // encoding makes its own choice between the two text forms, so compare them again.
             var backgroundYGrowth = backgroundRects * (Format(absoluteRowTop).Length - Format(rowTop).Length);
             var absoluteRun = runForm.Length + runTexts * absoluteTextY.Length;
-            var absoluteList = hasUnderline ? int.MaxValue : listLength + listTexts * absoluteTextY.Length;
+            var absoluteList = hasDecoration ? int.MaxValue : listLength + listTexts * absoluteTextY.Length;
             var glyphYGrowth = glyphUses * absoluteTextY.Length;
             absoluteLength = rectsLength + backgroundYGrowth + blockYGrowth + glyphYGrowth + (absoluteList < absoluteRun ? absoluteList : absoluteRun);
         }
@@ -3213,7 +3233,7 @@ internal static class SvgFrameRenderer
         // Each <text> gets one y, so the forms' lengths with it tell which AppendRow would keep.
         var runForm = t_runForm!;
         var useList = false;
-        if (!parts.HasUnderline)
+        if (!parts.HasDecoration)
         {
             var listForm = t_listForm!;
             useList = listForm.Length + parts.ListYs.Count * textY.Length < runForm.Length + parts.RunYs.Count * textY.Length;
@@ -3251,7 +3271,7 @@ internal static class SvgFrameRenderer
         internal List<int> UseYs { get; } = [];
         internal List<int> RunYs { get; } = [];
         internal List<int> ListYs { get; } = [];
-        internal bool HasUnderline { get; set; }
+        internal bool HasDecoration { get; set; }
         internal int GlyphUses { get; set; }
 
         internal void Clear(string?[] foregrounds)
@@ -3260,7 +3280,7 @@ internal static class SvgFrameRenderer
             UseYs.Clear();
             RunYs.Clear();
             ListYs.Clear();
-            HasUnderline = false;
+            HasDecoration = false;
             GlyphUses = 0;
         }
     }
@@ -3268,10 +3288,10 @@ internal static class SvgFrameRenderer
     private static string Format(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
 
     /// <summary>
-    /// Each cell's foreground as <see cref="CellColors.ResolveTintedForeground"/> gives it, in a buffer that the next
+    /// Each cell's foreground as <see cref="CellColors.ResolveForeground"/> gives it, in a buffer that the next
     /// call fills again. A wide cell's continuation gets null: no form draws one.
     /// </summary>
-    private static string?[] ResolveRowForegrounds(ScreenBuffer buffer, int row, TerminalTheme theme)
+    private static string?[] ResolveRowForegrounds(ScreenBuffer buffer, int row)
     {
         var foregrounds = t_rowForegrounds;
         if (foregrounds is null || foregrounds.Length < buffer.Width)
@@ -3279,7 +3299,7 @@ internal static class SvgFrameRenderer
         for (var col = 0; col < buffer.Width; col++)
         {
             var cell = buffer.GetCell(row, col);
-            foregrounds[col] = cell.IsWideContinuation ? null : CellColors.ResolveTintedForeground(buffer, row, col, cell, theme);
+            foregrounds[col] = cell.IsWideContinuation ? null : CellColors.ResolveForeground(cell);
         }
 
         return foregrounds;
@@ -3288,14 +3308,14 @@ internal static class SvgFrameRenderer
     /// <summary>
     /// One rect per run of cells with the same non-theme background, regardless of foreground
     /// or style. A wide cell's continuation takes the wide cell's background. Returns whether
-    /// any cell in the row is underlined.
+    /// any cell in the row has an underline or another decoration.
     /// </summary>
     private static bool AppendBackgroundSpans(
         StringBuilder sb, ScreenBuffer buffer, int row, double originX, double rowTop, EncodeContext context, out int rects)
     {
         var theme = context.Theme;
         rects = 0;
-        var hasUnderline = false;
+        var hasDecoration = false;
         string? spanBg = null;
         string? previousBg = null;
         string? rowTopText = null;
@@ -3306,7 +3326,7 @@ internal static class SvgFrameRenderer
             if (col < buffer.Width)
             {
                 var cell = buffer.GetCell(row, col);
-                hasUnderline |= cell.Underline;
+                hasDecoration |= cell.Decoration != TextDecoration.None;
                 bg = cell.IsWideContinuation ? previousBg : CellColors.ResolveBackground(cell, theme);
             }
 
@@ -3329,7 +3349,7 @@ internal static class SvgFrameRenderer
             previousBg = bg;
         }
 
-        return hasUnderline;
+        return hasDecoration;
     }
 
     /// <summary>
@@ -3451,7 +3471,7 @@ internal static class SvgFrameRenderer
                 continue;
 
             // A soft glyph's cell may be a wide continuation, which ResolveRowForegrounds leaves out.
-            var fill = foregrounds[col] ?? CellColors.ResolveTintedForeground(buffer, row, col, cell, context.Theme);
+            var fill = foregrounds[col] ?? CellColors.ResolveForeground(cell);
             sb.Append("<use href=\"#").Append(context.Glyphs.IdFor(glyph)).Append('"')
                 .Append(" x=\"").Append(context.ColumnX(originX, col)).Append('"');
             ys.Add(sb.Length);
@@ -3564,26 +3584,26 @@ internal static class SvgFrameRenderer
     /// <list type="bullet">
     /// <item><c>textLength</c> spans the run's cells, not its UTF-16 length, so combining marks and
     /// surrogate pairs do not stretch the run past its cells.</item>
-    /// <item>Underlined spaces up to the row's last underlined character keep their underline, as in
-    /// the mp4 rasterizer. Spaces after a run's last drawn cell are left out.</item>
-    /// <item>A block element is a rect, and a soft font glyph a &lt;use&gt;. When one is underlined, the run
-    /// carries a space in its cell, so the underline runs under it as it does in mp4.</item>
+    /// <item>Underlined, struck through, and overlined spaces up to the row's last such character keep their lines, as
+    /// in the mp4 rasterizer. Spaces after a run's last drawn cell are left out.</item>
+    /// <item>A block element is a rect, and a soft font glyph a &lt;use&gt;. When one has a line, the run
+    /// carries a space in its cell, so the line goes on over it as it does in mp4.</item>
     /// </list>
     /// </summary>
     private static int AppendRunText(
         StringBuilder sb, ScreenBuffer buffer, int row, double originX, string textYAttribute, EncodeContext context, string?[] foregrounds, List<int> ys)
     {
         var theme = context.Theme;
-        var lastUnderlined = -1;
+        var lastDecorated = -1;
         for (var c = 0; c < buffer.Width; c++)
         {
-            var underlined = buffer.GetCell(row, c);
-            if (!underlined.IsWideContinuation && underlined.Underline && underlined.Text != Space)
-                lastUnderlined = c;
+            var decorated = buffer.GetCell(row, c);
+            if (!decorated.IsWideContinuation && decorated.Decoration != TextDecoration.None && decorated.Text != Space)
+                lastDecorated = c;
         }
 
-        bool Draws(ScreenCell candidate, int at) => candidate.Text != Space || (candidate.Underline && at <= lastUnderlined);
-        static bool SkipsText(ScreenCell candidate) => IsShapeCell(candidate) && !candidate.Underline;
+        bool Draws(ScreenCell candidate, int at) => candidate.Text != Space || (candidate.Decoration != TextDecoration.None && at <= lastDecorated);
+        static bool SkipsText(ScreenCell candidate) => IsShapeCell(candidate) && candidate.Decoration == TextDecoration.None;
         static string RunText(ScreenCell candidate) => IsShapeCell(candidate) ? Space : candidate.Text;
 
         var texts = 0;
@@ -3608,7 +3628,7 @@ internal static class SvgFrameRenderer
             var runBg = CellColors.ResolveBackground(cell, theme);
             var runBold = cell.Bold;
             var runItalic = cell.Italic;
-            var runUnderline = cell.Underline;
+            var runDecoration = cell.Decoration;
 
             var runText = (t_runText ??= new StringBuilder(64));
             runText.Clear();
@@ -3634,7 +3654,7 @@ internal static class SvgFrameRenderer
                 var nextFg = foregrounds[col];
                 var nextBg = CellColors.ResolveBackground(next, theme);
                 if (nextFg != runFg || nextBg != runBg || next.Bold != runBold
-                    || next.Italic != runItalic || next.Underline != runUnderline || next.IsWide)
+                    || next.Italic != runItalic || next.Decoration != runDecoration || next.IsWide)
                 {
                     break;
                 }
@@ -3656,7 +3676,7 @@ internal static class SvgFrameRenderer
             sb.Append(" x=\"").Append(context.ColumnX(originX, runStart)).Append('"');
             ys.Add(sb.Length);
             sb.Append(textYAttribute);
-            AppendFontStyle(sb, runBold, runItalic, runUnderline);
+            AppendFontStyle(sb, runBold, runItalic, runDecoration);
             sb.Append(" textLength=\"").Append(context.ColumnsWidth(drawnEnd - runStart)).Append("\">");
             AppendEscapedXml(sb, runText, drawnChars);
             sb.Append("</text>");
@@ -3733,7 +3753,7 @@ internal static class SvgFrameRenderer
                 sb.Append(" x=\"").Append(x).Append('"');
                 ys.Add(sb.Length);
                 sb.Append(textYAttribute);
-                AppendFontStyle(sb, cell.Bold, cell.Italic, underline: false);
+                AppendFontStyle(sb, cell.Bold, cell.Italic, TextDecoration.None);
                 sb.Append('>').Append(EscapeXml(text)).Append("</text>");
                 texts++;
                 continue;
@@ -3767,7 +3787,7 @@ internal static class SvgFrameRenderer
             sb.Append(" x=\"").Append(group.Xs).Append('"');
             ys.Add(sb.Length);
             sb.Append(textYAttribute);
-            AppendFontStyle(sb, group.Bold, group.Italic, underline: false);
+            AppendFontStyle(sb, group.Bold, group.Italic, TextDecoration.None);
             sb.Append('>').Append(group.Text).Append("</text>");
             texts++;
         }
@@ -3787,14 +3807,24 @@ internal static class SvgFrameRenderer
     }
 
     // Presentation attributes. Normal weight, upright style, and no decoration are the defaults, so they are not written.
-    private static void AppendFontStyle(StringBuilder sb, bool bold, bool italic, bool underline)
+    private static void AppendFontStyle(StringBuilder sb, bool bold, bool italic, TextDecoration decoration)
     {
         if (bold)
             sb.Append(" font-weight=\"bold\"");
         if (italic)
             sb.Append(" font-style=\"italic\"");
-        if (underline)
-            sb.Append(" text-decoration=\"underline\"");
+        if (decoration == TextDecoration.None)
+            return;
+
+        sb.Append(" text-decoration=\"");
+        var start = sb.Length;
+        if ((decoration & TextDecoration.Underline) != 0)
+            sb.Append("underline");
+        if ((decoration & TextDecoration.Strike) != 0)
+            sb.Append(sb.Length > start ? " " : "").Append("line-through");
+        if ((decoration & TextDecoration.Overline) != 0)
+            sb.Append(sb.Length > start ? " " : "").Append("overline");
+        sb.Append('"');
     }
 
     private sealed class GlyphGroup
@@ -4147,6 +4177,7 @@ internal static class SvgFrameRenderer
         internal (double X, double Y) ContentOrigin => (ContentOriginX, ContentOriginY);
         internal double ViewportPixelWidth(int cols) => cols * CharWidth + InnerPaddingH * 2;
         internal double ViewportPixelHeight(int rows) => rows * LineHeight + InnerPaddingV * 2;
+        internal double ViewportCornerRadius(int cols, int rows) => Math.Min(CornerRadius, Math.Min(ViewportPixelWidth(cols) / 2, ViewportPixelHeight(rows)));
         internal (double X, double Y, double Width, double Height) BackgroundRect() =>
             (OuterMargin, OuterMargin, SvgWidth - OuterMargin * 2, SvgHeight - OuterMargin * 2);
         internal (double X, double Y, double Width, double Height) TerminalBackgroundRect(int cols, int rows) =>

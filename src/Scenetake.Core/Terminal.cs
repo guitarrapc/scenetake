@@ -8,11 +8,7 @@ namespace Scenetake.Core;
 
 internal readonly record struct TerminalTheme(string Foreground, string Background, string[] AnsiPalette)
 {
-    private static readonly string[] DefaultPalette =
-    [
-        "#151515", "#ac4142", "#7e8e50", "#e5b567", "#6c99bb", "#9f4e85", "#7dd6cf", "#d0d0d0",
-        "#505050", "#ac4142", "#7e8e50", "#e5b567", "#6c99bb", "#9f4e85", "#7dd6cf", "#f5f5f5"
-    ];
+    private static readonly string[] DefaultPalette = RenderSettingsResolver.DefaultPalette.Split(':');
 
     internal static TerminalTheme FromResolved(ResolvedTheme theme)
     {
@@ -28,18 +24,38 @@ internal readonly record struct TerminalTheme(string Foreground, string Backgrou
     }
 
     /// <summary>A theme for a screen that is only measured, never drawn. Colors do not move the cursor.</summary>
-    internal static TerminalTheme ForMeasuring() => new("#d0d0d0", "#282c34", (string[])DefaultPalette.Clone());
+    internal static TerminalTheme ForMeasuring() => new(RenderSettingsResolver.DefaultFg, RenderSettingsResolver.DefaultBg, (string[])DefaultPalette.Clone());
+}
+
+/// <summary>The lines a cell's text is drawn with.</summary>
+[Flags]
+internal enum TextDecoration : byte
+{
+    None = 0,
+    Underline = 1,
+    Strike = 2,
+    Overline = 4,
 }
 
 internal readonly record struct CellStyle(
-    string Foreground, string Background, bool Bold, bool Italic, bool Underline,
-    bool Reversed = false, bool Faint = false)
+    string Foreground, string Background, bool Bold, bool Italic, TextDecoration Decoration,
+    bool Reversed = false, bool Faint = false, bool Concealed = false)
 {
     internal static CellStyle Default(TerminalTheme theme) =>
-        new(theme.Foreground, theme.Background, false, false, false);
+        new(theme.Foreground, theme.Background, false, false, TextDecoration.None);
+
+    internal CellStyle With(TextDecoration decoration, bool on) =>
+        this with { Decoration = on ? Decoration | decoration : Decoration & ~decoration };
 }
 
-internal readonly struct ScreenCell(string text, CellStyle style, bool isWide = false, bool isWideContinuation = false, SoftGlyph? glyph = null)
+internal enum CellConcealment : byte
+{
+    None,
+    Text,
+    SoftGlyph,
+}
+
+internal readonly struct ScreenCell(string text, CellStyle style, bool isWide = false, bool isWideContinuation = false, SoftGlyph? glyph = null, CellConcealment concealment = CellConcealment.None)
 {
     internal string Text => text;
 
@@ -53,11 +69,12 @@ internal readonly struct ScreenCell(string text, CellStyle style, bool isWide = 
     internal string Background => style.Background;
     internal bool Bold => style.Bold;
     internal bool Italic => style.Italic;
-    internal bool Underline => style.Underline;
+    internal TextDecoration Decoration => style.Decoration;
     internal bool Reversed => style.Reversed;
     internal bool Faint => style.Faint;
     internal bool IsWide => isWide;
     internal bool IsWideContinuation => isWideContinuation;
+    internal CellConcealment Concealment => concealment;
     internal CellStyle ToStyle() => style;
 }
 
@@ -175,6 +192,11 @@ internal sealed class ScreenBuffer
 
     internal int CursorRow { get; private set; }
     internal int CursorCol { get; private set; }
+
+    /// <summary>Whether the last column was written and the next character goes to the next row.</summary>
+    internal bool PendingWrap => _pendingWrap;
+
+    internal bool IsAlternateScreen => _isAltScreen;
     internal bool CursorVisible { get; set; }
     internal CellStyle DefaultStyle { get; }
 
@@ -269,7 +291,7 @@ internal sealed class ScreenBuffer
             hash = MixString(hash, cell.Text.AsSpan(), fnvPrime);
             hash = MixString(hash, style.Foreground.AsSpan(), fnvPrime);
             hash = MixString(hash, style.Background.AsSpan(), fnvPrime);
-            hash = MixByte(hash, PackStyleFlags(style, cell.IsWide, cell.IsWideContinuation), fnvPrime);
+            hash = MixStyleFlags(hash, style, cell.IsWide, cell.IsWideContinuation, fnvPrime);
             if (cell.Glyph is { } glyph)
                 hash = MixUlong(hash, glyph.Hash, fnvPrime);
         }
@@ -307,7 +329,7 @@ internal sealed class ScreenBuffer
                 signature = MixString(signature, cell.Text.AsSpan(), fnvPrime);
                 signature = MixString(signature, style.Foreground.AsSpan(), fnvPrime);
                 signature = MixString(signature, style.Background.AsSpan(), fnvPrime);
-                signature = MixByte(signature, PackStyleFlags(style, cell.IsWide, cell.IsWideContinuation), fnvPrime);
+                signature = MixStyleFlags(signature, style, cell.IsWide, cell.IsWideContinuation, fnvPrime);
                 if (cell.Glyph is { } glyph)
                     signature = MixUlong(signature, glyph.Hash, fnvPrime);
             }
@@ -329,22 +351,17 @@ internal sealed class ScreenBuffer
         return signature;
     }
 
-    private static byte PackStyleFlags(CellStyle style, bool isWide, bool isWideContinuation)
+    // A concealed cell holds no text (PutCodePoint), so it needs no flag here.
+    private static ulong MixStyleFlags(ulong signature, CellStyle style, bool isWide, bool isWideContinuation, ulong fnvPrime)
     {
-        byte flags = 0;
-        if (style.Bold) flags |= 1;
-        if (style.Italic) flags |= 2;
-        if (style.Underline) flags |= 4;
-        if (style.Reversed) flags |= 8;
-        if (style.Faint) flags |= 16;
-        if (isWide) flags |= 32;
-        if (isWideContinuation) flags |= 64;
-        return flags;
-    }
-
-    private static ulong MixByte(ulong signature, byte value, ulong fnvPrime)
-    {
-        signature ^= value;
+        var flags = (uint)style.Decoration;
+        if (style.Bold) flags |= 8;
+        if (style.Italic) flags |= 16;
+        if (style.Reversed) flags |= 32;
+        if (style.Faint) flags |= 64;
+        if (isWide) flags |= 128;
+        if (isWideContinuation) flags |= 256;
+        signature ^= flags;
         signature *= fnvPrime;
         return signature;
     }
@@ -572,7 +589,9 @@ internal sealed class ScreenBuffer
         WrapIfPending();
         SplitWideBefore(CursorRow, CursorCol);
         SplitWideBefore(CursorRow, CursorCol + 1);
-        _cells[CursorRow, CursorCol] = new ScreenCell(CharStr(code), style, glyph: glyph);
+        _cells[CursorRow, CursorCol] = style.Concealed
+            ? new ScreenCell(Space, style with { Concealed = false, Decoration = TextDecoration.None }, concealment: CellConcealment.SoftGlyph)
+            : new ScreenCell(CharStr(code), style, glyph: glyph);
         CursorCol++;
         if (CursorCol >= Width)
         {
@@ -606,14 +625,12 @@ internal sealed class ScreenBuffer
 
         var prev = _cells[row, col];
         // A soft font glyph is a bitmap that marks cannot combine with, and it stays one cell wide.
-        if (prev.Text == " " || prev.Glyph is not null)
+        if (prev.Glyph is not null || (prev.Text == Space && prev.Concealment != CellConcealment.Text))
             return;
 
-        _cells[row, col] = new ScreenCell(
-            prev.Text + combining,
-            prev.ToStyle(),
-            prev.IsWide,
-            prev.IsWideContinuation);
+        // A selector can still change the width of a concealed glyph without exposing its text.
+        if (prev.Concealment == CellConcealment.None)
+            _cells[row, col] = new ScreenCell(prev.Text + combining, prev.ToStyle(), prev.IsWide, prev.IsWideContinuation);
 
         if (combining == "\uFE0F" && !prev.IsWide && !prev.IsWideContinuation)
             TryPromoteCellToWide(row, col);
@@ -878,11 +895,11 @@ internal sealed class ScreenBuffer
             return;
 
         var next = _cells[row, col + 1];
-        if (next.Text != " " || next.IsWideContinuation)
+        if (next.Text != Space || next.Concealment != CellConcealment.None || next.Glyph is not null || next.IsWideContinuation)
             return;
 
         var cell = _cells[row, col];
-        _cells[row, col] = new ScreenCell(cell.Text, cell.ToStyle(), isWide: true);
+        _cells[row, col] = new ScreenCell(cell.Text, cell.ToStyle(), isWide: true, concealment: cell.Concealment);
         _cells[row, col + 1] = new ScreenCell(Space, cell.ToStyle(), isWideContinuation: true);
 
         if (CursorRow == row && CursorCol == col + 1)
@@ -929,7 +946,15 @@ internal sealed class ScreenBuffer
 
         SplitWideBefore(CursorRow, CursorCol);
         SplitWideBefore(CursorRow, CursorCol + (isWide ? 2 : 1));
-        _cells[CursorRow, CursorCol] = new ScreenCell(text, style, isWide);
+        var concealment = style.Concealed && text != Space ? CellConcealment.Text : CellConcealment.None;
+        if (style.Concealed)
+        {
+            // Keep the cell's background without storing the hidden glyph in the screen buffer.
+            text = Space;
+            style = style with { Concealed = false, Decoration = TextDecoration.None };
+        }
+
+        _cells[CursorRow, CursorCol] = new ScreenCell(text, style, isWide, concealment: concealment);
         CursorCol++;
 
         if (isWide && CursorCol < Width)
@@ -1082,6 +1107,12 @@ internal sealed class AnsiParser
         _style = _buffer.DefaultStyle;
     }
 
+    /// <summary>
+    /// Called with the code of a device status query, <c>CSI 5 n</c> or <c>CSI 6 n</c> (where is the cursor), when the
+    /// output reaches it, so the buffer's cursor is the one the program asks about. Null where nothing answers.
+    /// </summary>
+    internal Action<int>? StatusQuery { get; init; }
+
     internal void Process(string text)
     {
         if (text.Length == 0)
@@ -1217,7 +1248,7 @@ internal sealed class AnsiParser
                 return;
             }
         }
-        else if (ch <= '\u007F' && _charsets.MapsAscii && _charsets.TryMap(ch, out var glyph))
+        else if (ch <= '\u007F' && _charsets.MapsAscii && _charsets.TryMap(ref ch, out var glyph))
         {
             // A code with no glyph in the loaded font is blank, as on DEC terminals.
             if (glyph is null)
@@ -1544,6 +1575,9 @@ internal sealed class AnsiParser
             case 'X':
                 _buffer.EraseChars(Math.Max(1, GetParameter(parameters, 0, 1)));
                 return;
+            case 'n':
+                StatusQuery?.Invoke(GetParameter(parameters, 0, 0));
+                return;
             case 's':
                 _buffer.SaveCursor();
                 return;
@@ -1610,10 +1644,19 @@ internal sealed class AnsiParser
                 _style = _style with { Italic = true };
                 break;
             case 4:
-                _style = _style with { Underline = true };
+            case 21:
+                // 21 is a double underline, drawn single as 4:2 is. The Linux console ended bold with it once, and
+                // terminal emulators do not.
+                _style = _style.With(TextDecoration.Underline, true);
                 break;
             case 7:
                 _style = _style with { Reversed = true };
+                break;
+            case 8:
+                _style = _style with { Concealed = true };
+                break;
+            case 9:
+                _style = _style.With(TextDecoration.Strike, true);
                 break;
             case 22:
                 _style = _style with { Bold = false, Faint = false };
@@ -1622,16 +1665,28 @@ internal sealed class AnsiParser
                 _style = _style with { Italic = false };
                 break;
             case 24:
-                _style = _style with { Underline = false };
+                _style = _style.With(TextDecoration.Underline, false);
                 break;
             case 27:
                 _style = _style with { Reversed = false };
+                break;
+            case 28:
+                _style = _style with { Concealed = false };
+                break;
+            case 29:
+                _style = _style.With(TextDecoration.Strike, false);
                 break;
             case 39:
                 _style = _style with { Foreground = _buffer.DefaultStyle.Foreground };
                 break;
             case 49:
                 _style = _style with { Background = _buffer.DefaultStyle.Background };
+                break;
+            case 53:
+                _style = _style.With(TextDecoration.Overline, true);
+                break;
+            case 55:
+                _style = _style.With(TextDecoration.Overline, false);
                 break;
             default:
                 if (code is >= 30 and <= 37)
@@ -1656,7 +1711,7 @@ internal sealed class AnsiParser
         switch (code)
         {
             case 4:
-                _style = _style with { Underline = GetParameter(parameters, first, 1) != 0 };
+                _style = _style.With(TextDecoration.Underline, GetParameter(parameters, first, 1) != 0);
                 return;
             case 38 or 48:
             {
@@ -1815,11 +1870,13 @@ internal sealed class AnsiParser
 }
 
 /// <summary>
-/// Character sets G0–G3, the shifts that invoke them into GL, and DECDLD soft fonts. Only soft fonts
-/// change what is drawn: any other set, such as DEC line drawing, still draws as ASCII.
+/// Character sets G0–G3, the shifts that invoke them into GL, and DECDLD soft fonts. DEC line drawing and soft fonts
+/// change what is drawn: any other set draws as ASCII.
 /// <list type="bullet">
 /// <item>A designation names a set: <c>ESC ( B</c> is ASCII into G0, <c>ESC ) @</c> is the set named
 /// <c>@</c> into G1. A soft font is used wherever a designation names it, before or after it loads.</item>
+/// <item>DEC line drawing is the set named <c>0</c>, which curses programs draw their boxes with: <c>ESC ( 0</c> and
+/// <c>ESC ( B</c> around them, or <c>ESC ) 0</c> once and SO and SI around them. A soft font of that name replaces it.</item>
 /// <item>The in-box Windows ConPTY renames a soft font to <c>@</c>, designates it into G1, and wraps
 /// each run of its characters in SO/SI. A program on Unix designates it into G0 under its own name,
 /// for example <c>ESC ( SP @</c>. Both reach the same cells.</item>
@@ -1831,11 +1888,18 @@ internal sealed class CharsetState
 {
     private const int MaxParameterValue = 100_000;
     private static readonly Charset Ascii = new("B", false);
+    private static readonly Charset LineDrawing = new("0", false);
+
+    // What DEC line drawing draws for 0x5F–0x7E. The other codes are ASCII.
+    private const string LineDrawingChars = " ◆▒␉␌␍␊°±␤␋┘┐┌└┼⎺⎻─⎼⎽├┤┴┬│≤≥π≠£·";
 
     private readonly Charset[] _sets = [Ascii, Ascii, Ascii, Ascii];
 
     /// <summary>The loaded soft font each of G0–G3 names, or null, kept current so printing needs no lookup.</summary>
     private readonly SoftGlyph?[]?[] _active = new SoftGlyph?[]?[4];
+
+    /// <summary>Whether each of G0–G3 is DEC line drawing, kept current as <see cref="_active"/> is.</summary>
+    private readonly bool[] _drawsLines = new bool[4];
     private Dictionary<Charset, SoftGlyph?[]>? _fonts;
     private (Charset[] Sets, int Gl)? _saved;
     private int _gl;
@@ -1844,15 +1908,22 @@ internal sealed class CharsetState
     /// <summary>A set by its designator bytes (<c>B</c>, <c>0</c>, <c> @</c>) and size: 94 or 96 characters.</summary>
     private readonly record struct Charset(string Name, bool Is96);
 
-    /// <summary>Whether printable ASCII may come from a soft font. False until a soft font is in GL or a single shift is pending.</summary>
-    internal bool MapsAscii => _singleShift >= 0 || _active[_gl] is not null;
+    /// <summary>
+    /// Whether printable ASCII may draw something else. False until a soft font or line drawing is in GL or a single shift
+    /// is pending.
+    /// </summary>
+    internal bool MapsAscii => _singleShift >= 0 || _active[_gl] is not null || _drawsLines[_gl];
+
+    /// <summary>What DEC line drawing draws for <paramref name="ch"/>.</summary>
+    internal static char DrawLine(char ch) => ch is >= '_' and <= '~' ? LineDrawingChars[ch - '_'] : ch;
 
     /// <summary>
     /// Maps <paramref name="ch"/> (0x20–0x7F) through the set in GL, or the single-shifted set. True when that
     /// set is a soft font: <paramref name="glyph"/> is then the glyph, or null for a code the font does not define.
-    /// A 94-character set keeps space and DEL as they are.
+    /// A 94-character set keeps space and DEL as they are. False otherwise, with <paramref name="ch"/> what line drawing
+    /// draws when that is the set.
     /// </summary>
-    internal bool TryMap(char ch, out SoftGlyph? glyph)
+    internal bool TryMap(ref char ch, out SoftGlyph? glyph)
     {
         glyph = null;
         var set = _gl;
@@ -1860,6 +1931,12 @@ internal sealed class CharsetState
         {
             set = _singleShift;
             _singleShift = -1;
+        }
+
+        if (_drawsLines[set])
+        {
+            ch = DrawLine(ch);
+            return false;
         }
 
         if (_active[set] is not { } font || (!_sets[set].Is96 && ch is ' ' or '\u007F'))
@@ -1872,7 +1949,7 @@ internal sealed class CharsetState
     internal void Designate(int slot, ReadOnlySpan<byte> name, bool is96)
     {
         _sets[slot] = new Charset(NameOf(name), is96);
-        _active[slot] = _fonts?.GetValueOrDefault(_sets[slot]);
+        Activate(slot);
     }
 
     internal void LockingShift(int slot) => _gl = slot;
@@ -2050,7 +2127,13 @@ internal sealed class CharsetState
     private void Refresh()
     {
         for (var slot = 0; slot < _sets.Length; slot++)
-            _active[slot] = _fonts?.GetValueOrDefault(_sets[slot]);
+            Activate(slot);
+    }
+
+    private void Activate(int slot)
+    {
+        _active[slot] = _fonts?.GetValueOrDefault(_sets[slot]);
+        _drawsLines[slot] = _active[slot] is null && _sets[slot] == LineDrawing;
     }
 
     private static string NameOf(ReadOnlySpan<byte> name) =>
@@ -3935,47 +4018,13 @@ internal static class InteractivePtyCastEmit
 }
 
 /// <summary>
-/// Resolves the colors a renderer draws for a cell: reverse video, bold and faint intensity,
-/// and the matrix-rain tint. Shared by the SVG and mp4 renderers so both agree.
+/// Resolves the colors a renderer draws for a cell: reverse video, and bold and faint intensity. Shared by the SVG and
+/// mp4 renderers so both agree.
 /// </summary>
 internal static class CellColors
 {
-    internal static string ResolveForeground(ScreenCell cell, TerminalTheme theme) =>
+    internal static string ResolveForeground(ScreenCell cell) =>
         ApplyIntensity(cell.Reversed ? cell.Background : cell.Foreground, cell.Bold, cell.Faint);
-
-    /// <summary>
-    /// Foreground with the matrix-rain tint: ANSI bright white next to green on the same
-    /// row draws as bright green (see spec_svg.md).
-    /// </summary>
-    internal static string ResolveTintedForeground(
-        ScreenBuffer buffer, int row, int col, ScreenCell cell, TerminalTheme theme)
-    {
-        var fg = ResolveForeground(cell, theme);
-        var white = theme.AnsiPalette[7];
-        if (fg != white && !string.Equals(fg, white, StringComparison.OrdinalIgnoreCase))
-            return fg;
-
-        return IsNearGreen(buffer, row, col, theme) ? theme.AnsiPalette[10] : fg;
-    }
-
-    private static bool IsNearGreen(ScreenBuffer buffer, int row, int col, TerminalTheme theme)
-    {
-        var green = theme.AnsiPalette[2];
-        var brightGreen = theme.AnsiPalette[10];
-
-        bool GreenAt(int r, int c)
-        {
-            var neighbor = buffer.GetCell(r, c);
-            var fg = neighbor.Reversed ? neighbor.Background : neighbor.Foreground;
-            return fg == green || fg == brightGreen
-                || string.Equals(fg, green, StringComparison.OrdinalIgnoreCase)
-                || string.Equals(fg, brightGreen, StringComparison.OrdinalIgnoreCase);
-        }
-
-        var width = buffer.Width;
-        return (col > 0 && GreenAt(row, col - 1))
-            || (col + 1 < width && GreenAt(row, col + 1));
-    }
 
     /// <summary>The cell background, or null when it is the theme background (nothing to draw).</summary>
     internal static string? ResolveBackground(ScreenCell cell, TerminalTheme theme)
@@ -4021,8 +4070,8 @@ internal static class CellColors
         var red = (int)Math.Clamp(Math.Round(r * factor), 0, 255);
         var green = (int)Math.Clamp(Math.Round(g * factor), 0, 255);
         var blue = (int)Math.Clamp(Math.Round(b * factor), 0, 255);
-        // A color that bold leaves as it is, such as white, keeps its spelling: the matrix-rain tint compares it with
-        // the theme's white as written, which may be #fff.
+        // A color that bold leaves as it is, such as white, keeps its spelling, which may be #fff: the SVG compares it
+        // with the theme's foreground as written.
         if (red == r && green == g && blue == b)
             return color;
 

@@ -93,7 +93,7 @@ internal static partial class ScenarioCast
             else if (type == typeof(object))
                 error = null;
             else if (value is not Dictionary<object, object?> section)
-                error = $"'{key}' must be a mapping of keys, not {DescribeValue(value)}.";
+                error = $"'{key}' must be a mapping of keys, not {DescribeValue(value)}.{(type == typeof(ScenarioTheme) ? ThemeNameHint(value) : "")}";
             else if (type == typeof(ScenarioSettings))
                 error = FindValueTypeError<ScenarioSettings>(section, key + ".");
             else if (type == typeof(ScenarioRender))
@@ -119,6 +119,15 @@ internal static partial class ScenarioCast
             _ => false,
         };
     }
+
+    /// <summary>
+    /// <c>theme: dracula</c> under <c>render</c> is how an outputs entry names its theme, and the error for it said only
+    /// that a mapping is needed.
+    /// </summary>
+    private static string ThemeNameHint(object value) =>
+        value is string name && RenderSettingsResolver.TryGetPreset(name, out _)
+            ? $" Name a theme under preset: theme: {{ preset: {name.Trim()} }}"
+            : $" Name a theme under preset, such as theme: {{ preset: dracula }}. Themes: {RenderSettingsResolver.ExpectedPresetNames}";
 
     private static string DescribeValue(object? value) => value switch
     {
@@ -154,7 +163,7 @@ internal static partial class ScenarioCast
             return [];
         }
 
-        return [.. ScenarioKeys.FindUnknown(root, known), .. ScenarioKeys.FindUnquotedColors(yaml, root)];
+        return [.. ScenarioKeys.FindUnknown(root, known), .. ScenarioKeys.FindUnquotedColors(yaml, root), .. ScenarioKeys.FindEmptySteps(root)];
     }
 
     /// <summary>
@@ -341,6 +350,9 @@ internal static partial class ScenarioCast
     /// command's post-delay (half a second) is not.
     /// </summary>
     internal const double CardPostDelay = 2.0;
+
+    /// <summary>How long the first step's comment and prompt, or an opening card, stay before its own pauses start.</summary>
+    internal const double OpeningPause = 0.5;
 
     /// <summary>
     /// What a step shows: <c>show: all</c> (the default) types the command and shows its output; <c>show: output</c>
@@ -668,7 +680,7 @@ internal static partial class ScenarioCast
 
     internal static CommandEntry ParseCommand(object? item)
     {
-        if (item is string s) return new CommandEntry { Cmd = s };
+        if (ScalarText(item) is { } s) return new CommandEntry { Cmd = s };
         if (item is Dictionary<object, object?> map)
         {
             var extra = new Dictionary<string, object?>(map.Count);
@@ -682,10 +694,10 @@ internal static partial class ScenarioCast
                 switch (key)
                 {
                     case "run":
-                        cmd = value?.ToString() ?? "";
+                        cmd = ScalarText(value) ?? "";
                         break;
                     case "name":
-                        name = value?.ToString();
+                        name = ScalarText(value);
                         break;
                     case "clear" when !map.ContainsKey("run") && !map.ContainsKey("card"):
                         clear = value is true || (value is string text && bool.TryParse(text, out var parsed) && parsed);
@@ -756,8 +768,8 @@ internal static partial class ScenarioCast
     internal const double TimeoutInterruptGrace = 2.0;
 
     /// <summary>
-    /// What a terminal sends for each named key, as xterm sends it in normal cursor mode. Programs in application
-    /// cursor mode, such as vim, also read the normal-mode arrows.
+    /// What a terminal sends for each named key, as xterm sends it in normal cursor mode. A program in application
+    /// cursor mode gets some of them in another form (<see cref="ApplicationCursorText"/>).
     /// </summary>
     private static readonly Dictionary<string, string> NamedKeys = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -806,6 +818,14 @@ internal static partial class ScenarioCast
 
         return null;
     }
+
+    /// <summary>
+    /// What a terminal in application cursor mode sends for a key that sends <paramref name="text"/> in normal mode: ESC O
+    /// and the letter for the arrows, Home, and End, and the same for the other keys. Only a named key is one of these
+    /// texts, because <c>type</c> writes an escape sequence one character at a time.
+    /// </summary>
+    internal static string ApplicationCursorText(string text) =>
+        text is ['', '[', 'A' or 'B' or 'C' or 'D' or 'H' or 'F'] ? "O" + text[2] : text;
 
     /// <summary>The step's <c>timeout</c> in seconds, or null when it sets none. <see cref="FindStepInputError"/> checks the value.</summary>
     internal static double? GetStepTimeout(Dictionary<string, object?> extra) =>
@@ -923,6 +943,16 @@ internal static partial class ScenarioCast
 
         return false;
     }
+
+    /// <summary>
+    /// The text of a command or a comment. YAML reads <c>- false</c> as a boolean and <c>- 2048</c> as a number, and both
+    /// are commands: false, true, and a number in a step used to be skipped, or to run as <c>False</c>.
+    /// </summary>
+    internal static string? ScalarText(object? value) => value switch
+    {
+        bool flag => flag ? "true" : "false",
+        _ => TextToType(value),
+    };
 
     /// <summary>The text of a <c>type</c> value: YAML reads <c>type: 42</c> as a number, which is still text to type.</summary>
     private static string? TextToType(object? value) => value switch

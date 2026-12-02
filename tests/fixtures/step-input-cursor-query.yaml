@@ -1,0 +1,24 @@
+title: "step input: a program asks where the cursor is"
+width: 70
+height: 12
+shell: bash
+settings:
+  typing-speed: 0.001
+  pre-delay: 0
+  post-delay: 0
+
+steps:
+  # Row 1 is the prompt, row 2 its output, and row 3 the next prompt, so the program starts on row 4, after the line
+  # break that ends the typed command.
+  - echo first
+  - run: IFS=';' read -rsd R -p $'\033[H\033[6n' r c; echo "at ${r#*[} $c."
+    pty: true
+    timeout: 20
+    keys:
+      - wait: "at "
+  # The answer is the cursor where the query is, after the output before it. A line break that starts the output stays.
+  - run: printf '\nabc'; IFS=';' read -rsd R -p $'\033[6n' r c; echo " at ${r#*[} $c."
+    pty: true
+    timeout: 20
+    keys:
+      - wait: "at "

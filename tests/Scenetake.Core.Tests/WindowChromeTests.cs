@@ -71,6 +71,9 @@ public sealed class WindowChromeTests
     public async Task TranslucentWindowSvg() => await Assert.That(WindowChromeCases.TranslucentWindowSvg()).IsTrue();
 
     [Test]
+    public async Task WindowCornersAreRound() => await Assert.That(WindowChromeCases.WindowCornersAreRound()).IsTrue();
+
+    [Test]
     public async Task FrostedWindowSvg() => await Assert.That(WindowChromeCases.FrostedWindowSvg()).IsTrue();
 
     [Test]
@@ -388,7 +391,7 @@ internal static class WindowChromeCases
     internal static bool TranslucentWindowSvg()
     {
         // The terminal's default background and the title bar take the opacity; text, buttons, and the border do not.
-        // With chrome, the terminal's square bottom corners are cut to the window's rounded ones.
+        // Nothing is clipped without a blur: the mask rounds the terminal's corners in every window (WindowCornersAreRound).
         var background = new BackgroundSpec(["#123456"], null);
         var chrome = RenderStyled(WindowStyle.Macos, background: background, opacity: 0.8);
         var plain = RenderStyled(WindowStyle.None, background: background, opacity: 0.8);
@@ -396,17 +399,73 @@ internal static class WindowChromeCases
         var noBackground = RenderStyled(WindowStyle.Macos, opacity: 0.8);
         return CountOccurrences(chrome, "fill-opacity=\"0.8\"") == 2
             && chrome.Contains("viewport-bg-0\"", StringComparison.Ordinal)
-            && System.Text.RegularExpressions.Regex.IsMatch(chrome, "viewport-bg-0\"[^>]*fill-opacity=\"0.8\" clip-path=\"url\\(#window-clip-0\\)\"/>")
-            && chrome.Contains("<clipPath id=\"window-clip-0\"><rect x=\"32\" y=\"32\"", StringComparison.Ordinal)
-            && chrome.Contains("rx=\"8\" ry=\"8\"/></clipPath>", StringComparison.Ordinal)
+            && System.Text.RegularExpressions.Regex.IsMatch(chrome, "viewport-bg-0\"[^>]*fill-opacity=\"0.8\"/>")
+            && !chrome.Contains("clipPath", StringComparison.Ordinal)
             && !chrome.Contains("frost", StringComparison.Ordinal)
             && !chrome.Contains("desktop-paint", StringComparison.Ordinal)
-            // Without chrome the terminal is square, so nothing is clipped.
             && CountOccurrences(plain, "fill-opacity=\"0.8\"") == 1
             && !plain.Contains("clipPath", StringComparison.Ordinal)
             && !opaque.Contains("fill-opacity=\"", StringComparison.Ordinal)
             && !opaque.Contains("clipPath", StringComparison.Ordinal)
             && !noBackground.Contains("fill-opacity=\"", StringComparison.Ordinal);
+    }
+
+    internal static bool WindowCornersAreRound()
+    {
+        // The terminal's background and its cells are masked to the window's rounded bottom corners, also in an opaque
+        // window, whose square corners used to stick out of the border. Without a window the terminal stays square.
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        var ok = true;
+        void Expect(bool condition, string message)
+        {
+            if (condition)
+                return;
+            Console.Error.WriteLine($"  {message}");
+            ok = false;
+        }
+
+        static string Shape(double x, double y, double width, double height) => string.Create(
+            System.Globalization.CultureInfo.InvariantCulture,
+            $"<path d=\"M {x:0.##},{y:0.##} H {x + width:0.##} V {y + height - 8:0.##} A 8,8 0 0 1 {x + width - 8:0.##},{y + height:0.##} H {x + 8:0.##} A 8,8 0 0 1 {x:0.##},{y + height - 8:0.##} Z\"");
+
+        foreach (var window in (WindowStyle[])[WindowStyle.Macos, WindowStyle.Windows])
+        {
+            foreach (var background in (BackgroundSpec?[])[null, new BackgroundSpec(["#123456"], null)])
+            {
+                foreach (var opacity in (double?[])[null, 0.8])
+                {
+                    var svg = RenderStyled(window, background: background, opacity: opacity);
+                    var name = $"{window}, {(background is null ? "no background" : "a background")}, opacity {opacity}";
+                    var bg = System.Text.RegularExpressions.Regex.Match(svg, "viewport-bg-0\" x=\"([0-9.]+)\" y=\"([0-9.]+)\" width=\"([0-9.]+)\" height=\"([0-9.]+)\"");
+                    double Number(int group) => double.Parse(bg.Groups[group].Value, inv);
+                    var shape = Shape(Number(1), Number(2), Number(3), Number(4));
+                    var mask = svg[svg.IndexOf("<mask id=\"viewport-mask\"", StringComparison.Ordinal)..];
+                    mask = mask[..mask.IndexOf("</mask>", StringComparison.Ordinal)];
+                    Expect(mask.Contains(shape, StringComparison.Ordinal), $"{name}: the mask is {mask}, expected {shape}");
+                    var group = svg.IndexOf("<g mask=\"url(#viewport-mask)\"", StringComparison.Ordinal);
+                    Expect(group > 0 && group < bg.Index, $"{name}: the terminal's background is not in the masked group");
+                }
+            }
+        }
+
+        var plain = RenderStyled(WindowStyle.None);
+        Expect(System.Text.RegularExpressions.Regex.IsMatch(plain, "<rect x=\"8\" y=\"8\" width=\"[0-9.]+\" height=\"[0-9.]+\" class=\"l [a-z0-9]+ viewport-mask-0\" fill=\"white\"/>"), "the terminal without a window is not square");
+
+        // Each size of a resized terminal has a window of its own: 40 and 20 columns, 6 and 3 rows.
+        var resized = CastReader.ReadText("{\"version\":3,\"term\":{\"cols\":40,\"rows\":6}}\n[0.0,\"o\",\"a\"]\n[1.0,\"r\",\"20x3\"]\n[1.0,\"o\",\"b\"]\n");
+        var sizes = SvgRender.RenderToString(resized.Events, resized.Width, resized.Height, resized.RenderSettings with { Window = WindowStyle.Macos, Fit = FitMode.None }, resized.LoopDuration);
+        Expect(sizes.Contains(Shape(12, 46, 40 * 9.92 + 20, 6 * 20 + 8) + " class=\"l ", StringComparison.Ordinal), "the mask of 40x6 is missing");
+        Expect(sizes.Contains(Shape(12, 46, 20 * 9.92 + 20, 3 * 20 + 8) + " class=\"l ", StringComparison.Ordinal), "the mask of 20x3 is missing");
+
+        // A cast without events draws its window the same way.
+        var emptyRecording = CastReader.ReadText("{\"version\":3,\"term\":{\"cols\":40,\"rows\":6}}\n");
+        var empty = SvgRender.RenderToString(emptyRecording.Events, 40, 6, emptyRecording.RenderSettings with { Window = WindowStyle.Macos, Fit = FitMode.None }, emptyRecording.LoopDuration);
+        Expect(empty.Contains(Shape(12, 46, 40 * 9.92 + 20, 6 * 20 + 8) + " class=\"l ", StringComparison.Ordinal), $"the window without events is not round: {empty}");
+
+        var tiny = SvgRender.RenderToString([], 4, 1, emptyRecording.RenderSettings with { Window = WindowStyle.Macos, Fit = FitMode.None, FontSize = 4, Padding = 0 }, emptyRecording.LoopDuration);
+        Expect(tiny.Contains("<path d=\"M 12,46 H 21.92 V 46.04 A 4.96,4.96 0 0 1 16.96,51 H 16.96 A 4.96,4.96 0 0 1 12,46.04 Z\"", StringComparison.Ordinal), "the 9.92 × 5 viewport corners must meet without crossing or extending into the title bar");
+        Expect(tiny.Contains("rx=\"4.96\" ry=\"4.96\" fill=\"none\"", StringComparison.Ordinal), "the window border must match the viewport corners");
+        return ok;
     }
 
     internal static bool FrostedWindowSvg()
@@ -466,7 +525,7 @@ internal static class WindowChromeCases
         && CellColors.TryParseHexColor("#f80", out var r, out var g, out var b) && (r, g, b) == (255, 136, 0)
         && !CellColors.TryParseHexColor("#f8g", out _, out _, out _);
 
-    // Bold white stays as the theme spells it, #fff included: the matrix-rain tint finds the theme's white by its text.
+    // Bold white stays as the theme spells it, #fff included: the SVG compares it with the foreground as written.
     // A color bold does brighten comes back as #rrggbb.
     internal static bool BoldKeepsAColorItCannotBrighten() =>
         CellColors.ApplyIntensity("#fff", bold: true, faint: false) == "#fff"

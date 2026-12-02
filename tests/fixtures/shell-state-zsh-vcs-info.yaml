@@ -1,0 +1,39 @@
+# A zsh prompt with vcs_info (spec_scenario.md → Shell prompt and Shell state across steps): its functions, its zstyle
+# settings, and the colors, which hide their values (typeset -H), carry to the next shells, so every prompt is drawn as
+# the first one, with the branch and the changes of its moment. Run from the repository root by ShellStateTests.
+title: "shell state (zsh, vcs_info)"
+width: 70
+height: 20
+shell: zsh
+settings:
+  typing-speed: 0.001
+  typing-jitter: 0
+  pre-delay: 0
+  post-delay: 0
+  end-prompt: true
+  shell-prompt: true
+pre:
+  - export VCS_DIR="$(mktemp -d)"; cd "$VCS_DIR" && mkdir repo && cd repo
+  - git init -q . && git symbolic-ref HEAD refs/heads/main && git -c user.name=demo -c user.email=demo@example.com commit -q --allow-empty -m init
+steps:
+  - run: |-
+      autoload -Uz vcs_info add-zsh-hook colors; colors
+      zstyle ':vcs_info:*' check-for-changes true
+      zstyle ':vcs_info:*' stagedstr '+'
+      zstyle ':vcs_info:git:*' formats ' (%b%c)'
+      zstyle ':removed' style value
+      add-zsh-hook precmd vcs_info
+      setopt prompt_subst
+      PROMPT='%{$fg[cyan]%}%1~%{$reset_color%}${vcs_info_msg_0_} > '
+      alias push='git push origin HEAD:=gone'
+      typeset -xH HIDDEN="it's hidden"
+    show: none
+  - git checkout -q -b topic
+  - echo hi > a.txt && git add a.txt
+  - cd ..
+  - cd repo
+  - run: zstyle -d ':removed' style
+    show: none
+  - echo "alias=$aliases[push] hidden=$(zsh -fc 'print -r -- $HIDDEN') removed=[$(zstyle -L ':removed')]"
+post:
+  - cd / && rm -rf "$VCS_DIR"

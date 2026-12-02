@@ -8,21 +8,27 @@
 
 English | [日本語](README-ja.md)
 
-scenetake records terminal demos from commands you write in a YAML scenario.
+scenetake makes terminal demos and screenshots that you can remake as often as you like. It runs your commands for real and writes SVG, PNG, GIF, or mp4.
 
 ![](samples/showcase/welcome.svg)
 
 ## Why scenetake?
 
-Terminal demos recorded by hand go stale when your tool changes. Re-recording means retyping every command, waiting for the output, and avoiding typos, and it gets tedious fast.
+Terminal demos and screenshots that you make by hand become outdated when your tool changes. To remake them, you must retype every command, wait for the output, and watch for typos. This soon becomes tedious.
 
-scenetake makes re-recording easy. Write the commands in a YAML scenario, and scenetake types them for you. It presses the keys you list in TUIs and interactive apps, and hides tokens and your git identity. Steps whose output did not change record exactly as before, so a re-recorded demo differs only where something changed.
+scenetake makes demos and screenshots easy to remake. It follows a YAML scenario and types the commands for you. In TUIs and interactive apps, it replays keys that you write in the scenario, or keys that it saved while you used the app.
+
+| You want | Command | You get |
+| --- | --- | --- |
+| An image of one command | `scenetake capture --format png --window macos -- git log --oneline -5` | `git.png` |
+| A recording of you using an app | `scenetake capture --interactive -- vim` | `vim.svg` (animated SVG) |
+| A demo with automatic typing | `scenetake init`, then `scenetake --format svg scenario.yaml` | `scenario.yaml` to edit, and `scenario.svg` (animated SVG) |
 
 ## Gallery
 
-| [fastfetch](samples/showcase/fetch.yaml) | [bat, git, and jq](samples/showcase/devtools.yaml) |
+| [fastfetch, as a PNG on a gradient](samples/showcase/fetch.yaml) | [bat, git, and jq](samples/showcase/devtools.yaml) |
 | --- | --- |
-| ![](samples/showcase/fetch.svg) | ![](samples/showcase/devtools.svg) |
+| ![fastfetch in a macOS window](samples/showcase/fetch.png) | ![](samples/showcase/devtools.svg) |
 | [figlet, lolcat, and toilet](samples/showcase/logo.yaml) | [sl](samples/showcase/sl.yaml) |
 | ![](samples/showcase/logo.svg) | ![](samples/showcase/sl.svg) |
 | [vim and git diff, typed by `keys`, on an image background](samples/showcase/vim.yaml) | [Tokens and passwords, masked](samples/showcase/secrets.yaml) |
@@ -168,7 +174,7 @@ The tables below say what each command and option is for. `scenetake --help` and
 
 | Command | Use it to |
 | --- | --- |
-| `scenetake <scenario.yaml> [output]` | Run a scenario and record it. `[output]` names the files: `out` writes out.cast and out.svg |
+| `scenetake <scenario.yaml> [output]` | Run a scenario and record it. `[output]` names the files: `out` writes out.cast, and `out.gif` a GIF too |
 | `scenetake <scenario.yaml>...` | Record several demos in one run, such as `docs/*.yaml` in CI |
 | `scenetake svg\|mp4\|png\|gif <input.cast> [output]` | Make another format from a cast without running the commands again |
 | `scenetake capture -- <command>` | Record one command without writing a scenario |
@@ -182,44 +188,45 @@ The tables below say what each command and option is for. `scenetake --help` and
 | Option | Use it to |
 | --- | --- |
 | **Recording** | |
-| `--format cast\|svg\|mp4\|png\|gif` | Write one format besides the cast. Without it, a scenario writes the files its `outputs` lists, and `capture` writes an SVG |
-| `--strict` | Stop with an error when a step's command fails, so CI does not keep a broken demo |
+| `--format cast\|svg\|mp4\|png\|gif` | Write one format besides the cast |
+| `--strict` | Stop with an error when a step's command fails or the text a `keys` `wait` expects does not appear |
 | `--save-keys FILE` | Save what you type in `interactive: true` steps, so later recordings type it for you |
-| `--save-outputs FILE` | Save what each step printed, for `--replay` |
-| `--replay FILE` | Change the look, the timing, or the format without running the commands again |
-| `--rerun` | Run every step, also those with `rerun: false` |
-| `--verbose` | See which phase is running, and the details of an error that stops the run |
-| **Look** (overrides the scenario's `render`, or what the cast stores) | |
-| `--theme NAME` | Pick a color theme, such as a light one for a light page |
-| `--font-size N`, `--font-family FAMILIES` | Make the text easier to read, or use your own font |
-| `--window none\|macos\|windows`, `--window-title TEXT` | Draw a title bar, so the recording looks like a terminal window |
-| `--background VALUE` | Put a color, a gradient, or an image around the window |
-| `--opacity N`, `--blur N` | Show the background through the window, and blur it |
-| `--margin N`, `--padding N` | Change the space around the window and around the text |
-| `--fit none\|height\|width\|both` | Leave out the empty rows below the output (the default), or keep the whole terminal with `none` |
-| `--crop-top N`, `--crop-bottom N`, `--crop-left N`, `--crop-right N` | Cut rows or columns that you do not want to show from an edge |
+| `--save-outputs FILE` | Save each step's output for `--replay` |
+| `--replay FILE` | Change the look, timing, or format without running the commands again |
+| `--rerun` | Run every step, including those with `rerun: false` |
+| `--verbose` | See the phase that is running, and the details of an error that stops the run |
+| **Look** (overrides the scenario's `render` or the values stored in the cast) | |
+| `--theme NAME` | Choose a color theme |
+| `--font-size N`, `--font-family FAMILIES` | Set the font |
+| `--window none\|macos\|windows`, `--window-title TEXT` | Set the window style and title bar |
+| `--background VALUE` | Set the color, gradient, or image around the window |
+| `--opacity N`, `--blur N` | Make the window's background translucent, and blur what shows through it |
+| `--margin N`, `--padding N` | Set the space around the window and around the text |
+| `--fit none\|height\|width\|both` | Leave out the empty rows below the output (default). `none` draws the whole terminal |
+| `--crop-top N`, `--crop-bottom N`, `--crop-left N`, `--crop-right N` | Cut unwanted rows or columns from an edge |
 | **Animation and stills** | |
-| `--no-loop`, `--loop` | Play an SVG or a GIF once and stop on the final screen, or loop when the scenario or the cast says not to |
-| `--end-hold N` | Give viewers time to read the final screen before the animation starts again or ends |
-| `--fade-out N` | End with the text fading out instead of a cut |
-| `--speed N` | Make the SVG, mp4, or GIF shorter (`1.5`) or slower (`0.5`) without recording again |
-| `--length N` | Fit the SVG, mp4, or GIF into at most N seconds without recording again |
-| `--max-fps N` | Make the SVG of a fast-changing screen smaller |
-| `--at TIME` | Make a still SVG or PNG of one moment: seconds, `end` for the final screen, or a step's `id` for the screen right after that step |
+| `--no-loop`, `--loop` | Play an SVG or GIF once and stop on the final screen, or loop even when the scenario or cast says not to |
+| `--end-hold N` | Hold the final screen for N seconds before the animation restarts or ends |
+| `--fade-out N` | Fade the text out at the end |
+| `--speed N` | Play the SVG, mp4, or GIF faster (`1.5`) or slower (`0.5`) |
+| `--length N` | Limit the SVG, mp4, or GIF to N seconds |
+| `--max-fps N` | Limit the SVG frame rate. A higher rate tends to make a larger file |
+| `--at TIME` | Make a still SVG or PNG of one moment: a time in seconds, `end` for the final screen, or a step's `id` for the screen right after its output |
 | **mp4, GIF, and PNG** | |
-| `--fps N` | Balance smooth motion and file size for mp4 and GIF. The default rises with `--speed` to keep motion smooth |
+| `--fps N` | Balance smoothness and file size for mp4 and GIF. The default rises with `--speed` to keep motion smooth |
 | `--crf N` | Balance mp4 quality and file size |
-| `--max-size WxH` | Stay under a site's upload limit, such as `1280x1024` for X |
-| `--size WxH` | Make a video of an exact size, such as `1920x1080` |
-| `--size W:H` | Make a video of a shape, such as `16:9`, at the terminal's own size |
+| `--max-size WxH` | Stay within a site's upload limit |
+| `--size WxH` | Make a video of an exact size, such as `1920x1080`, with the text and the window drawn as large as they fit |
+| `--size W:H` | Make a video with a set aspect ratio, such as `16:9`, at the terminal's own size |
 | `--font-file PATH` | Use a font file that is not installed. mp4, GIF, and PNG draw the text themselves, and an SVG uses the viewer's fonts |
 | **capture** | |
 | `--width N`, `--height N` | Set the terminal size |
-| `--shell NAME` | Run the command in a shell other than the default |
-| `--pipe` | Record the output as a pipe gets it, which most tools print without colors |
-| `--timeout N` | Stop a command that does not end by itself, such as `tail -f` |
-| `-o, --output NAME` | Name the files: `-o demo` writes demo.cast and demo.svg |
-| `--save-scenario FILE` | Keep the command as a scenario, to add steps and record it again |
+| `--shell NAME` | Run the command in the given shell |
+| `--pipe` | Record the output received through a pipe |
+| `--interactive` | Type into the interactive command yourself |
+| `--timeout N` | Stop a command that does not end by itself |
+| `-o, --output NAME` | Name the output files. `demo.gif` writes a GIF |
+| `--save-scenario FILE` | Save the command as a scenario, with the options for its look and output. `scenetake FILE` records it again |
 | **init** | |
 | `--shell bash\|pwsh\|powershell` | Write the template's steps for that shell |
 
@@ -459,7 +466,7 @@ Each recording also prints how long each step takes, split into typing, output, 
 | --- | --- |
 | ![](samples/theme-macos.svg) | ![](samples/theme-windows.svg) |
 
-By default, empty rows below the output are left out. To keep the video at the full resolution, use `--fit none`. With `--fit none`, the default `80×24` is 820×488 as mp4 and 829.6×504 as SVG. For a 1920×1080 video, raise `--font-size`: the text is easier to read, and the size comes close to the resolution.
+By default, empty rows below the output are left out. To keep the video at the full resolution, use `--fit none`. With `--fit none`, the default `80×24` is 820×488 as mp4 and 829.6×504 as SVG. For a 1920×1080 video, use `--size 1920x1080`: the text, the title bar, and the margins are drawn as large as they fit.
 
 Many services take an mp4 up to 3:1, so an mp4 wider than that gets space above and below, with the terminal in the middle. For 16:9, use `--size 16:9`.
 
@@ -497,7 +504,7 @@ render:                          # Optional display metadata for cast header and
   font-size: 16
   font-family: ui-monospace, monospace
   theme:
-    preset: dark                 # dark, light, nord, dracula, and more, with optional fg / bg / palette overrides
+    preset: dark                 # dark, light, macos-dark, macos-light, dracula, nord, one-dark, gruvbox-dark, catppuccin-mocha, tokyo-night, solarized-dark, solarized-light, github-dark, github-light, with optional fg / bg / palette overrides
   window: macos                  # none | macos | windows
   window-title: "scenario_format.yaml"  # title bar text; default: the top-level title, "" for none
   background: "#0f2027 #2c5364"  # one color, 2-4 colors for a gradient, or a .png/.jpg/.gif/.webp file
@@ -713,7 +720,16 @@ git diff --exit-code -- 'docs/demos/*.cast'
 - Record locally in the shell that CI uses, such as bash on Linux. A demo recorded with pwsh on Windows changes completely on its first CI run.
 - Compare the casts, not GIFs or mp4s, whose bytes change with the ffmpeg version.
 - Steps with `interactive: true` cannot run in CI. Steps with `keys` can, and so can an interactive step with `rerun: false` that the committed cast has.
-- `--strict` makes a non-zero exit from a step's command an error. Set `continue-on-error: true` on a step that is meant to fail.
+- `--strict` makes these errors: a non-zero exit from a step's command, a `wait` whose text does not come, and a background command that fails. Set `continue-on-error: true` on a step that is meant to fail.
+- An exit code does not tell whether the output is right. To check it, end a `pty: true` step's `keys` with a `wait` for text the command must show:
+
+  ```yaml
+  steps:
+    - run: curl -s localhost:8000/hello | jq
+      pty: true
+      keys:
+        - wait: "Hello, world!"
+  ```
 
 ## Development
 

@@ -66,7 +66,7 @@
   "definitions": {
     "commands": {
       "type": "array",
-      "items": { "type": ["string", "number"] }
+      "items": { "type": ["string", "number", "boolean"] }
     },
     "seconds": {
       "type": "number",
@@ -383,7 +383,7 @@
       "default": 0
     },
     "theme": {
-      "description": "The color theme: a preset, with single colors changed on top of it.",
+      "description": "The color theme: a preset, such as { preset: dracula }, with single colors changed on top of it.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -471,7 +471,7 @@
           "pattern": "^\\s*[0-9]+[xX][0-9]+\\s*$"
         },
         "size": {
-          "description": "mp4 and gif: WxH makes the video exactly that size (both even), the terminal centered on the theme's background. W:H, such as 16:9, pads it to that shape at the terminal's own size, which max-size can then scale down.",
+          "description": "mp4 and gif: WxH makes the video exactly that size (both even), with the text, the title bar, and the space around them drawn as large as they fit. W:H, such as 16:9, pads it to that shape at the terminal's own size, which max-size can then scale down.",
           "type": "string",
           "pattern": "^\\s*([0-9]+[xX][0-9]+|[0-9]+:[0-9]+)\\s*$"
         },
@@ -559,7 +559,7 @@
           "$ref": "#/definitions/seconds"
         },
         "wait": {
-          "description": "Wait until the output shows this text, such as a prompt. Steadier than sleep on a slower machine. Gives up after the step's timeout, or 10 seconds.",
+          "description": "Wait until the output shows this text, such as a prompt. Steadier than sleep on a slower machine. Gives up after the step's timeout, or 10 seconds, with a warning, or an error with --strict. As the last entry, it checks what the command shows.",
           "type": ["string", "number"]
         },
         "type": {
@@ -594,12 +594,16 @@
     },
     "step": {
       "description": "A command to type and run, or a mapping: run with step keys, a card, or a clear step.",
-      "type": ["string", "number", "null", "object"],
+      "type": ["string", "number", "boolean", "object"],
+      "pattern": "\\S",
+      "patternErrorMessage": "This step has an empty command.",
       "additionalProperties": false,
       "properties": {
         "run": {
-          "description": "The command. Quote a command that contains \": \".",
-          "type": ["string", "number"]
+          "description": "The command. Quote a command that contains \": \" or starts with #.",
+          "type": ["string", "number", "boolean"],
+          "pattern": "\\S",
+          "patternErrorMessage": "This step has an empty command."
         },
         "name": {
           "description": "A comment line shown before the command, with an optional [style] prefix: \"[bright-yellow]Build it\".",
@@ -653,7 +657,7 @@
           "items": { "$ref": "#/definitions/keyEntry" }
         },
         "timeout": {
-          "description": "Seconds after which scenetake stops the command: Ctrl+C in a PTY. Not a failure.",
+          "description": "Seconds after which scenetake stops the command: Ctrl+C in a PTY. Not a failure, unless keys are left to play.",
           "$ref": "#/definitions/positiveSeconds"
         },
         "show": {

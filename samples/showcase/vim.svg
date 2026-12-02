@@ -6,161 +6,162 @@ text { dominant-baseline: alphabetic; }
 .bg,rect:not([class]) { shape-rendering: crispEdges; }
 .l { visibility: hidden; animation: 17.018s step-start infinite; }
 .c { fill: #d0d0d0; fill-opacity: 0.5; }
-.a{transform:translate(0,114.8px)}
-.r{transform:translate(0,134.8px)}
-.m{transform:translate(0,194.8px)}
-.s{transform:translate(0,234.8px)}
-.t{transform:translate(0,274.8px)}
-.u{transform:translate(0,294.8px)}
-.n{transform:translate(0,314.8px)}
-.w{transform:translate(0,334.8px)}
-.g{transform:translate(0,374.8px)}
-.o{transform:translate(0,394.8px)}
-.h{transform:translate(0,414.8px)}
-.p{transform:translate(0,434.8px)}
-.k{transform:translate(0,534.8px)}
-.b{fill:#9f4e85}
+.a{transform:translate(0,117.2px)}
+.r{transform:translate(0,137.2px)}
+.m{transform:translate(0,197.2px)}
+.s{transform:translate(0,237.2px)}
+.t{transform:translate(0,277.2px)}
+.u{transform:translate(0,297.2px)}
+.n{transform:translate(0,317.2px)}
+.w{transform:translate(0,337.2px)}
+.g{transform:translate(0,377.2px)}
+.o{transform:translate(0,397.2px)}
+.h{transform:translate(0,417.2px)}
+.p{transform:translate(0,437.2px)}
+.k{transform:translate(0,537.2px)}
+.b{fill:#cf75b1}
 .d{fill:#7dd6cf}
 .e{fill:#AF5F00}
-.f{fill:#ac4142}
+.f{fill:#e66e6c}
 .i{fill:#6c99bb}
 .j{fill:#282c34}
 .q{fill:#fafafa}
-.v{fill:#7e8e50}
-@keyframes an{3.819486%{visibility:visible}}
-.b7{animation-delay:0.5s;animation-name:an}
+.v{fill:#89995b}
+@keyframes b6{6.757551%{visibility:visible}}
+.b6{animation-name:b6}
 @keyframes ab{0.25855%{visibility:visible}}
-.b8{animation-delay:1.15s;animation-name:ab}
+.b7{animation-delay:1.15s;animation-name:ab}
 @keyframes ac{0.323188%{visibility:visible}}
-.b9{animation-delay:1.194s;animation-name:ac}
-@keyframes ca{0.470091%{visibility:visible}}
-.cb{animation-delay:1.249s;animation-name:ca}
+.b8{animation-delay:1.194s;animation-name:ac}
+@keyframes b9{0.470091%{visibility:visible}}
+.ca{animation-delay:1.249s;animation-name:b9}
 @keyframes ad{0.340816%{visibility:visible}}
-.cc{animation-delay:1.329s;animation-name:ad}
+.cb{animation-delay:1.329s;animation-name:ad}
 @keyframes ai{0.223293%{visibility:visible}}
-.cd{animation-delay:1.387s;animation-name:ai}
+.cc{animation-delay:1.387s;animation-name:ai}
 @keyframes aj{0.352568%{visibility:visible}}
-.ce{animation-delay:1.425s;animation-name:aj}
+.cd{animation-delay:1.425s;animation-name:aj}
 @keyframes aa{0.376073%{visibility:visible}}
-.cf{animation-delay:1.485s;animation-name:aa}
-.cg{animation-delay:1.549s;animation-name:ac}
-.ch{animation-delay:1.604s;animation-name:ai}
-.ci{animation-delay:1.642s;animation-name:ad}
-@keyframes cj{1.251616%{visibility:visible}}
-.ck{animation-delay:1.7s;animation-name:cj}
-@keyframes cl{0.017629%{visibility:visible}}
-.cm{animation-delay:1.913s;animation-name:cl}
-@keyframes cn{9.031614%{visibility:visible}}
-.co{animation-delay:1.916s;animation-name:cn}
-@keyframes cp{39.223176%{visibility:visible}}
-.y{animation-delay:1.916s;animation-name:cp}
-@keyframes cq{9.407686%{visibility:visible}}
-.cr{animation-delay:1.916s;animation-name:cq}
-@keyframes cs{9.607475%{visibility:visible}}
-.ct{animation-delay:1.916s;animation-name:cs}
-@keyframes cu{17.96921%{visibility:visible}}
-.ae{animation-delay:1.916s;animation-name:cu}
-@keyframes cv{8.767188%{visibility:visible}}
-.ao{animation-delay:1.916s;animation-name:cv}
+.ce{animation-delay:1.485s;animation-name:aa}
+.cf{animation-delay:1.549s;animation-name:ac}
+.cg{animation-delay:1.604s;animation-name:ai}
+.ch{animation-delay:1.642s;animation-name:ad}
+@keyframes ci{1.251616%{visibility:visible}}
+.cj{animation-delay:1.7s;animation-name:ci}
+@keyframes ck{0.017629%{visibility:visible}}
+.cl{animation-delay:1.913s;animation-name:ck}
+@keyframes cm{9.031614%{visibility:visible}}
+.cn{animation-delay:1.916s;animation-name:cm}
+@keyframes co{39.223176%{visibility:visible}}
+.y{animation-delay:1.916s;animation-name:co}
+@keyframes cp{9.407686%{visibility:visible}}
+.cq{animation-delay:1.916s;animation-name:cp}
+@keyframes cr{9.607475%{visibility:visible}}
+.cs{animation-delay:1.916s;animation-name:cr}
+@keyframes ct{17.96921%{visibility:visible}}
+.ae{animation-delay:1.916s;animation-name:ct}
+@keyframes cu{8.767188%{visibility:visible}}
+.an{animation-delay:1.916s;animation-name:cu}
 @keyframes af{0.264426%{visibility:visible}}
-.cw{animation-delay:3.408s;animation-name:af}
-.cx{animation-delay:3.453s;animation-name:aa}
-@keyframes cy{0.370197%{visibility:visible}}
-.cz{animation-delay:3.453s;animation-name:cy}
-@keyframes ap{0.199789%{visibility:visible}}
-.c0{animation-delay:3.516s;animation-name:ap}
-@keyframes c1{29.81549%{visibility:visible}}
-.c2{animation-delay:3.517s;animation-name:c1}
-.c3{animation-delay:3.517s;animation-name:ap}
+.cv{animation-delay:3.408s;animation-name:af}
+.cw{animation-delay:3.453s;animation-name:aa}
+@keyframes cx{0.370197%{visibility:visible}}
+.cy{animation-delay:3.453s;animation-name:cx}
+@keyframes ao{0.199789%{visibility:visible}}
+.cz{animation-delay:3.516s;animation-name:ao}
+@keyframes c0{29.81549%{visibility:visible}}
+.c1{animation-delay:3.517s;animation-name:c0}
+.c2{animation-delay:3.517s;animation-name:ao}
 @keyframes ag{0.270303%{visibility:visible}}
-.c4{animation-delay:3.55s;animation-name:ag}
-@keyframes c5{29.615702%{visibility:visible}}
-.c6{animation-delay:3.551s;animation-name:c5}
-.aq{animation-delay:3.551s;animation-name:af}
-.ar{animation-delay:3.596s;animation-name:ab}
-@keyframes c7{0.287931%{visibility:visible}}
-.as{animation-delay:3.64s;animation-name:c7}
-@keyframes c8{0.182161%{visibility:visible}}
-.at{animation-delay:3.689s;animation-name:c8}
-@keyframes c9{7.368669%{visibility:visible}}
-.da{animation-delay:3.72s;animation-name:c9}
-@keyframes db{5.006464%{visibility:visible}}
-.au{animation-delay:3.72s;animation-name:db}
-@keyframes dc{2.350453%{visibility:visible}}
-.av{animation-delay:4.572s;animation-name:dc}
-@keyframes dd{0.011753%{visibility:visible}}
-.de{animation-delay:4.972s;animation-name:dd}
-@keyframes df{21.253967%{visibility:visible}}
-.ah{animation-delay:4.974s;animation-name:df}
-@keyframes aw{0.205665%{visibility:visible}}
-.ax{animation-delay:4.974s;animation-name:aw}
-@keyframes ay{0.240922%{visibility:visible}}
-.az{animation-delay:5.009s;animation-name:ay}
-@keyframes a0{0.346692%{visibility:visible}}
-.a1{animation-delay:5.05s;animation-name:a0}
-@keyframes a2{0.217417%{visibility:visible}}
-.a3{animation-delay:5.109s;animation-name:a2}
-.a4{animation-delay:5.146s;animation-name:aa}
-.a5{animation-delay:5.21s;animation-name:a0}
-.a6{animation-delay:5.269s;animation-name:aw}
-@keyframes a7{0.282055%{visibility:visible}}
-.a8{animation-delay:5.304s;animation-name:a7}
+.c3{animation-delay:3.55s;animation-name:ag}
+@keyframes c4{29.615702%{visibility:visible}}
+.c5{animation-delay:3.551s;animation-name:c4}
+.ap{animation-delay:3.551s;animation-name:af}
+.aq{animation-delay:3.596s;animation-name:ab}
+@keyframes c6{0.287931%{visibility:visible}}
+.ar{animation-delay:3.64s;animation-name:c6}
+@keyframes c7{0.182161%{visibility:visible}}
+.as{animation-delay:3.689s;animation-name:c7}
+@keyframes c8{7.368669%{visibility:visible}}
+.c9{animation-delay:3.72s;animation-name:c8}
+@keyframes da{5.006464%{visibility:visible}}
+.at{animation-delay:3.72s;animation-name:da}
+@keyframes db{2.350453%{visibility:visible}}
+.au{animation-delay:4.572s;animation-name:db}
+@keyframes dc{0.011753%{visibility:visible}}
+.dd{animation-delay:4.972s;animation-name:dc}
+@keyframes de{21.253967%{visibility:visible}}
+.ah{animation-delay:4.974s;animation-name:de}
+@keyframes av{0.205665%{visibility:visible}}
+.aw{animation-delay:4.974s;animation-name:av}
+@keyframes ax{0.240922%{visibility:visible}}
+.ay{animation-delay:5.009s;animation-name:ax}
+@keyframes az{0.346692%{visibility:visible}}
+.a0{animation-delay:5.05s;animation-name:az}
+@keyframes a1{0.217417%{visibility:visible}}
+.a2{animation-delay:5.109s;animation-name:a1}
+.a3{animation-delay:5.146s;animation-name:aa}
+.a4{animation-delay:5.21s;animation-name:az}
+.a5{animation-delay:5.269s;animation-name:av}
+@keyframes a6{0.282055%{visibility:visible}}
+.a7{animation-delay:5.304s;animation-name:a6}
 @keyframes ak{0.235046%{visibility:visible}}
-.a9{animation-delay:5.352s;animation-name:ak}
-.ba{animation-delay:5.392s;animation-name:af}
-@keyframes bb{0.358445%{visibility:visible}}
-.bc{animation-delay:5.437s;animation-name:bb}
-.bd{animation-delay:5.498s;animation-name:ac}
-.be{animation-delay:5.553s;animation-name:ag}
-@keyframes bf{0.33494%{visibility:visible}}
-.bh{animation-delay:5.599s;animation-name:bf}
-.bi{animation-delay:5.656s;animation-name:af}
-.bj{animation-delay:5.701s;animation-name:a7}
-.bk{animation-delay:5.749s;animation-name:aj}
-@keyframes dg{0.305559%{visibility:visible}}
-.bl{animation-delay:5.809s;animation-name:dg}
+.a8{animation-delay:5.352s;animation-name:ak}
+.a9{animation-delay:5.392s;animation-name:af}
+@keyframes ba{0.358445%{visibility:visible}}
+.bb{animation-delay:5.437s;animation-name:ba}
+.bc{animation-delay:5.498s;animation-name:ac}
+.bd{animation-delay:5.553s;animation-name:ag}
+@keyframes be{0.33494%{visibility:visible}}
+.bf{animation-delay:5.599s;animation-name:be}
+.bh{animation-delay:5.656s;animation-name:af}
+.bi{animation-delay:5.701s;animation-name:a6}
+.bj{animation-delay:5.749s;animation-name:aj}
+@keyframes df{0.305559%{visibility:visible}}
+.bk{animation-delay:5.809s;animation-name:df}
 @keyframes al{0.311435%{visibility:visible}}
-.bm{animation-delay:5.861s;animation-name:al}
-@keyframes dh{0.364321%{visibility:visible}}
-.bn{animation-delay:5.914s;animation-name:dh}
+.bl{animation-delay:5.861s;animation-name:al}
+@keyframes dg{0.364321%{visibility:visible}}
+.bm{animation-delay:5.914s;animation-name:dg}
 @keyframes am{0.276179%{visibility:visible}}
-.bo{animation-delay:5.976s;animation-name:am}
-.bp{animation-delay:6.023s;animation-name:am}
-.bq{animation-delay:6.07s;animation-name:ai}
-.br{animation-delay:6.108s;animation-name:al}
-@keyframes di{0.317312%{visibility:visible}}
-.bs{animation-delay:6.161s;animation-name:di}
-.bt{animation-delay:6.215s;animation-name:ad}
-.bu{animation-delay:6.273s;animation-name:aa}
-.bv{animation-delay:6.337s;animation-name:aa}
-@keyframes dj{0.399577%{visibility:visible}}
-.bw{animation-delay:6.401s;animation-name:dj}
-.bx{animation-delay:6.469s;animation-name:am}
-.by{animation-delay:6.516s;animation-name:ab}
-.bz{animation-delay:6.56s;animation-name:ak}
-.b0{animation-delay:6.6s;animation-name:aj}
-.b1{animation-delay:6.66s;animation-name:bb}
-.b2{animation-delay:6.721s;animation-name:ag}
-.b3{animation-delay:6.767s;animation-name:bf}
-@keyframes dk{10.383124%{visibility:visible}}
-.dl{animation-delay:6.824s;animation-name:dk}
-@keyframes dm{3.860619%{visibility:visible}}
-.b4{animation-delay:6.824s;animation-name:dm}
-@keyframes dn{0.587614%{visibility:visible}}
-.do{animation-delay:7.481s;animation-name:dn}
-@keyframes dp{5.159244%{visibility:visible}}
-.b5{animation-delay:7.582s;animation-name:dp}
-.dq{animation-delay:8.46s;animation-name:a2}
-.dr{animation-delay:8.497s;animation-name:ag}
-@keyframes ds{0.252674%{visibility:visible}}
-.dt{animation-delay:8.543s;animation-name:ds}
-@keyframes du{0.023505%{visibility:visible}}
-.dv{animation-delay:8.586s;animation-name:du}
-@keyframes b6{0.005877%{visibility:visible}}
-.dw{animation-delay:8.59s;animation-name:b6}
-@keyframes dx{50.481842%{visibility:hidden}to{visibility:visible}}
-.dx{animation-name:dx}
-.dy{animation-delay:10.591s;animation-name:an}
+.bn{animation-delay:5.976s;animation-name:am}
+.bo{animation-delay:6.023s;animation-name:am}
+.bp{animation-delay:6.07s;animation-name:ai}
+.bq{animation-delay:6.108s;animation-name:al}
+@keyframes dh{0.317312%{visibility:visible}}
+.br{animation-delay:6.161s;animation-name:dh}
+.bs{animation-delay:6.215s;animation-name:ad}
+.bt{animation-delay:6.273s;animation-name:aa}
+.bu{animation-delay:6.337s;animation-name:aa}
+@keyframes di{0.399577%{visibility:visible}}
+.bv{animation-delay:6.401s;animation-name:di}
+.bw{animation-delay:6.469s;animation-name:am}
+.bx{animation-delay:6.516s;animation-name:ab}
+.by{animation-delay:6.56s;animation-name:ak}
+.bz{animation-delay:6.6s;animation-name:aj}
+.b0{animation-delay:6.66s;animation-name:ba}
+.b1{animation-delay:6.721s;animation-name:ag}
+.b2{animation-delay:6.767s;animation-name:be}
+@keyframes dj{10.383124%{visibility:visible}}
+.dk{animation-delay:6.824s;animation-name:dj}
+@keyframes dl{3.860619%{visibility:visible}}
+.b3{animation-delay:6.824s;animation-name:dl}
+@keyframes dm{0.587614%{visibility:visible}}
+.dn{animation-delay:7.481s;animation-name:dm}
+@keyframes do{5.159244%{visibility:visible}}
+.b4{animation-delay:7.582s;animation-name:do}
+.dp{animation-delay:8.46s;animation-name:a1}
+.dq{animation-delay:8.497s;animation-name:ag}
+@keyframes dr{0.252674%{visibility:visible}}
+.ds{animation-delay:8.543s;animation-name:dr}
+@keyframes dt{0.023505%{visibility:visible}}
+.du{animation-delay:8.586s;animation-name:dt}
+@keyframes b5{0.005877%{visibility:visible}}
+.dv{animation-delay:8.59s;animation-name:b5}
+@keyframes dw{50.481842%{visibility:hidden}to{visibility:visible}}
+.dw{animation-name:dw}
+@keyframes dx{3.819486%{visibility:visible}}
+.dy{animation-delay:10.591s;animation-name:dx}
 .dz{animation-delay:11.241s;animation-name:ad}
 .d0{animation-delay:11.299s;animation-name:al}
 @keyframes d1{0.528852%{visibility:visible}}
@@ -175,7 +176,7 @@ text { dominant-baseline: alphabetic; }
 .z{animation-name:z}
 @keyframes d8{0.22917%{visibility:visible}}
 .d9{animation-delay:1.249s;animation-name:d8}
-.ea{animation-delay:1.288s;animation-name:ay}
+.ea{animation-delay:1.288s;animation-name:ax}
 .eb{animation-delay:1.7s;animation-name:ac}
 @keyframes ec{0.928429%{visibility:visible}}
 .ed{animation-delay:1.755s;animation-name:ec}
@@ -183,7 +184,7 @@ text { dominant-baseline: alphabetic; }
 .ef{animation-delay:3.517s;animation-name:ee}
 @keyframes eg{0.246798%{visibility:visible}}
 .eh{animation-delay:8.543s;animation-name:eg}
-.ei{animation-delay:8.585s;animation-name:b6}
+.ei{animation-delay:8.585s;animation-name:b5}
 .x{visibility:visible}
 </style>
 <defs>
@@ -194,7 +195,7 @@ text { dominant-baseline: alphabetic; }
 <mask id="window-outside-0" maskUnits="userSpaceOnUse" x="0" y="0" width="941.6" height="610"><rect width="941.6" height="610" fill="white"/><rect x="64" y="64" width="813.6" height="482" rx="8" ry="8" fill="black"/></mask>
 <rect id="c" class="c" width="9.92" height="20"/>
 <mask id="viewport-mask" x="0" y="0" width="941.6" height="610" maskUnits="userSpaceOnUse">
-<rect class="l x viewport-mask-0" x="64" y="98" width="813.6" height="448" fill="white"/>
+<path d="M 64,98 H 877.6 V 538 A 8,8 0 0 1 869.6,546 H 72 A 8,8 0 0 1 64,538 Z" class="l x viewport-mask-0" fill="white"/>
 </mask>
 </defs>
 <use href="#desktop-paint"/>
@@ -208,153 +209,153 @@ text { dominant-baseline: alphabetic; }
 <circle class="l x viewport-chrome-0" cx="112" cy="81" r="8" fill="#febc2e"/>
 <circle class="l x viewport-chrome-0" cx="138" cy="81" r="8" fill="#28c840"/>
 <g mask="url(#viewport-mask)" fill="#d0d0d0">
-<rect class="bg l x viewport-bg-0" x="64" y="98" width="813.6" height="448" fill="#282c34" fill-opacity="0.8" clip-path="url(#window-clip-0)"/>
-<g class="l b7"><text x="74" y="114.8">$</text><use href="#c" x="93.84" y="102"/></g>
-<g class="l b8"><text x="74 93.84" y="114.8">$v</text><use href="#c" x="103.76" y="102"/></g>
-<g class="l b9"><text x="74 93.84 103.76" y="114.8">$vi</text><use href="#c" x="113.68" y="102"/></g>
-<text class="l cb" x="74" y="114.8" textLength="49.6">$ vim</text>
-<g class="l cc a"><text x="74" textLength="69.44">$ vim g</text><use href="#c" x="143.44" y="-12.8"/></g>
-<g class="l cd a"><text x="74" textLength="79.36">$ vim gr</text><use href="#c" x="153.36" y="-12.8"/></g>
-<g class="l ce a"><text x="74" textLength="89.28">$ vim gre</text><use href="#c" x="163.28" y="-12.8"/></g>
-<g class="l cf a"><text x="74" textLength="99.2">$ vim gree</text><use href="#c" x="173.2" y="-12.8"/></g>
-<g class="l cg a"><text x="74" textLength="109.12">$ vim greet</text><use href="#c" x="183.12" y="-12.8"/></g>
-<g class="l ch a"><text x="74" textLength="119.04">$ vim greet.</text><use href="#c" x="193.04" y="-12.8"/></g>
-<g class="l ci a"><text x="74" textLength="128.96">$ vim greet.p</text><use href="#c" x="202.96" y="-12.8"/></g>
-<g class="l ck a"><g id="r11"><text x="74" textLength="138.88">$ vim greet.py</text></g></g>
-<text class="l cm" x="74" y="534.8" textLength="198.4">&quot;greet.py&quot; 16L, 345B</text>
-<g class="l co a"><g id="r13"><text class="b" x="74" textLength="39.68">from</text><text x="123.6" textLength="109.12">dataclasses</text><text class="b" x="242.64" textLength="59.52">import</text><text x="312.08" textLength="89.28">dataclass</text></g></g>
-<g class="l y"><text class="b" x="74" y="174.8" textLength="9.92">@</text><text class="d" x="83.92" y="174.8" textLength="89.28">dataclass</text></g>
-<g class="l cr"><g id="r15"><text class="e" x="74" y="194.8" textLength="49.6">class</text><text class="d" x="133.52" y="194.8" textLength="79.36">Greeting</text><text x="212.88" y="194.8" textLength="9.92">:</text></g></g>
-<g class="l y"><text x="113.68" y="214.8" textLength="49.6">name:</text><text class="d" x="173.2" y="214.8" textLength="29.76">str</text></g>
-<g class="l y"><text x="113.68 123.6 133.52 143.44 153.36 163.28 173.2 183.12 252.56" y="234.8">excited:=</text><text class="d" x="202.96 212.88 222.8 232.72 272.4 282.32 292.24 302.16 312.08" y="234.8">boolFalse</text></g>
-<g class="l y"><text class="e" x="113.68 123.6 133.52" y="274.8">def</text><text class="d" x="153.36 163.28 173.2 183.12 193.04 202.96 312.08 322 331.92" y="274.8">renderstr</text><text x="212.88 222.8 232.72 242.64 252.56 262.48 282.32 292.24 341.84" y="274.8">(self)-&gt;:</text></g>
-<g class="l y"><text x="153.36 163.28 173.2 183.12 202.96 292.24 302.16 312.08 322 331.92 341.84 351.76 361.68 371.6 381.52 391.44 401.36" y="294.8">mark=self.excited</text><text class="f" x="222.8 232.72 242.64 470.8 480.72 490.64" y="294.8">&quot;!&quot;&quot;.&quot;</text><text class="e" x="262.48 272.4 421.2 431.12 441.04 450.96" y="294.8">ifelse</text></g>
-<g class="l ct"><g id="r20"><text class="e" x="153.36" y="314.8" textLength="59.52">return</text><text x="222.8" y="314.8" textLength="9.92">f</text><text class="f" x="232.72" y="314.8" textLength="257.92">&quot;Hello, {self.name}{mark}&quot;</text></g></g>
+<rect class="bg l x viewport-bg-0" x="64" y="98" width="813.6" height="448" fill="#282c34" fill-opacity="0.8"/>
+<g class="l b6"><text x="74" y="117.2">$</text><use href="#c" x="93.84" y="102"/></g>
+<g class="l b7"><text x="74 93.84" y="117.2">$v</text><use href="#c" x="103.76" y="102"/></g>
+<g class="l b8"><text x="74 93.84 103.76" y="117.2">$vi</text><use href="#c" x="113.68" y="102"/></g>
+<text class="l ca" x="74" y="117.2" textLength="49.6">$ vim</text>
+<g class="l cb a"><text x="74" textLength="69.44">$ vim g</text><use href="#c" x="143.44" y="-15.2"/></g>
+<g class="l cc a"><text x="74" textLength="79.36">$ vim gr</text><use href="#c" x="153.36" y="-15.2"/></g>
+<g class="l cd a"><text x="74" textLength="89.28">$ vim gre</text><use href="#c" x="163.28" y="-15.2"/></g>
+<g class="l ce a"><text x="74" textLength="99.2">$ vim gree</text><use href="#c" x="173.2" y="-15.2"/></g>
+<g class="l cf a"><text x="74" textLength="109.12">$ vim greet</text><use href="#c" x="183.12" y="-15.2"/></g>
+<g class="l cg a"><text x="74" textLength="119.04">$ vim greet.</text><use href="#c" x="193.04" y="-15.2"/></g>
+<g class="l ch a"><text x="74" textLength="128.96">$ vim greet.p</text><use href="#c" x="202.96" y="-15.2"/></g>
+<g class="l cj a"><g id="r11"><text x="74" textLength="138.88">$ vim greet.py</text></g></g>
+<text class="l cl" x="74" y="537.2" textLength="198.4">&quot;greet.py&quot; 16L, 345B</text>
+<g class="l cn a"><g id="r13"><text class="b" x="74" textLength="39.68">from</text><text x="123.6" textLength="109.12">dataclasses</text><text class="b" x="242.64" textLength="59.52">import</text><text x="312.08" textLength="89.28">dataclass</text></g></g>
+<g class="l y"><text class="b" x="74" y="177.2" textLength="9.92">@</text><text class="d" x="83.92" y="177.2" textLength="89.28">dataclass</text></g>
+<g class="l cq"><g id="r15"><text class="e" x="74" y="197.2" textLength="49.6">class</text><text class="d" x="133.52" y="197.2" textLength="79.36">Greeting</text><text x="212.88" y="197.2" textLength="9.92">:</text></g></g>
+<g class="l y"><text x="113.68" y="217.2" textLength="49.6">name:</text><text class="d" x="173.2" y="217.2" textLength="29.76">str</text></g>
+<g class="l y"><text x="113.68 123.6 133.52 143.44 153.36 163.28 173.2 183.12 252.56" y="237.2">excited:=</text><text class="d" x="202.96 212.88 222.8 232.72 272.4 282.32 292.24 302.16 312.08" y="237.2">boolFalse</text></g>
+<g class="l y"><text class="e" x="113.68 123.6 133.52" y="277.2">def</text><text class="d" x="153.36 163.28 173.2 183.12 193.04 202.96 312.08 322 331.92" y="277.2">renderstr</text><text x="212.88 222.8 232.72 242.64 252.56 262.48 282.32 292.24 341.84" y="277.2">(self)-&gt;:</text></g>
+<g class="l y"><text x="153.36 163.28 173.2 183.12 202.96 292.24 302.16 312.08 322 331.92 341.84 351.76 361.68 371.6 381.52 391.44 401.36" y="297.2">mark=self.excited</text><text class="f" x="222.8 232.72 242.64 470.8 480.72 490.64" y="297.2">&quot;!&quot;&quot;.&quot;</text><text class="e" x="262.48 272.4 421.2 431.12 441.04 450.96" y="297.2">ifelse</text></g>
+<g class="l cs"><g id="r20"><text class="e" x="153.36" y="317.2" textLength="59.52">return</text><text x="222.8" y="317.2" textLength="9.92">f</text><text class="f" x="232.72" y="317.2" textLength="257.92">&quot;Hello, {self.name}{mark}&quot;</text></g></g>
 <g class="l ae g"><g id="r21"><text class="e" x="74" textLength="19.84">if</text><text x="103.76" textLength="109.12">__name__ ==</text><text class="f" x="222.8" textLength="99.2">&quot;__main__&quot;</text><text x="322" textLength="9.92">:</text></g></g>
-<g class="l ae"><g id="r22"><text class="e" x="113.68 123.6 133.52 202.96 212.88" y="394.8">forin</text><text x="153.36 163.28 173.2 183.12 232.72 351.76 470.8 480.72" y="394.8">name(,):</text><text class="f" x="242.64 252.56 262.48 272.4 282.32 292.24 302.16 312.08 322 331.92 341.84 371.6 381.52 391.44 401.36 411.28 421.2 431.12 441.04 450.96 460.88" y="394.8">&quot;scenetake&quot;&quot;terminal&quot;</text></g></g>
+<g class="l ae"><g id="r22"><text class="e" x="113.68 123.6 133.52 202.96 212.88" y="397.2">forin</text><text x="153.36 163.28 173.2 183.12 232.72 351.76 470.8 480.72" y="397.2">name(,):</text><text class="f" x="242.64 252.56 262.48 272.4 282.32 292.24 302.16 312.08 322 331.92 341.84 371.6 381.52 391.44 401.36 411.28 421.2 431.12 441.04 450.96 460.88" y="397.2">&quot;scenetake&quot;&quot;terminal&quot;</text></g></g>
 <g class="l ae h"><g id="r23"><text class="d" x="153.36" textLength="49.6">print</text><text x="202.96" textLength="238.08">(Greeting(name, excited=</text><text class="d" x="441.04" textLength="39.68">True</text><text x="480.72" textLength="109.12">).render())</text></g></g>
-<text class="l ae i" x="74" y="434.8">~</text>
-<text class="l y i" x="74" y="454.8">~</text>
-<text class="l y i" x="74" y="474.8">~</text>
-<text class="l y i" x="74" y="494.8">~</text>
-<text class="l y i" x="74" y="514.8">~</text>
-<text class="l ao" x="74" y="534.8" textLength="783.68">&quot;greet.py&quot; 16L, 345B                                          1,1           All</text>
-<g class="l cw"><text x="74" y="534.8">/</text><use href="#c" x="83.92" y="522"/></g>
-<g class="l cx a"><rect x="83.92" y="-12.8" width="9.92" height="20" fill="#9f4e85"/><text class="b" x="74 93.84 103.76 242.64 252.56 262.48 272.4 282.32 292.24">fomimport</text><text class="j" x="83.92">r</text><text x="123.6 133.52 143.44 153.36 163.28 173.2 183.12 193.04 202.96 212.88 222.8 312.08 322 331.92 341.84 351.76 361.68 371.6 381.52 391.44">dataclassesdataclass</text></g>
-<g class="l cz"><text x="74 83.92" y="534.8">/r</text><use href="#c" x="93.84" y="522"/></g>
-<text class="l c0 k" x="74 83.92 93.84">/re</text>
-<use href="#r13" class="l c2 a"/>
-<g class="l c3 m"><rect x="143.44" y="-12.8" width="19.84" height="20" fill="#7dd6cf"/><text class="e" x="74 83.92 93.84 103.76 113.68">class</text><text class="d" x="133.52 163.28 173.2 183.12 193.04 202.96">Geting</text><text class="j" x="143.44 153.36">re</text><text x="212.88">:</text></g>
-<text class="l c4 k" x="74" textLength="39.68">/ret</text>
-<use href="#r15" y="0" class="l c6"/>
-<g class="l aq n"><rect x="153.36" y="-12.8" width="29.76" height="20" fill="#AF5F00"/><text class="j" x="153.36" textLength="29.76">ret</text><text class="e" x="183.12" textLength="29.76">urn</text><text x="222.8" textLength="9.92">f</text><text class="f" x="232.72" textLength="257.92">&quot;Hello, {self.name}{mark}&quot;</text></g>
-<g class="l ar n"><rect x="153.36" y="-12.8" width="39.68" height="20" fill="#AF5F00"/><text class="j" x="153.36" textLength="39.68">retu</text><text class="e" x="193.04" textLength="19.84">rn</text><text x="222.8" textLength="9.92">f</text><text class="f" x="232.72" textLength="257.92">&quot;Hello, {self.name}{mark}&quot;</text></g>
-<g class="l ar k"><text x="74" textLength="49.6">/retu</text><use href="#c" x="123.6" y="-12.8"/></g>
-<g class="l as n"><rect x="153.36" y="-12.8" width="49.6" height="20" fill="#AF5F00"/><text class="j" x="153.36" textLength="49.6">retur</text><text class="e" x="202.96" textLength="9.92">n</text><text x="222.8" textLength="9.92">f</text><text class="f" x="232.72" textLength="257.92">&quot;Hello, {self.name}{mark}&quot;</text></g>
-<g class="l as k"><text x="74" textLength="59.52">/retur</text><use href="#c" x="133.52" y="-12.8"/></g>
-<g class="l at n"><rect x="153.36" y="-12.8" width="59.52" height="20" fill="#AF5F00"/><text class="j" x="153.36" textLength="59.52">return</text><text x="222.8" textLength="9.92">f</text><text class="f" x="232.72" textLength="257.92">&quot;Hello, {self.name}{mark}&quot;</text></g>
-<g class="l at k"><text x="74" textLength="69.44">/return</text><use href="#c" x="143.44" y="-12.8"/></g>
-<use href="#r20" y="0" class="l da"/>
-<text class="l au k" x="74" textLength="783.68">/return                                                       11,9          All</text>
-<text class="l av k" x="74" textLength="783.68">/return                                                       11,1          All</text>
-<text class="l de k" x="74" textLength="783.68">/return                                             O         11,1          All</text>
+<text class="l ae i" x="74" y="437.2">~</text>
+<text class="l y i" x="74" y="457.2">~</text>
+<text class="l y i" x="74" y="477.2">~</text>
+<text class="l y i" x="74" y="497.2">~</text>
+<text class="l y i" x="74" y="517.2">~</text>
+<text class="l an" x="74" y="537.2" textLength="783.68">&quot;greet.py&quot; 16L, 345B                                          1,1           All</text>
+<g class="l cv"><text x="74" y="537.2">/</text><use href="#c" x="83.92" y="522"/></g>
+<g class="l cw a"><rect x="83.92" y="-15.2" width="9.92" height="20" fill="#cf75b1"/><text class="b" x="74 93.84 103.76 242.64 252.56 262.48 272.4 282.32 292.24">fomimport</text><text class="j" x="83.92">r</text><text x="123.6 133.52 143.44 153.36 163.28 173.2 183.12 193.04 202.96 212.88 222.8 312.08 322 331.92 341.84 351.76 361.68 371.6 381.52 391.44">dataclassesdataclass</text></g>
+<g class="l cy"><text x="74 83.92" y="537.2">/r</text><use href="#c" x="93.84" y="522"/></g>
+<text class="l cz k" x="74 83.92 93.84">/re</text>
+<use href="#r13" class="l c1 a"/>
+<g class="l c2 m"><rect x="143.44" y="-15.2" width="19.84" height="20" fill="#7dd6cf"/><text class="e" x="74 83.92 93.84 103.76 113.68">class</text><text class="d" x="133.52 163.28 173.2 183.12 193.04 202.96">Geting</text><text class="j" x="143.44 153.36">re</text><text x="212.88">:</text></g>
+<text class="l c3 k" x="74" textLength="39.68">/ret</text>
+<use href="#r15" y="0" class="l c5"/>
+<g class="l ap n"><rect x="153.36" y="-15.2" width="29.76" height="20" fill="#AF5F00"/><text class="j" x="153.36" textLength="29.76">ret</text><text class="e" x="183.12" textLength="29.76">urn</text><text x="222.8" textLength="9.92">f</text><text class="f" x="232.72" textLength="257.92">&quot;Hello, {self.name}{mark}&quot;</text></g>
+<g class="l aq n"><rect x="153.36" y="-15.2" width="39.68" height="20" fill="#AF5F00"/><text class="j" x="153.36" textLength="39.68">retu</text><text class="e" x="193.04" textLength="19.84">rn</text><text x="222.8" textLength="9.92">f</text><text class="f" x="232.72" textLength="257.92">&quot;Hello, {self.name}{mark}&quot;</text></g>
+<g class="l aq k"><text x="74" textLength="49.6">/retu</text><use href="#c" x="123.6" y="-15.2"/></g>
+<g class="l ar n"><rect x="153.36" y="-15.2" width="49.6" height="20" fill="#AF5F00"/><text class="j" x="153.36" textLength="49.6">retur</text><text class="e" x="202.96" textLength="9.92">n</text><text x="222.8" textLength="9.92">f</text><text class="f" x="232.72" textLength="257.92">&quot;Hello, {self.name}{mark}&quot;</text></g>
+<g class="l ar k"><text x="74" textLength="59.52">/retur</text><use href="#c" x="133.52" y="-15.2"/></g>
+<g class="l as n"><rect x="153.36" y="-15.2" width="59.52" height="20" fill="#AF5F00"/><text class="j" x="153.36" textLength="59.52">return</text><text x="222.8" textLength="9.92">f</text><text class="f" x="232.72" textLength="257.92">&quot;Hello, {self.name}{mark}&quot;</text></g>
+<g class="l as k"><text x="74" textLength="69.44">/return</text><use href="#c" x="143.44" y="-15.2"/></g>
+<use href="#r20" y="0" class="l c9"/>
+<text class="l at k" x="74" textLength="783.68">/return                                                       11,9          All</text>
+<text class="l au k" x="74" textLength="783.68">/return                                                       11,1          All</text>
+<text class="l dd k" x="74" textLength="783.68">/return                                             O         11,1          All</text>
 <use href="#r20" y="20" class="l ah"/>
 <use href="#r21" class="l ah o"/>
 <use href="#r22" y="20" class="l ah"/>
 <use href="#r23" class="l ah p"/>
-<g class="l ax k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,9          All</text></g>
-<g class="l az n"><text class="i" x="153.36">#</text><use href="#c" x="163.28" y="-12.8"/></g>
-<g class="l az k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,10         All</text></g>
-<g class="l a1 n"><text class="i" x="153.36">#</text><use href="#c" x="173.2" y="-12.8"/></g>
-<g class="l a1 k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,11         All</text></g>
-<g class="l a3 n"><text class="i" x="153.36 173.2">#S</text><use href="#c" x="183.12" y="-12.8"/></g>
-<g class="l a3 k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,12         All</text></g>
-<g class="l a4 n"><text class="i" x="153.36 173.2 183.12">#Sa</text><use href="#c" x="193.04" y="-12.8"/></g>
-<g class="l a4 k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,13         All</text></g>
-<g class="l a5 n"><text class="i" x="153.36" textLength="49.6"># Say</text><use href="#c" x="202.96" y="-12.8"/></g>
-<g class="l a5 k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,14         All</text></g>
-<g class="l a6 n"><text class="i" x="153.36" textLength="49.6"># Say</text><use href="#c" x="212.88" y="-12.8"/></g>
-<g class="l a6 k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,15         All</text></g>
-<g class="l a8 n"><text class="i" x="153.36" textLength="69.44"># Say h</text><use href="#c" x="222.8" y="-12.8"/></g>
-<g class="l a8 k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,16         All</text></g>
-<g class="l a9 n"><text class="i" x="153.36" textLength="79.36"># Say he</text><use href="#c" x="232.72" y="-12.8"/></g>
-<g class="l a9 k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,17         All</text></g>
-<g class="l ba n"><text class="i" x="153.36" textLength="89.28"># Say hel</text><use href="#c" x="242.64" y="-12.8"/></g>
-<g class="l ba k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,18         All</text></g>
-<g class="l bc n"><text class="i" x="153.36" textLength="99.2"># Say hell</text><use href="#c" x="252.56" y="-12.8"/></g>
-<g class="l bc k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,19         All</text></g>
-<g class="l bd n"><text class="i" x="153.36" textLength="109.12"># Say hello</text><use href="#c" x="262.48" y="-12.8"/></g>
-<g class="l bd k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,20         All</text></g>
-<g class="l be n"><text class="i" x="153.36" textLength="119.04"># Say hello,</text><use href="#c" x="272.4" y="-12.8"/></g>
-<g class="l be k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,21         All</text></g>
-<g class="l bh n"><text class="i" x="153.36" textLength="119.04"># Say hello,</text><use href="#c" x="282.32" y="-12.8"/></g>
-<g class="l bh k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,22         All</text></g>
-<g class="l bi n"><text class="i" x="153.36" textLength="138.88"># Say hello, w</text><use href="#c" x="292.24" y="-12.8"/></g>
-<g class="l bi k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,23         All</text></g>
-<g class="l bj n"><text class="i" x="153.36" textLength="148.8"># Say hello, wi</text><use href="#c" x="302.16" y="-12.8"/></g>
-<g class="l bj k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,24         All</text></g>
-<g class="l bk n"><text class="i" x="153.36" textLength="158.72"># Say hello, wit</text><use href="#c" x="312.08" y="-12.8"/></g>
-<g class="l bk k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,25         All</text></g>
-<g class="l bl n"><text class="i" x="153.36" textLength="168.64"># Say hello, with</text><use href="#c" x="322" y="-12.8"/></g>
-<g class="l bl k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,26         All</text></g>
-<g class="l bm n"><text class="i" x="153.36" textLength="168.64"># Say hello, with</text><use href="#c" x="331.92" y="-12.8"/></g>
-<g class="l bm k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,27         All</text></g>
-<g class="l bn n"><text class="i" x="153.36" textLength="188.48"># Say hello, with a</text><use href="#c" x="341.84" y="-12.8"/></g>
-<g class="l bn k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,28         All</text></g>
-<g class="l bo n"><text class="i" x="153.36" textLength="188.48"># Say hello, with a</text><use href="#c" x="351.76" y="-12.8"/></g>
-<g class="l bo k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,29         All</text></g>
-<g class="l bp n"><text class="i" x="153.36" textLength="208.32"># Say hello, with a m</text><use href="#c" x="361.68" y="-12.8"/></g>
-<g class="l bp k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,30         All</text></g>
-<g class="l bq n"><text class="i" x="153.36" textLength="218.24"># Say hello, with a ma</text><use href="#c" x="371.6" y="-12.8"/></g>
-<g class="l bq k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,31         All</text></g>
-<g class="l br n"><text class="i" x="153.36" textLength="228.16"># Say hello, with a mar</text><use href="#c" x="381.52" y="-12.8"/></g>
-<g class="l br k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,32         All</text></g>
-<g class="l bs n"><text class="i" x="153.36" textLength="238.08"># Say hello, with a mark</text><use href="#c" x="391.44" y="-12.8"/></g>
-<g class="l bs k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,33         All</text></g>
-<g class="l bt n"><text class="i" x="153.36" textLength="238.08"># Say hello, with a mark</text><use href="#c" x="401.36" y="-12.8"/></g>
-<g class="l bt k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,34         All</text></g>
-<g class="l bu n"><text class="i" x="153.36" textLength="257.92"># Say hello, with a mark a</text><use href="#c" x="411.28" y="-12.8"/></g>
-<g class="l bu k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,35         All</text></g>
-<g class="l bv n"><text class="i" x="153.36" textLength="267.84"># Say hello, with a mark at</text><use href="#c" x="421.2" y="-12.8"/></g>
-<g class="l bv k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,36         All</text></g>
-<g class="l bw n"><text class="i" x="153.36" textLength="267.84"># Say hello, with a mark at</text><use href="#c" x="431.12" y="-12.8"/></g>
-<g class="l bw k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,37         All</text></g>
-<g class="l bx n"><text class="i" x="153.36" textLength="287.68"># Say hello, with a mark at t</text><use href="#c" x="441.04" y="-12.8"/></g>
-<g class="l bx k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,38         All</text></g>
-<g class="l by n"><text class="i" x="153.36" textLength="297.6"># Say hello, with a mark at th</text><use href="#c" x="450.96" y="-12.8"/></g>
-<g class="l by k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,39         All</text></g>
-<g class="l bz n"><text class="i" x="153.36" textLength="307.52"># Say hello, with a mark at the</text><use href="#c" x="460.88" y="-12.8"/></g>
-<g class="l bz k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,40         All</text></g>
-<g class="l b0 n"><text class="i" x="153.36" textLength="307.52"># Say hello, with a mark at the</text><use href="#c" x="470.8" y="-12.8"/></g>
-<g class="l b0 k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,41         All</text></g>
-<g class="l b1 n"><text class="i" x="153.36" textLength="327.36"># Say hello, with a mark at the e</text><use href="#c" x="480.72" y="-12.8"/></g>
-<g class="l b1 k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,42         All</text></g>
-<g class="l b2 n"><text class="i" x="153.36" textLength="337.28"># Say hello, with a mark at the en</text><use href="#c" x="490.64" y="-12.8"/></g>
-<g class="l b2 k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,43         All</text></g>
-<g class="l b3 n"><text class="i" x="153.36" textLength="347.2"># Say hello, with a mark at the end</text><use href="#c" x="500.56" y="-12.8"/></g>
-<g class="l b3 k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,44         All</text></g>
-<text class="l dl n i" x="153.36" textLength="357.12"># Say hello, with a mark at the end.</text>
-<g class="l b4 k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,45         All</text></g>
-<text class="l do k" x="589.84 599.76">^[</text>
-<text class="l b5 k" x="689.04" textLength="168.64">11,44         All</text>
-<g class="l dq k"><text x="74">:</text><use href="#c" x="83.92" y="-12.8"/></g>
-<g class="l dr k"><text x="74 83.92">:w</text><use href="#c" x="93.84" y="-12.8"/></g>
-<text class="l dt k" x="74 83.92 93.84">:wq</text>
-<text class="l dv k" x="74" textLength="99.2">&quot;greet.py&quot;</text>
-<text class="l dw k" x="74" textLength="277.76">&quot;greet.py&quot; 17L, 390B written</text>
-<use href="#r11" class="l dx a"/>
-<text class="l dy" x="74" y="134.8">$</text>
-<text class="l dz" x="74 93.84" y="134.8">$g</text>
-<text class="l d0" x="74 93.84 103.76" y="134.8">$gi</text>
-<text class="l d2" x="74" y="134.8" textLength="49.6">$ git</text>
+<g class="l aw k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,9          All</text></g>
+<g class="l ay n"><text class="i" x="153.36">#</text><use href="#c" x="163.28" y="-15.2"/></g>
+<g class="l ay k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,10         All</text></g>
+<g class="l a0 n"><text class="i" x="153.36">#</text><use href="#c" x="173.2" y="-15.2"/></g>
+<g class="l a0 k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,11         All</text></g>
+<g class="l a2 n"><text class="i" x="153.36 173.2">#S</text><use href="#c" x="183.12" y="-15.2"/></g>
+<g class="l a2 k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,12         All</text></g>
+<g class="l a3 n"><text class="i" x="153.36 173.2 183.12">#Sa</text><use href="#c" x="193.04" y="-15.2"/></g>
+<g class="l a3 k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,13         All</text></g>
+<g class="l a4 n"><text class="i" x="153.36" textLength="49.6"># Say</text><use href="#c" x="202.96" y="-15.2"/></g>
+<g class="l a4 k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,14         All</text></g>
+<g class="l a5 n"><text class="i" x="153.36" textLength="49.6"># Say</text><use href="#c" x="212.88" y="-15.2"/></g>
+<g class="l a5 k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,15         All</text></g>
+<g class="l a7 n"><text class="i" x="153.36" textLength="69.44"># Say h</text><use href="#c" x="222.8" y="-15.2"/></g>
+<g class="l a7 k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,16         All</text></g>
+<g class="l a8 n"><text class="i" x="153.36" textLength="79.36"># Say he</text><use href="#c" x="232.72" y="-15.2"/></g>
+<g class="l a8 k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,17         All</text></g>
+<g class="l a9 n"><text class="i" x="153.36" textLength="89.28"># Say hel</text><use href="#c" x="242.64" y="-15.2"/></g>
+<g class="l a9 k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,18         All</text></g>
+<g class="l bb n"><text class="i" x="153.36" textLength="99.2"># Say hell</text><use href="#c" x="252.56" y="-15.2"/></g>
+<g class="l bb k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,19         All</text></g>
+<g class="l bc n"><text class="i" x="153.36" textLength="109.12"># Say hello</text><use href="#c" x="262.48" y="-15.2"/></g>
+<g class="l bc k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,20         All</text></g>
+<g class="l bd n"><text class="i" x="153.36" textLength="119.04"># Say hello,</text><use href="#c" x="272.4" y="-15.2"/></g>
+<g class="l bd k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,21         All</text></g>
+<g class="l bf n"><text class="i" x="153.36" textLength="119.04"># Say hello,</text><use href="#c" x="282.32" y="-15.2"/></g>
+<g class="l bf k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,22         All</text></g>
+<g class="l bh n"><text class="i" x="153.36" textLength="138.88"># Say hello, w</text><use href="#c" x="292.24" y="-15.2"/></g>
+<g class="l bh k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,23         All</text></g>
+<g class="l bi n"><text class="i" x="153.36" textLength="148.8"># Say hello, wi</text><use href="#c" x="302.16" y="-15.2"/></g>
+<g class="l bi k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,24         All</text></g>
+<g class="l bj n"><text class="i" x="153.36" textLength="158.72"># Say hello, wit</text><use href="#c" x="312.08" y="-15.2"/></g>
+<g class="l bj k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,25         All</text></g>
+<g class="l bk n"><text class="i" x="153.36" textLength="168.64"># Say hello, with</text><use href="#c" x="322" y="-15.2"/></g>
+<g class="l bk k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,26         All</text></g>
+<g class="l bl n"><text class="i" x="153.36" textLength="168.64"># Say hello, with</text><use href="#c" x="331.92" y="-15.2"/></g>
+<g class="l bl k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,27         All</text></g>
+<g class="l bm n"><text class="i" x="153.36" textLength="188.48"># Say hello, with a</text><use href="#c" x="341.84" y="-15.2"/></g>
+<g class="l bm k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,28         All</text></g>
+<g class="l bn n"><text class="i" x="153.36" textLength="188.48"># Say hello, with a</text><use href="#c" x="351.76" y="-15.2"/></g>
+<g class="l bn k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,29         All</text></g>
+<g class="l bo n"><text class="i" x="153.36" textLength="208.32"># Say hello, with a m</text><use href="#c" x="361.68" y="-15.2"/></g>
+<g class="l bo k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,30         All</text></g>
+<g class="l bp n"><text class="i" x="153.36" textLength="218.24"># Say hello, with a ma</text><use href="#c" x="371.6" y="-15.2"/></g>
+<g class="l bp k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,31         All</text></g>
+<g class="l bq n"><text class="i" x="153.36" textLength="228.16"># Say hello, with a mar</text><use href="#c" x="381.52" y="-15.2"/></g>
+<g class="l bq k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,32         All</text></g>
+<g class="l br n"><text class="i" x="153.36" textLength="238.08"># Say hello, with a mark</text><use href="#c" x="391.44" y="-15.2"/></g>
+<g class="l br k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,33         All</text></g>
+<g class="l bs n"><text class="i" x="153.36" textLength="238.08"># Say hello, with a mark</text><use href="#c" x="401.36" y="-15.2"/></g>
+<g class="l bs k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,34         All</text></g>
+<g class="l bt n"><text class="i" x="153.36" textLength="257.92"># Say hello, with a mark a</text><use href="#c" x="411.28" y="-15.2"/></g>
+<g class="l bt k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,35         All</text></g>
+<g class="l bu n"><text class="i" x="153.36" textLength="267.84"># Say hello, with a mark at</text><use href="#c" x="421.2" y="-15.2"/></g>
+<g class="l bu k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,36         All</text></g>
+<g class="l bv n"><text class="i" x="153.36" textLength="267.84"># Say hello, with a mark at</text><use href="#c" x="431.12" y="-15.2"/></g>
+<g class="l bv k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,37         All</text></g>
+<g class="l bw n"><text class="i" x="153.36" textLength="287.68"># Say hello, with a mark at t</text><use href="#c" x="441.04" y="-15.2"/></g>
+<g class="l bw k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,38         All</text></g>
+<g class="l bx n"><text class="i" x="153.36" textLength="297.6"># Say hello, with a mark at th</text><use href="#c" x="450.96" y="-15.2"/></g>
+<g class="l bx k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,39         All</text></g>
+<g class="l by n"><text class="i" x="153.36" textLength="307.52"># Say hello, with a mark at the</text><use href="#c" x="460.88" y="-15.2"/></g>
+<g class="l by k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,40         All</text></g>
+<g class="l bz n"><text class="i" x="153.36" textLength="307.52"># Say hello, with a mark at the</text><use href="#c" x="470.8" y="-15.2"/></g>
+<g class="l bz k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,41         All</text></g>
+<g class="l b0 n"><text class="i" x="153.36" textLength="327.36"># Say hello, with a mark at the e</text><use href="#c" x="480.72" y="-15.2"/></g>
+<g class="l b0 k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,42         All</text></g>
+<g class="l b1 n"><text class="i" x="153.36" textLength="337.28"># Say hello, with a mark at the en</text><use href="#c" x="490.64" y="-15.2"/></g>
+<g class="l b1 k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,43         All</text></g>
+<g class="l b2 n"><text class="i" x="153.36" textLength="347.2"># Say hello, with a mark at the end</text><use href="#c" x="500.56" y="-15.2"/></g>
+<g class="l b2 k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,44         All</text></g>
+<text class="l dk n i" x="153.36" textLength="357.12"># Say hello, with a mark at the end.</text>
+<g class="l b3 k"><text class="q" x="74" font-weight="bold" textLength="119.04">-- INSERT --</text><text x="689.04" textLength="168.64">11,45         All</text></g>
+<text class="l dn k" x="589.84 599.76">^[</text>
+<text class="l b4 k" x="689.04" textLength="168.64">11,44         All</text>
+<g class="l dp k"><text x="74">:</text><use href="#c" x="83.92" y="-15.2"/></g>
+<g class="l dq k"><text x="74 83.92">:w</text><use href="#c" x="93.84" y="-15.2"/></g>
+<text class="l ds k" x="74 83.92 93.84">:wq</text>
+<text class="l du k" x="74" textLength="99.2">&quot;greet.py&quot;</text>
+<text class="l dv k" x="74" textLength="277.76">&quot;greet.py&quot; 17L, 390B written</text>
+<use href="#r11" class="l dw a"/>
+<text class="l dy" x="74" y="137.2">$</text>
+<text class="l dz" x="74 93.84" y="137.2">$g</text>
+<text class="l d0" x="74 93.84 103.76" y="137.2">$gi</text>
+<text class="l d2" x="74" y="137.2" textLength="49.6">$ git</text>
 <text class="l d3 r" x="74" textLength="69.44">$ git d</text>
 <text class="l d5 r" x="74" textLength="79.36">$ git di</text>
 <text class="l d6 r" x="74" textLength="89.28">$ git dif</text>
 <text class="l d7 r" x="74" textLength="99.2">$ git diff</text>
-<text class="l z q" x="74" y="154.8" font-weight="bold" textLength="317.44">diff --git a/greet.py b/greet.py</text>
-<text class="l z q" x="74" y="174.8" font-weight="bold" textLength="287.68">index a4011bb..eaa7b78 100644</text>
+<text class="l z q" x="74" y="157.2" font-weight="bold" textLength="317.44">diff --git a/greet.py b/greet.py</text>
+<text class="l z q" x="74" y="177.2" font-weight="bold" textLength="287.68">index a4011bb..eaa7b78 100644</text>
 <text class="l z m q" x="74" font-weight="bold" textLength="138.88">--- a/greet.py</text>
-<text class="l z q" x="74" y="214.8" font-weight="bold" textLength="138.88">+++ b/greet.py</text>
+<text class="l z q" x="74" y="217.2" font-weight="bold" textLength="138.88">+++ b/greet.py</text>
 <g class="l z s"><text class="d" x="74" textLength="148.8">@@ -8,6 +8,7 @@</text><text x="232.72" textLength="148.8">class Greeting:</text></g>
 <text class="l z t" x="123.6" textLength="238.08">def render(self) -&gt; str:</text>
 <text class="l z u" x="163.28" textLength="347.2">mark = &quot;!&quot; if self.excited else &quot;.&quot;</text>
@@ -364,14 +365,14 @@ text { dominant-baseline: alphabetic; }
 <use href="#c" x="133.52" y="102" class="l ea"/>
 <use href="#c" x="212.88" y="102" class="l eb"/>
 <use href="#c" x="74" y="122" class="l ed"/>
-<use href="#c" x="74" y="102" class="l ao"/>
+<use href="#c" x="74" y="102" class="l an"/>
 <use href="#c" x="103.76" y="522" class="l ef"/>
-<use href="#c" x="113.68" y="522" class="l aq"/>
-<use href="#c" x="153.36" y="302" class="l au"/>
-<use href="#c" x="74" y="302" class="l av"/>
-<use href="#c" x="153.36" y="302" class="l ax"/>
-<use href="#c" x="510.48" y="302" class="l b4"/>
-<use href="#c" x="500.56" y="302" class="l b5"/>
+<use href="#c" x="113.68" y="522" class="l ap"/>
+<use href="#c" x="153.36" y="302" class="l at"/>
+<use href="#c" x="74" y="302" class="l au"/>
+<use href="#c" x="153.36" y="302" class="l aw"/>
+<use href="#c" x="510.48" y="302" class="l b3"/>
+<use href="#c" x="500.56" y="302" class="l b4"/>
 <use href="#c" x="103.76" y="522" class="l eh"/>
 <use href="#c" x="74" y="522" class="l ei"/>
 </g>
