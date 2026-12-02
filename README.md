@@ -285,7 +285,7 @@ Only the `steps` key is required. Quote a command that contains `: `, for exampl
 
 #### Ordinary output
 
-The output follows the typed command. `highlight` adds colors.
+scenetake records the command and its output. `highlight` adds colors. The output comes through a pipe, so a tool that colors its output only in a terminal shows no colors. `pty: true` ([TUI output](#tui-output)) or `--color=always` keeps those colors.
 
 ```yaml
 steps:
@@ -316,7 +316,7 @@ steps:
 
 #### TUI output
 
-`pty: true` records a TUI or a progress bar.
+`pty: true` runs the command in a terminal. It records TUIs, progress bars, and output that a tool colors only in a terminal.
 
 ```yaml
 steps:
