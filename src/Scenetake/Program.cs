@@ -2586,7 +2586,7 @@ static async Task<CommandExecution> RunPtyWithInputAsync(StepStart step, string?
         {
             if (key.Wait is not null)
             {
-                output = OperatingSystem.IsWindows() ? new PtyOutputWatcher(step.Width, step.Height, step.PtyStartCursor) : new PtyOutputWatcher();
+                output = new PtyOutputWatcher(step.Width, step.Height, step.PtyStartCursor, conPty: OperatingSystem.IsWindows());
                 break;
             }
         }

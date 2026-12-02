@@ -212,6 +212,31 @@ internal sealed class ScreenBuffer
         return _cells[row, col];
     }
 
+    /// <summary>
+    /// Writes <paramref name="text"/> in every cell of the main and the alternate screen, keeping each cell's width. A
+    /// copy of a screen that reads the same output then tells the cells that the program wrote since from the others:
+    /// those still hold the text. Scrolls and erases move and clear them as they do the program's own.
+    /// </summary>
+    internal void FillText(string text)
+    {
+        FillText(_mainCells, text);
+        if (_altCells is not null)
+            FillText(_altCells, text);
+    }
+
+    private static void FillText(ScreenCell[,] cells, string text)
+    {
+        for (var row = 0; row < cells.GetLength(0); row++)
+        {
+            for (var col = 0; col < cells.GetLength(1); col++)
+            {
+                ref var cell = ref cells[row, col];
+                if (!cell.IsWideContinuation)
+                    cell = new ScreenCell(text, cell.Style, cell.IsWide);
+            }
+        }
+    }
+
     internal bool RowEquals(ScreenBuffer other, int row)
     {
         if (Width != other.Width)

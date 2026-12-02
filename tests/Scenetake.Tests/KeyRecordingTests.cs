@@ -50,6 +50,9 @@ public sealed class KeyRecordingTests
     public async Task WatcherWaitsForLaterOutput() => await Assert.That(KeyRecordingCases.WatcherWaitsForLaterOutput()).IsTrue();
 
     [Test]
+    public async Task WatcherFindsTextTheScreenShows() => await Assert.That(KeyRecordingCases.WatcherFindsTextTheScreenShows()).IsTrue();
+
+    [Test]
     public async Task WatcherFindsTextThatStartedInEarlierReads() => await Assert.That(KeyRecordingCases.WatcherFindsTextThatStartedInEarlierReads()).IsTrue();
 }
 
@@ -475,6 +478,74 @@ internal static class KeyRecordingCases
         watcher.Append(Encoding.UTF8.GetBytes("the end"));
         ok &= Expect(waitForEnd.IsCompleted, "the text after a long output was not found");
         return ok;
+    }
+
+    internal static bool WatcherFindsTextTheScreenShows()
+    {
+        var ok = true;
+        foreach (var conPty in new[] { false, true })
+        {
+            // vim, as it wrote `ciwfeature` and Escape on Linux: the word is marked, the cursor goes back, and each letter
+            // comes between cursor codes. The output never has "the feature" in one piece, the screen does.
+            var vim = new PtyOutputWatcher(40, 5, conPty: conPty);
+            vim.Append("\u001b[1;1Hfix the bug\u001b[2;1H~\u001b[1;5H"u8);
+            ok &= Expect(vim.WaitAsync("fix the bug").IsCompleted, $"conPty={conPty}: the first wait found nothing");
+            vim.Clear();
+            vim.Append("\u001b[1;9H"u8);
+            vim.Clear();
+            vim.Append("\u001b[?25lbu$\u0008\u0008\u0008\u001b[?25h"u8);
+            foreach (var c in "feature")
+            {
+                vim.Clear();
+                vim.Append(Encoding.UTF8.GetBytes($"\u001b[?25l{c}\u001b[?25h"));
+            }
+
+            vim.Clear();
+            vim.Append("\u0008"u8);
+            ok &= Expect(vim.WaitAsync("the feature").IsCompleted, $"conPty={conPty}: the screen's text was not found, the output read as {Show(vim.Text)}");
+            // That wait took it: the same text again needs more drawing.
+            ok &= Expect(!vim.WaitAsync("the feature").IsCompleted, $"conPty={conPty}: the same screen was found twice");
+            vim.StopWaiting();
+
+            // Two prompts with the same text: the one that a wait found does not count for the next wait, also when
+            // a line scrolls it up.
+            var prompts = new PtyOutputWatcher(20, 3, conPty: conPty);
+            prompts.Append("\u001b[3;1Hnext? "u8);
+            ok &= Expect(prompts.WaitAsync("next?").IsCompleted, $"conPty={conPty}: the first prompt was not found");
+            prompts.Clear();
+            prompts.Append("a\r\n"u8);
+            var second = prompts.WaitAsync("next?");
+            ok &= Expect(!second.IsCompleted, $"conPty={conPty}: the prompt that the first wait found was found again");
+            prompts.Append("got:a\r\n"u8);
+            ok &= Expect(!second.IsCompleted, $"conPty={conPty}: a scroll made the found prompt new");
+            prompts.Append("ne"u8);
+            prompts.Append("\u001b[?25lxt?\u001b[?25h "u8);
+            ok &= Expect(second.IsCompleted, $"conPty={conPty}: the second prompt was not found");
+
+            // Before any wait has found its text, a key starts the answer: a prompt drawn before it does not count.
+            var unwaited = new PtyOutputWatcher(20, 3, conPty: conPty);
+            unwaited.Append("next? "u8);
+            unwaited.Clear();
+            unwaited.Append("a\u001b[1;7H"u8);
+            ok &= Expect(!unwaited.WaitAsync("next?").IsCompleted, $"conPty={conPty}: a prompt from before the key was found");
+            unwaited.StopWaiting();
+
+            // A text that was all there before does not count when only the cells around it change.
+            var around = new PtyOutputWatcher(20, 3, conPty: conPty);
+            around.Append("ready: no"u8);
+            ok &= Expect(around.WaitAsync("ready:").IsCompleted, $"conPty={conPty}: ready was not found");
+            around.Append("\u001b[1;8Hyes"u8);
+            ok &= Expect(around.WaitAsync("ready: yes").IsCompleted, $"conPty={conPty}: a text with a new part was not found");
+            around.Append("\u001b[2;1Hdone"u8);
+            ok &= Expect(!around.WaitAsync("ready: yes").IsCompleted, $"conPty={conPty}: a text that was all there was found again");
+            around.StopWaiting();
+        }
+
+        // A watcher without a screen size reads the output only.
+        var plain = new PtyOutputWatcher();
+        plain.Append("fix the bug\u001b[1;9Hfeature"u8);
+        plain.Clear();
+        return ok & Expect(!plain.WaitAsync("the feature").IsCompleted, "a watcher without a screen found text that only a screen shows");
     }
 
     // A string with its control characters escaped, for messages.
