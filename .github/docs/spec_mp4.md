@@ -116,7 +116,7 @@ Emoji draw in their own colors, as a browser draws them in the SVG. mp4, GIF, an
   - COLR blend modes other than the Porter-Duff ones, SCREEN, and MULTIPLY draw as normal (SRC_OVER). Variable COLR glyphs draw their default instance. Segoe UI Emoji uses neither.
   - sbix images in JPEG or TIFF are not read. Apple Color Emoji has PNG images.
   - Apple Color Emoji joins keycaps through `morx`, which is not read, so a keycap is not joined on macOS (not checked on a Mac).
-  - An emoji the terminal gives one cell, such as ⚡ or ✨, is scaled down into that cell, so it looks small.
+  - An emoji that is text by default, such as 🌡 or ☑, takes one cell without U+FE0F, as in a terminal, and is scaled down into it.
   - The window title draws emoji as outlines.
 - **A damaged color table** draws the outline instead: an offset or a length past its table, a paint that refers to itself, paints nested over 64 deep or over 10,000 in one glyph, or a PNG that does not decode. A PNG is decoded only up to 1024 pixels on a side.
 

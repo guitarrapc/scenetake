@@ -15,6 +15,12 @@ public sealed class TerminalTests
     public async Task CjkWideCharacter() => await Assert.That(TerminalCases.CjkWideCharacter()).IsTrue();
 
     [Test]
+    public async Task WidthsFollowUnicode() => await Assert.That(TerminalCases.WidthsFollowUnicode()).IsTrue();
+
+    [Test]
+    public async Task TextAfterAnEmojiLandsWhereConPtyPutsIt() => await Assert.That(TerminalCases.TextAfterAnEmojiLandsWhereConPtyPutsIt()).IsTrue();
+
+    [Test]
     public async Task NonBmpAfterFullLineWraps() => await Assert.That(TerminalCases.NonBmpAfterFullLineWraps()).IsTrue();
 
     [Test]
@@ -478,6 +484,58 @@ internal static class TerminalCases
             && buffer.GetCell(0, 0).IsWide
             && buffer.GetCell(0, 1).IsWideContinuation
             && buffer.CursorCol == 2;
+    }
+
+    internal static bool WidthsFollowUnicode()
+    {
+        // East_Asian_Width W and F in Unicode 15.1 are two cells, everything else one: emoji that are emoji by default,
+        // and not those that are text by default.
+        int[] wide =
+        [
+            0x1100, 0x115F, 0x231A, 0x231B, 0x2329, 0x26A1, 0x2728, 0x2B50, 0x2B55, 0x3000, 0x4E00, 0xAC00, 0xFF01, 0xFFE6,
+            0x17000, 0x1B000, 0x1F004, 0x1F18E, 0x1F600, 0x1F680, 0x1F7E0, 0x1F7F0, 0x1F90C, 0x1FA70, 0x1FAE0, 0x1FAF8,
+            0x20000, 0x3FFFD,
+        ];
+        int[] narrow =
+        [
+            'a', 0xE9, 0x10FF, 0x1160, 0x2319, 0x231C, 0x2611, 0x26A0, 0x2764, 0x303F, 0x3248, 0x4DC0, 0xFF61, 0x1F321,
+            0x1F5A5, 0x1F6E0, 0x1F6C6, 0x1F7EC, 0x1F90B, 0x1F93B, 0x1F946, 0x1FA7D, 0x1FAF9, 0x3FFFE,
+        ];
+        var ok = wide.All(ScreenBuffer.IsWideCodePoint) && !narrow.Any(ScreenBuffer.IsWideCodePoint);
+
+        // The binary search finds both ends of every range, and nothing just outside one.
+        var ranges = ScreenBuffer.WideRanges.ToArray();
+        for (var i = 0; i < ranges.Length; i += 2)
+        {
+            ok &= ranges[i] <= ranges[i + 1] && (i == 0 || ranges[i] > ranges[i - 1] + 1)
+                && ScreenBuffer.IsWideCodePoint(ranges[i]) && ScreenBuffer.IsWideCodePoint(ranges[i + 1])
+                && !ScreenBuffer.IsWideCodePoint(ranges[i] - 1) && !ScreenBuffer.IsWideCodePoint(ranges[i + 1] + 1);
+        }
+
+        return ok;
+    }
+
+    internal static bool TextAfterAnEmojiLandsWhereConPtyPutsIt()
+    {
+        // What Windows 11's ConPTY sent for a line that writes three of a character and then Z at column 8: it counts
+        // ⚡ and ⌚ as two cells, 🌡, ☑, ䷀, and 🖥 as one, and 🌡 with U+FE0F as two (recorded 2026-12-03).
+        string[] lines =
+        [
+            "a⚡⚡⚡Z", "e⌚⌚⌚Z", "b🌡🌡🌡\e[3CZ", "c☑☑☑\e[3CZ", "d䷀䷀䷀\e[3CZ", "f🖥🖥🖥   Z", "a🌡️🌡️🌡️Z",
+        ];
+        var theme = DarkTheme();
+        foreach (var line in lines)
+        {
+            var buffer = new ScreenBuffer(20, 2, theme);
+            new AnsiParser(buffer, theme).Process(line);
+            if (buffer.GetCell(0, 7).Text != "Z")
+            {
+                Console.Error.WriteLine($"Z is not at column 8 after {line}");
+                return false;
+            }
+        }
+
+        return true;
     }
 
     internal static bool NonBmpAfterFullLineWraps()
