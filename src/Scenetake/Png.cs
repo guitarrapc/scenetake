@@ -424,9 +424,9 @@ internal static class PngEncoder
 /// </summary>
 internal static class PngDecoder
 {
-    // Larger than any emoji image (Apple Color Emoji has 160 pixels), and small enough that a bad header cannot ask for
-    // more than a few megabytes.
     private const int MaxSide = 1024;
+    // Even a 16-bit RGBA image at MaxSide needs only about 8 MiB of decoded scanlines. Cap the separate IDAT copy.
+    private const int MaxCompressedBytes = 16 * 1024 * 1024;
 
     /// <summary>The width and height in the IHDR chunk, without decoding the image.</summary>
     internal static bool TryReadSize(ReadOnlySpan<byte> png, out int width, out int height)
@@ -475,7 +475,11 @@ internal static class PngDecoder
             else if (chunk.SequenceEqual("tRNS"u8))
                 transparency = data;
             else if (chunk.SequenceEqual("IDAT"u8))
+            {
+                if (data.Length > MaxCompressedBytes - compressed.Length)
+                    return null;
                 compressed.Write(data);
+            }
             else if (chunk.SequenceEqual("IEND"u8))
                 break;
             at += 12 + length;

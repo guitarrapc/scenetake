@@ -6,8 +6,8 @@ using Scenetake.TestSupport;
 namespace Scenetake.Tests;
 
 // Color emoji in raster output (mp4, GIF, PNG). Small fonts built here, one for each color format, check every path on
-// every OS: COLR version 0 and 1 (Windows), CBDT (Linux), sbix (macOS), and GSUB ligatures. One test uses the emoji
-// font of the OS, and skips when none is installed.
+// every OS: COLR version 0 and 1 (Windows), CBDT (Linux), sbix (macOS), and GSUB ligatures. macOS CI also requires
+// Apple Color Emoji so a font discovery regression cannot turn the installed-font check into a skip.
 
 public sealed class ColorEmojiTests
 {
@@ -33,6 +33,9 @@ public sealed class ColorEmojiTests
     public async Task ColrGradientsPadRepeatAndReflect() => await Assert.That(Skipping.Run(ColorEmojiCases.ColrGradientsPadRepeatAndReflect)).IsTrue();
 
     [Test]
+    public async Task ColrGradientAtCoincidentStops() => await Assert.That(ColorEmojiCases.ColrGradientAtCoincidentStops()).IsTrue();
+
+    [Test]
     public async Task ColrClipBoxBoundsAFillOutsideAnyGlyph() => await Assert.That(Skipping.Run(ColorEmojiCases.ColrClipBoxBoundsAFillOutsideAnyGlyph)).IsTrue();
 
     [Test]
@@ -42,7 +45,13 @@ public sealed class ColorEmojiTests
     public async Task CbdtImagesInEveryIndexFormat() => await Assert.That(ColorEmojiCases.CbdtImagesInEveryIndexFormat()).IsTrue();
 
     [Test]
+    public async Task CbdtUsesAStrikeThatContainsTheGlyph() => await Assert.That(ColorEmojiCases.CbdtUsesAStrikeThatContainsTheGlyph()).IsTrue();
+
+    [Test]
     public async Task SbixImageSitsAtItsOriginInTheNearestStrike() => await Assert.That(ColorEmojiCases.SbixImageSitsAtItsOriginInTheNearestStrike()).IsTrue();
+
+    [Test]
+    public async Task SbixOriginIncludesTheOutlineBounds() => await Assert.That(ColorEmojiCases.SbixOriginIncludesTheOutlineBounds()).IsTrue();
 
     [Test]
     public async Task FaceOfOnlyImagesLoadsWithoutOutlines() => await Assert.That(ColorEmojiCases.FaceOfOnlyImagesLoadsWithoutOutlines()).IsTrue();
@@ -235,7 +244,10 @@ internal static class ColorEmojiCases
     {
         var font = StandardFont("Test Colr Radial");
         font.Tables["COLR"] = ColrV1(
-            [(EmojiB, Paints.Layers(4, 0)), (EmojiG, Paints.Glyph(Square, Paints.Sweep(500, 400, 0, 1, Paints.ColorLine(0, (0, Red), (1, Blue)))))],
+            [(EmojiB, Paints.Layers(4, 0)),
+                (EmojiG, Paints.Glyph(Square, Paints.Sweep(500, 400, 0, 1, Paints.ColorLine(0, (0, Red), (1, Blue))))),
+                (EmojiA, Paints.Glyph(Square, Paints.Sweep(500, 400, 1, 1, Paints.ColorLine(0, (0, Red), (1, Blue))))),
+                (EmojiC, Paints.Glyph(Square, Paints.Sweep(500, 400, 1, 1, Paints.ColorLine(1, (0, Red), (1, Blue)))))],
             [
                 // White in the middle to black 400 units out.
                 Paints.Glyph(Square, Paints.Radial(500, 400, 0, 500, 400, 400, Paints.ColorLine(0, (0, White), (1, Black)))),
@@ -251,6 +263,7 @@ internal static class ColorEmojiCases
         {
             var radial = glyphs.Get("\U0001F601", false, false, 2);
             var sweep = glyphs.Get("\U0001F606", false, false, 2);
+            var pad = glyphs.Get("\U0001F600", false, false, 2);
             var center = At(radial, 450, 400);
             var out300 = At(radial, 800, 400);
             var halfTurn = At(sweep, 500, 750);
@@ -264,8 +277,11 @@ internal static class ColorEmojiCases
                 && Check(At(radial, 550, 350) is var small && small.R == small.G && small.G == small.B, $"only the gradient where the small square was, got {small}")
                 && Check(At(sweep, 900, 450) is var start && start.R > 200 && start.B < 60, $"red at the start angle, got {start}")
                 && Check(Math.Abs(halfTurn.R - halfTurn.B) < 40, $"between them at 90 degrees, got {halfTurn}")
-                && Check(past.B > 220, $"the last color past the end angle, got {past}");
-        });
+                && Check(past.B > 220, $"the last color past the end angle, got {past}")
+                && Near(At(pad, 500, 700), Palette[Red], "before the equal pad angles")
+                && Near(At(pad, 500, 100), Palette[Blue], "after the equal pad angles");
+        }) && WithFace(font, face => Check(face.Color!.Draw(face, EmojiC, Layout(), 2, (0, 0, 0)) is null,
+            "equal repeat angles produce no color fill"));
     }
 
     internal static bool ColrGradientsPadRepeatAndReflect()
@@ -293,17 +309,49 @@ internal static class ColorEmojiCases
         });
     }
 
+    internal static bool ColrGradientAtCoincidentStops()
+    {
+        var font = StandardFont("Test Colr Coincident Stops");
+        font.Tables["COLR"] = ColrV1(
+            [(EmojiA, Paints.Glyph(Square, Paints.Linear(0, 0, 800, 0, 0, 800, Paints.ColorLine(0, (0, Red), (0.5, Red), (0.5, Blue), (1, Blue))))),
+                (EmojiB, Paints.Glyph(Square, Paints.Linear(0, 0, 400, 0, 0, 800, Paints.ColorLine(1, (0, Red), (1, Blue))))),
+                (EmojiC, Paints.Glyph(Square, Paints.Linear(0, 0, 800, 0, 0, 800, Paints.ColorLine(1, (0.5, Green)))))],
+            []);
+        font.Tables["CPAL"] = Cpal();
+        return WithFace(font, face =>
+        {
+            // At 125 px the scale is exactly 1/8. The half-pixel pen puts a pixel center on the stop at 400 font units.
+            var layout = RasterLayout.Create(125, 4, 1);
+            var glyph = face.Color!.Draw(face, EmojiA, layout, 2, (0, 0, 0));
+            var repeated = face.Color.Draw(face, EmojiB, layout, 2, (0, 0, 0));
+            var solid = face.Color.Draw(face, EmojiC, layout, 2, (0, 0, 0));
+            var stop = layout.CellWidth - 63 + 50;
+            return Check(glyph is not null && repeated is not null && solid is not null, "all three gradients are drawn")
+                && Near(Pixel(glyph!, stop - 1, -20), Palette[Red], "before the hard stop")
+                && Near(Pixel(glyph!, stop, -20), Palette[Blue], "at the hard stop")
+                && Near(Pixel(repeated!, stop, -20), Palette[Blue], "at the last stop before repeats")
+                && Near(Pixel(repeated!, stop + 50, -20), Palette[Blue], "at the exact end of the next repeat")
+                && Near(Pixel(solid!, stop, -20), Palette[Green], "a sole stop fills the gradient");
+        });
+    }
+
     internal static bool ColrClipBoxBoundsAFillOutsideAnyGlyph()
     {
         // A variable solid fill with no glyph around it, bounded only by the glyph's clip box: the left half.
         var font = StandardFont("Test Colr Clip");
-        font.Tables["COLR"] = ColrV1([(EmojiC, Paints.VarSolid(Green))], [], [(EmojiC, EmojiC, 0, 0, 500, 800)]);
+        font.Tables["COLR"] = ColrV1([(EmojiC, Paints.VarSolid(Green)),
+            (EmojiA, Paints.Translate(200, 0, Paints.ColrGlyph(EmojiC)))],
+            [], [(EmojiA, EmojiA, 0, 0, 550, 800), (EmojiC, EmojiC, 0, 0, 500, 800)]);
         font.Tables["CPAL"] = Cpal();
         return WithGlyphs(font, glyphs =>
         {
             var glyph = glyphs.Get("\U0001F602", false, false, 2);
+            var nested = glyphs.Get("\U0001F600", false, false, 2);
             return Near(At(glyph, 250, 400), Palette[Green], "inside the clip box")
-                && Check(At(glyph, 750, 400).A == 0, "outside the clip box");
+                && Check(At(glyph, 750, 400).A == 0, "outside the clip box")
+                && Near(At(nested, 350, 400), Palette[Green], "inside both clip boxes")
+                && Check(At(nested, 100, 400).A == 0, "outside the translated clip box")
+                && Check(At(nested, 650, 400).A == 0, "outside the parent's clip box");
         });
     }
 
@@ -349,6 +397,52 @@ internal static class ColorEmojiCases
         return ok;
     }
 
+    internal static bool CbdtUsesAStrikeThatContainsTheGlyph()
+    {
+        var font = new FontBuilder { Family = "Test Cbdt Sparse Strike", Outlines = false };
+        var left = font.Glyph();
+        var emoji = font.Glyph();
+        var right = font.Glyph();
+        font.Cmap[0x1F600] = emoji;
+        var large = TestPng.Write(100, 80, 6, 8, Filtered(Image(100, 80), 400, 80, 4, 0));
+        var small = TestPng.Write(1, 1, 6, 8, [0, 0, 255, 0, 255]);
+        var cbdt = new Bytes().U16(3).U16(0);
+        var near = Strike(small, 1, 1, [left, right]);
+        var far = Strike(large, 100, 80, [emoji]);
+        const int firstIndex = 8 + 2 * 48;
+        font.Tables["CBDT"] = cbdt.ToArray();
+        font.Tables["CBLC"] = new Bytes().U16(3).U16(0).U32(2)
+            .Raw(Size(firstIndex, near.Length, 2, left, right, 50))
+            .Raw(Size(firstIndex + near.Length, far.Length, 1, emoji, emoji, 100))
+            .Raw(near).Raw(far).ToArray();
+
+        return WithFace(font, face =>
+        {
+            var glyph = face.Color!.Draw(face, emoji, Layout(), 2, (0, 0, 0));
+            return Check(glyph is not null, "the 50 ppem strike has no bitmap for the middle glyph")
+                && Near(Pixel(glyph!, 31, -30), Palette[Red], "the 100 ppem strike supplies the bitmap");
+        });
+
+        byte[] Strike(byte[] png, int width, int height, int[] glyphs)
+        {
+            var entries = new Bytes();
+            var subtables = new Bytes();
+            foreach (var glyph in glyphs)
+            {
+                entries.U16(glyph).U16(glyph).U32(glyphs.Length * 8 + subtables.Length);
+                var start = cbdt.Length;
+                cbdt.U8(height).U8(width).U8(0).U8(height).U8(width).U32(png.Length).Raw(png);
+                subtables.U16(1).U16(17).U32(start).U32(0).U32(cbdt.Length - start);
+            }
+
+            return entries.Raw(subtables.ToArray()).ToArray();
+        }
+
+        static byte[] Size(int offset, int length, int subtables, int first, int last, int ppem) =>
+            new Bytes().U32(offset).U32(length).U32(subtables).U32(0).Raw(new byte[24])
+                .U16(first).U16(last).U8(ppem).U8(ppem).U8(32).U8(1).ToArray();
+    }
+
     internal static bool SbixImageSitsAtItsOriginInTheNearestStrike()
     {
         // The 100 ppem strike has the red and blue image with its bottom 20 strike pixels below the baseline. The 20 ppem
@@ -377,6 +471,27 @@ internal static class ColorEmojiCases
                 && Check(glyph!.OffsetY == -30 && glyph.OffsetY + glyph.Height == 10, $"from {glyph.OffsetY} to {glyph.OffsetY + glyph.Height}")
                 && Check(dupe!.Alpha.SequenceEqual(glyph.Alpha) && dupe.Color!.SequenceEqual(glyph.Color!), "the dupe draws the same image")
                 && Check(tiny!.Color!.Where((_, i) => i % 3 == 1).Max() == 255 && tiny.Color!.Where((_, i) => i % 3 == 0).Max() == 0, "the 20 ppem strike at 16 pixels");
+        });
+    }
+
+    internal static bool SbixOriginIncludesTheOutlineBounds()
+    {
+        var font = new FontBuilder { Family = "Test Sbix With Outline" };
+        var emoji = font.Glyph(Rect(200, 200, 800, 800));
+        font.Cmap[0x1F600] = emoji;
+        var png = TestPng.Write(100, 80, 6, 8, Filtered(Image(100, 80), 400, 80, 4, 0));
+        // The nearer strike stores a one-pixel grayscale TIFF. The supported PNG is in the larger strike.
+        var tiff = new Bytes().U16(0x4D4D).U16(42).U32(8).U16(9);
+        foreach (var (tag, type, value) in new[] { (256, 3, 1), (257, 3, 1), (258, 3, 8), (259, 3, 1), (262, 3, 1),
+            (273, 4, 122), (277, 3, 1), (278, 4, 1), (279, 4, 1) })
+            tiff.U16(tag).U16(type).U32(1).U32(type == 3 ? value << 16 : value);
+        tiff.U32(0).U8(128);
+        font.Tables["sbix"] = Sbix(2, (50, [(emoji, 0, 0, "tiff", tiff.ToArray())]), (100, [(emoji, 0, 0, "png ", png)]));
+        return WithFace(font, face =>
+        {
+            var glyph = face.Color!.Draw(face, emoji, Layout(), 2, (0, 0, 0));
+            return Check(glyph is not null && glyph.OffsetX == 21 && glyph.OffsetY + glyph.Height == -10,
+                $"outline minimum moves the image ten pixels up and right, got x {glyph?.OffsetX}, bottom {glyph?.OffsetY + glyph?.Height}");
         });
     }
 
@@ -574,15 +689,44 @@ internal static class ColorEmojiCases
 
     internal static bool InstalledEmojiFontDrawsInColor()
     {
-        // Segoe UI Emoji (COLR) on Windows, Noto Color Emoji (CBDT) on Linux, or Apple Color Emoji (sbix) on macOS.
-        var hasEmojiFont = FontCatalog.Installed.Any(face => face.Color && LoadedFace.TryLoad(face) is { } loaded && loaded.GlyphIndex(0x1F600) != 0);
-        LoadedFace.ReleaseAll();
-        if (!hasEmojiFont)
-            Skip.Test("no color emoji font is installed");
-
+        const int smile = 0x1F600;
+        const string appleEmoji = "/System/Library/Fonts/Apple Color Emoji.ttc";
         try
         {
+            var requireApple = OperatingSystem.IsMacOS()
+                && (File.Exists(appleEmoji) || Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true");
+            if (requireApple)
+            {
+                if (!Check(File.Exists(appleEmoji), "Apple Color Emoji is installed"))
+                    return false;
+
+                var apple = FontCatalog.Installed.Where(info => info.Path == appleEmoji && info.Color)
+                    .Select(LoadedFace.TryLoad).FirstOrDefault(face => face is { Color: not null } && face.GlyphIndex(smile) != 0);
+                if (!Check(apple is { Color: { } color } && color.Draw(apple, apple.GlyphIndex(smile), Layout(), 2, (0, 0, 0)) is { } appleGlyph
+                    && SaturatedPixels(appleGlyph) > 100, "Apple Color Emoji is discovered, loaded and drawn in color"))
+                    return false;
+
+                var digit = apple!.GlyphIndex('1');
+                if (!Check(digit == 0 || apple.Color!.Ligate(apple, "1\uFE0F\u20E3", digit) == digit,
+                    "the Apple font does not provide a keycap ligature through this GSUB path"))
+                    return false;
+            }
+            else if (!FontCatalog.Installed.Any(info => info.Color && LoadedFace.TryLoad(info) is { } face && face.GlyphIndex(smile) != 0))
+            {
+                Skip.Test("no color emoji font is installed");
+            }
+
             var glyph = GlyphSource.Create("monospace", null, Layout()).Get("\U0001F600", false, false, 2);
+            var colorful = SaturatedPixels(glyph);
+            return Check(colorful > 100, $"{colorful} saturated pixels in the default fallback emoji");
+        }
+        finally
+        {
+            LoadedFace.ReleaseAll();
+        }
+
+        static int SaturatedPixels(RasterGlyph glyph)
+        {
             var colorful = 0;
             for (var i = 0; glyph.Color is { } rgb && i < glyph.Alpha.Length; i++)
             {
@@ -591,11 +735,7 @@ internal static class ColorEmojiCases
                     colorful++;
             }
 
-            return Check(colorful > 100, $"{colorful} saturated pixels in the emoji");
-        }
-        finally
-        {
-            LoadedFace.ReleaseAll();
+            return colorful;
         }
     }
 
@@ -940,7 +1080,7 @@ internal static class ColorEmojiCases
             new Bytes().U8(6).U24(16).U16(x0).U16(y0).U16(r0).U16(x1).U16(y1).U16(r1).Raw(line).ToArray();
 
         internal static byte[] Sweep(int x, int y, double start, double end, byte[] line) =>
-            new Bytes().U8(8).U24(12).U16(x).U16(y).U16(F2(start)).U16(F2(end)).Raw(line).ToArray();
+            new Bytes().U8(8).U24(12).U16(x).U16(y).U16(F2(start - 1)).U16(F2(end - 1)).Raw(line).ToArray();
 
         private static int F2(double value) => (int)Math.Round(value * 16384) & 0xFFFF;
 

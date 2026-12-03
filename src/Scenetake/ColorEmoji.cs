@@ -91,12 +91,13 @@ internal sealed unsafe class ColorFace
     private const int MaxSequence = 16;
 
     private readonly byte* _data;
-    private readonly Table _colr, _cpal, _cbdt, _cblc, _sbix, _cmap, _hmtx, _gsub;
+    private readonly Table _colr, _cpal, _cbdt, _cblc, _sbix, _cmap, _hmtx, _gsub, _glyf, _loca;
+    private readonly bool _longLoca;
     private readonly int _glyphCount, _unitsPerEm, _longMetrics;
     private readonly int _cmapSubtable = -1;
     private int[]? _ligatureLookups;
 
-    private ColorFace(byte* data, int glyphCount, Table colr, Table cpal, Table cbdt, Table cblc, Table sbix, Table cmap, Table head, Table hhea, Table hmtx, Table gsub)
+    private ColorFace(byte* data, int glyphCount, Table colr, Table cpal, Table cbdt, Table cblc, Table sbix, Table cmap, Table head, Table hhea, Table hmtx, Table gsub, Table glyf, Table loca)
     {
         _data = data;
         _glyphCount = glyphCount;
@@ -108,7 +109,10 @@ internal sealed unsafe class ColorFace
         _cmap = cmap;
         _hmtx = hmtx;
         _gsub = gsub;
+        _glyf = glyf;
+        _loca = loca;
         _unitsPerEm = head.Length >= 54 ? BinaryPrimitives.ReadUInt16BigEndian(Span(head)[18..]) : 0;
+        _longLoca = head.Length >= 54 && U16(Span(head), 50) == 1;
         _longMetrics = hhea.Length >= 36 ? BinaryPrimitives.ReadUInt16BigEndian(Span(hhea)[34..]) : 0;
         _cmapSubtable = FindUnicodeSubtable(Span(cmap));
     }
@@ -136,7 +140,9 @@ internal sealed unsafe class ColorFace
 
         return new ColorFace(data, glyphCount, colr, cpal, cbdt, cblc, sbix,
             Find(data, size, faceOffset, "cmap"u8), Find(data, size, faceOffset, "head"u8),
-            Find(data, size, faceOffset, "hhea"u8), Find(data, size, faceOffset, "hmtx"u8), Find(data, size, faceOffset, "GSUB"u8));
+            Find(data, size, faceOffset, "hhea"u8), Find(data, size, faceOffset, "hmtx"u8), Find(data, size, faceOffset, "GSUB"u8),
+            sbix.Length == 0 ? default : Find(data, size, faceOffset, "glyf"u8),
+            sbix.Length == 0 ? default : Find(data, size, faceOffset, "loca"u8));
     }
 
     /// <summary>
@@ -350,6 +356,9 @@ internal sealed unsafe class ColorFace
     /// </summary>
     internal RasterGlyph? Draw(LoadedFace face, int glyph, RasterLayout layout, int span, (byte R, byte G, byte B) foreground)
     {
+        if ((uint)glyph >= (uint)_glyphCount)
+            return null;
+
         try
         {
             if (_colr.Length != 0 && !face.BitmapOnly && DrawColr(face, glyph, layout, span, foreground) is { } colr)
@@ -375,14 +384,14 @@ internal sealed unsafe class ColorFace
         if (paint < 0 && layers.Count == 0)
             return null;
 
-        int advance, bearing;
-        StbTrueType.stbtt_GetGlyphHMetrics(face.Font, glyph, &advance, &bearing);
+        int advance;
+        StbTrueType.stbtt_GetGlyphHMetrics(face.Font, glyph, &advance, null);
         var scale = StbTrueType.stbtt_ScaleForMappingEmToPixels(face.Font, layout.FontSize);
         var pen = Fit(advance * scale, layout, span, ref scale);
         var canvas = new Canvas(layout, span);
         var device = new Affine(scale, 0, 0, -scale, pen - canvas.Left, -canvas.Top);
         var fg = new Vector4(foreground.R / 255f, foreground.G / 255f, foreground.B / 255f, 1);
-        var painter = new ColrPainter(colr, Span(_cpal), face.Font, canvas.Width, canvas.Height, device, fg);
+        var painter = new ColrPainter(colr, Span(_cpal), face.Font, _glyphCount, canvas.Width, canvas.Height, device, fg);
         if (paint >= 0)
             painter.PaintGlyph(glyph, paint, canvas.Pixels);
         else
@@ -454,18 +463,25 @@ internal sealed unsafe class ColorFace
     {
         var cblc = Span(_cblc);
         var sizes = (int)U32(cblc, 4);
-        var best = -1;
+        int bestPpem = 0, data = 0, length = 0, imageFormat = 0;
+        BitmapMetrics? indexMetrics = null;
         for (var i = 0; i < sizes; i++)
         {
             var size = 8 + i * 48;
             if (glyph < U16(cblc, size + 40) || glyph > U16(cblc, size + 42))
                 continue;
-            // The smallest strike at least as large as the font size, or else the largest.
-            if (best < 0 || Better(cblc[size + 45], cblc[best + 45], layout.FontSize))
-                best = size;
+
+            var ppem = cblc[size + 45];
+            if (ppem == 0 || (bestPpem != 0 && !Better(ppem, bestPpem, layout.FontSize)))
+                continue;
+
+            // A strike's glyph range can contain gaps.
+            if (TryFindBitmap(cblc, size, glyph, out var start, out var bytes, out var format, out var candidateMetrics)
+                && format is 17 or 18 or 19)
+                (bestPpem, data, length, imageFormat, indexMetrics) = (ppem, start, bytes, format, candidateMetrics);
         }
 
-        if (best < 0 || !TryFindBitmap(cblc, best, glyph, out var data, out var length, out var imageFormat, out var indexMetrics))
+        if (bestPpem == 0)
             return null;
 
         var cbdt = Span(_cbdt).Slice(data, length);
@@ -491,7 +507,7 @@ internal sealed unsafe class ColorFace
                 return null; // the black-and-white and grayscale bitmaps of EBDT
         }
 
-        var scale = (float)layout.FontSize / cblc[best + 45];
+        var scale = (float)layout.FontSize / bestPpem;
         var pen = Fit(metrics.Advance * scale, layout, span, ref scale);
         return DrawImage(png, layout, span, pen + metrics.BearingX * scale, metrics.BearingY * scale, metrics.Width * scale, metrics.Height * scale);
     }
@@ -592,58 +608,81 @@ internal sealed unsafe class ColorFace
 
     private RasterGlyph? DrawSbix(int glyph, RasterLayout layout, int span)
     {
-        if (glyph >= _glyphCount || _unitsPerEm == 0 || _longMetrics == 0)
+        if (_unitsPerEm == 0 || _longMetrics == 0)
             return null;
 
         var sbix = Span(_sbix);
         var strikes = (int)U32(sbix, 4);
-        int best = -1, bestPpem = 0;
+        ReadOnlySpan<byte> best = default;
+        int bestPpem = 0, width = 0, height = 0;
         for (var i = 0; i < strikes; i++)
         {
             var strike = (int)U32(sbix, 8 + i * 4);
             var ppem = U16(sbix, strike);
-            if (ppem == 0 || U32(sbix, strike + 4 + (glyph + 1) * 4) <= U32(sbix, strike + 4 + glyph * 4))
-                continue; // no image for the glyph at this size
-            if (best < 0 || Better(ppem, bestPpem, layout.FontSize))
-                (best, bestPpem) = (strike, ppem);
+            if (ppem == 0 || (bestPpem != 0 && !Better(ppem, bestPpem, layout.FontSize)))
+                continue;
+
+            var record = SbixPngRecord(sbix, strike, glyph);
+            if (!record.IsEmpty && PngDecoder.TryReadSize(record[8..], out var candidateWidth, out var candidateHeight))
+            {
+                best = record;
+                (bestPpem, width, height) = (ppem, candidateWidth, candidateHeight);
+            }
         }
 
-        if (best < 0)
+        if (best.IsEmpty)
             return null;
 
-        // A 'dupe' record names another glyph whose image this one shares.
-        var id = glyph;
+        var advance = (float)Advance(glyph) * layout.FontSize / _unitsPerEm;
+        var scale = (float)layout.FontSize / bestPpem;
+        var pen = Fit(advance, layout, span, ref scale);
+        var x = (short)U16(best, 0);
+        var y = (short)U16(best, 2);
+        var (outlineX, outlineY) = SbixOutlineOrigin(glyph);
+        var outlineScale = scale * bestPpem / _unitsPerEm;
+        return DrawImage(best[8..], layout, span, pen + x * scale + outlineX * outlineScale,
+            (y + height) * scale + outlineY * outlineScale, width * scale, height * scale);
+    }
+
+    private ReadOnlySpan<byte> SbixPngRecord(ReadOnlySpan<byte> sbix, int strike, int glyph)
+    {
         for (var hop = 0; hop < 2; hop++)
         {
-            var start = checked(best + (int)U32(sbix, best + 4 + id * 4));
-            var end = checked(best + (int)U32(sbix, best + 8 + id * 4));
+            var start = checked(strike + (int)U32(sbix, strike + 4 + glyph * 4));
+            var end = checked(strike + (int)U32(sbix, strike + 8 + glyph * 4));
+            if (end - start < 8)
+                return default;
+
             var record = sbix[start..end];
             var type = record.Slice(4, 4);
-            if (type.SequenceEqual("dupe"u8))
-            {
-                id = U16(record, 8);
-                if (id >= _glyphCount)
-                    return null;
-                continue;
-            }
+            if (type.SequenceEqual("png "u8))
+                return record;
+            if (!type.SequenceEqual("dupe"u8) || record.Length < 10)
+                return default;
 
-            if (!type.SequenceEqual("png "u8))
-                return null; // JPEG and TIFF images are not read
-
-            var png = record[8..];
-            if (!PngDecoder.TryReadSize(png, out var width, out var height))
-                return null;
-
-            // The image's lower left corner is at the origin offset, in pixels of the strike.
-            var advance = (float)Advance(glyph) * layout.FontSize / _unitsPerEm;
-            var scale = (float)layout.FontSize / bestPpem;
-            var pen = Fit(advance, layout, span, ref scale);
-            var x = (short)U16(record, 0);
-            var y = (short)U16(record, 2);
-            return DrawImage(png, layout, span, pen + x * scale, (y + height) * scale, width * scale, height * scale);
+            // The duplicate can supply a PNG even though the original record has no image payload.
+            glyph = U16(record, 8);
+            if (glyph >= _glyphCount)
+                return default;
         }
 
-        return null;
+        return default;
+    }
+
+    // For a glyph with contours, sbix offsets are relative to its lower-left outline bounds.
+    private (int X, int Y) SbixOutlineOrigin(int glyph)
+    {
+        if (_glyf.Length == 0 || _loca.Length == 0)
+            return default;
+
+        var loca = Span(_loca);
+        var start = _longLoca ? U32(loca, glyph * 4) : (uint)U16(loca, glyph * 2) * 2;
+        var end = _longLoca ? U32(loca, (glyph + 1) * 4) : (uint)U16(loca, (glyph + 1) * 2) * 2;
+        if (end > (uint)_glyf.Length || end <= start || end - start < 10)
+            return default;
+
+        var outline = Span(_glyf)[(int)start..(int)end];
+        return U16(outline, 0) == 0 ? default : ((short)U16(outline, 2), (short)U16(outline, 4));
     }
 
     private int Advance(int glyph)
@@ -890,7 +929,7 @@ internal sealed unsafe class ColorFace
         internal bool TryInvert(out Affine inverse)
         {
             var determinant = XX * YY - XY * YX;
-            if (Math.Abs(determinant) < 1e-12)
+            if (!double.IsFinite(determinant) || Math.Abs(determinant) < 1e-12)
             {
                 inverse = default;
                 return false;
@@ -921,33 +960,40 @@ internal sealed unsafe class ColorFace
         private readonly ReadOnlySpan<byte> _colr;
         private readonly ReadOnlySpan<byte> _cpal;
         private readonly StbTrueType.stbtt_fontinfo _font;
+        private readonly int _glyphCount;
         private readonly int _width, _height;
         private readonly Affine _device;
         private readonly Vector4 _foreground;
         private int _paints;
 
-        internal ColrPainter(ReadOnlySpan<byte> colr, ReadOnlySpan<byte> cpal, StbTrueType.stbtt_fontinfo font, int width, int height, Affine device, Vector4 foreground)
+        internal ColrPainter(ReadOnlySpan<byte> colr, ReadOnlySpan<byte> cpal, StbTrueType.stbtt_fontinfo font, int glyphCount, int width, int height, Affine device, Vector4 foreground)
         {
             _colr = colr;
             _cpal = cpal;
             _font = font;
+            _glyphCount = glyphCount;
             _width = width;
             _height = height;
             _device = device;
             _foreground = foreground;
         }
 
-        internal void PaintGlyph(int glyph, int paint, Vector4[] target)
+        internal void PaintGlyph(int glyph, int paint, Vector4[] target) =>
+            PaintClippedGlyph(glyph, paint, Affine.Identity, target, null, 0);
+
+        private void PaintClippedGlyph(int glyph, int paint, Affine m, Vector4[] target, byte[]? clip, int depth)
         {
-            var clip = ClipBox(glyph);
+            var mask = ClipBox(glyph, m);
             try
             {
-                Paint(paint, Affine.Identity, target, clip, 0);
+                if (mask is not null && clip is not null)
+                    Intersect(mask, clip);
+                Paint(paint, m, target, mask ?? clip, depth);
             }
             finally
             {
-                if (clip is not null)
-                    ArrayPool<byte>.Shared.Return(clip);
+                if (mask is not null)
+                    ArrayPool<byte>.Shared.Return(mask);
             }
         }
 
@@ -960,8 +1006,14 @@ internal sealed unsafe class ColorFace
                 var mask = Outline(U16(_colr, record), Affine.Identity);
                 if (mask is null)
                     continue;
-                Fill(target, mask, Color(U16(_colr, record + 2), 1));
-                ArrayPool<byte>.Shared.Return(mask);
+                try
+                {
+                    Fill(target, mask, Color(U16(_colr, record + 2), 1));
+                }
+                finally
+                {
+                    ArrayPool<byte>.Shared.Return(mask);
+                }
             }
         }
 
@@ -994,22 +1046,26 @@ internal sealed unsafe class ColorFace
                         var mask = Outline(U16(_colr, at + 4), m);
                         if (mask is null)
                             break;
-                        if (clip is not null)
+                        try
                         {
-                            for (var i = 0; i < _width * _height; i++)
-                                mask[i] = (byte)((mask[i] * clip[i] + 127) / 255);
+                            if (clip is not null)
+                                Intersect(mask, clip);
+                            Paint(Child(at, 1), m, target, mask, depth + 1);
+                        }
+                        finally
+                        {
+                            ArrayPool<byte>.Shared.Return(mask);
                         }
 
-                        Paint(Child(at, 1), m, target, mask, depth + 1);
-                        ArrayPool<byte>.Shared.Return(mask);
                         break;
                     }
 
                 case 11: // PaintColrGlyph
                     {
-                        var paint = FindPaint(_colr, U16(_colr, at + 1));
+                        var glyph = U16(_colr, at + 1);
+                        var paint = FindPaint(_colr, glyph);
                         if (paint >= 0)
-                            Paint(paint, m, target, clip, depth + 1);
+                            PaintClippedGlyph(glyph, paint, m, target, clip, depth + 1);
                         break;
                     }
 
@@ -1079,6 +1135,12 @@ internal sealed unsafe class ColorFace
             }
         }
 
+        private void Intersect(byte[] mask, byte[] clip)
+        {
+            for (var i = 0; i < _width * _height; i++)
+                mask[i] = (byte)((mask[i] * clip[i] + 127) / 255);
+        }
+
         // Porter-Duff modes 0-12 (CLEAR to PLUS), SCREEN, and MULTIPLY. The other blend modes are drawn as SRC_OVER.
         private static Vector4 Compose(Vector4 s, Vector4 d, int mode) => mode switch
         {
@@ -1116,7 +1178,7 @@ internal sealed unsafe class ColorFace
             Span<float> offsets = stackalloc float[MaxStops];
             Span<Vector4> colors = stackalloc Vector4[MaxStops];
             var line = Child(at, 1);
-            var extend = _colr[line];
+            var extend = _colr[line] is 1 or 2 ? _colr[line] : 0;
             var stopSize = (format & 1) == 1 ? 10 : 6; // a variable color line has a variation index after each stop
             var count = Math.Min(U16(_colr, line + 1), MaxStops);
             if (count == 0)
@@ -1174,9 +1236,9 @@ internal sealed unsafe class ColorFace
                     a = cdx * cdx + cdy * cdy - dr * dr;
                     break;
                 default:
-                    start = F2Dot14(at + 8) * 180.0;
-                    sweep = F2Dot14(at + 10) * 180.0 - start;
-                    if (sweep == 0)
+                    start = (F2Dot14(at + 8) + 1) * 180.0;
+                    sweep = (F2Dot14(at + 10) + 1) * 180.0 - start;
+                    if (sweep == 0 && extend != 0)
                         return;
                     break;
             }
@@ -1229,7 +1291,9 @@ internal sealed unsafe class ColorFace
                         var angle = Math.Atan2(py, px) * (180 / Math.PI);
                         if (angle < 0)
                             angle += 360;
-                        t = (angle - start) / sweep;
+                        t = sweep == 0
+                            ? (angle < start ? double.NegativeInfinity : double.PositiveInfinity)
+                            : (angle - start) / sweep;
                     }
 
                     var source = Sample(offsets, colors, extend, t);
@@ -1243,30 +1307,37 @@ internal sealed unsafe class ColorFace
         // The color line at t, premultiplied: extend 0 pads with the end colors, 1 repeats, and 2 reflects.
         private static Vector4 Sample(ReadOnlySpan<float> offsets, ReadOnlySpan<Vector4> colors, int extend, double t)
         {
+            if (colors.Length == 1)
+                return colors[0];
+
             double first = offsets[0], last = offsets[^1];
             var period = last - first;
-            if (period <= 0)
-                return t < first ? colors[0] : colors[^1];
+            if (period == 0)
+                return extend != 0 ? Vector4.Zero : t < first ? colors[0] : colors[^1];
 
-            if (extend == 1)
-                t = first + Modulo(t - first, period);
+            if (extend == 1 && (t < first || t > last))
+            {
+                var u = Modulo(t - first, period);
+                // A repeat above the original interval ends at its last stop.
+                t = t > last && u == 0 ? last : first + u;
+            }
             else if (extend == 2)
             {
                 var u = Modulo(t - first, 2 * period);
                 t = first + (u <= period ? u : 2 * period - u);
             }
 
-            if (t <= first)
+            if (t < first)
                 return colors[0];
             if (t >= last)
                 return colors[^1];
 
             for (var i = 1; i < offsets.Length; i++)
             {
-                if (t > offsets[i])
+                if (t >= offsets[i])
                     continue;
                 var span = offsets[i] - offsets[i - 1];
-                return span <= 0 ? colors[i] : Vector4.Lerp(colors[i - 1], colors[i], (float)((t - offsets[i - 1]) / span));
+                return Vector4.Lerp(colors[i - 1], colors[i], (float)((t - offsets[i - 1]) / span));
             }
 
             return colors[^1];
@@ -1281,6 +1352,9 @@ internal sealed unsafe class ColorFace
         // The coverage of a glyph's outline through `m` and the device transform, rented: the caller returns it.
         private byte[]? Outline(int glyph, Affine m)
         {
+            if ((uint)glyph >= (uint)_glyphCount)
+                throw new InvalidDataException("COLR outline glyph is outside the font's glyph range");
+
             StbTrueType.stbtt_vertex* vertices = null;
             var count = StbTrueType.stbtt_GetGlyphShape(_font, glyph, &vertices);
             if (count <= 0 || vertices == null)
@@ -1345,7 +1419,7 @@ internal sealed unsafe class ColorFace
         }
 
         // The glyph's clip box in the ClipList as a rented mask, or null when it has none.
-        private byte[]? ClipBox(int glyph)
+        private byte[]? ClipBox(int glyph, Affine m)
         {
             var list = (int)U32(_colr, 22);
             if (list == 0 || _colr[list] != 1)
@@ -1370,16 +1444,51 @@ internal sealed unsafe class ColorFace
                 }
 
                 var box = checked(list + U24(clip + 4));
-                var (ax, ay) = _device.Apply(FWord(box + 1), FWord(box + 3));
-                var (bx, by) = _device.Apply(FWord(box + 5), FWord(box + 7));
-                var left = Math.Clamp((int)Math.Floor(Math.Min(ax, bx)), 0, _width);
-                var right = Math.Clamp((int)Math.Ceiling(Math.Max(ax, bx)), 0, _width);
-                var top = Math.Clamp((int)Math.Floor(Math.Min(ay, by)), 0, _height);
-                var bottom = Math.Clamp((int)Math.Ceiling(Math.Max(ay, by)), 0, _height);
+                var xMin = FWord(box + 1);
+                var yMin = FWord(box + 3);
+                var xMax = FWord(box + 5);
+                var yMax = FWord(box + 7);
+                var transform = _device.Then(m);
+                var (ax, ay) = transform.Apply(xMin, yMin);
+                var (bx, by) = transform.Apply(xMax, yMin);
+                var (cx, cy) = transform.Apply(xMin, yMax);
+                var (dx, dy) = transform.Apply(xMax, yMax);
+                var minX = Math.Min(Math.Min(ax, bx), Math.Min(cx, dx));
+                var maxX = Math.Max(Math.Max(ax, bx), Math.Max(cx, dx));
+                var minY = Math.Min(Math.Min(ay, by), Math.Min(cy, dy));
+                var maxY = Math.Max(Math.Max(ay, by), Math.Max(cy, dy));
+                if (!double.IsFinite(minX) || !double.IsFinite(maxX) || !double.IsFinite(minY) || !double.IsFinite(maxY))
+                    throw new InvalidDataException("COLR clip box has nonfinite bounds");
+
+                var left = (int)Math.Clamp(Math.Floor(minX), 0, _width);
+                var right = (int)Math.Clamp(Math.Ceiling(maxX), 0, _width);
+                var top = (int)Math.Clamp(Math.Floor(minY), 0, _height);
+                var bottom = (int)Math.Clamp(Math.Ceiling(maxY), 0, _height);
+                var invertible = transform.TryInvert(out var inverse);
                 var mask = ArrayPool<byte>.Shared.Rent(_width * _height);
                 Array.Clear(mask, 0, _width * _height);
-                for (var y = top; y < bottom; y++)
-                    mask.AsSpan(y * _width + left, right - left).Fill(255);
+                if (!invertible || xMax <= xMin || yMax <= yMin)
+                    return mask;
+
+                if (transform.XY == 0 && transform.YX == 0)
+                {
+                    for (var y = top; y < bottom; y++)
+                        mask.AsSpan(y * _width + left, right - left).Fill(255);
+                }
+                else
+                {
+                    // A rotated or skewed box covers only part of its pixel-aligned bounds.
+                    for (var y = top; y < bottom; y++)
+                    {
+                        for (var x = left; x < right; x++)
+                        {
+                            var (gx, gy) = inverse.Apply(x + 0.5, y + 0.5);
+                            if (gx >= xMin && gx < xMax && gy >= yMin && gy < yMax)
+                                mask[y * _width + x] = 255;
+                        }
+                    }
+                }
+
                 return mask;
             }
 
