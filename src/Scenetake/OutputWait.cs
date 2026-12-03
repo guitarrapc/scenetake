@@ -19,7 +19,9 @@ internal static class Delays
 /// cursor where it could print spaces (ConPTY does), and a line can wrap anywhere. The box a curses program draws with DEC
 /// line drawing is the lines it shows, not the letters it writes for them. A wait looks for its text in the
 /// output that arrived after the previous entry, and takes everything up to the end of the match, so the next wait
-/// looks further on, as expect does.
+/// looks further on, as expect does. With a screen size, a wait also finds text that the screen shows, when part of it
+/// was drawn after the previous wait found its text: vim draws a word as it is typed, a letter at a time between other
+/// moves, so the output never has the line in one piece.
 /// </summary>
 internal sealed class PtyOutputWatcher
 {
@@ -55,6 +57,17 @@ internal sealed class PtyOutputWatcher
     private readonly string? wideWrapMove;
     private readonly ScreenBuffer? screen;
     private readonly AnsiParser? screenParser;
+
+    // A copy of the screen that reads the same output, whose cells hold Earlier until the program writes them again after
+    // the last wait found its text, or before any wait has, after the last key. Scrolls and erases move them with the
+    // text, which a copy of the cells could not.
+    private const string Earlier = "﷐";
+    private readonly ScreenBuffer? drawn;
+    private readonly AnsiParser? drawnParser;
+    private bool waitFound;
+    // The screen as text, and for each character whether it was drawn since the last wait. Reused for each look.
+    private char[] screenText = [];
+    private bool[] screenDrawn = [];
     private readonly StringBuilder parameters = new();
     private Wrap wrap;
     private char last;
@@ -75,19 +88,28 @@ internal sealed class PtyOutputWatcher
     {
     }
 
-    /// <summary>For output that ConPTY writes on a screen of this size.</summary>
-    internal PtyOutputWatcher(int width, int height, (int Row, int Column)? cursor = null)
+    /// <summary>
+    /// For output that a terminal of this size shows. <paramref name="conPty"/>: ConPTY writes it, which draws a line
+    /// that wraps on the last row again (ConPtyWraps).
+    /// </summary>
+    internal PtyOutputWatcher(int width, int height, (int Row, int Column)? cursor = null, bool conPty = true)
     {
-        if (height < 2)
-            return;
-
-        wrapMove = $"{height - 1};{width}";
-        wideWrapMove = $"{height - 1};{width - 1}";
         var theme = TerminalTheme.ForMeasuring();
         screen = new ScreenBuffer(width, height, theme);
+        drawn = new ScreenBuffer(width, height, theme);
         if (cursor is { } start)
+        {
             screen.MoveCursorTo(start.Row - 1, start.Column - 1);
+            drawn.MoveCursorTo(start.Row - 1, start.Column - 1);
+        }
+
         screenParser = new AnsiParser(screen, theme);
+        drawnParser = new AnsiParser(drawn, theme);
+        if (conPty && height >= 2)
+        {
+            wrapMove = $"{height - 1};{width}";
+            wideWrapMove = $"{height - 1};{width - 1}";
+        }
     }
 
     private enum State
@@ -105,10 +127,11 @@ internal sealed class PtyOutputWatcher
     {
         lock (gate)
         {
+            drawnParser?.ProcessUtf8(data);
             if (screenParser is not null)
             {
                 // A carriage return clears the pending wrap, so read the cursor just before it.
-                while (data.IndexOf((byte)'\r') is var end && end >= 0)
+                while (wrapMove is not null && data.IndexOf((byte)'\r') is var end && end >= 0)
                 {
                     screenParser.ProcessUtf8(data[..end]);
                     var canWrap = screen!.PendingWrap && screen.CursorRow == screen.Height - 1 && !screen.IsAlternateScreen;
@@ -175,6 +198,10 @@ internal sealed class PtyOutputWatcher
             searched = 0;
             // The terminal can still redraw the last glyph written before the key.
             repeatBeforeClear = wrap is Wrap.SecondHalf or Wrap.Repeated;
+            // Until a wait has found its text, the screen as it is before a key is the screen before the answer to it:
+            // keys typed at a prompt that no wait looked for must not let a later wait find that prompt.
+            if (!waitFound)
+                drawn?.FillText(Earlier);
         }
     }
 
@@ -257,15 +284,97 @@ internal sealed class PtyOutputWatcher
         // through, which held none.
         var from = Math.Max(0, searched - needle.Length + 1);
         var index = from >= text.Length ? -1 : text.ToString(from, text.Length - from).IndexOf(needle, StringComparison.Ordinal);
-        if (index < 0)
+        if (index >= 0)
+        {
+            text.Remove(0, from + index + needle.Length);
+        }
+        else
         {
             searched = text.Length;
-            return false;
+            if (!ScreenShowsDrawn(needle))
+                return false;
+
+            // The output so far is taken, as up to a match in it: the next wait looks for what comes after.
+            text.Clear();
         }
 
-        text.Remove(0, from + index + needle.Length);
         searched = 0;
+        // What is on the screen now was there when this wait found its text, so a later wait does not find it again.
+        drawn?.FillText(Earlier);
+        waitFound = true;
         return true;
+    }
+
+    /// <summary>
+    /// Whether the screen shows <paramref name="needle"/>, with a character of it drawn after the previous wait found its
+    /// text. The screen is read as the output is: the end of each row and runs of spaces count as one space. A text that
+    /// was all there before, such as a prompt that the previous wait found, is not found again.
+    /// </summary>
+    private bool ScreenShowsDrawn(string needle)
+    {
+        if (screen is null || drawn is null)
+            return false;
+
+        // A cell holds one code point, two chars at most, and each row ends in a space.
+        var size = (screen.Width * 2 + 1) * screen.Height;
+        if (screenText.Length < size)
+        {
+            screenText = new char[size];
+            screenDrawn = new bool[size];
+        }
+
+        var length = 0;
+        for (var row = 0; row < screen.Height; row++)
+        {
+            for (var col = 0; col < screen.Width; col++)
+            {
+                var cell = screen.GetCell(row, col);
+                if (cell.IsWideContinuation)
+                    continue;
+
+                var cellText = cell.Text;
+                if (cellText.Length == 0 || char.IsWhiteSpace(cellText[0]))
+                {
+                    AddScreenSpace(ref length);
+                    continue;
+                }
+
+                var isDrawn = drawn.GetCell(row, col).Text != Earlier;
+                foreach (var c in cellText)
+                {
+                    screenText[length] = c;
+                    screenDrawn[length] = isDrawn;
+                    length++;
+                }
+            }
+
+            AddScreenSpace(ref length);
+        }
+
+        var shown = screenText.AsSpan(0, length);
+        for (var start = 0; start <= length - needle.Length;)
+        {
+            var index = shown[start..].IndexOf(needle, StringComparison.Ordinal);
+            if (index < 0)
+                return false;
+
+            var at = start + index;
+            if (screenDrawn.AsSpan(at, needle.Length).Contains(true))
+                return true;
+            start = at + 1;
+        }
+
+        return false;
+
+        void AddScreenSpace(ref int end)
+        {
+            if (end > 0 && screenText[end - 1] != ' ')
+            {
+                screenText[end] = ' ';
+                screenDrawn[end] = false;
+                end++;
+            }
+        }
     }
 
     private void Feed(char c, bool canWrap = false)

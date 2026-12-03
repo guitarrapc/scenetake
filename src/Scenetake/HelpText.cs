@@ -208,6 +208,10 @@ static class HelpText
                                    With SVG, --at makes a still SVG without animation, which --max-fps,
                                    --no-loop, --end-hold, --fade-out and --speed do not apply to. TIME
                                    is the recording's, as the cast's line shows it, at any --speed.
+                                   A TIME after the end shows the final screen, with a warning. At a
+                                   step's id, the still has no cursor, as the final screen has none.
+          --size WxH, --size W:H   With --format png: the PNG's size or shape, as for mp4. A PNG may
+                                   have an odd side.
 
         """;
 
@@ -215,11 +219,17 @@ static class HelpText
         PNG (the png command, or --format png):
           --at TIME                Draw the screen shown TIME seconds into the recording, such as 2.5,
                                    end for the final screen (the default), or a step's id for the
-                                   screen right after that step's output
+                                   screen right after that step's output, without the cursor. A TIME
+                                   after the end shows the final screen, with a warning.
+          --size WxH               Make the PNG exactly WxH, such as 1200x630: the text, the title bar,
+                                   and the space around them are drawn as large as they fit. A
+                                   terminal too large for WxH is scaled down to it.
+          --size W:H               Pad the PNG to the shape W:H, such as 2:1, at the terminal's own size
           --font-file PATH         A font file (TTF, OTF, TTC) to use before the --font-family fonts
 
-        The PNG is the frame an mp4 shows at that time, at the terminal's own size, with a palette
-        when it has 256 colors or fewer. It needs no ffmpeg, except to decode a --background image.
+        The PNG is the frame an mp4 of the same --size shows at that time, with a palette when it has
+        256 colors or fewer. Without --size it is the terminal's own size. It needs no ffmpeg, except
+        to decode a --background image.
 
         """;
 

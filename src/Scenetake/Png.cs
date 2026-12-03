@@ -11,9 +11,20 @@ internal sealed record PngResult(int Width, int Height, int Colors, long Bytes, 
 /// </summary>
 internal static class PngRender
 {
-    /// <summary>The drawn frame: the same as an mp4 frame without <c>--size</c>.</summary>
-    internal static RasterLayout CreateLayout(ResolvedRenderSettings render, int cols, int rows) =>
-        RasterLayout.Create(render.FontSize, cols, rows, render.Window, render.Padding, render.Margin, render.Background is not null, png: true);
+    /// <summary>
+    /// The drawn frame: the same as an mp4 frame of the same <c>--size</c> (<see cref="Mp4Settings.FrameWidth"/> or
+    /// <see cref="Mp4Settings.ShapeWidth"/>), but without the 3:1 padding, which is for video sites. Without them it is
+    /// the terminal at its own size.
+    /// </summary>
+    internal static RasterLayout CreateLayout(ResolvedRenderSettings render, int cols, int rows, Mp4Settings frame = default) =>
+        Mp4Render.CreateLayout(render, cols, rows, frame with { LimitAspect = false }, png: true);
+
+    /// <summary>
+    /// The PNG's size: <c>--size WxH</c>, or the drawn frame. A frame larger than <c>--size WxH</c> is scaled down to
+    /// it (<see cref="ScaleDown"/>).
+    /// </summary>
+    internal static (int Width, int Height) OutputSize(RasterLayout layout, Mp4Settings frame) =>
+        frame.FrameWidth > 0 ? (frame.FrameWidth, frame.FrameHeight) : (layout.Width, layout.Height);
 
     /// <summary>
     /// Renders the screen shown at <paramref name="at"/> seconds (<see cref="double.PositiveInfinity"/> for the final
@@ -21,6 +32,8 @@ internal static class PngRender
     /// so a failure leaves none behind. Every font file it loaded is released when it returns or throws, as for mp4.
     /// </summary>
     /// <param name="ffmpegPath">ffmpeg, which decodes a background image. Needed only when the background is an image.</param>
+    /// <param name="frame"><c>--size</c>, as <see cref="CreateLayout"/> takes it.</param>
+    /// <param name="hideCursor">Whether the PNG leaves the cursor out, as a still SVG at a step's id does.</param>
     internal static PngResult WritePng(
         IReadOnlyList<CastEvent> events,
         int width,
@@ -29,11 +42,13 @@ internal static class PngRender
         double at,
         string outputPath,
         string? fontFile = null,
-        string? ffmpegPath = null)
+        string? ffmpegPath = null,
+        Mp4Settings frame = default,
+        bool hideCursor = false)
     {
         try
         {
-            var (png, result) = Render(events, width, height, render, at, fontFile, ffmpegPath);
+            var (png, result) = Render(events, width, height, render, at, fontFile, ffmpegPath, frame, hideCursor);
             File.WriteAllBytes(outputPath, png);
             return result;
         }
@@ -51,12 +66,14 @@ internal static class PngRender
         ResolvedRenderSettings render,
         double at,
         string? fontFile = null,
-        string? ffmpegPath = null)
+        string? ffmpegPath = null,
+        Mp4Settings frame = default,
+        bool hideCursor = false)
     {
         var theme = TerminalTheme.FromResolved(render.Theme);
         // The canvas and the screen a still SVG shows on it, from as few replays as it takes (ResolveStill).
-        var canvas = TerminalReplay.ResolveStill(events, width, height, render.Crop, render.Fit, theme, at, out var still);
-        var layout = CreateLayout(render, canvas.Width, canvas.Height);
+        var canvas = TerminalReplay.ResolveStill(events, width, height, render.Crop, render.Fit, theme, at, out var still, hideCursor);
+        var layout = CreateLayout(render, canvas.Width, canvas.Height, frame);
         var glyphs = GlyphSource.Create(render.FontFamily, fontFile, layout);
         var desktop = render.Background is { } background
             ? DesktopRaster.Render(layout, background, (frameWidth, frameHeight) => Ffmpeg.DecodeImage(
@@ -71,8 +88,80 @@ internal static class PngRender
         var view = still ?? new ScreenBuffer(canvas.Width, canvas.Height, theme) { CursorVisible = false };
         raster.Draw(view);
 
-        var png = PngEncoder.Encode(raster.Pixels, layout.Width, layout.Height, out var colors);
-        return (png, new PngResult(layout.Width, layout.Height, colors, png.Length, glyphs.Primary));
+        var (outputWidth, outputHeight) = OutputSize(layout, frame);
+        var pixels = outputWidth == layout.Width && outputHeight == layout.Height
+            ? raster.Pixels
+            : ScaleDown(raster.Pixels, layout.Width, layout.Height, outputWidth, outputHeight);
+        var png = PngEncoder.Encode(pixels, outputWidth, outputHeight, out var colors);
+        return (png, new PngResult(outputWidth, outputHeight, colors, png.Length, glyphs.Primary));
+    }
+
+    /// <summary>
+    /// RGB24 <paramref name="rgb"/> scaled down to <paramref name="width"/> × <paramref name="height"/> by area: each
+    /// pixel is the mean of the pixels it covers, and a pixel it covers in part counts for that part. Only a terminal that
+    /// does not fit its <c>--size WxH</c> at its own font size is scaled, as an mp4's encoder scales it. ffmpeg's lanczos
+    /// would need ffmpeg for every such PNG, and scaling down by area keeps text as sharp as it can be.
+    /// </summary>
+    internal static byte[] ScaleDown(ReadOnlySpan<byte> rgb, int sourceWidth, int sourceHeight, int width, int height)
+    {
+        var columns = AreaShares(sourceWidth, width);
+        var rows = AreaShares(sourceHeight, height);
+        // Across first: each source row becomes a row of the output's width.
+        var across = new float[sourceHeight * width * 3];
+        for (var y = 0; y < sourceHeight; y++)
+        {
+            var line = rgb.Slice(y * sourceWidth * 3, sourceWidth * 3);
+            var target = across.AsSpan(y * width * 3, width * 3);
+            for (var x = 0; x < width; x++)
+            {
+                float r = 0, g = 0, b = 0;
+                foreach (var (index, share) in columns[x])
+                {
+                    r += line[index * 3] * share;
+                    g += line[index * 3 + 1] * share;
+                    b += line[index * 3 + 2] * share;
+                }
+
+                target[x * 3] = r;
+                target[x * 3 + 1] = g;
+                target[x * 3 + 2] = b;
+            }
+        }
+
+        var output = new byte[width * height * 3];
+        var stride = width * 3;
+        for (var y = 0; y < height; y++)
+        {
+            var target = output.AsSpan(y * stride, stride);
+            for (var i = 0; i < stride; i++)
+            {
+                float sum = 0;
+                foreach (var (index, share) in rows[y])
+                    sum += across[index * stride + i] * share;
+                target[i] = (byte)Math.Clamp((int)(sum + 0.5f), 0, 255);
+            }
+        }
+
+        return output;
+    }
+
+    // For each of the `target` pixels, the source pixels it covers and the share of each in it, which add up to 1.
+    private static (int Index, float Share)[][] AreaShares(int source, int target)
+    {
+        var shares = new (int, float)[target][];
+        for (var t = 0; t < target; t++)
+        {
+            var start = (double)t * source / target;
+            var end = (double)(t + 1) * source / target;
+            var first = (int)start;
+            var last = Math.Min(source - 1, (int)Math.Ceiling(end) - 1);
+            var covered = new (int, float)[last - first + 1];
+            for (var s = first; s <= last; s++)
+                covered[s - first] = (s, (float)((Math.Min(end, s + 1) - Math.Max(start, s)) * target / source));
+            shares[t] = covered;
+        }
+
+        return shares;
     }
 }
 
@@ -281,7 +370,7 @@ internal static class PngEncoder
         return value < 128 ? value : 256 - value;
     }
 
-    private static int Paeth(int left, int above, int upperLeft)
+    internal static int Paeth(int left, int above, int upperLeft)
     {
         var estimate = left + above - upperLeft;
         var toLeft = Math.Abs(estimate - left);
@@ -326,4 +415,181 @@ internal static class PngEncoder
 
         return table;
     }
+}
+
+/// <summary>
+/// Reads the PNG images of color emoji fonts (CBDT and sbix) into RGBA: every color type and bit depth, without
+/// interlacing. It checks no CRC, since a font's image is read only to draw it, and a damaged one throws
+/// <see cref="InvalidDataException"/>, after which the glyph is drawn as if it had no color.
+/// </summary>
+internal static class PngDecoder
+{
+    private const int MaxSide = 1024;
+    // Even a 16-bit RGBA image at MaxSide needs only about 8 MiB of decoded scanlines. Cap the separate IDAT copy.
+    private const int MaxCompressedBytes = 16 * 1024 * 1024;
+
+    /// <summary>The width and height in the IHDR chunk, without decoding the image.</summary>
+    internal static bool TryReadSize(ReadOnlySpan<byte> png, out int width, out int height)
+    {
+        width = height = 0;
+        if (png.Length < 24 || !png[..8].SequenceEqual(Signature) || !png.Slice(12, 4).SequenceEqual("IHDR"u8))
+            return false;
+
+        width = BinaryPrimitives.ReadInt32BigEndian(png[16..]);
+        height = BinaryPrimitives.ReadInt32BigEndian(png[20..]);
+        return width is > 0 and <= MaxSide && height is > 0 and <= MaxSide;
+    }
+
+    /// <summary>RGBA, 4 bytes per pixel with straight alpha, or null when the data is not a PNG this reads.</summary>
+    internal static byte[]? Decode(ReadOnlySpan<byte> png, out int width, out int height)
+    {
+        if (!TryReadSize(png, out width, out height) || png.Length < 33)
+            return null;
+
+        int depth = png[24], type = png[25];
+        if (png[26] != 0 || png[27] != 0 || png[28] != 0)
+            return null; // another compression, filter method, or interlacing
+
+        var channels = type switch { 0 => 1, 2 => 3, 3 => 1, 4 => 2, 6 => 4, _ => 0 };
+        var valid = type switch
+        {
+            0 => depth is 1 or 2 or 4 or 8 or 16,
+            3 => depth is 1 or 2 or 4 or 8,
+            _ => depth is 8 or 16,
+        };
+        if (channels == 0 || !valid)
+            return null;
+
+        ReadOnlySpan<byte> palette = default, transparency = default;
+        using var compressed = new MemoryStream();
+        for (var at = 8; at + 12 <= png.Length;)
+        {
+            var length = BinaryPrimitives.ReadInt32BigEndian(png[at..]);
+            if (length < 0 || at + 12L + length > png.Length)
+                return null;
+
+            var chunk = png.Slice(at + 4, 4);
+            var data = png.Slice(at + 8, length);
+            if (chunk.SequenceEqual("PLTE"u8))
+                palette = data;
+            else if (chunk.SequenceEqual("tRNS"u8))
+                transparency = data;
+            else if (chunk.SequenceEqual("IDAT"u8))
+            {
+                if (data.Length > MaxCompressedBytes - compressed.Length)
+                    return null;
+                compressed.Write(data);
+            }
+            else if (chunk.SequenceEqual("IEND"u8))
+                break;
+            at += 12 + length;
+        }
+
+        if (type == 3 && palette.Length < 3)
+            return null;
+
+        var bitsPerPixel = channels * depth;
+        var stride = (width * bitsPerPixel + 7) / 8;
+        var step = Math.Max(1, bitsPerPixel / 8); // the byte to the left that a filter predicts from
+        var rows = new byte[height * (stride + 1)];
+        compressed.Position = 0;
+        using (var zlib = new ZLibStream(compressed, CompressionMode.Decompress))
+            zlib.ReadExactly(rows);
+
+        // The tRNS color of an RGB image as its samples are stored: 16-bit values, or their low bytes for 8-bit samples.
+        byte[]? key = type != 2 || transparency.Length < 6 ? null
+            : depth == 16 ? transparency[..6].ToArray()
+            : [transparency[1], transparency[3], transparency[5]];
+        var rgba = new byte[width * height * 4];
+        for (var y = 0; y < height; y++)
+        {
+            var row = rows.AsSpan(y * (stride + 1) + 1, stride);
+            var up = y == 0 ? default : rows.AsSpan((y - 1) * (stride + 1) + 1, stride);
+            Unfilter(rows[y * (stride + 1)], row, up, step);
+            for (var x = 0; x < width; x++)
+            {
+                var pixel = rgba.AsSpan((y * width + x) * 4, 4);
+                switch (type)
+                {
+                    case 0:
+                        {
+                            var gray = Sample(row, x, depth);
+                            pixel[0] = pixel[1] = pixel[2] = Scale(gray, depth);
+                            pixel[3] = transparency.Length >= 2 && gray == BinaryPrimitives.ReadUInt16BigEndian(transparency) ? (byte)0 : (byte)255;
+                            break;
+                        }
+
+                    case 3:
+                        {
+                            var index = Sample(row, x, depth);
+                            if (index * 3 + 3 > palette.Length)
+                                throw new InvalidDataException("palette index out of range");
+                            palette.Slice(index * 3, 3).CopyTo(pixel);
+                            pixel[3] = index < transparency.Length ? transparency[index] : (byte)255;
+                            break;
+                        }
+
+                    default:
+                        {
+                            // Gray with alpha, RGB, or RGBA at 8 or 16 bits: the high byte of a 16-bit sample.
+                            var size = depth / 8;
+                            var source = row.Slice(x * channels * size, channels * size);
+                            if (type == 4)
+                            {
+                                pixel[0] = pixel[1] = pixel[2] = source[0];
+                                pixel[3] = source[size];
+                            }
+                            else
+                            {
+                                pixel[0] = source[0];
+                                pixel[1] = source[size];
+                                pixel[2] = source[2 * size];
+                                pixel[3] = type == 6 ? source[3 * size] : key is not null && source.SequenceEqual(key) ? (byte)0 : (byte)255;
+                            }
+
+                            break;
+                        }
+                }
+            }
+        }
+
+        return rgba;
+    }
+
+    private static ReadOnlySpan<byte> Signature => [0x89, (byte)'P', (byte)'N', (byte)'G', 0x0D, 0x0A, 0x1A, 0x0A];
+
+    private static void Unfilter(byte filter, Span<byte> row, ReadOnlySpan<byte> up, int step)
+    {
+        for (var i = 0; i < row.Length; i++)
+        {
+            int left = i >= step ? row[i - step] : 0;
+            int above = up.IsEmpty ? 0 : up[i];
+            int upperLeft = i >= step && !up.IsEmpty ? up[i - step] : 0;
+            var predicted = filter switch
+            {
+                0 => 0,
+                1 => left,
+                2 => above,
+                3 => (left + above) / 2,
+                4 => PngEncoder.Paeth(left, above, upperLeft),
+                _ => throw new InvalidDataException($"unknown PNG filter {filter}"),
+            };
+            row[i] = (byte)(row[i] + predicted);
+        }
+    }
+
+    // The sample of pixel x in a row of 1, 2, 4, 8, or 16-bit samples of one channel.
+    private static int Sample(ReadOnlySpan<byte> row, int x, int depth) => depth switch
+    {
+        16 => BinaryPrimitives.ReadUInt16BigEndian(row[(x * 2)..]),
+        8 => row[x],
+        _ => (row[x * depth / 8] >> (8 - depth - x * depth % 8)) & ((1 << depth) - 1),
+    };
+
+    private static byte Scale(int sample, int depth) => depth switch
+    {
+        16 => (byte)(sample >> 8),
+        8 => (byte)sample,
+        _ => (byte)(sample * 255 / ((1 << depth) - 1)),
+    };
 }

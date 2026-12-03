@@ -48,10 +48,20 @@ internal static class StepIdCliCases
         var (entryExit, entryErr) = Mp4FfmpegCases.Exec(scenetake, folder, ["demo.yaml"]);
         var poster = entryExit == 0 ? File.ReadAllText(Path.Combine(folder, "poster.svg")) : "";
         var (missingExit, missingErr) = Mp4FfmpegCases.Exec(scenetake, folder, ["svg", "demo.cast", "missing.svg", "--at", "nope"]);
+
+        // The step's result has no cursor under it, as the final screen has none. The same time in seconds keeps it.
+        var marker = "still, at compare (";
+        var at = stderr.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
+        var seconds = at >= marker.Length ? stderr[at..stderr.IndexOf("s)", at, StringComparison.Ordinal)] : "0";
+        var (secondsExit, secondsErr) = Mp4FfmpegCases.Exec(scenetake, folder, ["svg", "demo.cast", "seconds.svg", "--at", seconds]);
+        var atSeconds = secondsExit == 0 ? File.ReadAllText(Path.Combine(folder, "seconds.svg")) : "";
         return Check(exit == 0 && still.Contains("kiwi", StringComparison.Ordinal) && still.Contains("mango", StringComparison.Ordinal)
                 && !still.Contains("papaya", StringComparison.Ordinal) && !still.Contains("animation", StringComparison.Ordinal)
+                && !still.Contains("href=\"#c\"", StringComparison.Ordinal)
                 && stderr.Contains("still, at compare (", StringComparison.Ordinal) && cast.Contains("st:ids=title:", StringComparison.Ordinal),
                 $"--at compare: exit {exit}{Environment.NewLine}{stderr}")
+            && Check(secondsExit == 0 && atSeconds.Contains("mango", StringComparison.Ordinal) && atSeconds.Contains("href=\"#c\"", StringComparison.Ordinal),
+                $"--at {seconds}: exit {secondsExit}{Environment.NewLine}{secondsErr}")
             && Check(entryExit == 0 && poster.Contains("Title", StringComparison.Ordinal) && !poster.Contains("kiwi", StringComparison.Ordinal),
                 $"outputs entry: exit {entryExit}{Environment.NewLine}{entryErr}")
             && Check(svgExit == 0 && again == still,

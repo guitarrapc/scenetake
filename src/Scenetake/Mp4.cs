@@ -69,17 +69,28 @@ internal readonly record struct Mp4Settings(int Fps, int Crf, int MaxWidth, int 
     /// <summary>Parses <c>--size WxH</c>, for example <c>1920x1080</c>. The video is exactly this size, so both sides must be even for yuv420p.</summary>
     internal static bool TryParseSize(string text, out int width, out int height, out string error)
     {
-        if (!TryParseDimensions(text, "--size", "1920x1080", out width, out height, out error, ", or a shape W:H such as 16:9"))
+        if (!TryParseFrameSize(text, out width, out height, out error))
             return false;
 
-        if (((width | height) & 1) != 0)
+        if (OddSizeError(width, height) is { } odd)
         {
-            error = $"--size must have an even width and height, which yuv420p requires: {text}";
+            error = odd;
             return false;
         }
 
         return true;
     }
+
+    /// <summary>
+    /// Parses <c>--size WxH</c> for any output. A PNG may have odd sides, so the command line checks them once it knows
+    /// the format (<see cref="OddSizeError"/>).
+    /// </summary>
+    internal static bool TryParseFrameSize(string text, out int width, out int height, out string error) =>
+        TryParseDimensions(text, "--size", "1920x1080", out width, out height, out error, ", or a shape W:H such as 16:9");
+
+    /// <summary>The error for a <c>--size WxH</c> with an odd side, which an mp4 and a GIF cannot take, or null.</summary>
+    internal static string? OddSizeError(int width, int height) =>
+        ((width | height) & 1) != 0 ? $"--size must have an even width and height, which yuv420p requires: {width}x{height}" : null;
 
     /// <summary>
     /// Parses <c>--size W:H</c>, a shape such as <c>16:9</c>: the frame is padded to it at the terminal's own size.
@@ -470,15 +481,16 @@ internal static class Mp4Render
     /// it fits the <c>--size WxH</c> frame, padded to the <c>--size W:H</c> shape, or for an mp4 without either, padded to at most
     /// 3:1 (<see cref="Mp4Settings.LimitAspect"/>).
     /// </summary>
-    internal static RasterLayout CreateLayout(ResolvedRenderSettings render, int cols, int rows, Mp4Settings settings)
+    /// <param name="png">Whether the frame is a PNG, which names the output in the error for a frame too large.</param>
+    internal static RasterLayout CreateLayout(ResolvedRenderSettings render, int cols, int rows, Mp4Settings settings, bool png = false)
     {
         var desktop = render.Background is not null;
         if (settings.FrameWidth > 0)
-            return RasterLayout.CreateForFrame(render.FontSize, cols, rows, render.Window, render.Padding, render.Margin, desktop, settings.FrameWidth, settings.FrameHeight);
+            return RasterLayout.CreateForFrame(render.FontSize, cols, rows, render.Window, render.Padding, render.Margin, desktop, settings.FrameWidth, settings.FrameHeight, png);
 
-        var layout = RasterLayout.Create(render.FontSize, cols, rows, render.Window, render.Padding, render.Margin, desktop);
+        var layout = RasterLayout.Create(render.FontSize, cols, rows, render.Window, render.Padding, render.Margin, desktop, png);
         if (settings.ShapeWidth > 0)
-            return layout.PadToShape(settings.ShapeWidth, settings.ShapeHeight);
+            return layout.PadToShape(settings.ShapeWidth, settings.ShapeHeight, png);
         return settings.LimitAspect ? layout.PadToAspect(Mp4Settings.MaxAspect) : layout;
     }
 

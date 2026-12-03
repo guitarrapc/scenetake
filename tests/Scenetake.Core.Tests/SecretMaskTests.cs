@@ -194,7 +194,10 @@ internal static class SecretMaskCases
     internal static bool ConPtyCursorForwardIsASpace()
     {
         // ConPTY writes `TOKEN: value` with the space as a cursor move.
-        return Same("cuf", "TOKEN:\u001b[1C" + Stars(10), Masker().MaskText("TOKEN:\u001b[1Cvalue12345"));
+        // A help table's columns are lined up the same way, with colors around the name.
+        const string help = "  \u001b[1msecret:\u001b[0m\u001b[8CManage GitHub secrets";
+        return Same("cuf", "TOKEN:\u001b[1C" + Stars(10), Masker().MaskText("TOKEN:\u001b[1Cvalue12345"))
+            & Same("help", help, Masker().MaskText(help));
     }
 
     // The secret follows a control string that ends early: the cast filter, the SVG renderer, or the asciinema player ends
@@ -552,6 +555,13 @@ internal static class SecretMaskCases
         ("x-api-key: k-123456", "x-api-key: " + Stars(8)),
         ("clientSecret:\"zz99yy88\"", "clientSecret:\"" + Stars(8) + "\""),
         ("AccountName=demo;AccountKey=abc+def/123==;", "AccountName=demo;AccountKey=" + Stars(13) + ";"),
+        // Values in a column that are not the first word of a description.
+        ("password:   letmeinx", "password:   " + Stars(8)),
+        ("password:   letmeinx  (old)", "password:   " + Stars(8) + "  (old)"),
+        ("token:      abcd1234 valid until 2027", "token:      " + Stars(8) + " valid until 2027"),
+        ("Using token: letmeinx for bob", "Using token: " + Stars(8) + " for bob"),
+        ("API_KEY=  letmeinx and more", "API_KEY=  " + Stars(8) + " and more"),
+        ("Authorization:   Bearer abcdef0123456789 now", "Authorization:   Bearer " + Stars(16) + " now"),
         };
 
         var ok = true;
@@ -579,6 +589,10 @@ internal static class SecretMaskCases
         "\"token\": \"not set yet\"",
         "Password: ",
         "KEY=value123",
+        // A help table's description column: gh --help and gh auth --help.
+        "  secret:        Manage GitHub secrets",
+        "  token:         Print the authentication token gh uses for a hostname and account",
+        "  password:      Change the password",
     })
         {
             ok &= Same(text, text, masker.MaskText(text));

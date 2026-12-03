@@ -71,7 +71,7 @@ internal static class ScenarioSchemaCases
     private static readonly Dictionary<string, string[]> RefusedOptions = new()
     {
         ["svg"] = ["fps", "crf", "max-size", "size", "font-file"],
-        ["png"] = ["max-fps", "fps", "crf", "max-size", "size"],
+        ["png"] = ["max-fps", "fps", "crf", "max-size"],
         ["mp4"] = ["at", "max-fps"],
         ["gif"] = ["at", "max-fps", "crf"],
     };

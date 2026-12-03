@@ -801,6 +801,12 @@ internal static partial class ScenarioCast
     internal readonly record struct KeyAction(double Delay, string Text, string? Wait = null, int Entry = 0);
 
     /// <summary>
+    /// How long a <c>key</c> waits when no <c>sleep</c> comes before it: a person looks at what the last key did before
+    /// pressing the next. Without it, a menu that three keys go through showed for 12 ms, too short for any viewer.
+    /// </summary>
+    internal const double KeyPauseSeconds = 0.5;
+
+    /// <summary>
     /// The bytes a key name stands for: a name from the table above, <c>ctrl+</c> and a letter, or <c>alt+</c>
     /// and one printable ASCII character. Null for any other name. Names ignore case.
     /// </summary>
@@ -885,9 +891,10 @@ internal static partial class ScenarioCast
     /// <summary>
     /// A step's <c>keys</c> as timed writes. <c>sleep</c> adds to the wait before the next write. <c>wait</c> comes
     /// after it and is an action of its own, which writes nothing. <c>type</c> writes one character at a time, each
-    /// after a typing delay drawn as for a typed command, and a line break in it is Enter. Assumes
-    /// <see cref="FindStepInputError"/> accepted the step. The playground draws the same delays, so the typing of
-    /// later steps stays the same as on the CLI. A wait draws none.
+    /// after a typing delay drawn as for a typed command, and a line break in it is Enter. A <c>key</c> waits
+    /// <see cref="KeyPauseSeconds"/> when no <c>sleep</c> came after the action before it, and one typing delay right
+    /// after typed text. Assumes <see cref="FindStepInputError"/> accepted the step. The playground draws the same
+    /// delays, so the typing of later steps stays the same as on the CLI. A wait and a key pause draw none.
     /// </summary>
     internal static IReadOnlyList<KeyAction> BuildKeyActions(Dictionary<string, object?> extra, double speed, double jitter, Random rng)
     {
@@ -896,25 +903,38 @@ internal static partial class ScenarioCast
 
         var actions = new List<KeyAction>();
         var wait = 0.0;
+        // Since the last action: whether a sleep came, which sets the time of the next key, and whether it was typed
+        // text, after which a key waits one typing delay, as Enter after a typed line does.
+        var slept = false;
+        var afterTyped = false;
         for (var index = 0; index < list.Count; index++)
         {
             if (list[index] is not Dictionary<object, object?> entry)
                 continue;
 
             var number = index + 1;
-            if (entry.TryGetValue("sleep", out var sleep) && TryReadSeconds(sleep, out var seconds) && seconds > 0)
-                wait += seconds;
+            if (entry.TryGetValue("sleep", out var sleep) && TryReadSeconds(sleep, out var seconds))
+            {
+                wait += Math.Max(seconds, 0);
+                slept = true;
+            }
 
             if (entry.TryGetValue("wait", out var waitFor) && TextToType(waitFor) is { Length: > 0 } waitText)
             {
                 actions.Add(new KeyAction(wait, "", waitText, number));
                 wait = 0;
+                slept = false;
+                afterTyped = false;
             }
 
             if (entry.TryGetValue("key", out var key) && key is string name && KeyText(name) is { } keyText)
             {
+                if (!slept && !afterTyped)
+                    wait += KeyPauseSeconds;
                 actions.Add(new KeyAction(wait, keyText, Entry: number));
                 wait = 0;
+                slept = false;
+                afterTyped = false;
             }
             else if (entry.TryGetValue("type", out var type) && TextToType(type) is { Length: > 0 } text)
             {
@@ -927,6 +947,9 @@ internal static partial class ScenarioCast
                     wait = Math.Max(speed + rng.NextDouble() * 2 * jitter - jitter, 0.005);
                     i += length;
                 }
+
+                slept = false;
+                afterTyped = true;
             }
         }
 

@@ -1112,9 +1112,33 @@ internal sealed class SecretMasker
             // A quoted value with spaces is a sentence, such as "token": "not set yet".
             return false;
         }
+        else if (quote == '\0' && StartsADescription(text, from, start, end))
+        {
+            return false;
+        }
 
         var secret = text.AsSpan(start, end - start);
         return secret.Length >= MinPairValueLength && !IsNonSecretValue(secret);
+    }
+
+    /// <summary>
+    /// Whether an unquoted value is the first word of a description in a help table, as in
+    /// <c>secret:        Manage GitHub secrets</c> from <c>gh --help</c>: two or more spaces after the colon put it in a
+    /// column, it has only letters, and one space and another word follow it. A value that a table puts in a column has
+    /// two or more spaces after it, or nothing, and a token has digits or signs.
+    /// </summary>
+    private static bool StartsADescription(string text, int from, int start, int end)
+    {
+        if (text[from - 1] != ':' || start - from < 2 || end + 1 >= text.Length || text[end] != ' ' || !char.IsLetterOrDigit(text[end + 1]))
+            return false;
+
+        foreach (var c in text.AsSpan(start, end - start))
+        {
+            if (!char.IsLetter(c))
+                return false;
+        }
+
+        return true;
     }
 
     private static bool IsAuthScheme(ReadOnlySpan<char> word) =>

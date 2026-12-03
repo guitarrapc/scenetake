@@ -9,6 +9,10 @@ internal static class SvgRender
     /// Seconds into the recording for a still SVG of the screen shown then, without animation, or
     /// <see cref="double.PositiveInfinity"/> for the final screen. Null renders the animation.
     /// </param>
+    /// <param name="hideCursor">
+    /// Whether a still leaves the cursor out: one at a step's id shows the step's result, and the cursor under it reads
+    /// as a command still running. The final screen has none already, since the recording hides it after the last output.
+    /// </param>
     /// <returns>
     /// The SVG's size in pixels, as <see cref="Measure"/> gives it, for the canvas this SVG drew: a still's fit looks
     /// at its own screen only.
@@ -20,10 +24,11 @@ internal static class SvgRender
         ResolvedRenderSettings render,
         string outputPath,
         double? loopDurationOverride = null,
-        double? stillAt = null)
+        double? stillAt = null,
+        bool hideCursor = false)
     {
         // Render fully before opening the file, so a render failure leaves no file behind.
-        var svg = Render(events, width, height, render, loopDurationOverride, stillAt, out var size);
+        var svg = Render(events, width, height, render, loopDurationOverride, stillAt, out var size, hideCursor);
         using var stream = new FileStream(outputPath, FileMode.Create, FileAccess.Write, FileShare.None, bufferSize: 1 << 16);
         svg.WriteTo(stream);
         return size;
@@ -72,10 +77,11 @@ internal static class SvgRender
         int height,
         ResolvedRenderSettings render,
         double? loopDurationOverride = null,
-        double? stillAt = null)
+        double? stillAt = null,
+        bool hideCursor = false)
     {
         using var stream = new MemoryStream();
-        Render(events, width, height, render, loopDurationOverride, stillAt, out _).WriteTo(stream);
+        Render(events, width, height, render, loopDurationOverride, stillAt, out _, hideCursor).WriteTo(stream);
         return stream.ToArray();
     }
 
@@ -86,10 +92,11 @@ internal static class SvgRender
         int height,
         ResolvedRenderSettings render,
         double? loopDurationOverride = null,
-        double? stillAt = null)
+        double? stillAt = null,
+        bool hideCursor = false)
     {
         using var stream = new MemoryStream();
-        Render(events, width, height, render, loopDurationOverride, stillAt, out _).WriteTo(stream);
+        Render(events, width, height, render, loopDurationOverride, stillAt, out _, hideCursor).WriteTo(stream);
         return SvgDocument.Utf8NoBom.GetString(stream.GetBuffer(), 0, (int)stream.Length);
     }
 
@@ -110,10 +117,11 @@ internal static class SvgRender
         ResolvedRenderSettings render,
         double? loopDurationOverride,
         double? stillAt,
-        out (double Width, double Height) size)
+        out (double Width, double Height) size,
+        bool hideCursor)
     {
         var theme = TerminalTheme.FromResolved(render.Theme);
-        var canvas = TerminalReplay.ResolveCanvas(events, width, height, render.Crop, render.Fit, theme, stillAt);
+        var canvas = TerminalReplay.ResolveCanvas(events, width, height, render.Crop, render.Fit, theme, stillAt, hideCursor);
         size = SvgFrameRenderer.Measure(render, canvas.Width, canvas.Height);
         if (stillAt is double at)
         {
@@ -121,7 +129,7 @@ internal static class SvgRender
             // not apply. Before the first screen there is nothing to draw but the terminal and its window.
             var all = TerminalReplay.BuildFrames(events, width, height, canvas, theme, lastOfSameTime: true);
             IReadOnlyList<ReplayFrame> still = TerminalReplay.SelectStill(all, at) is { } frame ? [frame.WithTime(0)] : [];
-            return SvgFrameRenderer.Render(events, width, height, still, render with { MaxFps = 0, FadeOut = null }, canvas, loopDuration: 1, still: true);
+            return SvgFrameRenderer.Render(events, width, height, still, render with { MaxFps = 0, FadeOut = null }, canvas, loopDuration: 1, still: true, hideCursor);
         }
 
         events = RenderSettingsResolver.ApplySpeed(events, render, ref loopDurationOverride);
@@ -1758,6 +1766,7 @@ internal static class SvgFrameRenderer
     /// <paramref name="frames"/> is one screen shown from the start (<see cref="SvgRender.WriteSvg"/>'s still): the SVG
     /// has no animation, so every element shows without CSS animation support.
     /// </param>
+    /// <param name="hideCursor">Whether the still leaves the cursor out, as one at a step's id does.</param>
     internal static SvgDocument Render(
         IReadOnlyList<CastEvent> events,
         int initialWidth,
@@ -1766,7 +1775,8 @@ internal static class SvgFrameRenderer
         ResolvedRenderSettings render,
         CanvasWindow canvas,
         double loopDuration,
-        bool still = false)
+        bool still = false,
+        bool hideCursor = false)
     {
         var canvasWidth = canvas.Width;
         var canvasHeight = canvas.Height;
@@ -1778,7 +1788,7 @@ internal static class SvgFrameRenderer
         var metrics = CreateMetrics(render, canvasWidth, canvasHeight);
 
         var context = new EncodeContext(metrics, theme, canvasWidth, canvasHeight);
-        var layers = BuildLayers(events, initialWidth, initialHeight, frames, canvas, context);
+        var layers = BuildLayers(events, initialWidth, initialHeight, frames, canvas, context, hideCursor);
         loopDuration = ResolveLoopDuration(loopDuration, layers);
 
         var (head, rowKeyframes, tail) = BuildLayeredSvg(layers, context, render, canvasWidth, canvasHeight, loopDuration, still);
@@ -1882,7 +1892,8 @@ internal static class SvgFrameRenderer
         int initialHeight,
         IReadOnlyList<ReplayFrame> frames,
         CanvasWindow canvas,
-        EncodeContext context)
+        EncodeContext context,
+        bool hideCursor)
     {
         var canvasWidth = canvas.Width;
         var canvasHeight = canvas.Height;
@@ -1922,7 +1933,7 @@ internal static class SvgFrameRenderer
                 viewports.Add(viewportActive);
             }
 
-            if (!buffer.CursorVisible)
+            if (hideCursor || !buffer.CursorVisible)
             {
                 if (cursorActive is not null)
                 {

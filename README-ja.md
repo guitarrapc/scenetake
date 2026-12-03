@@ -221,8 +221,8 @@ npx skills add guitarrapc/scenetake
 | `--fps N` | mp4とGIFの滑らかさとファイルサイズを調整する。滑らかさを維持するため`--speed`を上げるとfpsも上がる |
 | `--crf N` | mp4の画質とファイルサイズを調整する |
 | `--max-size WxH` | サイトのアップロード上限に収める |
-| `--size WxH` | `1920x1080`など、決まったサイズの動画を作る。文字やウィンドウはサイズに収まる最大の大きさで描く |
-| `--size W:H` | `16:9`など、決まった縦横比の動画をターミナルの大きさのまま作る |
+| `--size WxH` | `1920x1080`や`1200x630`など、決まったサイズの動画やPNGを作る。文字やウィンドウはサイズに収まる最大の大きさで描く |
+| `--size W:H` | `16:9`など、決まった縦横比の動画やPNGをターミナルの大きさのまま作る |
 | `--font-file PATH` | インストールしていないフォントファイルを使う。mp4、GIF、PNGは文字を自分で描き、SVGは見る人のフォントを使う |
 | **capture** | |
 | `--width N`、`--height N` | ターミナルのサイズ |
@@ -243,7 +243,7 @@ PATHにないffmpegを使うときは、`SCENETAKE_FFMPEG`にそのパスを設�
 | --- | --- | --- |
 | `.cast` | `scenetake scenario.yaml` | asciinema v3形式。`asciinema play`や[agg](https://docs.asciinema.org/manual/agg/)でも使えます |
 | `.svg` | `--format svg`、`scenetake svg scenario.cast` | アニメーション。`--at`で1画面の静止画 |
-| `.png` | `--format png`、`scenetake png scenario.cast` | 1画面の静止画 |
+| `.png` | `--format png`、`scenetake png scenario.cast` | 1画面の静止画。`--size 1200x630`でリンクのプレビュー画像を作れる |
 | `.mp4` | `--format mp4`、`scenetake mp4 scenario.cast` | [ffmpeg](https://ffmpeg.org/)が必要 |
 | `.gif` | `--format gif`、`scenetake gif scenario.cast` | [ffmpeg](https://ffmpeg.org/)が必要 |
 
@@ -290,7 +290,7 @@ outputs:
 
 #### 通常出力
 
-コマンドの入力に続けて出力を記録します。`highlight`で色を付けられます。
+コマンドと出力を記録します。`highlight`で色を付けられます。出力はパイプで受け取るためターミナルでだけ色が付くツールの出力は色が付きません。`pty: true`（[TUI出力](#tui出力)）か、`--color=always`で色を残せます。
 
 ```yaml
 steps:
@@ -321,7 +321,7 @@ steps:
 
 #### TUI出力
 
-`pty: true`でTUIやプログレスバーを記録します。
+`pty: true`でコマンドをターミナルの中で実行します。TUI、プログレスバーやターミナルでだけ色が付く出力を記録します。
 
 ```yaml
 steps:
@@ -357,6 +357,8 @@ steps:
       - key: escape         # enter、tab、up、f1、ctrl+c、alt+xなど
       - type: ":wq\n"
 ```
+
+`key`は、直前のもの（キー、入力、`wait`、コマンドの開始）から0.5秒待ってから送ります。見る人が各キーの結果を目で追えるようにするためです。前に`sleep`を書けばその時間になり、`sleep: 0`ならすぐ送ります。上の`escape`のように入力の直後なら、1文字の入力と同じだけ待ちます。
 
 #### 対話型アプリケーション出力
 

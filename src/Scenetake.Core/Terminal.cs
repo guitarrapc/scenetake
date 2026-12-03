@@ -212,6 +212,31 @@ internal sealed class ScreenBuffer
         return _cells[row, col];
     }
 
+    /// <summary>
+    /// Writes <paramref name="text"/> in every cell of the main and the alternate screen, keeping each cell's width. A
+    /// copy of a screen that reads the same output then tells the cells that the program wrote since from the others:
+    /// those still hold the text. Scrolls and erases move and clear them as they do the program's own.
+    /// </summary>
+    internal void FillText(string text)
+    {
+        FillText(_mainCells, text);
+        if (_altCells is not null)
+            FillText(_altCells, text);
+    }
+
+    private static void FillText(ScreenCell[,] cells, string text)
+    {
+        for (var row = 0; row < cells.GetLength(0); row++)
+        {
+            for (var col = 0; col < cells.GetLength(1); col++)
+            {
+                ref var cell = ref cells[row, col];
+                if (!cell.IsWideContinuation)
+                    cell = new ScreenCell(text, cell.Style, cell.IsWide);
+            }
+        }
+    }
+
     internal bool RowEquals(ScreenBuffer other, int row)
     {
         if (Width != other.Width)
@@ -979,27 +1004,56 @@ internal sealed class ScreenBuffer
             _ => -1
         };
 
-    internal static bool IsWideCodePoint(int cp) => cp switch
+    /// <summary>
+    /// Whether the character takes two cells: East_Asian_Width W or F in Unicode 15.1, as glibc's wcwidth and Windows'
+    /// ConPTY count it. A program puts the text after it where its own count says, so a cell more or less here moves
+    /// that text. An emoji that is text by default, such as 🌡, takes one cell until U+FE0F follows it.
+    /// </summary>
+    internal static bool IsWideCodePoint(int cp)
     {
-        0x2611 or 0x2705 or 0x274C or 0x2753 or 0x2754 or 0x2755 or 0x2757 => true,
-        >= 0x1100 and <= 0x115F => true,
-        >= 0x2E80 and <= 0x9FFF => true,
-        >= 0xA000 and <= 0xA48C => true,
-        >= 0xA960 and <= 0xA97F => true,
-        >= 0xAC00 and <= 0xD7A3 => true,
-        >= 0xF900 and <= 0xFAFF => true,
-        >= 0xFE10 and <= 0xFE6F => true,
-        >= 0xFF01 and <= 0xFF60 => true,
-        >= 0xFFE0 and <= 0xFFE6 => true,
-        >= 0x1B000 and <= 0x1B0FF => true,
-        0x1F004 or 0x1F0CF => true,
-        >= 0x1F200 and <= 0x1F64F => true,
-        >= 0x1F680 and <= 0x1F6FF => true,
-        >= 0x1F900 and <= 0x1F9FF => true,
-        >= 0x20000 and <= 0x2FFFD => true,
-        >= 0x30000 and <= 0x3FFFD => true,
-        _ => false
-    };
+        if (cp < 0x1100)
+            return false;
+
+        var ranges = WideRanges;
+        int low = 0, high = ranges.Length / 2 - 1;
+        while (low <= high)
+        {
+            var mid = (low + high) >>> 1;
+            if (cp < ranges[mid * 2])
+                high = mid - 1;
+            else if (cp > ranges[mid * 2 + 1])
+                low = mid + 1;
+            else
+                return true;
+        }
+
+        return false;
+    }
+
+    // The first and last code point of each run of East_Asian_Width W or F in Unicode 15.1 (EastAsianWidth.txt), in order.
+    internal static ReadOnlySpan<int> WideRanges =>
+    [
+        0x1100, 0x115F, 0x231A, 0x231B, 0x2329, 0x232A, 0x23E9, 0x23EC, 0x23F0, 0x23F0, 0x23F3, 0x23F3,
+        0x25FD, 0x25FE, 0x2614, 0x2615, 0x2648, 0x2653, 0x267F, 0x267F, 0x2693, 0x2693, 0x26A1, 0x26A1,
+        0x26AA, 0x26AB, 0x26BD, 0x26BE, 0x26C4, 0x26C5, 0x26CE, 0x26CE, 0x26D4, 0x26D4, 0x26EA, 0x26EA,
+        0x26F2, 0x26F3, 0x26F5, 0x26F5, 0x26FA, 0x26FA, 0x26FD, 0x26FD, 0x2705, 0x2705, 0x270A, 0x270B,
+        0x2728, 0x2728, 0x274C, 0x274C, 0x274E, 0x274E, 0x2753, 0x2755, 0x2757, 0x2757, 0x2795, 0x2797,
+        0x27B0, 0x27B0, 0x27BF, 0x27BF, 0x2B1B, 0x2B1C, 0x2B50, 0x2B50, 0x2B55, 0x2B55, 0x2E80, 0x2E99,
+        0x2E9B, 0x2EF3, 0x2F00, 0x2FD5, 0x2FF0, 0x303E, 0x3041, 0x3096, 0x3099, 0x30FF, 0x3105, 0x312F,
+        0x3131, 0x318E, 0x3190, 0x31E3, 0x31EF, 0x321E, 0x3220, 0x3247, 0x3250, 0x4DBF, 0x4E00, 0xA48C,
+        0xA490, 0xA4C6, 0xA960, 0xA97C, 0xAC00, 0xD7A3, 0xF900, 0xFAFF, 0xFE10, 0xFE19, 0xFE30, 0xFE52,
+        0xFE54, 0xFE66, 0xFE68, 0xFE6B, 0xFF01, 0xFF60, 0xFFE0, 0xFFE6, 0x16FE0, 0x16FE4, 0x16FF0, 0x16FF1,
+        0x17000, 0x187F7, 0x18800, 0x18CD5, 0x18D00, 0x18D08, 0x1AFF0, 0x1AFF3, 0x1AFF5, 0x1AFFB, 0x1AFFD, 0x1AFFE,
+        0x1B000, 0x1B122, 0x1B132, 0x1B132, 0x1B150, 0x1B152, 0x1B155, 0x1B155, 0x1B164, 0x1B167, 0x1B170, 0x1B2FB,
+        0x1F004, 0x1F004, 0x1F0CF, 0x1F0CF, 0x1F18E, 0x1F18E, 0x1F191, 0x1F19A, 0x1F200, 0x1F202, 0x1F210, 0x1F23B,
+        0x1F240, 0x1F248, 0x1F250, 0x1F251, 0x1F260, 0x1F265, 0x1F300, 0x1F320, 0x1F32D, 0x1F335, 0x1F337, 0x1F37C,
+        0x1F37E, 0x1F393, 0x1F3A0, 0x1F3CA, 0x1F3CF, 0x1F3D3, 0x1F3E0, 0x1F3F0, 0x1F3F4, 0x1F3F4, 0x1F3F8, 0x1F43E,
+        0x1F440, 0x1F440, 0x1F442, 0x1F4FC, 0x1F4FF, 0x1F53D, 0x1F54B, 0x1F54E, 0x1F550, 0x1F567, 0x1F57A, 0x1F57A,
+        0x1F595, 0x1F596, 0x1F5A4, 0x1F5A4, 0x1F5FB, 0x1F64F, 0x1F680, 0x1F6C5, 0x1F6CC, 0x1F6CC, 0x1F6D0, 0x1F6D2,
+        0x1F6D5, 0x1F6D7, 0x1F6DC, 0x1F6DF, 0x1F6EB, 0x1F6EC, 0x1F6F4, 0x1F6FC, 0x1F7E0, 0x1F7EB, 0x1F7F0, 0x1F7F0,
+        0x1F90C, 0x1F93A, 0x1F93C, 0x1F945, 0x1F947, 0x1F9FF, 0x1FA70, 0x1FA7C, 0x1FA80, 0x1FA88, 0x1FA90, 0x1FABD,
+        0x1FABF, 0x1FAC5, 0x1FACE, 0x1FADB, 0x1FAE0, 0x1FAE8, 0x1FAF0, 0x1FAF8, 0x20000, 0x2FFFD, 0x30000, 0x3FFFD,
+    ];
 
     // Rows scrolled off the top are dropped. Nothing renders scrollback, and keeping it would grow
     // replay memory with every line a recording scrolls. Rows that a scroll brings in have the erase style, so
@@ -3202,6 +3256,7 @@ internal static class TerminalReplay
     /// keeps one row and one column.
     /// </summary>
     /// <param name="stillAt">For a still image, the time of the screen it shows: fit looks at that screen only.</param>
+    /// <param name="hideCursor">For a still image, whether it leaves the cursor out, so fit does not keep its row.</param>
     /// <exception cref="ArgumentException">The crop leaves no row or no column.</exception>
     internal static CanvasWindow ResolveCanvas(
         IReadOnlyList<CastEvent> events,
@@ -3210,7 +3265,8 @@ internal static class TerminalReplay
         CropSpec crop,
         FitMode fit,
         TerminalTheme theme,
-        double? stillAt = null)
+        double? stillAt = null,
+        bool hideCursor = false)
     {
         var (canvasWidth, canvasHeight) = ResolveCanvasSize(width, height, events);
         if (CheckCrop(crop, canvasWidth, canvasHeight) is { } error)
@@ -3221,7 +3277,7 @@ internal static class TerminalReplay
             return cropped;
 
         if (stillAt is double at)
-            return FitStill(events, width, height, cropped, CanvasWindow.Whole(canvasWidth, canvasHeight), fit, theme, at, out _);
+            return FitStill(events, width, height, cropped, CanvasWindow.Whole(canvasWidth, canvasHeight), fit, theme, at, hideCursor, out _);
 
         // Every screen the recording shows, on the whole canvas so that the live buffer needs no copy. A screen that
         // changes only outside the window shows the same cells inside it, so looking at it changes nothing. The
@@ -3276,6 +3332,7 @@ internal static class TerminalReplay
     /// <see cref="ResolveCanvas"/> for a still image at <paramref name="at"/>, with the screen it shows on that canvas
     /// (<see cref="StillScreen"/>), or null before the first screen. Fit looks at the still's screen on the whole
     /// canvas. When the canvas is the whole terminal, that screen is the still, and no second replay is needed.
+    /// With <paramref name="hideCursor"/> the screen has no cursor, and fit does not keep the cursor's row.
     /// </summary>
     internal static CanvasWindow ResolveStill(
         IReadOnlyList<CastEvent> events,
@@ -3285,7 +3342,8 @@ internal static class TerminalReplay
         FitMode fit,
         TerminalTheme theme,
         double at,
-        out ScreenBuffer? screen)
+        out ScreenBuffer? screen,
+        bool hideCursor = false)
     {
         var (canvasWidth, canvasHeight) = ResolveCanvasSize(width, height, events);
         if (CheckCrop(crop, canvasWidth, canvasHeight) is { } error)
@@ -3294,16 +3352,23 @@ internal static class TerminalReplay
         var cropped = new CanvasWindow(crop.Left, crop.Top, canvasWidth - crop.Left - crop.Right, canvasHeight - crop.Top - crop.Bottom);
         if (fit == FitMode.None)
         {
-            screen = StillScreen(events, width, height, cropped, theme, at);
+            screen = HideCursor(StillScreen(events, width, height, cropped, theme, at), hideCursor);
             return cropped;
         }
 
         var whole = CanvasWindow.Whole(canvasWidth, canvasHeight);
-        var canvas = FitStill(events, width, height, cropped, whole, fit, theme, at, out var wholeScreen);
+        var canvas = FitStill(events, width, height, cropped, whole, fit, theme, at, hideCursor, out var wholeScreen);
         screen = canvas.Left == 0 && canvas.Top == 0 && canvas.Width == whole.Width && canvas.Height == whole.Height
             ? wholeScreen
-            : StillScreen(events, width, height, canvas, theme, at);
+            : HideCursor(StillScreen(events, width, height, canvas, theme, at), hideCursor);
         return canvas;
+    }
+
+    private static ScreenBuffer? HideCursor(ScreenBuffer? screen, bool hide)
+    {
+        if (hide && screen is not null)
+            screen.CursorVisible = false;
+        return screen;
     }
 
     // Fit for a still: the edges move in to what the still's screen on the whole canvas shows, which wholeScreen gives.
@@ -3316,9 +3381,10 @@ internal static class TerminalReplay
         FitMode fit,
         TerminalTheme theme,
         double at,
+        bool hideCursor,
         out ScreenBuffer? wholeScreen)
     {
-        wholeScreen = StillScreen(events, width, height, whole, theme, at);
+        wholeScreen = HideCursor(StillScreen(events, width, height, whole, theme, at), hideCursor);
         var rows = 0;
         var cols = 0;
         if (wholeScreen is not null)
