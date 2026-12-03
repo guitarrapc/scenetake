@@ -11,9 +11,20 @@ internal sealed record PngResult(int Width, int Height, int Colors, long Bytes, 
 /// </summary>
 internal static class PngRender
 {
-    /// <summary>The drawn frame: the same as an mp4 frame without <c>--size</c>.</summary>
-    internal static RasterLayout CreateLayout(ResolvedRenderSettings render, int cols, int rows) =>
-        RasterLayout.Create(render.FontSize, cols, rows, render.Window, render.Padding, render.Margin, render.Background is not null, png: true);
+    /// <summary>
+    /// The drawn frame: the same as an mp4 frame of the same <c>--size</c> (<see cref="Mp4Settings.FrameWidth"/> or
+    /// <see cref="Mp4Settings.ShapeWidth"/>), but without the 3:1 padding, which is for video sites. Without them it is
+    /// the terminal at its own size.
+    /// </summary>
+    internal static RasterLayout CreateLayout(ResolvedRenderSettings render, int cols, int rows, Mp4Settings frame = default) =>
+        Mp4Render.CreateLayout(render, cols, rows, frame with { LimitAspect = false }, png: true);
+
+    /// <summary>
+    /// The PNG's size: <c>--size WxH</c>, or the drawn frame. A frame larger than <c>--size WxH</c> is scaled down to
+    /// it (<see cref="ScaleDown"/>).
+    /// </summary>
+    internal static (int Width, int Height) OutputSize(RasterLayout layout, Mp4Settings frame) =>
+        frame.FrameWidth > 0 ? (frame.FrameWidth, frame.FrameHeight) : (layout.Width, layout.Height);
 
     /// <summary>
     /// Renders the screen shown at <paramref name="at"/> seconds (<see cref="double.PositiveInfinity"/> for the final
@@ -21,6 +32,8 @@ internal static class PngRender
     /// so a failure leaves none behind. Every font file it loaded is released when it returns or throws, as for mp4.
     /// </summary>
     /// <param name="ffmpegPath">ffmpeg, which decodes a background image. Needed only when the background is an image.</param>
+    /// <param name="frame"><c>--size</c>, as <see cref="CreateLayout"/> takes it.</param>
+    /// <param name="hideCursor">Whether the PNG leaves the cursor out, as a still SVG at a step's id does.</param>
     internal static PngResult WritePng(
         IReadOnlyList<CastEvent> events,
         int width,
@@ -29,11 +42,13 @@ internal static class PngRender
         double at,
         string outputPath,
         string? fontFile = null,
-        string? ffmpegPath = null)
+        string? ffmpegPath = null,
+        Mp4Settings frame = default,
+        bool hideCursor = false)
     {
         try
         {
-            var (png, result) = Render(events, width, height, render, at, fontFile, ffmpegPath);
+            var (png, result) = Render(events, width, height, render, at, fontFile, ffmpegPath, frame, hideCursor);
             File.WriteAllBytes(outputPath, png);
             return result;
         }
@@ -51,12 +66,14 @@ internal static class PngRender
         ResolvedRenderSettings render,
         double at,
         string? fontFile = null,
-        string? ffmpegPath = null)
+        string? ffmpegPath = null,
+        Mp4Settings frame = default,
+        bool hideCursor = false)
     {
         var theme = TerminalTheme.FromResolved(render.Theme);
         // The canvas and the screen a still SVG shows on it, from as few replays as it takes (ResolveStill).
-        var canvas = TerminalReplay.ResolveStill(events, width, height, render.Crop, render.Fit, theme, at, out var still);
-        var layout = CreateLayout(render, canvas.Width, canvas.Height);
+        var canvas = TerminalReplay.ResolveStill(events, width, height, render.Crop, render.Fit, theme, at, out var still, hideCursor);
+        var layout = CreateLayout(render, canvas.Width, canvas.Height, frame);
         var glyphs = GlyphSource.Create(render.FontFamily, fontFile, layout);
         var desktop = render.Background is { } background
             ? DesktopRaster.Render(layout, background, (frameWidth, frameHeight) => Ffmpeg.DecodeImage(
@@ -71,8 +88,80 @@ internal static class PngRender
         var view = still ?? new ScreenBuffer(canvas.Width, canvas.Height, theme) { CursorVisible = false };
         raster.Draw(view);
 
-        var png = PngEncoder.Encode(raster.Pixels, layout.Width, layout.Height, out var colors);
-        return (png, new PngResult(layout.Width, layout.Height, colors, png.Length, glyphs.Primary));
+        var (outputWidth, outputHeight) = OutputSize(layout, frame);
+        var pixels = outputWidth == layout.Width && outputHeight == layout.Height
+            ? raster.Pixels
+            : ScaleDown(raster.Pixels, layout.Width, layout.Height, outputWidth, outputHeight);
+        var png = PngEncoder.Encode(pixels, outputWidth, outputHeight, out var colors);
+        return (png, new PngResult(outputWidth, outputHeight, colors, png.Length, glyphs.Primary));
+    }
+
+    /// <summary>
+    /// RGB24 <paramref name="rgb"/> scaled down to <paramref name="width"/> × <paramref name="height"/> by area: each
+    /// pixel is the mean of the pixels it covers, and a pixel it covers in part counts for that part. Only a terminal that
+    /// does not fit its <c>--size WxH</c> at its own font size is scaled, as an mp4's encoder scales it. ffmpeg's lanczos
+    /// would need ffmpeg for every such PNG, and scaling down by area keeps text as sharp as it can be.
+    /// </summary>
+    internal static byte[] ScaleDown(ReadOnlySpan<byte> rgb, int sourceWidth, int sourceHeight, int width, int height)
+    {
+        var columns = AreaShares(sourceWidth, width);
+        var rows = AreaShares(sourceHeight, height);
+        // Across first: each source row becomes a row of the output's width.
+        var across = new float[sourceHeight * width * 3];
+        for (var y = 0; y < sourceHeight; y++)
+        {
+            var line = rgb.Slice(y * sourceWidth * 3, sourceWidth * 3);
+            var target = across.AsSpan(y * width * 3, width * 3);
+            for (var x = 0; x < width; x++)
+            {
+                float r = 0, g = 0, b = 0;
+                foreach (var (index, share) in columns[x])
+                {
+                    r += line[index * 3] * share;
+                    g += line[index * 3 + 1] * share;
+                    b += line[index * 3 + 2] * share;
+                }
+
+                target[x * 3] = r;
+                target[x * 3 + 1] = g;
+                target[x * 3 + 2] = b;
+            }
+        }
+
+        var output = new byte[width * height * 3];
+        var stride = width * 3;
+        for (var y = 0; y < height; y++)
+        {
+            var target = output.AsSpan(y * stride, stride);
+            for (var i = 0; i < stride; i++)
+            {
+                float sum = 0;
+                foreach (var (index, share) in rows[y])
+                    sum += across[index * stride + i] * share;
+                target[i] = (byte)Math.Clamp((int)(sum + 0.5f), 0, 255);
+            }
+        }
+
+        return output;
+    }
+
+    // For each of the `target` pixels, the source pixels it covers and the share of each in it, which add up to 1.
+    private static (int Index, float Share)[][] AreaShares(int source, int target)
+    {
+        var shares = new (int, float)[target][];
+        for (var t = 0; t < target; t++)
+        {
+            var start = (double)t * source / target;
+            var end = (double)(t + 1) * source / target;
+            var first = (int)start;
+            var last = Math.Min(source - 1, (int)Math.Ceiling(end) - 1);
+            var covered = new (int, float)[last - first + 1];
+            for (var s = first; s <= last; s++)
+                covered[s - first] = (s, (float)((Math.Min(end, s + 1) - Math.Max(start, s)) * target / source));
+            shares[t] = covered;
+        }
+
+        return shares;
     }
 }
 

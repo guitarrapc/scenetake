@@ -409,6 +409,12 @@ sealed class Mp4Options
         ToSettings(speed) with { Fps = Fps ?? Mp4Settings.DefaultFpsAt(GifRender.DefaultFps, GifRender.MaxFps, speed), LimitAspect = false };
 
     /// <summary>
+    /// The settings a PNG uses: its <c>--size</c> and <c>--font-file</c>. A PNG without <c>--size</c> keeps the
+    /// terminal's own shape, as a GIF does: the 3:1 padding is for video sites.
+    /// </summary>
+    internal Mp4Settings ToPngSettings() => ToSettings(1) with { LimitAspect = false };
+
+    /// <summary>
     /// The mp4 settings. Without <c>--fps</c>, the frame rate follows the playback <paramref name="speed"/>. Without
     /// <c>--size</c>, a strip is padded to 3:1 (<see cref="Mp4Settings.LimitAspect"/>).
     /// </summary>

@@ -124,11 +124,12 @@ if (args[0] is "svg")
 
         if (!TryResolveStillAt(svgStillAt, recording, out var svgAt))
             return 1;
+        WarnStillPastEnd("", svgStillAt, recording.Events, "SVG");
         foreach (var note in RenderSettingsResolver.FindIneffectiveStyle(svgRenderSettings, svg: svgStillAt is null))
             Console.Error.WriteLine($"Warning: {note}");
         if (svgStillAt is null)
             WarnLength("", recording, svgRenderSettings);
-        var svgSize = SvgRender.WriteSvg(recording.Events, recording.Width, recording.Height, svgRenderSettings, svgOutputPath, recording.LoopDuration, svgAt);
+        var svgSize = SvgRender.WriteSvg(recording.Events, recording.Width, recording.Height, svgRenderSettings, svgOutputPath, recording.LoopDuration, svgAt, hideCursor: svgStillAt?.Step is not null);
         PrintSvgWritten(svgOutputPath, svgSize, recording, svgRenderSettings, svgAt, svgStillAt?.Step);
         if (SvgRender.SizeWarning(new FileInfo(svgOutputPath).Length, svgRenderSettings.MaxFps, fromCast: true) is { } svgSizeWarning)
             Console.Error.WriteLine($"Warning: {svgSizeWarning}");
@@ -356,7 +357,7 @@ if (args[0] is "png")
         return 0;
     }
 
-    if (!TryParsePngArgs(args, out var pngCastArg, out var pngOutputArg, out var pngFontSize, out var pngFontFamily, out var pngThemePreset, out var pngWindow, out var pngFontFile, out var pngStyle, out var pngStillAt, out var pngError))
+    if (!TryParsePngArgs(args, out var pngCastArg, out var pngOutputArg, out var pngFontSize, out var pngFontFamily, out var pngThemePreset, out var pngWindow, out var pngFrame, out var pngStyle, out var pngStillAt, out var pngError))
     {
         Console.Error.WriteLine($"Error: {pngError}");
         PrintPngUsage();
@@ -437,8 +438,9 @@ if (args[0] is "png")
             Console.Error.WriteLine($"Warning: {note}");
         if (!TryResolveStillAt(pngStillAt, recording, out var pngAt))
             return 1;
+        WarnStillPastEnd("", pngStillAt, recording.Events, "PNG");
         var at = pngAt ?? double.PositiveInfinity;
-        var result = PngRender.WritePng(recording.Events, recording.Width, recording.Height, pngRenderSettings, at, pngOutputPath, pngFontFile, pngFfmpeg);
+        var result = PngRender.WritePng(recording.Events, recording.Width, recording.Height, pngRenderSettings, at, pngOutputPath, pngFrame.FontFile, pngFfmpeg, pngFrame, hideCursor: pngStillAt?.Step is not null);
         PrintPngWritten(pngOutputPath, result, at, pngStillAt?.Step);
         Console.Error.WriteLine($"Done: {FormatDisplayPath(pngOutputPath)}");
         return 0;
@@ -1300,12 +1302,13 @@ static bool TryRenderOutput(string castPath, ref CastRecording? read, OutputPlan
             if (!RenderSettingsResolver.TryResolveStillAt(still, written.RenderSettings, out var seconds, out var atError))
                 throw new InvalidOperationException(atError);
             stillAt = seconds;
+            WarnStillPastEnd(plan.Label, still, written.Events, plan.Format == OutputFormat.Png ? "PNG" : "SVG");
         }
 
         switch (plan.Format)
         {
             case OutputFormat.Svg:
-                var svgSize = SvgRender.WriteSvg(written.Events, written.Width, written.Height, settings, plan.Path, written.LoopDuration, stillAt);
+                var svgSize = SvgRender.WriteSvg(written.Events, written.Width, written.Height, settings, plan.Path, written.LoopDuration, stillAt, hideCursor: plan.StillAt?.Step is not null);
                 PrintSvgWritten(plan.Path, svgSize, written, settings, stillAt, plan.StillAt?.Step);
                 if (SvgRender.SizeWarning(new FileInfo(plan.Path).Length, settings.MaxFps, fromCast: false) is { } svgSizeWarning)
                     Console.Error.WriteLine($"Warning: {svgSizeWarning}");
@@ -1316,7 +1319,7 @@ static bool TryRenderOutput(string castPath, ref CastRecording? read, OutputPlan
                 break;
             case OutputFormat.Png:
                 var at = stillAt ?? double.PositiveInfinity;
-                PrintPngWritten(plan.Path, PngRender.WritePng(written.Events, written.Width, written.Height, settings, at, plan.Path, plan.Mp4.FontFile, plan.FfmpegPath), at, plan.StillAt?.Step);
+                PrintPngWritten(plan.Path, PngRender.WritePng(written.Events, written.Width, written.Height, settings, at, plan.Path, plan.Mp4.FontFile, plan.FfmpegPath, plan.Mp4.ToPngSettings(), hideCursor: plan.StillAt?.Step is not null), at, plan.StillAt?.Step);
                 break;
             default:
                 // WriteGif encodes to a temporary file and renames it, as WriteMp4 does.
@@ -1368,7 +1371,7 @@ static bool TryCheckOutputPlan(OutputPlan plan, int width, int height, out strin
                     plan.FfmpegPath = decoder;
                 }
 
-                GlyphSource.Create(settings.FontFamily, plan.Mp4.FontFile, PngRender.CreateLayout(settings, width, height));
+                GlyphSource.Create(settings.FontFamily, plan.Mp4.FontFile, PngRender.CreateLayout(settings, width, height, plan.Mp4.ToPngSettings()));
                 break;
             }
             case OutputFormat.Gif:
@@ -3512,7 +3515,7 @@ static void PrintGifUsage()
 
 static void PrintPngUsage()
 {
-    Console.Error.WriteLine("Usage: scenetake png [--at TIME] [--font-size N] [--font-family FAMILIES] [--font-file PATH] [--theme NAME] [--window none|macos|windows] <input.cast> [output.png]");
+    Console.Error.WriteLine("Usage: scenetake png [--at TIME] [--font-size N] [--font-family FAMILIES] [--size WxH|W:H] [--font-file PATH] [--theme NAME] [--window none|macos|windows] <input.cast> [output.png]");
     Console.Error.WriteLine("Run 'scenetake png --help' for what each option does.");
 }
 
@@ -3552,6 +3555,26 @@ static string PlayedLength(double seconds, ResolvedRenderSettings render) => Ren
 /// A warning when an output does not keep its length (RenderSettingsResolver.LengthNote), named after its outputs
 /// entry. A scenario's run names the steps in it as its time per step does.
 /// </summary>
+/// <summary>
+/// Warns when <paramref name="at"/> is a time after the recording's last event. The still then shows the final screen,
+/// as a time past the end does, and a mistyped time or a recording that became shorter would go unnoticed.
+/// </summary>
+static void WarnStillPastEnd(string label, StillTime? at, IReadOnlyList<CastEvent> events, string image)
+{
+    if (at is null || at.Step is not null || double.IsPositiveInfinity(at.Seconds))
+        return;
+
+    var end = 0.0;
+    foreach (var ev in events)
+        end = Math.Max(end, ev.Time);
+    if (at.Seconds <= end + ReplayStepper.TimeEpsilon)
+        return;
+
+    var where = label.Length == 0 ? "--at" : label + ": 'at'";
+    Console.Error.WriteLine(
+        $"Warning: {where} {RenderSettingsResolver.FormatSeconds(at.Seconds)} is after the end of the recording ({RenderSettingsResolver.FormatSeconds(end)}s): the {image} shows the final screen");
+}
+
 static void WarnLength(string label, CastRecording recording, ResolvedRenderSettings settings, StepNames? stepNames = null)
 {
     if (RenderSettingsResolver.LengthNote(recording.Events, settings, recording.LoopDuration, stepNames) is { } note)
@@ -4083,7 +4106,7 @@ static bool TryConsumeMp4Arg(string[] args, ref int i, Mp4Options options, out s
         }
         else if (error.Length == 0 && options.MaxSize.HasValue)
             error = SizeConflictError;
-        else if (error.Length == 0 && Mp4Settings.TryParseSize(value, out var frameWidth, out var frameHeight, out error))
+        else if (error.Length == 0 && Mp4Settings.TryParseFrameSize(value, out var frameWidth, out var frameHeight, out error))
             options.Size = (frameWidth, frameHeight);
     }
     else if (TryTakeOptionValue(args, ref i, "--font-file", out value, out error))
@@ -4100,19 +4123,20 @@ static bool TryConsumeMp4Arg(string[] args, ref int i, Mp4Options options, out s
 
     var name = arg.Split('=')[0];
     options.FirstOption ??= name;
-    if (name != "--font-file")
+    if (name is not ("--font-file" or "--size"))
         options.FirstVideoOption ??= name;
     if (name == "--crf")
         options.FirstCrfOption ??= name;
-    else if (name != "--font-file")
+    else if (name is not ("--font-file" or "--size"))
         options.FirstFrameOption ??= name;
     return true;
 }
 
 /// <summary>
-/// The error for an mp4 option that <paramref name="format"/> does not take, or null. <c>--fps</c>, <c>--max-size</c>,
-/// and <c>--size</c> shape a video, which a GIF is too. <c>--crf</c> is H.264's quality. <c>--font-file</c> picks the font
-/// of every raster output: mp4, PNG, and GIF.
+/// The error for an mp4 option that <paramref name="format"/> does not take, or null. <c>--fps</c> and <c>--max-size</c>
+/// shape a video, which a GIF is too. <c>--size</c> sets the size of every raster output, and an mp4 and a GIF need
+/// even sides. <c>--crf</c> is H.264's quality. <c>--font-file</c> picks the font of every raster output: mp4, PNG,
+/// and GIF.
 /// </summary>
 static string? Mp4OptionError(Mp4Options options, OutputFormat format)
 {
@@ -4120,6 +4144,10 @@ static string? Mp4OptionError(Mp4Options options, OutputFormat format)
         return format == OutputFormat.Gif ? $"{crf} applies to mp4: a GIF has no H.264 quality" : $"{crf} requires --format mp4";
     if (options.FirstFrameOption is string frame && format is not (OutputFormat.Mp4 or OutputFormat.Gif))
         return $"{frame} requires --format mp4 or gif";
+    if ((options.Size.HasValue || options.Shape.HasValue) && format is not (OutputFormat.Mp4 or OutputFormat.Gif or OutputFormat.Png))
+        return "--size requires --format mp4, gif, or png";
+    if (options.Size is { } size && format is (OutputFormat.Mp4 or OutputFormat.Gif) && Mp4Settings.OddSizeError(size.Width, size.Height) is { } odd)
+        return odd;
     if (options.FontFile is not null && format is not (OutputFormat.Mp4 or OutputFormat.Png or OutputFormat.Gif))
         return "--font-file requires --format mp4, png, or gif";
     if (format == OutputFormat.Gif && options.Fps > GifRender.MaxFps)
@@ -4197,6 +4225,12 @@ static bool TryParseMp4Args(
         }
 
         error = $"unexpected argument: {arg}";
+        return false;
+    }
+
+    if (Mp4OptionError(mp4Options, OutputFormat.Mp4) is string optionError)
+    {
+        error = optionError;
         return false;
     }
 
@@ -4299,7 +4333,7 @@ static bool TryParsePngArgs(
     out string? fontFamilyOverride,
     out string? themePresetOverride,
     out WindowStyle? windowOverride,
-    out string? fontFile,
+    out Mp4Settings frame,
     out StyleOptions style,
     out StillTime? stillAt,
     out string error)
@@ -4311,7 +4345,7 @@ static bool TryParsePngArgs(
     fontFamilyOverride = null;
     themePresetOverride = null;
     windowOverride = null;
-    fontFile = null;
+    frame = default;
     stillAt = null;
     error = "";
     var mp4Options = new Mp4Options();
@@ -4360,10 +4394,15 @@ static bool TryParsePngArgs(
         return false;
     }
 
-    // A PNG is one screen at the terminal's own size, so the options of a video or an animation do not apply.
+    // A PNG is one screen, so the options of a video or an animation do not apply. --size sets its size.
     if (mp4Options.FirstVideoOption is string videoOption)
     {
-        error = $"{videoOption} applies to {(videoOption == "--crf" ? "mp4" : "mp4 and GIF")}: a PNG is one screen at the terminal's own size";
+        error = videoOption switch
+        {
+            "--crf" => "--crf applies to mp4: a PNG is one screen",
+            "--max-size" => "--max-size applies to mp4 and GIF: --size WxH sets a PNG's size",
+            _ => $"{videoOption} applies to mp4 and GIF: a PNG is one screen",
+        };
         return false;
     }
 
@@ -4373,7 +4412,7 @@ static bool TryParsePngArgs(
         return false;
     }
 
-    fontFile = mp4Options.FontFile;
+    frame = mp4Options.ToPngSettings();
     if (castPath.Length != 0)
         return true;
 

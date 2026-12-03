@@ -50,6 +50,15 @@ public sealed class PngRenderTests
     public async Task PngDrawsWindowAndBackgroundLikeMp4() => await Assert.That(Skipping.Run(() => PngRenderCases.PngDrawsWindowAndBackgroundLikeMp4())).IsTrue();
 
     [Test]
+    public async Task PngSizeIsTheMp4FrameOfThatSize() => await Assert.That(Skipping.Run(() => PngRenderCases.PngSizeIsTheMp4FrameOfThatSize())).IsTrue();
+
+    [Test]
+    public async Task PngScalesDownByArea() => await Assert.That(Skipping.Run(() => PngRenderCases.PngScalesDownByArea())).IsTrue();
+
+    [Test]
+    public async Task StillAtAStepHasNoCursor() => await Assert.That(Skipping.Run(() => PngRenderCases.StillAtAStepHasNoCursor())).IsTrue();
+
+    [Test]
     public async Task HugePngIsReportedAsAPng() => await Assert.That(Skipping.Run(() => PngRenderCases.HugePngIsReportedAsAPng())).IsTrue();
 
     [Test]
@@ -315,6 +324,109 @@ internal static class PngRenderCases
         finally
         {
             LoadedFace.ReleaseAll();
+        }
+    }
+
+    internal static bool PngSizeIsTheMp4FrameOfThatSize()
+    {
+        // --size WxH and W:H lay a PNG out as they lay out an mp4 frame, so the PNG is that mp4's frame: the text drawn
+        // as large as it fits, or the terminal padded to the shape. A PNG takes an odd size, which yuv420p does not.
+        var recording = Recording("[0.5,\"o\",\"\\u001b[32mhello\\u001b[0m\"]", "\"st:window=macos\"");
+        var render = recording.RenderSettings;
+        try
+        {
+            var ok = true;
+            foreach (var frame in new[] { Mp4Settings.Default with { FrameWidth = 640, FrameHeight = 360 }, Mp4Settings.Default with { ShapeWidth = 16, ShapeHeight = 9 } })
+            {
+                var frames = new List<byte[]>();
+                var renderer = new Mp4FrameRenderer(recording.Events, recording.Width, recording.Height, render,
+                    frame with { Fps = 10 }, RenderSettingsResolver.ResolveLoopDuration(recording.LoopDuration, recording.Events, render));
+                renderer.Render(pixels => frames.Add((byte[])pixels.Clone()));
+                var (png, result) = PngRender.Render(recording.Events, recording.Width, recording.Height, render, double.PositiveInfinity, frame: frame);
+                var decoded = Decode(png);
+                var same = result.Width == renderer.Layout.Width && result.Height == renderer.Layout.Height && decoded.Rgb.SequenceEqual(frames[^1]);
+                if (!same)
+                    Console.Error.WriteLine($"  {frame.FrameWidth}x{frame.FrameHeight} {frame.ShapeWidth}:{frame.ShapeHeight}: png {result.Width}x{result.Height}, mp4 {renderer.Layout.Width}x{renderer.Layout.Height}");
+                ok &= same;
+            }
+
+            var (plain, plainResult) = PngRender.Render(recording.Events, recording.Width, recording.Height, render, double.PositiveInfinity);
+            var (wide, wideResult) = PngRender.Render(recording.Events, recording.Width, recording.Height, render, double.PositiveInfinity,
+                frame: Mp4Settings.Default with { ShapeWidth = 16, ShapeHeight = 9 });
+            var (odd, oddResult) = PngRender.Render(recording.Events, recording.Width, recording.Height, render, double.PositiveInfinity,
+                frame: Mp4Settings.Default with { FrameWidth = 641, FrameHeight = 361 });
+            var oddDecoded = Decode(odd);
+            // An mp4 pads a strip wider than 3:1 for video sites. A PNG keeps the terminal's shape, as before --size.
+            var strip = PngRender.CreateLayout(render, 80, 2, Mp4Settings.Default);
+            var options = new Mp4Options();
+            return ok && strip.Width > 3 * strip.Height && !options.ToPngSettings().LimitAspect && options.ToSettings(1).LimitAspect
+                // The shape pads at the terminal's own size: the text stays as large as without --size.
+                && wideResult.Height == plainResult.Height && wideResult.Width > plainResult.Width && Decode(wide).Width * 9 >= Decode(wide).Height * 16
+                && (oddResult.Width, oddResult.Height) == (641, 361) && (oddDecoded.Width, oddDecoded.Height) == (641, 361)
+                && Decode(plain).Width == plainResult.Width;
+        }
+        finally
+        {
+            LoadedFace.ReleaseAll();
+        }
+    }
+
+    internal static bool PngScalesDownByArea()
+    {
+        // Each pixel is the mean of the area it covers. Three pixels into two: each covers one and a half.
+        var three = PngRender.ScaleDown([0, 0, 0, 90, 90, 90, 180, 180, 180], 3, 1, 2, 1);
+        var square = PngRender.ScaleDown([0, 10, 20, 100, 110, 120, 200, 210, 220, 100, 110, 120], 2, 2, 1, 1);
+        var flat = PngRender.ScaleDown(Pixels(7, 5, static (_, _) => 0x123456), 7, 5, 3, 2);
+        var ok = three.SequenceEqual(new byte[] { 30, 30, 30, 150, 150, 150 })
+            && square.SequenceEqual(new byte[] { 100, 110, 120 })
+            && flat.Length == 3 * 2 * 3 && flat.Chunk(3).All(static rgb => rgb is [0x12, 0x34, 0x56]);
+
+        // A terminal that does not fit its --size at its own font size is drawn at that size and scaled down to it.
+        var recording = Recording("[0.5,\"o\",\"hello\"]");
+        try
+        {
+            var (png, result) = PngRender.Render(recording.Events, recording.Width, recording.Height, recording.RenderSettings, double.PositiveInfinity,
+                frame: Mp4Settings.Default with { FrameWidth = 64, FrameHeight = 31 });
+            var decoded = Decode(png);
+            return ok && (result.Width, result.Height) == (64, 31) && (decoded.Width, decoded.Height) == (64, 31);
+        }
+        finally
+        {
+            LoadedFace.ReleaseAll();
+        }
+    }
+
+    internal static bool StillAtAStepHasNoCursor()
+    {
+        // A still at a step's id shows the step's result. The cursor under it reads as a command still running, and
+        // with fit it kept a row of its own.
+        var recording = Recording("[0.5,\"o\",\"one\\r\\n\"]");
+        var render = recording.RenderSettings;
+        var fitted = render with { Fit = FitMode.Height };
+        var shownSvg = SvgRender.RenderToString(recording.Events, recording.Width, recording.Height, render, recording.LoopDuration, stillAt: double.PositiveInfinity);
+        var hiddenSvg = SvgRender.RenderToString(recording.Events, recording.Width, recording.Height, render, recording.LoopDuration, stillAt: double.PositiveInfinity, hideCursor: true);
+        var fittedShownSvg = SvgRender.RenderToString(recording.Events, recording.Width, recording.Height, fitted, recording.LoopDuration, stillAt: double.PositiveInfinity);
+        var fittedHiddenSvg = SvgRender.RenderToString(recording.Events, recording.Width, recording.Height, fitted, recording.LoopDuration, stillAt: double.PositiveInfinity, hideCursor: true);
+        var ok = shownSvg.Contains("href=\"#c\"", StringComparison.Ordinal) && !hiddenSvg.Contains("href=\"#c\"", StringComparison.Ordinal)
+            && hiddenSvg.Contains(">one<", StringComparison.Ordinal) && SvgHeight(fittedHiddenSvg) < SvgHeight(fittedShownSvg);
+        try
+        {
+            var (_, shown) = PngRender.Render(recording.Events, recording.Width, recording.Height, render, double.PositiveInfinity);
+            var (_, hidden) = PngRender.Render(recording.Events, recording.Width, recording.Height, render, double.PositiveInfinity, hideCursor: true);
+            var (_, fittedShown) = PngRender.Render(recording.Events, recording.Width, recording.Height, fitted, double.PositiveInfinity);
+            var (_, fittedHidden) = PngRender.Render(recording.Events, recording.Width, recording.Height, fitted, double.PositiveInfinity, hideCursor: true);
+            // The cursor, the text color at half opacity, is a color of its own.
+            return ok && hidden.Colors < shown.Colors && hidden.Height == shown.Height && fittedHidden.Height < fittedShown.Height;
+        }
+        finally
+        {
+            LoadedFace.ReleaseAll();
+        }
+
+        static double SvgHeight(string svg)
+        {
+            var start = svg.IndexOf("height=\"", StringComparison.Ordinal) + "height=\"".Length;
+            return double.Parse(svg.AsSpan(start, svg.IndexOf('"', start) - start), System.Globalization.CultureInfo.InvariantCulture);
         }
     }
 

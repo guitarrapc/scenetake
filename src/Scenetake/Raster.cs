@@ -49,7 +49,7 @@ internal readonly record struct RasterLayout(
     /// the text is, so a larger font size, which was how to fill a frame, must not make the chrome small again.
     /// </para>
     /// </summary>
-    internal static RasterLayout CreateForFrame(int fontSize, int cols, int rows, WindowStyle window, int? padding, int? margin, bool desktop, int frameWidth, int frameHeight)
+    internal static RasterLayout CreateForFrame(int fontSize, int cols, int rows, WindowStyle window, int? padding, int? margin, bool desktop, int frameWidth, int frameHeight, bool png = false)
     {
         var baseSize = Math.Min(fontSize, RenderSettingsResolver.DefaultFontSize);
         RasterLayout? largest = null;
@@ -65,10 +65,10 @@ internal readonly record struct RasterLayout(
         if (largest is null)
         {
             largest = Build(fontSize, baseSize, cols, rows, window, padding, margin, desktop);
-            CheckRawFrame(largest.Value.Width, largest.Value.Height, SmallerAdvice(desktop));
+            CheckRawFrame(largest.Value.Width, largest.Value.Height, SmallerAdvice(desktop), png);
         }
 
-        return largest.Value.FitFrame(frameWidth, frameHeight);
+        return largest.Value.FitFrame(frameWidth, frameHeight, null, png);
     }
 
     private static string SmallerAdvice(bool desktop) =>
@@ -123,7 +123,7 @@ internal readonly record struct RasterLayout(
     /// padding to the frame's shape instead, and the encoder scales the result down to the frame size.
     /// The title bar stays at the top edge and spans the frame; the padding goes around the terminal below it.
     /// </summary>
-    internal RasterLayout FitFrame(int frameWidth, int frameHeight) => FitFrame(frameWidth, frameHeight, null);
+    internal RasterLayout FitFrame(int frameWidth, int frameHeight) => FitFrame(frameWidth, frameHeight, null, png: false);
 
     /// <summary>
     /// This layout padded so that neither side is more than <paramref name="maxAspect"/> times the other, as
@@ -143,10 +143,10 @@ internal readonly record struct RasterLayout(
     /// This layout padded to the <c>--size W:H</c> shape: above and below when it is wider, left and right when it is
     /// taller, as <see cref="PadToAspect"/> pads. Its own size stays, so a larger font size gives a larger video.
     /// </summary>
-    internal RasterLayout PadToShape(int shapeWidth, int shapeHeight) =>
-        PadTo(shapeWidth, shapeHeight, $"--size {shapeWidth}:{shapeHeight} pads the {Width}x{Height} frame to that shape: use a shape closer to the terminal's, or a smaller --font-size or terminal size");
+    internal RasterLayout PadToShape(int shapeWidth, int shapeHeight, bool png = false) =>
+        PadTo(shapeWidth, shapeHeight, $"--size {shapeWidth}:{shapeHeight} pads the {Width}x{Height} frame to that shape: use a shape closer to the terminal's, or a smaller --font-size or terminal size", png);
 
-    private RasterLayout PadTo(int shapeWidth, int shapeHeight, string advice)
+    private RasterLayout PadTo(int shapeWidth, int shapeHeight, string advice, bool png = false)
     {
         // Rounded up, and to an even size, so the padded side reaches the shape and stays even for yuv420p. Long,
         // because a shape far from the frame's can make a side larger than an int, which the check below rejects.
@@ -160,11 +160,11 @@ internal readonly record struct RasterLayout(
 
         width += width & 1;
         height += height & 1;
-        CheckRawFrame(width, height, advice);
-        return FitFrame((int)width, (int)height, advice);
+        CheckRawFrame(width, height, advice, png);
+        return FitFrame((int)width, (int)height, advice, png);
     }
 
-    private RasterLayout FitFrame(int frameWidth, int frameHeight, string? advice)
+    private RasterLayout FitFrame(int frameWidth, int frameHeight, string? advice, bool png)
     {
         // The terminal before Create rounds it to even sizes. With a background, the window and its margin: the
         // larger frame shows more background, and the window stays centered.
@@ -190,7 +190,8 @@ internal readonly record struct RasterLayout(
         }
 
         CheckRawFrame(width, height,
-            advice ?? $"--size {frameWidth}x{frameHeight} pads the {terminalWidth}x{terminalHeight} terminal to its shape before scaling: use a --size closer to the terminal's shape");
+            advice ?? $"--size {frameWidth}x{frameHeight} pads the {terminalWidth}x{terminalHeight} terminal to its shape before scaling: use a --size closer to the terminal's shape",
+            png);
         if (Desktop)
         {
             return this with

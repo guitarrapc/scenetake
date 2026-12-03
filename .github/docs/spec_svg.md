@@ -185,7 +185,7 @@ Sizes are of LF files.
 
 - The screen is the last frame of the animation's timeline shown by then, from the same frames, after the trailing blank alternate-screen restore is trimmed. So `end` is the final screen of the animated SVG, not the shell's screen after a full-screen program exits and clears.
 - The still has the window, title, background, opacity, and blur of the animated SVG. It has no `.l` rule, no timing rules, and no fade, so every element shows without CSS animation, also in an image converter that ignores `@keyframes`. `--max-fps`, `loop`, `end-hold`, `fade-out`, and `speed` do not apply.
-- Before the first output the still is the empty terminal, as the animation shows it then.
+- Before the first output the still is the empty terminal, as the animation shows it then. After the end it is the final screen, with a warning. At a step's `id` it has no cursor ([spec_scenario.md](spec_scenario.md) → Step ids).
 - **Why a still SVG.** A page or a slide that shows the result of a command does not need it typed out, and some places show an SVG without running its CSS animation. A still of a typing demo is also about a tenth of its animated size: `basic` is 3.3KB against 42KB.
 
 ### Playback speed

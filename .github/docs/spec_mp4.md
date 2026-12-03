@@ -144,6 +144,7 @@ The background is drawn once per video and copied into each frame before the win
 - **Render only.** The terminal's columns and rows stay as recorded, and the program sees the same terminal. `--size` works on existing casts through the `mp4` subcommand.
 - The padding is drawn into scenetake's frames, not added by ffmpeg, so it is exactly the theme background and the title bar can span it.
 - **Matching text sizes across clips.** Use the same frame size and sizing options, including the window chrome, padding and margins. Set `fit: none` to keep matching recorded columns and rows.
+- **A PNG** takes `--size` too, laid out the same way, and may have odd sides. Its scaling down is by area, without ffmpeg ([spec_png.md](spec_png.md) → Size).
 
 ### Shape
 

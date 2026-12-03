@@ -1429,8 +1429,12 @@ internal static class Mp4FfmpegCases
         (["--format", "webm", scenario], "unknown format: webm (expected cast, svg, mp4, png, or gif)"),
         (["svg", "--at", "1", "--no-loop", "samples/basic.cast"], "--no-loop has no effect with --at: a still SVG does not play"),
         (["svg", "--at", "1", "--fade-out", "1", "samples/basic.cast"], "--fade-out has no effect with --at"),
+        (["--format", "svg", "--size", "640x480", scenario], "--size requires --format mp4, gif, or png"),
+        (["--format", "gif", "--size", "641x480", scenario], "--size must have an even width and height, which yuv420p requires: 641x480"),
         (["png", "--fps", "30", "samples/basic.cast"], "--fps applies to mp4 and GIF: a PNG is one screen"),
-        (["png", "--size", "640x480", "samples/basic.cast"], "--size applies to mp4"),
+        (["png", "--max-size", "640x480", "samples/basic.cast"], "--max-size applies to mp4 and GIF: --size WxH sets a PNG's size"),
+        (["png", "--crf", "20", "samples/basic.cast"], "--crf applies to mp4: a PNG is one screen"),
+        (["png", "--size", "15x480", "samples/basic.cast"], "--size must be WIDTHxHEIGHT with each side between 16 and 16384"),
         (["png", "--end-hold", "1", "samples/basic.cast"], "--end-hold applies to animation: a PNG is one screen, which --at picks"),
         (["png", "--no-loop", "samples/basic.cast"], "--no-loop applies to animation"),
         (["png", "--max-fps", "10", "samples/basic.cast"], "--max-fps applies to an animated SVG"),
@@ -1456,6 +1460,13 @@ internal static class Mp4FfmpegCases
 
         static bool IsPng(string path) => File.Exists(path) && File.ReadAllBytes(path).AsSpan(0, 8).SequenceEqual(new byte[] { 0x89, (byte)'P', (byte)'N', (byte)'G', 0x0D, 0x0A, 0x1A, 0x0A });
 
+        // The width and height in the IHDR chunk, which follows the signature and the chunk's length and type.
+        static (int, int) PngSize(string path)
+        {
+            var bytes = File.ReadAllBytes(path);
+            return (System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(bytes.AsSpan(16)), System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(bytes.AsSpan(20)));
+        }
+
         static bool Check(bool condition, string message)
         {
             if (!condition)
@@ -1471,7 +1482,29 @@ internal static class Mp4FfmpegCases
         var early = Path.Combine(work, "early.png");
         var (earlyExit, earlyStderr) = Exec(scenetake, repoRoot, ["png", "--at", "1.5", "samples/basic.cast", early]);
         ok &= Check(earlyExit == 0 && IsPng(early) && earlyStderr.Contains("at 1.5s", StringComparison.Ordinal)
+            && !earlyStderr.Contains("Warning", StringComparison.Ordinal)
             && !File.ReadAllBytes(early).SequenceEqual(File.ReadAllBytes(final)), $"png --at 1.5: exit {earlyExit}: {earlyStderr}");
+
+        // A time after the end shows the final screen, and says so: a mistyped time or a shorter recording.
+        var late = Path.Combine(work, "late.png");
+        var (lateExit, lateStderr) = Exec(scenetake, repoRoot, ["png", "--window", "macos", "--at", "999", "samples/basic.cast", late]);
+        ok &= Check(lateExit == 0 && lateStderr.Contains("Warning: --at 999 is after the end of the recording (", StringComparison.Ordinal)
+            && lateStderr.Contains("s): the PNG shows the final screen", StringComparison.Ordinal)
+            && File.ReadAllBytes(late).SequenceEqual(File.ReadAllBytes(final)), $"png --at 999: exit {lateExit}: {lateStderr}");
+        var (lateSvgExit, lateSvgStderr) = Exec(scenetake, repoRoot, ["svg", "--at", "999", "samples/basic.cast", Path.Combine(work, "late.svg")]);
+        ok &= Check(lateSvgExit == 0 && lateSvgStderr.Contains("Warning: --at 999 is after the end of the recording (", StringComparison.Ordinal)
+            && lateSvgStderr.Contains("the SVG shows the final screen", StringComparison.Ordinal), $"svg --at 999: exit {lateSvgExit}: {lateSvgStderr}");
+
+        // --size makes a PNG of that size, an odd one too, and pads it to a shape.
+        var sized = Path.Combine(work, "sized.png");
+        var (sizedExit, sizedStderr) = Exec(scenetake, repoRoot, ["png", "--size", "1201x675", "samples/basic.cast", sized]);
+        ok &= Check(sizedExit == 0 && IsPng(sized) && PngSize(sized) == (1201, 675) && sizedStderr.Contains("(1201x675, final screen", StringComparison.Ordinal),
+            $"png --size 1201x675: exit {sizedExit}: {sizedStderr}");
+        var shaped = Path.Combine(work, "shaped.png");
+        var (shapedExit, shapedStderr) = Exec(scenetake, repoRoot, ["png", "--size=16:9", "samples/basic.cast", shaped]);
+        var shapedSize = shapedExit == 0 ? PngSize(shaped) : (0, 0);
+        ok &= Check(shapedExit == 0 && shapedSize.Item1 * 9 >= shapedSize.Item2 * 16 && shapedSize.Item1 * 9 < (shapedSize.Item2 + 2) * 16,
+            $"png --size 16:9: exit {shapedExit}, {shapedSize}: {shapedStderr}");
 
         // A still SVG has no animation, and says so in its line.
         var stillSvg = Path.Combine(work, "still.svg");
@@ -1480,9 +1513,10 @@ internal static class Mp4FfmpegCases
         ok &= Check(stillExit == 0 && !still.Contains("animation", StringComparison.Ordinal) && still.Contains("Done!", StringComparison.Ordinal)
             && stillStderr.Contains("still, final screen", StringComparison.Ordinal), $"svg --at end: exit {stillExit}: {stillStderr}");
 
-        // The scenario path writes the cast and the PNG, and --at picks the screen there too.
-        var (runExit, runStderr) = Exec(scenetake, repoRoot, ["--format", "png", "--at", "end", scenario]);
+        // The scenario path writes the cast and the PNG, and --at picks the screen there too, as --size sets its size.
+        var (runExit, runStderr) = Exec(scenetake, repoRoot, ["--format", "png", "--at", "end", "--size", "641x361", scenario]);
         ok &= Check(runExit == 0 && File.Exists(Path.ChangeExtension(scenario, ".cast")) && IsPng(Path.ChangeExtension(scenario, ".png"))
+            && PngSize(Path.ChangeExtension(scenario, ".png")) == (641, 361)
             && runStderr.Contains("Done: ", StringComparison.Ordinal), $"--format png: exit {runExit}: {runStderr}");
 
         // A PNG with a background image needs ffmpeg to decode it, and says so before recording anything.
@@ -1506,7 +1540,7 @@ internal static class Mp4FfmpegCases
         string[] render = [.. still, "--end-hold N", "--fade-out N"];
         string[] svg = ["--max-fps N", "--no-loop", "--loop ", "--at TIME"];
         string[] mp4 = ["--fps N", "--crf N", "--max-size WxH", "--size WxH", "--font-file PATH", "SCENETAKE_FFMPEG"];
-        string[] png = ["--at TIME", "--font-file PATH", "SCENETAKE_FFMPEG"];
+        string[] png = ["--at TIME", "--size WxH", "--size W:H", "--font-file PATH", "SCENETAKE_FFMPEG"];
         string[] gif = ["--fps N", "--max-size WxH", "--size WxH", "--no-loop", "--loop ", "--font-file PATH", "SCENETAKE_FFMPEG"];
         string[] capture = ["--width N", "--height N", "--shell NAME", "--pipe", "--interactive", "--timeout N", "-o, --output NAME", "--save-scenario FILE", "(svg, the default)"];
         var commands = new (string[] Args, string[] Options)[]
@@ -2562,7 +2596,7 @@ internal static class Mp4FfmpegCases
 
     internal static bool SizeOptionRules(string scenetake, string repoRoot, string work)
     {
-        // --size is an mp4 option, takes an even size, and cannot be combined with --max-size in either order.
+        // --size takes an even size for an mp4 and a GIF, and cannot be combined with --max-size in either order.
         var scenario = WriteScenario(work, "size-rules.yaml");
         var output = Path.Combine(work, "size-rules.mp4");
         var (svgExit, svgStderr) = Exec(scenetake, repoRoot, ["--format", "svg", "--size", "1920x1080", scenario]);
@@ -2577,12 +2611,13 @@ internal static class Mp4FfmpegCases
         var (shapeTwiceExit, shapeTwiceStderr) = Exec(scenetake, repoRoot, ["mp4", "--size", "16:9", "--size=1920x1080", "samples/basic.cast", output]);
         var (shapeRangeExit, shapeRangeStderr) = Exec(scenetake, repoRoot, ["mp4", "--size", "0:9", "samples/basic.cast", output]);
         var (shapeAsSizeExit, shapeAsSizeStderr) = Exec(scenetake, repoRoot, ["mp4", "--size", "16x9", "samples/basic.cast", output]);
-        var (shapePngExit, shapePngStderr) = Exec(scenetake, repoRoot, ["png", "--size", "16:9", "samples/basic.cast"]);
-        return svgExit == 1 && svgStderr.Contains("--size requires --format mp4", StringComparison.Ordinal)
+        var (gifOddExit, gifOddStderr) = Exec(scenetake, repoRoot, ["gif", "--size", "640x481", "samples/basic.cast", Path.Combine(work, "size-rules.gif")]);
+        return svgExit == 1 && svgStderr.Contains("--size requires --format mp4, gif, or png", StringComparison.Ordinal)
             && shapeTwiceExit == 1 && shapeTwiceStderr.Contains("duplicate option: --size", StringComparison.Ordinal)
             && shapeRangeExit == 1 && shapeRangeStderr.Contains("--size W:H must have each side between 1 and 16384 (for example 16:9): 0:9", StringComparison.Ordinal)
             && shapeAsSizeExit == 1 && shapeAsSizeStderr.Contains("or a shape W:H such as 16:9: 16x9", StringComparison.Ordinal)
-            && shapePngExit == 1 && shapePngStderr.Contains("--size applies to mp4", StringComparison.Ordinal)
+            && gifOddExit == 1 && gifOddStderr.Contains("--size must have an even width and height, which yuv420p requires: 640x481", StringComparison.Ordinal)
+            && !File.Exists(Path.Combine(work, "size-rules.gif"))
             && oddExit == 1 && oddStderr.Contains("--size must have an even width and height, which yuv420p requires: 1921x1080", StringComparison.Ordinal)
             && rangeExit == 1 && rangeStderr.Contains("--size must be WIDTHxHEIGHT with each side between 16 and 16384", StringComparison.Ordinal)
             && bothExit == 1 && bothStderr.Contains("--size WxH and --max-size cannot be used together", StringComparison.Ordinal)

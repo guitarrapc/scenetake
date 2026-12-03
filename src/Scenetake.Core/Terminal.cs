@@ -3227,6 +3227,7 @@ internal static class TerminalReplay
     /// keeps one row and one column.
     /// </summary>
     /// <param name="stillAt">For a still image, the time of the screen it shows: fit looks at that screen only.</param>
+    /// <param name="hideCursor">For a still image, whether it leaves the cursor out, so fit does not keep its row.</param>
     /// <exception cref="ArgumentException">The crop leaves no row or no column.</exception>
     internal static CanvasWindow ResolveCanvas(
         IReadOnlyList<CastEvent> events,
@@ -3235,7 +3236,8 @@ internal static class TerminalReplay
         CropSpec crop,
         FitMode fit,
         TerminalTheme theme,
-        double? stillAt = null)
+        double? stillAt = null,
+        bool hideCursor = false)
     {
         var (canvasWidth, canvasHeight) = ResolveCanvasSize(width, height, events);
         if (CheckCrop(crop, canvasWidth, canvasHeight) is { } error)
@@ -3246,7 +3248,7 @@ internal static class TerminalReplay
             return cropped;
 
         if (stillAt is double at)
-            return FitStill(events, width, height, cropped, CanvasWindow.Whole(canvasWidth, canvasHeight), fit, theme, at, out _);
+            return FitStill(events, width, height, cropped, CanvasWindow.Whole(canvasWidth, canvasHeight), fit, theme, at, hideCursor, out _);
 
         // Every screen the recording shows, on the whole canvas so that the live buffer needs no copy. A screen that
         // changes only outside the window shows the same cells inside it, so looking at it changes nothing. The
@@ -3301,6 +3303,7 @@ internal static class TerminalReplay
     /// <see cref="ResolveCanvas"/> for a still image at <paramref name="at"/>, with the screen it shows on that canvas
     /// (<see cref="StillScreen"/>), or null before the first screen. Fit looks at the still's screen on the whole
     /// canvas. When the canvas is the whole terminal, that screen is the still, and no second replay is needed.
+    /// With <paramref name="hideCursor"/> the screen has no cursor, and fit does not keep the cursor's row.
     /// </summary>
     internal static CanvasWindow ResolveStill(
         IReadOnlyList<CastEvent> events,
@@ -3310,7 +3313,8 @@ internal static class TerminalReplay
         FitMode fit,
         TerminalTheme theme,
         double at,
-        out ScreenBuffer? screen)
+        out ScreenBuffer? screen,
+        bool hideCursor = false)
     {
         var (canvasWidth, canvasHeight) = ResolveCanvasSize(width, height, events);
         if (CheckCrop(crop, canvasWidth, canvasHeight) is { } error)
@@ -3319,16 +3323,23 @@ internal static class TerminalReplay
         var cropped = new CanvasWindow(crop.Left, crop.Top, canvasWidth - crop.Left - crop.Right, canvasHeight - crop.Top - crop.Bottom);
         if (fit == FitMode.None)
         {
-            screen = StillScreen(events, width, height, cropped, theme, at);
+            screen = HideCursor(StillScreen(events, width, height, cropped, theme, at), hideCursor);
             return cropped;
         }
 
         var whole = CanvasWindow.Whole(canvasWidth, canvasHeight);
-        var canvas = FitStill(events, width, height, cropped, whole, fit, theme, at, out var wholeScreen);
+        var canvas = FitStill(events, width, height, cropped, whole, fit, theme, at, hideCursor, out var wholeScreen);
         screen = canvas.Left == 0 && canvas.Top == 0 && canvas.Width == whole.Width && canvas.Height == whole.Height
             ? wholeScreen
-            : StillScreen(events, width, height, canvas, theme, at);
+            : HideCursor(StillScreen(events, width, height, canvas, theme, at), hideCursor);
         return canvas;
+    }
+
+    private static ScreenBuffer? HideCursor(ScreenBuffer? screen, bool hide)
+    {
+        if (hide && screen is not null)
+            screen.CursorVisible = false;
+        return screen;
     }
 
     // Fit for a still: the edges move in to what the still's screen on the whole canvas shows, which wholeScreen gives.
@@ -3341,9 +3352,10 @@ internal static class TerminalReplay
         FitMode fit,
         TerminalTheme theme,
         double at,
+        bool hideCursor,
         out ScreenBuffer? wholeScreen)
     {
-        wholeScreen = StillScreen(events, width, height, whole, theme, at);
+        wholeScreen = HideCursor(StillScreen(events, width, height, whole, theme, at), hideCursor);
         var rows = 0;
         var cols = 0;
         if (wholeScreen is not null)

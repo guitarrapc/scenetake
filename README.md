@@ -216,8 +216,8 @@ The tables below say what each command and option is for. `scenetake --help` and
 | `--fps N` | Balance smoothness and file size for mp4 and GIF. The default rises with `--speed` to keep motion smooth |
 | `--crf N` | Balance mp4 quality and file size |
 | `--max-size WxH` | Stay within a site's upload limit |
-| `--size WxH` | Make a video of an exact size, such as `1920x1080`, with the text and the window drawn as large as they fit |
-| `--size W:H` | Make a video with a set aspect ratio, such as `16:9`, at the terminal's own size |
+| `--size WxH` | Make a video or a PNG of an exact size, such as `1920x1080` or `1200x630`, with the text and the window drawn as large as they fit |
+| `--size W:H` | Make a video or a PNG with a set aspect ratio, such as `16:9`, at the terminal's own size |
 | `--font-file PATH` | Use a font file that is not installed. mp4, GIF, and PNG draw the text themselves, and an SVG uses the viewer's fonts |
 | **capture** | |
 | `--width N`, `--height N` | Set the terminal size |
@@ -238,7 +238,7 @@ To use an ffmpeg that is not on PATH, set `SCENETAKE_FFMPEG` to its path.
 | --- | --- | --- |
 | `.cast` | `scenetake scenario.yaml` | asciinema v3. Also plays in `asciinema play` and converts with [agg](https://docs.asciinema.org/manual/agg/) |
 | `.svg` | `--format svg`, `scenetake svg scenario.cast` | Animated. `--at` makes a still of one screen |
-| `.png` | `--format png`, `scenetake png scenario.cast` | A still of one screen |
+| `.png` | `--format png`, `scenetake png scenario.cast` | A still of one screen. `--size 1200x630` makes a link preview image |
 | `.mp4` | `--format mp4`, `scenetake mp4 scenario.cast` | Needs [ffmpeg](https://ffmpeg.org/) |
 | `.gif` | `--format gif`, `scenetake gif scenario.cast` | Needs [ffmpeg](https://ffmpeg.org/) |
 

@@ -526,7 +526,7 @@ outputs:
     file: demo-result
 ```
 
-- **The screen.** For a command, the screen right after its output, before its `post-delay` and the next step's comment and prompt. For a card, the card. For a clear step, the cleared screen with its comment line.
+- **The screen.** For a command, the screen right after its output, before its `post-delay` and the next step's comment and prompt. For a card, the card. For a clear step, the cleared screen with its comment line. The still has no cursor, as the final screen has none: a cursor alone under the output reads as a command still running, and with fit it kept an empty row (2026-12-03).
 - **Where it works.** The scenario path (`--format svg` or `png` with `--at compare`), an outputs entry's `at`, `--replay`, and the `svg` and `png` commands on the cast: the cast keeps each id and its moment in its `st:ids` tag ([spec_cast.md](spec_cast.md)), so the cast alone resolves it.
 - **The rules.** An id is a letter or `_`, then letters, digits, `-`, and `_`, as GitHub Actions takes a step's id. So `--at` reads a number as seconds and `end` as the final screen, never as an id, and a shell needs no quotes around it. `end` in any case is not an id. Ids are case-sensitive, and two steps with one id are an error. A `show: none` step and a background step have no screen, so an `id` there is an error.
 - **Errors before anything runs.** An `at` that names an id no step has stops the run before `pre`: `--at nope: no step has this id. Give the step 'id: nope'.`, named after its outputs entry when it comes from one. On a cast alone, an id the cast does not have names the ids it has, and a cast without `st:ids`, recorded before ids or without them, says to give seconds or record it again.

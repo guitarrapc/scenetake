@@ -457,7 +457,7 @@
           "pattern": "^\\s*(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)[sS]\\s*$"
         },
         "at": {
-          "description": "svg and png: one screen: the one shown this many seconds into the recording, end for the final screen, or a step's id for the screen right after that step's output.",
+          "description": "svg and png: one screen: the one shown this many seconds into the recording, end for the final screen, or a step's id for the screen right after that step's output, without the cursor. A time after the end shows the final screen, with a warning.",
           "type": ["number", "string"],
           "minimum": 0,
           "pattern": "^\\s*[A-Za-z_][A-Za-z0-9_-]*\\s*$"
@@ -471,7 +471,7 @@
           "pattern": "^\\s*[0-9]+[xX][0-9]+\\s*$"
         },
         "size": {
-          "description": "mp4 and gif: WxH makes the video exactly that size (both even), with the text, the title bar, and the space around them drawn as large as they fit. W:H, such as 16:9, pads it to that shape at the terminal's own size, which max-size can then scale down.",
+          "description": "mp4, gif, and png: WxH makes the video or the PNG exactly that size, such as 1920x1080 or 1200x630, with the text, the title bar, and the space around them drawn as large as they fit. Both sides even for mp4 and gif. W:H, such as 16:9, pads it to that shape at the terminal's own size, which max-size can then scale down for mp4 and gif.",
           "type": "string",
           "pattern": "^\\s*([0-9]+[xX][0-9]+|[0-9]+:[0-9]+)\\s*$"
         },
@@ -491,7 +491,7 @@
                 "blur", "fit", "crop-top", "crop-bottom", "crop-left", "crop-right", "font-size", "font-family",
                 "loop", "end-hold", "fade-out", "speed", "length", "at", "max-fps"
               ],
-              "errorMessage": "An svg entry takes no fps, crf, max-size, size, or font-file: those are for mp4 and gif (font-file also png), and an SVG takes max-fps."
+              "errorMessage": "An svg entry takes no fps, crf, max-size, size, or font-file: those are for mp4 and gif (size and font-file also png), and an SVG takes max-fps."
             }
           }
         },
@@ -499,16 +499,16 @@
           "if": {
             "required": ["format"],
             "properties": { "format": { "pattern": "^[pP][nN][gG]$" } },
-            "anyOf": [{ "required": ["max-fps"] }, { "required": ["fps"] }, { "required": ["crf"] }, { "required": ["max-size"] }, { "required": ["size"] }]
+            "anyOf": [{ "required": ["max-fps"] }, { "required": ["fps"] }, { "required": ["crf"] }, { "required": ["max-size"] }]
           },
           "then": {
             "propertyNames": {
               "enum": [
                 "format", "file", "theme", "window", "window-title", "background", "margin", "padding", "opacity",
                 "blur", "fit", "crop-top", "crop-bottom", "crop-left", "crop-right", "font-size", "font-family",
-                "loop", "end-hold", "fade-out", "speed", "length", "at", "font-file"
+                "loop", "end-hold", "fade-out", "speed", "length", "at", "size", "font-file"
               ],
-              "errorMessage": "A png entry is one screen: it takes no max-fps, fps, crf, max-size, or size."
+              "errorMessage": "A png entry is one screen: it takes no max-fps, fps, crf, or max-size. size sets its size."
             }
           }
         },
