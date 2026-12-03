@@ -16,8 +16,8 @@ Some places take no SVG: Zenn uploads take PNG, JPEG, GIF, or WebP, and slides, 
 ## What the PNG Shows
 
 - **The screen.** The screen the animated SVG shows at `TIME`, from the same timeline: the last frame shown by then, after the trailing blank alternate-screen restore is trimmed. A time past the end gives the final screen, with a warning that names the recording's end. A time before the first output gives an empty terminal without a cursor. A still SVG with the same `--at` shows the same cells ([spec_svg.md](spec_svg.md) → Still SVG), and at a step's `id` neither has a cursor.
-- **The pixels.** The PNG is drawn by the mp4's rasterizer, so it is the frame of an mp4 of the same `--size` shown at the same time, pixel for pixel: fonts from `font-family` or `--font-file`, soft font glyphs, the drawn block and box characters, the window chrome, the background, opacity, and blur ([spec_mp4.md](spec_mp4.md)). Like that frame, a PNG without a background has no margin, shadow, or rounded corners. Without `--size` its sides are even.
-- **Fonts.** An SVG uses the viewer's fonts. A PNG uses the fonts installed where scenetake runs, and the log names the one it used.
+- **The pixels.** The PNG is drawn by the mp4's rasterizer, so it is the frame of an mp4 of the same `--size` shown at the same time, pixel for pixel: fonts from `font-family` or `--font-file`, color emoji, soft font glyphs, the drawn block and box characters, the window chrome, the background, opacity, and blur ([spec_mp4.md](spec_mp4.md)). Like that frame, a PNG without a background has no margin, shadow, or rounded corners. Without `--size` its sides are even.
+- **Fonts.** An SVG uses the viewer's fonts. A PNG uses the fonts installed where scenetake runs, and the log names the one it used. Emoji come from that machine's emoji font, in color ([spec_mp4.md](spec_mp4.md) → Color emoji).
 - **ffmpeg.** Only a background image needs it, to decode the `.png`, `.jpg`, `.gif`, or `.webp` file, as for mp4. Any ffmpeg does: libx264 is not needed. Without one the run stops before anything is recorded and says that a color or gradient needs none.
 
 ## Size

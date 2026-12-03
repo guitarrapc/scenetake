@@ -241,12 +241,20 @@ internal readonly record struct RasterLayout(
 internal sealed record RasterGlyph(int Width, int Height, int OffsetX, int OffsetY, byte[] Alpha)
 {
     internal static readonly RasterGlyph Empty = new(0, 0, 0, 0, []);
+
+    /// <summary>
+    /// A color glyph's own colors, RGB for each pixel of <see cref="Alpha"/>, which is then its opacity. Null for a
+    /// glyph drawn in the cell's foreground.
+    /// </summary>
+    internal byte[]? Color { get; init; }
 }
 
 /// <summary>One face of an installed font file, read from its headers only.</summary>
+/// <param name="Color">Whether the face has color glyphs: COLR with CPAL, CBDT with CBLC, or sbix.</param>
+/// <param name="BitmapOnly">Whether the face has only color images and no outlines, as Noto Color Emoji.</param>
 internal sealed record FontFaceInfo(
     string Path, int Index, string Family, string? TypographicFamily, string? PostScriptName,
-    int Weight, bool Italic, bool FixedPitch, bool Variable)
+    int Weight, bool Italic, bool FixedPitch, bool Variable, bool Color = false, bool BitmapOnly = false)
 {
     internal bool Matches(string family) =>
         string.Equals(Family, family, StringComparison.OrdinalIgnoreCase)
@@ -349,8 +357,10 @@ internal static class FontCatalog
             var tables = ReadTableDirectory(stream, faceOffsets[index]);
             if (!tables.TryGetValue("name", out var nameTable))
                 continue;
-            if (!(tables.ContainsKey("glyf") && tables.ContainsKey("loca")) && !tables.ContainsKey("CFF "))
-                continue; // no outlines stb_truetype can draw (bitmap-only or CFF2)
+            var outlines = (tables.ContainsKey("glyf") && tables.ContainsKey("loca")) || tables.ContainsKey("CFF ");
+            var images = (tables.ContainsKey("CBDT") && tables.ContainsKey("CBLC")) || tables.ContainsKey("sbix");
+            if (!outlines && !images)
+                continue; // no outlines stb_truetype can draw (CFF2, or black-and-white bitmaps), and no color images
             if (!tables.ContainsKey("head") || !tables.ContainsKey("hhea") || !tables.ContainsKey("hmtx"))
                 continue; // stb_truetype cannot load the face without them
             if (!tables.TryGetValue("cmap", out var cmapTable) || !HasUnicodeCmap(stream, cmapTable.Offset, cmapTable.Length))
@@ -371,7 +381,9 @@ internal static class FontCatalog
             }
 
             var fixedPitch = tables.TryGetValue("post", out var post) && post.Length >= 16 && ReadUInt32(stream, post.Offset + 12) != 0;
-            faces.Add(new FontFaceInfo(path, index, family, names.TypographicFamily, names.PostScriptName, weight, italic, fixedPitch, tables.ContainsKey("fvar")));
+            var color = images || (tables.ContainsKey("COLR") && tables.ContainsKey("CPAL"));
+            faces.Add(new FontFaceInfo(path, index, family, names.TypographicFamily, names.PostScriptName, weight, italic, fixedPitch, tables.ContainsKey("fvar"),
+                color, BitmapOnly: !outlines));
         }
 
         return faces;
@@ -532,9 +544,20 @@ internal sealed unsafe class LoadedFace
             if (offset < 0 || !FontTables.TryCheck(bytes, size, offset, out _glyphCount))
                 throw new InvalidDataException($"cannot load font {info.Path}");
 
-            Font = new StbTrueType.stbtt_fontinfo();
-            if (StbTrueType.stbtt_InitFont(Font, bytes, offset) == 0)
-                throw new InvalidDataException($"cannot load font {info.Path}");
+            Color = ColorFace.TryCreate(bytes, size, offset, _glyphCount);
+            if (!FontTables.HasOutlines(bytes, size, offset))
+            {
+                // stb_truetype loads no face without outlines. A face of color images is read without it.
+                if (Color is not { HasBitmaps: true, HasCmap: true })
+                    throw new InvalidDataException($"cannot load font {info.Path}");
+                BitmapOnly = true;
+            }
+            else
+            {
+                Font = new StbTrueType.stbtt_fontinfo();
+                if (StbTrueType.stbtt_InitFont(Font, bytes, offset) == 0)
+                    throw new InvalidDataException($"cannot load font {info.Path}");
+            }
         }
         catch
         {
@@ -548,7 +571,14 @@ internal sealed unsafe class LoadedFace
 
     internal FontFaceInfo Info { get; }
 
+    /// <summary>The face as stb_truetype reads it. Null for a face of only color images (<see cref="BitmapOnly"/>).</summary>
     internal StbTrueType.stbtt_fontinfo Font { get; } = null!;
+
+    /// <summary>The face's color glyphs, or null when it has none.</summary>
+    internal ColorFace? Color { get; }
+
+    /// <summary>Whether the face has only color images and no outlines: it draws nothing in text presentation.</summary>
+    internal bool BitmapOnly { get; }
 
     /// <summary>
     /// The loaded face, or null when the file cannot be opened, its tables fail <see cref="FontTables"/>,
@@ -595,7 +625,7 @@ internal sealed unsafe class LoadedFace
     {
         // A cmap entry past the glyph count would read hmtx beyond what FontTables checked. A format 12
         // cmap holds 32-bit glyph ids, which come back negative from 0x80000000 up.
-        var index = StbTrueType.stbtt_FindGlyphIndex(Font, codepoint);
+        var index = BitmapOnly ? Color!.GlyphIndex(codepoint) : StbTrueType.stbtt_FindGlyphIndex(Font, codepoint);
         return (uint)index < (uint)_glyphCount ? index : 0;
     }
 
@@ -614,7 +644,7 @@ internal sealed unsafe class LoadedFace
 
     private void Close()
     {
-        Font.Dispose();
+        Font?.Dispose();
         _view!.SafeMemoryMappedViewHandle.ReleasePointer();
         _view.Dispose();
         _file.Dispose();
@@ -671,6 +701,15 @@ internal static unsafe class FontTables
 
         return true;
     }
+
+    /// <summary>Whether the face has outlines stb_truetype loads: glyf with loca, or CFF.</summary>
+    internal static bool HasOutlines(byte* data, long size, int faceOffset) =>
+        (TryFind(data, size, faceOffset, "glyf"u8, out _, out _) && TryFind(data, size, faceOffset, "loca"u8, out _, out _))
+        || TryFind(data, size, faceOffset, "CFF "u8, out _, out _);
+
+    /// <summary>A table of the face that lies inside the file. <see cref="TryCheck"/> has checked the table directory.</summary>
+    internal static bool TryFind(byte* data, long size, int faceOffset, ReadOnlySpan<byte> tag, out long offset, out long length) =>
+        Find(data, size, faceOffset, U16(data + faceOffset + 4), tag, out offset, out length);
 
     private static bool Find(byte* data, long size, int faceOffset, int tableCount, ReadOnlySpan<byte> tag, out long offset, out long length)
     {
@@ -766,7 +805,8 @@ internal sealed class FontFamilyFaces
 
 /// <summary>
 /// Turns cell text into alpha masks: box drawing, blocks, and braille are drawn
-/// procedurally. Everything else comes from the first font in the chain that has the glyph.
+/// procedurally. Everything else comes from the first font in the chain that has the glyph,
+/// except an emoji, which comes from the first color font that has it, with its own colors.
 /// </summary>
 internal sealed unsafe class GlyphSource
 {
@@ -788,7 +828,13 @@ internal sealed unsafe class GlyphSource
     /// no regular text, so naming it would point at the wrong font.
     /// </summary>
     internal FontFaceInfo Primary =>
-        _chain.Select(family => family.Regular).FirstOrDefault(face => LoadedFace.TryLoad(face) is not null) ?? _chain[0].Regular;
+        _chain.Select(family => family.Regular).FirstOrDefault(face => LoadedFace.TryLoad(face) is { BitmapOnly: false }) ?? _chain[0].Regular;
+
+    /// <summary>
+    /// The color a color glyph draws for its palette entry 0xFFFF, the text color: the theme's foreground, since a glyph
+    /// is drawn once for every cell that shows it.
+    /// </summary>
+    internal (byte R, byte G, byte B) TextColor { get; set; } = (208, 208, 208);
 
     /// <summary>
     /// Builds the font chain: <paramref name="fontFile"/> if given, then the families in the
@@ -813,6 +859,8 @@ internal sealed unsafe class GlyphSource
                 throw new FontNotFoundException($"cannot read font file {fontFile}: {ex.Message}");
             }
 
+            // A face of only color images draws no text, so it is not a font to draw a terminal with.
+            faces.RemoveAll(face => face.BitmapOnly);
             var family = FontFamilyFaces.FromFaces(Path.GetFileName(fontFile), faces)
                 ?? throw new FontNotFoundException($"no usable outline font in {fontFile}");
 
@@ -844,7 +892,8 @@ internal sealed unsafe class GlyphSource
                 chain.Add(family);
         }
 
-        if (chain.Count == 0)
+        // A font of only color images, such as Noto Color Emoji, draws emoji and no text.
+        if (!chain.Exists(family => !family.Regular.BitmapOnly))
         {
             throw new FontNotFoundException(
                 $"no installed font matches font-family '{fontFamily}' or the built-in fallbacks: install a monospace font or pass --font-file");
@@ -876,8 +925,8 @@ internal sealed unsafe class GlyphSource
         OperatingSystem.IsWindows()
             ? ["Cascadia Mono", "Consolas", "BIZ UDGothic", "MS Gothic", "Yu Gothic", "Meiryo", "Malgun Gothic", "Microsoft YaHei", "Microsoft JhengHei", "Segoe UI Symbol", "Segoe UI Emoji", "Segoe UI"]
         : OperatingSystem.IsMacOS()
-            ? ["Menlo", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "PingFang SC", "Apple SD Gothic Neo", "Apple Symbols", "Apple Braille", "Arial Unicode MS"]
-            : ["DejaVu Sans Mono", "Noto Sans Mono", "Noto Sans Mono CJK JP", "Noto Sans CJK JP", "Droid Sans Fallback", "WenQuanYi Micro Hei", "DejaVu Sans", "Noto Sans Symbols 2", "Noto Sans Symbols", "Symbola", "Noto Emoji"];
+            ? ["Menlo", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "PingFang SC", "Apple SD Gothic Neo", "Apple Symbols", "Apple Braille", "Arial Unicode MS", "Apple Color Emoji"]
+            : ["DejaVu Sans Mono", "Noto Sans Mono", "Noto Sans Mono CJK JP", "Noto Sans CJK JP", "Droid Sans Fallback", "WenQuanYi Micro Hei", "DejaVu Sans", "Noto Sans Symbols 2", "Noto Sans Symbols", "Symbola", "Noto Emoji", "Noto Color Emoji"];
 
     /// <summary>The mask for <paramref name="text"/> in a cell <paramref name="span"/> columns wide. Empty when nothing should be drawn.</summary>
     internal RasterGlyph Get(string text, bool bold, bool italic, int span)
@@ -905,7 +954,7 @@ internal sealed unsafe class GlyphSource
         foreach (var family in _chain)
         {
             var (info, syntheticBold, _) = family.Resolve(bold, italic: false);
-            if (LoadedFace.TryLoad(info) is not { } face || face.GlyphIndex(first.Value) == 0)
+            if (LoadedFace.TryLoad(info) is not { BitmapOnly: false } face || face.GlyphIndex(first.Value) == 0)
                 continue;
 
             var font = face.Font;
@@ -962,10 +1011,27 @@ internal sealed unsafe class GlyphSource
         if (CellGlyphs.TryDraw(first.Value, _layout, span, out var procedural))
             return procedural;
 
+        // An emoji comes from the first color font in the chain that has it, as a browser picks the font for the SVG.
+        // Text in another style comes from the first font that has the glyph, in color if that font has color for it.
+        var presentation = EmojiPresentation.Of(text, first);
+        if (presentation == Presentation.Emoji)
+        {
+            foreach (var family in _chain)
+            {
+                if (family.Regular.Color && LoadedFace.TryLoad(family.Regular) is { } face && TryColor(face, text, first, span, out var emoji))
+                    return emoji;
+            }
+        }
+
         foreach (var family in _chain)
         {
             var (info, syntheticBold, syntheticItalic) = family.Resolve(bold, italic);
             if (LoadedFace.TryLoad(info) is not { } face || face.GlyphIndex(first.Value) == 0)
+                continue;
+
+            if (presentation == Presentation.Default && TryColor(face, text, first, span, out var color))
+                return color;
+            if (face.BitmapOnly)
                 continue;
 
             var glyph = Rasterize(face, text, span);
@@ -977,6 +1043,25 @@ internal sealed unsafe class GlyphSource
         }
 
         return CellGlyphs.Tofu(_layout, span);
+    }
+
+    /// <summary>
+    /// The color glyph of <paramref name="text"/> in <paramref name="face"/>: the ligature of its scalars where the font
+    /// has one, such as a keycap, or else <paramref name="first"/> without the marks and selectors after it. It has no
+    /// synthetic bold or italic, which a browser does not draw on an emoji either.
+    /// </summary>
+    private bool TryColor(LoadedFace face, string text, Rune first, int span, out RasterGlyph glyph)
+    {
+        glyph = RasterGlyph.Empty;
+        if (face.Color is not { } color)
+            return false;
+
+        var index = face.GlyphIndex(first.Value);
+        if (index == 0 || color.Draw(face, color.Ligate(face, text, index), _layout, span, TextColor) is not { } drawn)
+            return false;
+
+        glyph = drawn;
+        return true;
     }
 
     /// <summary>
@@ -1511,6 +1596,7 @@ internal sealed class FrameRasterizer
         _windowAlpha = desktop is null ? 255 : (int)Math.Round(Math.Clamp(opacity, 0, 1) * 255, MidpointRounding.AwayFromZero);
         _blur = _windowAlpha < 255 ? Math.Max(blur, 0) : 0;
         _background = ParseColor(theme.Background);
+        glyphs.TextColor = ParseColor(theme.Foreground);
         Pixels = new byte[layout.Width * layout.Height * 3];
         _drawn = new ScreenCell[layout.Rows][];
         for (var row = 0; row < layout.Rows; row++)
@@ -2314,8 +2400,13 @@ internal sealed class FrameRasterizer
                 if ((uint)x >= (uint)_layout.Width)
                     continue;
 
-                int a = glyph.Alpha[gy * glyph.Width + gx];
-                if (a != 0)
+                var i = gy * glyph.Width + gx;
+                int a = glyph.Alpha[i];
+                if (a == 0)
+                    continue;
+                if (glyph.Color is { } rgb)
+                    BlendPixel((y * _layout.Width + x) * 3, (rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2]), a);
+                else
                     BlendPixel((y * _layout.Width + x) * 3, color, a);
             }
         }

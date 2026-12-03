@@ -370,7 +370,7 @@ internal static class PngEncoder
         return value < 128 ? value : 256 - value;
     }
 
-    private static int Paeth(int left, int above, int upperLeft)
+    internal static int Paeth(int left, int above, int upperLeft)
     {
         var estimate = left + above - upperLeft;
         var toLeft = Math.Abs(estimate - left);
@@ -415,4 +415,177 @@ internal static class PngEncoder
 
         return table;
     }
+}
+
+/// <summary>
+/// Reads the PNG images of color emoji fonts (CBDT and sbix) into RGBA: every color type and bit depth, without
+/// interlacing. It checks no CRC, since a font's image is read only to draw it, and a damaged one throws
+/// <see cref="InvalidDataException"/>, after which the glyph is drawn as if it had no color.
+/// </summary>
+internal static class PngDecoder
+{
+    // Larger than any emoji image (Apple Color Emoji has 160 pixels), and small enough that a bad header cannot ask for
+    // more than a few megabytes.
+    private const int MaxSide = 1024;
+
+    /// <summary>The width and height in the IHDR chunk, without decoding the image.</summary>
+    internal static bool TryReadSize(ReadOnlySpan<byte> png, out int width, out int height)
+    {
+        width = height = 0;
+        if (png.Length < 24 || !png[..8].SequenceEqual(Signature) || !png.Slice(12, 4).SequenceEqual("IHDR"u8))
+            return false;
+
+        width = BinaryPrimitives.ReadInt32BigEndian(png[16..]);
+        height = BinaryPrimitives.ReadInt32BigEndian(png[20..]);
+        return width is > 0 and <= MaxSide && height is > 0 and <= MaxSide;
+    }
+
+    /// <summary>RGBA, 4 bytes per pixel with straight alpha, or null when the data is not a PNG this reads.</summary>
+    internal static byte[]? Decode(ReadOnlySpan<byte> png, out int width, out int height)
+    {
+        if (!TryReadSize(png, out width, out height) || png.Length < 33)
+            return null;
+
+        int depth = png[24], type = png[25];
+        if (png[26] != 0 || png[27] != 0 || png[28] != 0)
+            return null; // another compression, filter method, or interlacing
+
+        var channels = type switch { 0 => 1, 2 => 3, 3 => 1, 4 => 2, 6 => 4, _ => 0 };
+        var valid = type switch
+        {
+            0 => depth is 1 or 2 or 4 or 8 or 16,
+            3 => depth is 1 or 2 or 4 or 8,
+            _ => depth is 8 or 16,
+        };
+        if (channels == 0 || !valid)
+            return null;
+
+        ReadOnlySpan<byte> palette = default, transparency = default;
+        using var compressed = new MemoryStream();
+        for (var at = 8; at + 12 <= png.Length;)
+        {
+            var length = BinaryPrimitives.ReadInt32BigEndian(png[at..]);
+            if (length < 0 || at + 12L + length > png.Length)
+                return null;
+
+            var chunk = png.Slice(at + 4, 4);
+            var data = png.Slice(at + 8, length);
+            if (chunk.SequenceEqual("PLTE"u8))
+                palette = data;
+            else if (chunk.SequenceEqual("tRNS"u8))
+                transparency = data;
+            else if (chunk.SequenceEqual("IDAT"u8))
+                compressed.Write(data);
+            else if (chunk.SequenceEqual("IEND"u8))
+                break;
+            at += 12 + length;
+        }
+
+        if (type == 3 && palette.Length < 3)
+            return null;
+
+        var bitsPerPixel = channels * depth;
+        var stride = (width * bitsPerPixel + 7) / 8;
+        var step = Math.Max(1, bitsPerPixel / 8); // the byte to the left that a filter predicts from
+        var rows = new byte[height * (stride + 1)];
+        compressed.Position = 0;
+        using (var zlib = new ZLibStream(compressed, CompressionMode.Decompress))
+            zlib.ReadExactly(rows);
+
+        // The tRNS color of an RGB image as its samples are stored: 16-bit values, or their low bytes for 8-bit samples.
+        byte[]? key = type != 2 || transparency.Length < 6 ? null
+            : depth == 16 ? transparency[..6].ToArray()
+            : [transparency[1], transparency[3], transparency[5]];
+        var rgba = new byte[width * height * 4];
+        for (var y = 0; y < height; y++)
+        {
+            var row = rows.AsSpan(y * (stride + 1) + 1, stride);
+            var up = y == 0 ? default : rows.AsSpan((y - 1) * (stride + 1) + 1, stride);
+            Unfilter(rows[y * (stride + 1)], row, up, step);
+            for (var x = 0; x < width; x++)
+            {
+                var pixel = rgba.AsSpan((y * width + x) * 4, 4);
+                switch (type)
+                {
+                    case 0:
+                        {
+                            var gray = Sample(row, x, depth);
+                            pixel[0] = pixel[1] = pixel[2] = Scale(gray, depth);
+                            pixel[3] = transparency.Length >= 2 && gray == BinaryPrimitives.ReadUInt16BigEndian(transparency) ? (byte)0 : (byte)255;
+                            break;
+                        }
+
+                    case 3:
+                        {
+                            var index = Sample(row, x, depth);
+                            if (index * 3 + 3 > palette.Length)
+                                throw new InvalidDataException("palette index out of range");
+                            palette.Slice(index * 3, 3).CopyTo(pixel);
+                            pixel[3] = index < transparency.Length ? transparency[index] : (byte)255;
+                            break;
+                        }
+
+                    default:
+                        {
+                            // Gray with alpha, RGB, or RGBA at 8 or 16 bits: the high byte of a 16-bit sample.
+                            var size = depth / 8;
+                            var source = row.Slice(x * channels * size, channels * size);
+                            if (type == 4)
+                            {
+                                pixel[0] = pixel[1] = pixel[2] = source[0];
+                                pixel[3] = source[size];
+                            }
+                            else
+                            {
+                                pixel[0] = source[0];
+                                pixel[1] = source[size];
+                                pixel[2] = source[2 * size];
+                                pixel[3] = type == 6 ? source[3 * size] : key is not null && source.SequenceEqual(key) ? (byte)0 : (byte)255;
+                            }
+
+                            break;
+                        }
+                }
+            }
+        }
+
+        return rgba;
+    }
+
+    private static ReadOnlySpan<byte> Signature => [0x89, (byte)'P', (byte)'N', (byte)'G', 0x0D, 0x0A, 0x1A, 0x0A];
+
+    private static void Unfilter(byte filter, Span<byte> row, ReadOnlySpan<byte> up, int step)
+    {
+        for (var i = 0; i < row.Length; i++)
+        {
+            int left = i >= step ? row[i - step] : 0;
+            int above = up.IsEmpty ? 0 : up[i];
+            int upperLeft = i >= step && !up.IsEmpty ? up[i - step] : 0;
+            var predicted = filter switch
+            {
+                0 => 0,
+                1 => left,
+                2 => above,
+                3 => (left + above) / 2,
+                4 => PngEncoder.Paeth(left, above, upperLeft),
+                _ => throw new InvalidDataException($"unknown PNG filter {filter}"),
+            };
+            row[i] = (byte)(row[i] + predicted);
+        }
+    }
+
+    // The sample of pixel x in a row of 1, 2, 4, 8, or 16-bit samples of one channel.
+    private static int Sample(ReadOnlySpan<byte> row, int x, int depth) => depth switch
+    {
+        16 => BinaryPrimitives.ReadUInt16BigEndian(row[(x * 2)..]),
+        8 => row[x],
+        _ => (row[x * depth / 8] >> (8 - depth - x * depth % 8)) & ((1 << depth) - 1),
+    };
+
+    private static byte Scale(int sample, int depth) => depth switch
+    {
+        16 => (byte)(sample >> 8),
+        8 => (byte)sample,
+        _ => (byte)(sample * 255 / ((1 << depth) - 1)),
+    };
 }
