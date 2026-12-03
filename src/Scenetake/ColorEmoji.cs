@@ -91,13 +91,13 @@ internal sealed unsafe class ColorFace
     private const int MaxSequence = 16;
 
     private readonly byte* _data;
-    private readonly Table _colr, _cpal, _cbdt, _cblc, _sbix, _cmap, _hmtx, _gsub, _glyf, _loca;
+    private readonly Table _colr, _cpal, _cbdt, _cblc, _sbix, _cmap, _hmtx, _gsub, _morx, _glyf, _loca;
     private readonly bool _longLoca;
     private readonly int _glyphCount, _unitsPerEm, _longMetrics;
     private readonly int _cmapSubtable = -1;
     private int[]? _ligatureLookups;
 
-    private ColorFace(byte* data, int glyphCount, Table colr, Table cpal, Table cbdt, Table cblc, Table sbix, Table cmap, Table head, Table hhea, Table hmtx, Table gsub, Table glyf, Table loca)
+    private ColorFace(byte* data, int glyphCount, Table colr, Table cpal, Table cbdt, Table cblc, Table sbix, Table cmap, Table head, Table hhea, Table hmtx, Table gsub, Table morx, Table glyf, Table loca)
     {
         _data = data;
         _glyphCount = glyphCount;
@@ -109,6 +109,7 @@ internal sealed unsafe class ColorFace
         _cmap = cmap;
         _hmtx = hmtx;
         _gsub = gsub;
+        _morx = morx;
         _glyf = glyf;
         _loca = loca;
         _unitsPerEm = head.Length >= 54 ? BinaryPrimitives.ReadUInt16BigEndian(Span(head)[18..]) : 0;
@@ -141,6 +142,7 @@ internal sealed unsafe class ColorFace
         return new ColorFace(data, glyphCount, colr, cpal, cbdt, cblc, sbix,
             Find(data, size, faceOffset, "cmap"u8), Find(data, size, faceOffset, "head"u8),
             Find(data, size, faceOffset, "hhea"u8), Find(data, size, faceOffset, "hmtx"u8), Find(data, size, faceOffset, "GSUB"u8),
+            Find(data, size, faceOffset, "morx"u8),
             sbix.Length == 0 ? default : Find(data, size, faceOffset, "glyf"u8),
             sbix.Length == 0 ? default : Find(data, size, faceOffset, "loca"u8));
     }
@@ -148,12 +150,13 @@ internal sealed unsafe class ColorFace
     /// <summary>
     /// The glyph that draws a cell's <paramref name="text"/>, whose first scalar is <paramref name="first"/>: the first
     /// glyph after the font's ligatures join the base with the selectors and marks after it, such as the keycap
-    /// 1 U+FE0F U+20E3. Without a ligature it is <paramref name="first"/>. The terminal puts each emoji of a ZWJ
-    /// sequence, a skin tone, or a flag in a cell of its own, so those are not joined here.
+    /// 1 U+FE0F U+20E3. The ligatures are in GSUB, or in morx for a font without GSUB, as HarfBuzz picks between them.
+    /// Without a ligature it is <paramref name="first"/>. The terminal puts each emoji of a ZWJ sequence, a skin tone,
+    /// or a flag in a cell of its own, so those are not joined here.
     /// </summary>
     internal int Ligate(LoadedFace face, string text, int first)
     {
-        if (_gsub.Length == 0 || !Rune.TryGetRuneAt(text, 0, out var start) || start.Utf16SequenceLength == text.Length)
+        if ((_gsub.Length == 0 && _morx.Length == 0) || !Rune.TryGetRuneAt(text, 0, out var start) || start.Utf16SequenceLength == text.Length)
             return first;
 
         Span<int> glyphs = stackalloc int[MaxSequence];
@@ -176,19 +179,27 @@ internal sealed unsafe class ColorFace
 
         try
         {
-            var gsub = Span(_gsub);
-            var lookups = _ligatureLookups ??= LigatureLookups(gsub);
             var mapped = length;
-            length = Ligate(gsub, lookups, glyphs[..length]);
+            length = Ligate(glyphs[..length]);
             // A font may list a sequence with or without U+FE0F: the one that joins into fewer glyphs is drawn.
-            if (length > 1 && bareLength > 1 && bareLength < mapped && Ligate(gsub, lookups, bare[..bareLength]) < length)
+            if (length > 1 && bareLength > 1 && bareLength < mapped && Ligate(bare[..bareLength]) < length)
                 return bare[0];
-            return glyphs[0];
+            return length > 0 ? glyphs[0] : first;
         }
         catch (Exception ex) when (ex is ArgumentOutOfRangeException or IndexOutOfRangeException or InvalidDataException or OverflowException or IOException)
         {
             return first;
         }
+    }
+
+    // Joins `glyphs` in place through GSUB, or else morx, and gives how many remain.
+    private int Ligate(Span<int> glyphs)
+    {
+        if (_gsub.Length == 0)
+            return Morx.Apply(Span(_morx), glyphs, _glyphCount);
+
+        var gsub = Span(_gsub);
+        return Ligate(gsub, _ligatureLookups ??= LigatureLookups(gsub), glyphs);
     }
 
     // The GSUB lookups of the ccmp, liga, rlig, and clig features that are ligatures, directly or through an extension.

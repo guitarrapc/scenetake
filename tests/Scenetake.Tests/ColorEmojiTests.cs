@@ -6,8 +6,9 @@ using Scenetake.TestSupport;
 namespace Scenetake.Tests;
 
 // Color emoji in raster output (mp4, GIF, PNG). Small fonts built here, one for each color format, check every path on
-// every OS: COLR version 0 and 1 (Windows), CBDT (Linux), sbix (macOS), and GSUB ligatures. macOS CI also requires
-// Apple Color Emoji so a font discovery regression cannot turn the installed-font check into a skip.
+// every OS: COLR version 0 and 1 (Windows), CBDT (Linux), sbix (macOS), and ligatures in GSUB and in morx (macOS).
+// macOS CI also requires Apple Color Emoji so a font discovery regression cannot turn the installed-font check into a
+// skip.
 
 public sealed class ColorEmojiTests
 {
@@ -60,6 +61,18 @@ public sealed class ColorEmojiTests
     public async Task KeycapLigatureIsDrawn() => await Assert.That(Skipping.Run(ColorEmojiCases.KeycapLigatureIsDrawn)).IsTrue();
 
     [Test]
+    public async Task MorxLookupsInEveryFormat() => await Assert.That(ColorEmojiCases.MorxLookupsInEveryFormat()).IsTrue();
+
+    [Test]
+    public async Task MorxLigatureJoinsAndDeletesItsComponents() => await Assert.That(ColorEmojiCases.MorxLigatureJoinsAndDeletesItsComponents()).IsTrue();
+
+    [Test]
+    public async Task MorxContextualReplacesTheMarkAndTheCurrentGlyph() => await Assert.That(ColorEmojiCases.MorxContextualReplacesTheMarkAndTheCurrentGlyph()).IsTrue();
+
+    [Test]
+    public async Task MorxRunsTheDefaultHorizontalSubtables() => await Assert.That(ColorEmojiCases.MorxRunsTheDefaultHorizontalSubtables()).IsTrue();
+
+    [Test]
     public async Task EmojiComesFromTheFirstColorFont() => await Assert.That(Skipping.Run(ColorEmojiCases.EmojiComesFromTheFirstColorFont)).IsTrue();
 
     [Test]
@@ -91,6 +104,9 @@ internal static class ColorEmojiCases
     // Glyphs of the outline fonts: shapes for layers, then the glyphs that characters map to, each a square.
     private const int Square = 1, Small = 2, Corner = 3, Bar = 4, EmojiA = 5, EmojiB = 6, EmojiC = 7, Heart = 8, One = 9, Selector = 10, Keycap = 11, KeycapLigature = 12, Smile = 13,
         EmojiD = 14, Loop = 15, BadOffset = 16, EmojiG = 17;
+
+    // The coverage of a morx subtable for horizontal text only, which most have.
+    private const uint Horizontal = 0;
 
     internal static bool PresentationFollowsUnicode()
     {
@@ -559,7 +575,91 @@ internal static class ColorEmojiCases
             });
         }
 
+        // A font without GSUB, as Apple Color Emoji, joins through morx: the sequence with U+FE0F, or without it.
+        foreach (var withSelector in new[] { true, false })
+        {
+            var font = StandardFont($"Test Morx Keycap {withSelector}");
+            font.Tables["COLR"] = ColrV0((KeycapLigature, [(Square, Blue)]));
+            font.Tables["CPAL"] = Cpal();
+            font.Tables["morx"] = MorxTable(1, (2, Horizontal, 1, withSelector ? MorxKeycaps(KeycapLigature, Heart) : MorxKeycaps(null, KeycapLigature)));
+            ok &= WithGlyphs(font, glyphs => Near(At(glyphs.Get("1\uFE0F\u20E3", false, false, 2), 500, 400), Palette[Blue], $"the morx keycap, listed with U+FE0F {withSelector}"));
+        }
+
+        // GSUB comes before morx, as in HarfBuzz: here morx would join the keycap into Heart, which has no color.
+        var both = StandardFont("Test GSUB And Morx Keycap");
+        both.Tables["COLR"] = ColrV0((KeycapLigature, [(Square, Blue)]));
+        both.Tables["CPAL"] = Cpal();
+        both.Tables["GSUB"] = GsubLigature(One, [Selector, Keycap], KeycapLigature, false);
+        both.Tables["morx"] = MorxTable(1, (2, Horizontal, 1, MorxKeycaps(Heart, Heart)));
+        ok &= WithGlyphs(both, glyphs => Near(At(glyphs.Get("1\uFE0F\u20E3", false, false, 2), 500, 400), Palette[Blue], "GSUB before morx"));
+
+        // A morx table cut short joins nothing. The face is read alone: through the fallback chain, an installed emoji
+        // font would draw the keycap instead.
+        var cut = StandardFont("Test Cut Morx Keycap");
+        cut.Tables["COLR"] = ColrV0((KeycapLigature, [(Square, Blue)]));
+        cut.Tables["CPAL"] = Cpal();
+        cut.Tables["morx"] = MorxTable(1, (2, Horizontal, 1, MorxKeycaps(KeycapLigature, Heart)))[..60];
+        ok &= WithFace(cut, face => Check(face.Color!.Ligate(face, "1\uFE0F\u20E3", One) == One, "a morx table cut short joins nothing"));
         return ok;
+    }
+
+    internal static bool MorxLookupsInEveryFormat()
+    {
+        // A noncontextual subtable maps 5, 6, and 8 alone and 12 to 14 to one glyph. 7 sits inside the range of format
+        // 4, 8, and 10, and maps to itself; 3 and 16 are outside every range.
+        (int, int)[] map = [(5, 9), (6, 10), (8, 11), (12, 15), (13, 15), (14, 15)];
+        var ok = true;
+        foreach (var (format, size) in new[] { (0, 2), (2, 2), (4, 2), (6, 2), (8, 2), (10, 1), (10, 2), (10, 4) })
+        {
+            ok &= Shape(MorxTable(1, (4, Horizontal, 1, AatLookup(format, map, size))), [5, 6, 7, 8, 3, 13, 16], [9, 10, 7, 11, 3, 15, 16],
+                $"lookup format {format} with {size} byte values");
+        }
+
+        return ok;
+    }
+
+    internal static bool MorxLigatureJoinsAndDeletesItsComponents()
+    {
+        var keycaps = MorxTable(1, (2, Horizontal, 1, MorxKeycaps(KeycapLigature, Heart)));
+        return Shape(keycaps, [One, Selector, Keycap], [KeycapLigature], "1 U+FE0F U+20E3")
+            && Shape(keycaps, [One, Keycap], [Heart], "1 U+20E3")
+            && Shape(keycaps, [Square, One, Selector, Keycap, One, Keycap, Small], [Square, KeycapLigature, Heart, Small], "two keycaps among other glyphs")
+            && Shape(keycaps, [One, One, Keycap], [One, Heart], "the second 1 is the keycap's")
+            && Shape(keycaps, [One, Selector], [One, Selector], "no action at the end of the text")
+            // A keycap alone runs the three-component action on a stack of one, which stops without a ligature.
+            && Shape(keycaps, [Keycap], [Keycap], "a stack underflow")
+            && Shape(keycaps, [Selector, Keycap], [Selector, Keycap], "a stack underflow after a glyph that is no component")
+            // One stays under the cursor until the bound moves it on, and is still one component.
+            && Shape(MorxTable(1, (2, Horizontal, 1, MorxKeycaps(KeycapLigature, Heart, dontAdvance: true))), [One, Selector, Keycap], [KeycapLigature],
+                "a component that does not advance");
+    }
+
+    internal static bool MorxContextualReplacesTheMarkAndTheCurrentGlyph()
+    {
+        var contextual = MorxTable(1, (1, Horizontal, 1, MorxContextual(loop: false)));
+        return Shape(contextual, [One, Selector], [Square, Small], "the marked 1 and the selector after it")
+            && Shape(contextual, [Square, One, Selector, One], [Square, Square, Small, Square], "the last 1, marked, at the end of the text")
+            && Shape(contextual, [Selector], [Selector], "nothing at the end of the text when no glyph is marked")
+            && Shape(contextual, [Selector, One], [Selector, Square], "a glyph marked after a glyph that is not")
+            && Shape(MorxTable(1, (1, Horizontal, 1, MorxContextual(loop: true))), [Square, One, Selector], [Square, Square, Small],
+                "an entry that never advances is moved on");
+    }
+
+    internal static bool MorxRunsTheDefaultHorizontalSubtables()
+    {
+        var keycaps = MorxKeycaps(KeycapLigature, Heart);
+        var oneToSquare = AatLookup(6, [(One, Square)]);
+        var squareToSmall = AatLookup(6, [(Square, Small)]);
+        return Shape(MorxTable(1, (2, Horizontal, 2, keycaps)), [One, Selector, Keycap], [One, Selector, Keycap], "a subtable whose flags are off by default")
+            && Shape(MorxTable(1, (2, 0x80000000, 1, keycaps)), [One, Selector, Keycap], [One, Selector, Keycap], "a vertical subtable")
+            && Shape(MorxTable(1, (2, 0xA0000000, 1, keycaps)), [One, Selector, Keycap], [KeycapLigature], "a subtable for both directions")
+            && Shape(MorxTable(1, (2, 0x40000000, 1, keycaps)), [Keycap, Selector, One], [KeycapLigature], "a descending subtable reads from the end")
+            // The subtables run in order, each on what the one before it made.
+            && Shape(MorxTable(1, (4, Horizontal, 1, oneToSquare), (4, Horizontal, 1, squareToSmall)), [One, Square], [Small, Small], "subtables in order")
+            && Shape(MorxTable(3, (4, Horizontal, 2, oneToSquare)), [One], [Square], "a subtable whose flag is one of the defaults")
+            // Rearrangement and insertion subtables are skipped, and a table of another version is not read.
+            && Shape(MorxTable(1, (0, Horizontal, 1, keycaps), (5, Horizontal, 1, keycaps)), [One, Selector, Keycap], [One, Selector, Keycap], "rearrangement and insertion")
+            && Shape([.. MorxTable(1, (4, Horizontal, 1, oneToSquare)).Select((b, i) => i == 1 ? (byte)1 : b)], [One], [One], "morx version 1");
     }
 
     internal static bool EmojiComesFromTheFirstColorFont()
@@ -706,10 +806,16 @@ internal static class ColorEmojiCases
                     && SaturatedPixels(appleGlyph) > 100, "Apple Color Emoji is discovered, loaded and drawn in color"))
                     return false;
 
-                var digit = apple!.GlyphIndex('1');
-                if (!Check(digit == 0 || apple.Color!.Ligate(apple, "1\uFE0F\u20E3", digit) == digit,
-                    "the Apple font does not provide a keycap ligature through this GSUB path"))
-                    return false;
+                // The Apple font has no GSUB: its keycaps join in morx, into images that a lone digit does not have.
+                var source = GlyphSource.Create("monospace", null, Layout());
+                foreach (var keycap in new[] { "1\uFE0F\u20E3", "#\uFE0F\u20E3", "*\uFE0F\u20E3" })
+                {
+                    var digit = apple!.GlyphIndex(keycap[0]);
+                    var joined = apple.Color!.Ligate(apple, keycap, digit);
+                    if (!Check(digit != 0 && joined != digit && apple.Color.Draw(apple, joined, Layout(), 2, (0, 0, 0)) is { Color: not null } drawn
+                        && OpaquePixels(drawn) > 1000 && OpaquePixels(source.Get(keycap, false, false, 2)) > 1000, $"Apple Color Emoji joins {keycap} through morx"))
+                        return false;
+                }
             }
             else if (!FontCatalog.Installed.Any(info => info.Color && LoadedFace.TryLoad(info) is { } face && face.GlyphIndex(smile) != 0))
             {
@@ -737,6 +843,9 @@ internal static class ColorEmojiCases
 
             return colorful;
         }
+
+        // The opaque pixels of a glyph in its own colors: none for one drawn in the foreground.
+        static int OpaquePixels(RasterGlyph glyph) => glyph.Color is null ? 0 : glyph.Alpha.Count(a => a == 255);
     }
 
     // A 100 pixel wide image: the top half red, the bottom half blue, and the 10 columns at the left transparent.
@@ -1035,6 +1144,176 @@ internal static class ColorEmojiCases
         var featureList = new Bytes().U16(1).Raw("ccmp"u8.ToArray()).U16(8).U16(0).U16(1).U16(0);
         return new Bytes().U16(1).U16(0).U16(10).U16(12).U16(12 + featureList.Length).U16(0)
             .Raw(featureList.ToArray()).Raw(lookupList.ToArray()).ToArray();
+    }
+
+    // Runs morx over `glyphs` of a font of 20 glyphs and compares the glyphs that remain with `expected`.
+    private static bool Shape(byte[] morx, int[] glyphs, int[] expected, string what)
+    {
+        var buffer = glyphs.ToArray();
+        var length = Morx.Apply(morx, buffer, 20);
+        return Check(buffer.AsSpan(0, length).SequenceEqual(expected), $"{what}: expected {string.Join(',', expected)}, got {string.Join(',', buffer.Take(length))}");
+    }
+
+    // A morx table of version 2 with one chain whose default flags are `flags`: a feature entry, then the subtables in
+    // order, each its type, coverage bits, feature flags, and body.
+    private static byte[] MorxTable(uint flags, params (int Type, uint Coverage, uint Flags, byte[] Body)[] subtables)
+    {
+        var chain = new Bytes();
+        foreach (var (type, coverage, subtableFlags, body) in subtables)
+            chain.U32(12 + body.Length).U32(coverage | (uint)type).U32(subtableFlags).Raw(body);
+        return new Bytes().U16(2).U16(0).U32(1)
+            .U32(flags).U32(16 + 12 + chain.Length).U32(1).U32(subtables.Length)
+            .U16(1).U16(0).U32(flags).U32(0xFFFFFFFF) // required ligatures on, which the default flags already are
+            .Raw(chain.ToArray()).ToArray();
+    }
+
+    // The extended state table that begins a contextual or ligature subtable: the classes of glyphs (4 and up, through a
+    // lookup of format 2), a row of entry indices by class for each state, and the entries; then the subtable's own
+    // tables, whose offsets follow the four of the header.
+    private static byte[] StateTable(int classes, (int Glyph, int Value)[] glyphClasses, int[][] states, byte[] entries, params byte[][] tables)
+    {
+        var classTable = AatLookup(2, glyphClasses);
+        var stateArray = new Bytes();
+        foreach (var entry in states.SelectMany(row => row))
+            stateArray.U16(entry);
+        var header = 16 + tables.Length * 4;
+        var body = new Bytes().U32(classes).U32(header).U32(header + classTable.Length).U32(header + classTable.Length + stateArray.Length);
+        var offset = header + classTable.Length + stateArray.Length + entries.Length;
+        foreach (var table in tables)
+        {
+            body.U32(offset);
+            offset += table.Length;
+        }
+
+        body.Raw(classTable).Raw(stateArray.ToArray()).Raw(entries);
+        foreach (var table in tables)
+            body.Raw(table);
+        return body.ToArray();
+    }
+
+    // A ligature subtable that joins 1 U+FE0F U+20E3 (glyphs One, Selector, Keycap) into `withSelector` and 1 U+20E3 into
+    // `alone`, as Apple Color Emoji joins its keycaps. Without `withSelector`, a selector after 1 starts over. Each action
+    // pops a component and adds the component table's entry for its glyph to the ligature's index: 0 for each component
+    // of the first ligature, and 1 for the keycap of the second. A keycap with no 1 before it runs the first ligature's
+    // actions on a stack too short for them. With `dontAdvance`, the cursor stays on a 1 that it sets as a component.
+    private static byte[] MorxKeycaps(int? withSelector, int alone, bool dontAdvance = false)
+    {
+        const int SetComponent = 0x8000, DontAdvance = 0x4000, PerformAction = 0x2000;
+        const long Last = 0x80000000;
+        var entries = new Bytes()
+            .U16(0).U16(0).U16(0) // 0: nothing, and back to the start
+            .U16(2).U16(SetComponent | (dontAdvance ? DontAdvance : 0)).U16(0) // 1: a 1 is a component
+            .U16(3).U16(SetComponent).U16(0) // 2: the selector after it is a component
+            .U16(0).U16(SetComponent | PerformAction).U16(0) // 3: the keycap ends 1 U+FE0F U+20E3, through actions 0 to 2
+            .U16(0).U16(SetComponent | PerformAction).U16(3); // 4: the keycap ends 1 U+20E3, through actions 3 and 4
+        // The classes: end of text, out of bounds, deleted, end of line, One, Selector, and Keycap.
+        int[] start = [0, 0, 0, 0, 1, 0, 3];
+        int[] afterOne = [0, 0, 0, 0, 1, withSelector is null ? 0 : 2, 4];
+        int[] afterSelector = [0, 0, 0, 0, 1, 0, 3];
+        var actions = new Bytes().U32(Pop(Keycap, 0)).U32(Pop(Selector, 1)).U32(Last | Pop(One, 2)).U32(Pop(Keycap, 3)).U32(Last | Pop(One, 2));
+        var components = new Bytes().U16(0).U16(0).U16(0).U16(1);
+        var ligatures = new Bytes().U16(withSelector ?? 0).U16(alone);
+        return StateTable(7, [(One, 4), (Selector, 5), (Keycap, 6)], [start, start, afterOne, afterSelector], entries.ToArray(),
+            actions.ToArray(), components.ToArray(), ligatures.ToArray());
+
+        // An action whose 30-bit offset takes `glyph` to entry `component` of the component table.
+        static long Pop(int glyph, int component) => (component - glyph) & 0x3FFFFFFF;
+    }
+
+    // A contextual subtable: a 1 (One) that a selector follows becomes Square, and the selector Small, and a 1 that is
+    // marked last becomes Square at the end of the text. In the start state the end of the text would turn a selector
+    // under the cursor into Small, which CoreText does not do when no glyph is marked. With `loop`, the cursor stays on
+    // a glyph of no class until the bound moves it on.
+    private static byte[] MorxContextual(bool loop)
+    {
+        var entries = new Bytes()
+            .U16(0).U16(loop ? 0x4000 : 0).U16(0xFFFF).U16(0xFFFF) // 0: nothing
+            .U16(2).U16(0x8000).U16(0xFFFF).U16(0xFFFF) // 1: mark the 1
+            .U16(0).U16(0).U16(0).U16(1) // 2: a selector after it: the mark through lookup 0, the selector through lookup 1
+            .U16(0).U16(0).U16(0xFFFF).U16(1) // 3: the end of the text in the start state: the current glyph through lookup 1
+            .U16(0).U16(0).U16(0).U16(0xFFFF); // 4: the end of the text after a 1: the mark through lookup 0
+        // The classes: end of text, out of bounds, deleted, end of line, One, and Selector.
+        int[] start = [3, 0, 0, 0, 1, 0];
+        int[] afterOne = [4, 0, 0, 0, 1, 2];
+        var mark = AatLookup(6, [(One, Square)]);
+        var current = AatLookup(8, [(Selector, Small)]);
+        var substitutions = new Bytes().U32(8).U32(8 + mark.Length).Raw(mark).Raw(current);
+        return StateTable(6, [(One, 4), (Selector, 5)], [start, start, afterOne], entries.ToArray(), substitutions.ToArray());
+    }
+
+    // An AAT lookup table of `format` that gives each glyph in `values` its value; format 10 stores values of `size`
+    // bytes. Format 0 has a value for each of 20 glyphs, and formats 4, 8, and 10 for each glyph from the first in
+    // `values` to the last: a glyph not in `values` keeps itself. Formats 2, 4, and 6 end with the 0xFFFF unit that
+    // fonts have, and format 2 has a segment for each run of glyphs with one value.
+    private static byte[] AatLookup(int format, (int Glyph, int Value)[] values, int size = 2)
+    {
+        var map = values.ToDictionary(v => v.Glyph, v => v.Value);
+        var glyphs = map.Keys.Order().ToArray();
+        int first = glyphs[0], last = glyphs[^1];
+        var table = new Bytes().U16(format);
+        switch (format)
+        {
+            case 0:
+                for (var glyph = 0; glyph < 20; glyph++)
+                    table.U16(map.GetValueOrDefault(glyph, glyph));
+                break;
+            case 2:
+                {
+                    var segments = new List<(int Last, int First, int Value)>();
+                    foreach (var glyph in glyphs)
+                    {
+                        if (segments.Count > 0 && segments[^1].Last == glyph - 1 && segments[^1].Value == map[glyph])
+                            segments[^1] = segments[^1] with { Last = glyph };
+                        else
+                            segments.Add((glyph, glyph, map[glyph]));
+                    }
+
+                    BinarySearchHeader(table, 6, segments.Count + 1);
+                    foreach (var segment in segments)
+                        table.U16(segment.Last).U16(segment.First).U16(segment.Value);
+                    table.U16(0xFFFF).U16(0xFFFF).U16(0);
+                    break;
+                }
+
+            case 4:
+                // One segment from the first glyph to the last, whose values follow the two units.
+                BinarySearchHeader(table, 6, 2);
+                table.U16(last).U16(first).U16(12 + 2 * 6).U16(0xFFFF).U16(0xFFFF).U16(0);
+                for (var glyph = first; glyph <= last; glyph++)
+                    table.U16(map.GetValueOrDefault(glyph, glyph));
+                break;
+            case 6:
+                BinarySearchHeader(table, 4, glyphs.Length + 1);
+                foreach (var glyph in glyphs)
+                    table.U16(glyph).U16(map[glyph]);
+                table.U16(0xFFFF).U16(0);
+                break;
+            case 8:
+                table.U16(first).U16(last - first + 1);
+                for (var glyph = first; glyph <= last; glyph++)
+                    table.U16(map.GetValueOrDefault(glyph, glyph));
+                break;
+            case 10:
+                table.U16(size).U16(first).U16(last - first + 1);
+                for (var glyph = first; glyph <= last; glyph++)
+                {
+                    var value = map.GetValueOrDefault(glyph, glyph);
+                    _ = size switch { 1 => table.U8(value), 2 => table.U16(value), _ => table.U32(value) };
+                }
+
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(format));
+        }
+
+        return table.ToArray();
+    }
+
+    private static void BinarySearchHeader(Bytes table, int unitSize, int units)
+    {
+        var selector = System.Numerics.BitOperations.Log2((uint)units);
+        var range = unitSize << selector;
+        table.U16(unitSize).U16(units).U16(range).U16(selector).U16(unitSize * units - range);
     }
 
     internal static class Paints
