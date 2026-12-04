@@ -1,7 +1,7 @@
 {
   "name": "scenetake",
   "version": "1.5.0",
-  "description": "Run a YAML scenario and record terminal output as asciinema v3 .cast and animated .svg without installing asciinema",
+  "description": "Record terminal demos and screenshots from a YAML scenario: it runs the commands for real and writes an animated SVG, PNG, GIF, or mp4, and an asciinema v3 .cast",
   "license": "MIT",
   "repository": {
     "type": "git",
