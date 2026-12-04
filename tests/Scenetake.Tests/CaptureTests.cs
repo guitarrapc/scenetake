@@ -1,3 +1,4 @@
+using static Scenetake.Core.ScenarioCast;
 using Scenetake.TestSupport;
 
 namespace Scenetake.Tests;
@@ -18,6 +19,9 @@ public sealed class CaptureTests
 
     [Test]
     public async Task InteractiveStep() => await Assert.That(CaptureCases.InteractiveStep()).IsTrue();
+
+    [Test]
+    public async Task InteractiveStepTakesTheTypedKeys() => await Assert.That(CaptureCases.InteractiveStepTakesTheTypedKeys()).IsTrue();
 
     [Test]
     public async Task NoteSaysWhatToDo() => await Assert.That(CaptureCases.NoteSaysWhatToDo()).IsTrue();
@@ -85,6 +89,44 @@ internal static class CaptureCases
         var ok = Expect(yaml.EndsWith("  - run: \"vim\"\n    pty: true\n    interactive: true\n", StringComparison.Ordinal), $"interactive: {error}{Environment.NewLine}{yaml}");
         ok &= Expect(Finish(new CaptureRequest { Command = "vim", Interactive = true, Pipe = true }, OutputFormat.Svg).Error.Contains("--interactive needs a PTY", StringComparison.Ordinal), "--pipe");
         ok &= Expect(Finish(new CaptureRequest { Command = "vim", Interactive = true, Timeout = 3 }, OutputFormat.Svg).Error.Contains("--interactive ends when the command does", StringComparison.Ordinal), "--timeout");
+        return ok;
+    }
+
+    // capture --interactive --save-scenario: the keys typed take the place of interactive: true, and the scenario then
+    // types them. Anything else in the file stays as it was.
+    internal static bool InteractiveStepTakesTheTypedKeys()
+    {
+        var request = new CaptureRequest { Command = "git log --oneline | fzf", Interactive = true, SavePath = Path.GetFullPath("log.yaml") };
+        var (yaml, error) = Finish(request, OutputFormat.Svg);
+        var typed = new SavedStepKeys(1, request.Command, 0.05,
+            [KeyRecordingCases.At(5.2, "f"), KeyRecordingCases.At(5.3, "i"), KeyRecordingCases.At(5.4, "x"), KeyRecordingCases.At(6.3, "\u001b[B"), KeyRecordingCases.At(7.0, "\r")], []);
+        var keys = RecordedKeys.FormatKeys(typed);
+        var ok = Expect(keys is not null && error.Length == 0, $"no keys: {error}");
+        if (!ok)
+            return false;
+
+        var saved = request.YamlWithKeys(keys!);
+        ok &= Expect(saved == yaml[..^"    interactive: true\n".Length] + keys, $"keys in place of interactive: true:{Environment.NewLine}{saved}");
+        ok &= Expect(!saved.Contains("interactive", StringComparison.Ordinal), $"still interactive:{Environment.NewLine}{saved}");
+        var problems = ScenarioSchemaCases.Problems(ScenarioSchemaCases.ReadYaml(saved));
+        ok &= Expect(problems.Count == 0, $"schema: {string.Join(", ", problems)}");
+        var scenario = ParseScenario(saved);
+        ok &= Expect(FindStepKeyError(scenario) is null, $"error: {FindStepKeyError(scenario)}{Environment.NewLine}{saved}");
+        if (!ok)
+            return false;
+
+        var written = string.Concat(BuildKeyActions(ParseCommand(scenario.Steps![0]).Extra, 0.05, 0, new Random(1)).Select(static action => action.Text));
+        ok &= Expect(written == "fix\u001b[B\r", $"keys write {KeyRecordingCases.Show(written)}{Environment.NewLine}{saved}");
+
+        // Nothing to type, nothing typed or only a click, and the step stays interactive. A step that is not interactive
+        // has no line to replace.
+        ok &= Expect(RecordedKeys.FormatKeys(typed with { Input = [] }, needsAKey: true) is null, "keys without a key typed");
+        var click = typed with { Input = [KeyRecordingCases.At(1.0, "\u001b[<0;3;4M")] };
+        ok &= Expect(RecordedKeys.FormatKeys(click, needsAKey: true) is null, $"keys for a click:{Environment.NewLine}{RecordedKeys.FormatKeys(click, needsAKey: true)}");
+        ok &= Expect(RecordedKeys.FormatKeys(click) is { } notes && notes.Contains("not saved: mouse input", StringComparison.Ordinal), "the --save-keys file still notes the click");
+        var plain = new CaptureRequest { Command = "git log", SavePath = Path.GetFullPath("plain.yaml") };
+        var (plainYaml, _) = Finish(plain, OutputFormat.Svg);
+        ok &= Expect(plain.YamlWithKeys(keys!) == plainYaml, $"keys in a step that is not interactive:{Environment.NewLine}{plain.YamlWithKeys(keys!)}");
         return ok;
     }
 

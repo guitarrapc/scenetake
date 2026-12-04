@@ -955,11 +955,14 @@ async Task<CommandExecution> AfterStep(Task<CommandExecution> running)
     return execution;
 }
 
-// The keys a person types in the interactive steps, for --save-keys. They are written even when the recording
-// stops at a later step: getting them again would mean doing the whole session again.
-List<SavedStepKeys>? savedKeys = saveKeysPath is null ? null : [];
+// The keys a person types in the interactive steps, for --save-keys, or for the scenario that capture --interactive
+// --save-scenario wrote. They are written even when the recording stops at a later step: getting them again would mean
+// doing the whole session again.
+List<SavedStepKeys>? savedKeys = saveKeysPath is not null || capture is { Interactive: true, SavePath: not null } ? [] : null;
 string? SaveKeys()
 {
+    if (capture?.SavePath is not null)
+        return SaveCaptureKeys();
     if (saveKeysPath is null || savedKeys is null)
         return null;
     if (savedKeys.Count == 0)
@@ -980,6 +983,34 @@ string? SaveKeys()
     }
 
     Console.Error.WriteLine($"Written: {FormatDisplayPath(saveKeysPath)}  (keys of {savedKeys.Count} interactive step{(savedKeys.Count == 1 ? "" : "s")})");
+    return null;
+}
+
+// capture --interactive --save-scenario: scenetake wrote that scenario, so the keys go into it, in place of
+// interactive: true, and recording it again types them. A session with no key to type, such as one of mouse clicks,
+// leaves the step interactive: an empty keys list would type nothing.
+string? SaveCaptureKeys()
+{
+    if (capture is not { Interactive: true } || savedKeys is not [var step, ..] || RecordedKeys.FormatKeys(step, needsAKey: true) is not { } keys)
+        return null;
+
+    try
+    {
+        // A file edited while the command ran is the person's now, and scenetake does not write over it.
+        if (File.ReadAllText(scenarioPath, Encoding.UTF8) != capture.Yaml)
+        {
+            Console.Error.WriteLine($"Warning: {FormatDisplayPath(scenarioPath)} changed while the command ran, so the keys you typed were not saved in it.");
+            return null;
+        }
+
+        File.WriteAllText(scenarioPath, capture.YamlWithKeys(keys), new UTF8Encoding(false));
+    }
+    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+    {
+        return $"cannot write the keys to the scenario: {ex.Message}";
+    }
+
+    Console.Error.WriteLine($"Written: {FormatDisplayPath(scenarioPath)}  (with the keys you typed: {RecordCommand(OutputFormat.Cast, scenarioPath)} types them again)");
     return null;
 }
 

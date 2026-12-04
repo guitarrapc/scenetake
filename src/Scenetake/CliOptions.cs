@@ -173,6 +173,20 @@ sealed class CaptureRequest
     }
 
     /// <summary>
+    /// The saved scenario with <paramref name="keys"/> (<see cref="RecordedKeys.FormatKeys"/>) in place of
+    /// <c>interactive: true</c>, so recording it again types what the person typed. Unchanged when the step is not
+    /// interactive.
+    /// </summary>
+    internal string YamlWithKeys(string keys)
+    {
+        // The step's last line: --interactive takes no --timeout.
+        const string InteractiveLine = "    interactive: true\n";
+        return Yaml.EndsWith(InteractiveLine, StringComparison.Ordinal)
+            ? string.Concat(Yaml.AsSpan(0, Yaml.Length - InteractiveLine.Length), keys)
+            : Yaml;
+    }
+
+    /// <summary>
     /// The style options as <c>render</c> keys, in the order the README lists them, or nothing without any. An image
     /// background is written relative to <paramref name="folder"/>, where the scenario reads it from.
     /// </summary>

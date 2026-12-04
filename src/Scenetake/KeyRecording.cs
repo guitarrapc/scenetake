@@ -209,18 +209,26 @@ internal static class RecordedKeys
             builder.Append("  # step ").Append(step.Number.ToString(CultureInfo.InvariantCulture)).Append('\n');
             builder.Append("  - run: ").Append(Quote(step.Run)).Append('\n');
             builder.Append("    pty: true\n");
-            var entries = ToEntries(Decode(step.Input, step.HiddenInput), step.TypingSpeed);
-            if (entries.Count == 0)
-            {
-                builder.Append("    # no keys were typed in this step\n");
-                continue;
-            }
-
-            builder.Append("    keys:\n");
-            foreach (var entry in entries)
-                AppendEntry(builder, entry);
+            builder.Append(FormatKeys(step) ?? "    # no keys were typed in this step\n");
         }
 
+        return builder.ToString();
+    }
+
+    /// <summary>
+    /// The <c>keys</c> of one interactive step, indented for a step in a top-level <c>steps</c> list: the block that
+    /// replays what the person typed. Null when no key was typed, and with <paramref name="needsAKey"/> also when the
+    /// block would have only <c>not saved</c> comments, such as for a session of mouse clicks.
+    /// </summary>
+    internal static string? FormatKeys(SavedStepKeys step, bool needsAKey = false)
+    {
+        var entries = ToEntries(Decode(step.Input, step.HiddenInput), step.TypingSpeed);
+        if (entries.Count == 0 || needsAKey && !entries.Exists(static entry => entry.Type is not null || entry.Key is not null))
+            return null;
+
+        var builder = new StringBuilder("    keys:\n");
+        foreach (var entry in entries)
+            AppendEntry(builder, entry);
         return builder.ToString();
     }
 
