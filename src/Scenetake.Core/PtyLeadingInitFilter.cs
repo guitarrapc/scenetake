@@ -1,4 +1,5 @@
 ﻿using System.Buffers;
+using System.Globalization;
 using System.Runtime.InteropServices;
 
 namespace Scenetake.Core;
@@ -9,7 +10,7 @@ namespace Scenetake.Core;
 /// </summary>
 /// <param name="conPty">
 /// Whether ConPTY wrote the output. It starts with line breaks of its own, and it draws the main screen again after any
-/// alternate screen, which is cleanup too when the program drew nothing on it.
+/// alternate screen: its erases are cleanup, even when the program drew nothing on it, and its text stays.
 /// </param>
 internal sealed class PtyLeadingInitFilter(bool conPty = true, bool keepCursorQueries = false)
 {
@@ -28,6 +29,11 @@ internal sealed class PtyLeadingInitFilter(bool conPty = true, bool keepCursorQu
     private int cleanupBytesSeen;
     private bool onAlternateScreen;
     private bool drewOnAlternateScreen;
+    // Where the cleanup after an alternate screen has put ConPTY's cursor: the positions and line breaks it removed
+    // moved it there. The text of ConPTY's redraw goes there (KeepRedrawText). Unknown until a position is removed.
+    private bool cleanupPositionKnown;
+    private int cleanupRow;
+    private int cleanupColumn;
 
     internal int StrippedByteCount { get; private set; }
 
@@ -172,7 +178,10 @@ internal sealed class PtyLeadingInitFilter(bool conPty = true, bool keepCursorQu
         {
             if (TryFindCursorPositionCsiEnd(0, out var cursorCsiEnd, out var foundQuery))
             {
-                StripPending(cursorCsiEnd);
+                if (conPty)
+                    KeepRedrawText(output, cursorCsiEnd);
+                else
+                    StripPending(cursorCsiEnd);
                 cleanupBytesSeen += cursorCsiEnd;
                 return true;
             }
@@ -218,6 +227,12 @@ internal sealed class PtyLeadingInitFilter(bool conPty = true, bool keepCursorQu
         else
         {
             // Any other byte than ESC, a line break or a tab included, is dropped one at a time.
+            if (first == (byte)'\r')
+                cleanupColumn = 1;
+            else if (first == (byte)'\n')
+                cleanupRow++;
+            else
+                cleanupPositionKnown = false;
             StripPending(1);
         }
 
@@ -305,16 +320,27 @@ internal sealed class PtyLeadingInitFilter(bool conPty = true, bool keepCursorQu
                 {
                     mode = FilterMode.AfterAlternateScreenExit;
                     cleanupBytesSeen = 0;
+                    cleanupPositionKnown = false;
                 }
                 return true;
             }
 
             if (ShouldStripCsi(finalByte, parameters, context))
             {
+                if (context == EscapeContext.AfterAlternateScreenExit && finalByte is (byte)'H' or (byte)'f')
+                {
+                    (cleanupRow, cleanupColumn) = ReadPosition(parameters);
+                    cleanupPositionKnown = true;
+                }
+
                 StrippedByteCount += length;
                 pending.RemoveRange(0, length);
                 return true;
             }
+
+            // A cursor move that goes out moves the cursor from a place the output does not show.
+            if (context == EscapeContext.AfterAlternateScreenExit && finalByte is >= (byte)'A' and <= (byte)'G' or (byte)'d' or (byte)'`')
+                cleanupPositionKnown = false;
 
             AppendRange(output, pending, 0, length);
             pending.RemoveRange(0, length);
@@ -555,6 +581,134 @@ internal sealed class PtyLeadingInitFilter(bool conPty = true, bool keepCursorQu
     {
         StrippedByteCount += length;
         pending.RemoveRange(0, length);
+    }
+
+    /// <summary>
+    /// Keeps the text of ConPTY's redraw of the main screen, which the pending output holds up to the cursor position
+    /// that ends it (<paramref name="end"/>), and leaves out its erases. ConPTY draws every row again after an alternate
+    /// screen: the rows it knows with their text, such as the line fzf prints when it leaves the screen, and an erase on
+    /// every row, since it does not know what earlier steps left there. The text goes where the cleanup put the cursor,
+    /// and the line breaks after the last text are left out with the erases, since the position at the end moves the
+    /// cursor anyway.
+    /// </summary>
+    private void KeepRedrawText(List<byte> output, int end)
+    {
+        if (cleanupPositionKnown)
+            AppendPosition(output, cleanupRow, cleanupColumn);
+
+        var finalStart = pending.LastIndexOf(Esc, end - 1);
+        var breaksStart = -1;
+        for (var i = 0; i < finalStart;)
+        {
+            var value = pending[i];
+            if (value is (byte)'\r' or (byte)'\n')
+            {
+                if (breaksStart < 0)
+                    breaksStart = i;
+                i++;
+                continue;
+            }
+
+            var length = 1;
+            if (value == Esc && i + 1 < finalStart && pending[i + 1] == (byte)'[')
+            {
+                var csiEnd = i + 2;
+                while (csiEnd < finalStart && pending[csiEnd] is < 0x40 or > 0x7E)
+                    csiEnd++;
+                if (csiEnd < finalStart)
+                {
+                    length = csiEnd + 1 - i;
+                    if (pending[csiEnd] is (byte)'K' or (byte)'J' or (byte)'X')
+                    {
+                        StrippedByteCount += length;
+                        i += length;
+                        continue;
+                    }
+                }
+            }
+
+            if (breaksStart >= 0)
+            {
+                AppendBreaks(output, breaksStart, i);
+                breaksStart = -1;
+            }
+
+            AppendRange(output, pending, i, length);
+            i += length;
+        }
+
+        if (breaksStart >= 0)
+            StrippedByteCount += CountBreaks(breaksStart, finalStart);
+
+        AppendRange(output, pending, finalStart, end - finalStart);
+        var parameters = CollectionsMarshal.AsSpan(pending)[(finalStart + 2)..(end - 1)];
+        (cleanupRow, cleanupColumn) = ReadPosition(parameters);
+        cleanupPositionKnown = true;
+        pending.RemoveRange(0, end);
+    }
+
+    // The line breaks from start to end, with the erases between them left out.
+    private void AppendBreaks(List<byte> output, int start, int end)
+    {
+        for (var i = start; i < end; i++)
+        {
+            if (pending[i] is (byte)'\r' or (byte)'\n')
+                output.Add(pending[i]);
+        }
+    }
+
+    private int CountBreaks(int start, int end)
+    {
+        var count = 0;
+        for (var i = start; i < end; i++)
+        {
+            if (pending[i] is (byte)'\r' or (byte)'\n')
+                count++;
+        }
+
+        return count;
+    }
+
+    /// <summary>The 1-based row and column of a cursor position's parameters (<c>CSI row ; column H</c>).</summary>
+    private static (int Row, int Column) ReadPosition(ReadOnlySpan<byte> parameters)
+    {
+        var separator = parameters.IndexOf((byte)';');
+        var row = ReadNumber(separator < 0 ? parameters : parameters[..separator]);
+        var column = separator < 0 ? 1 : ReadNumber(parameters[(separator + 1)..]);
+        return (row, column);
+
+        static int ReadNumber(ReadOnlySpan<byte> digits)
+        {
+            var value = 0;
+            foreach (var digit in digits)
+            {
+                if (digit is < (byte)'0' or > (byte)'9')
+                    break;
+                value = Math.Min(value * 10 + (digit - '0'), 9999);
+            }
+
+            return Math.Max(value, 1);
+        }
+    }
+
+    private static void AppendPosition(List<byte> output, int row, int column)
+    {
+        Span<byte> text = stackalloc byte[16];
+        text[0] = Esc;
+        text[1] = (byte)'[';
+        var length = 2;
+        if (row != 1 || column != 1)
+        {
+            row.TryFormat(text[length..], out var written, default, CultureInfo.InvariantCulture);
+            length += written;
+            text[length++] = (byte)';';
+            column.TryFormat(text[length..], out written, default, CultureInfo.InvariantCulture);
+            length += written;
+        }
+
+        text[length++] = (byte)'H';
+        foreach (var value in text[..length])
+            output.Add(value);
     }
 
     private static bool IsPrintableUtf8Start(byte value) =>

@@ -51,7 +51,10 @@ public sealed class PtyContinueTests
     public async Task StripCopilotStyleAlternateScreenExit() => await Assert.That(PtyContinueCases.StripCopilotStyleAlternateScreenExit()).IsTrue();
 
     [Test]
-    public async Task StripCopilotBannerTeardownAfterAlternateScreenExit() => await Assert.That(PtyContinueCases.StripCopilotBannerTeardownAfterAlternateScreenExit()).IsTrue();
+    public async Task KeepCopilotSummaryAfterAlternateScreenExit() => await Assert.That(PtyContinueCases.KeepCopilotSummaryAfterAlternateScreenExit()).IsTrue();
+
+    [Test]
+    public async Task KeepTextOfConPtyRedraw() => await Assert.That(PtyContinueCases.KeepTextOfConPtyRedraw()).IsTrue();
 
     [Test]
     public async Task FastPathOutputIsBufferIndependent() => await Assert.That(PtyContinueCases.FastPathOutputIsBufferIndependent()).IsTrue();
@@ -236,17 +239,70 @@ internal static class PtyContinueCases
         return output == "\u001b[?1049hcopilot\u001b[?1049lafter";
     }
 
-    internal static bool StripCopilotBannerTeardownAfterAlternateScreenExit()
+    internal static bool KeepCopilotSummaryAfterAlternateScreenExit()
     {
-        var output = Filter(
-            "\u001b[?1049hcopilot",
-            "\u001b[=0;1u\u001b[>4;0m\u001b[?1049l",
+        // Copilot CLI prints a summary when it leaves the alternate screen, and a terminal shows it. Until 2026-12-04 the
+        // cleanup removed it with the redraw it came in.
+        const string summary =
             "  \r\n  \u001b[38;2;145;152;161m╭─╮╭─╮   Changes    \u001b[38;2;22;198;12m+0 \u001b[38;2;231;72;86m-0\u001b[m\r\n" +
             "  \u001b[38;2;145;152;161m╰─╯╰─╯   AI Credits \u001b[m7.62 (13s)\r\n" +
             "  \u001b[38;2;145;152;161m█ ▘▝ █   Tokens     ↑ \u001b[m30.3k \u001b[38;2;145;152;161m(30.3k written) • ↓ \u001b[m47\r\n" +
-            "   \u001b[38;2;145;152;161m▔▔▔▔    Resume     \u001b[mcopilot --resume=d8f9c819-9dde-4249-a215-bb41236820c5\u001b[8;1H\u001b[?25h",
+            "   \u001b[38;2;145;152;161m▔▔▔▔    Resume     \u001b[mcopilot --resume=d8f9c819-9dde-4249-a215-bb41236820c5";
+        var output = Filter(
+            "\u001b[?1049hcopilot",
+            "\u001b[=0;1u\u001b[>4;0m\u001b[?1049l",
+            summary + "\u001b[8;1H\u001b[?25h",
             "$ ");
-        return output == "\u001b[?1049hcopilot\u001b[=0;1u\u001b[>4;0m\u001b[?1049l$ ";
+        return output == "\u001b[?1049hcopilot\u001b[=0;1u\u001b[>4;0m\u001b[?1049l" + summary + "\u001b[8;1H$ ";
+    }
+
+    internal static bool KeepTextOfConPtyRedraw()
+    {
+        // What ConPTY wrote after fzf left the alternate screen with a line picked (2026-12-04): it draws every row of
+        // the main screen again, with the line on the row it was printed on and an erase on each row, and moves the
+        // cursor below it. The line stays where the redraw puts it. The erases go, since ConPTY does not know what
+        // earlier steps left on those rows, and so do the line breaks after the line.
+        const string ui = "\u001b[?1049h\u001b[22;0;0t\u001b[?25l\u001b[1;3Hfix list";
+        const string leave = "\u001b[0 q\u001b[23;2t\u001b[?1049l\u001b[23;0;0t\u001b[?1003;1006l";
+        var redraw = "\u001b[?25l\u001b[H\u001b[K\r\n488319a fix: gif\u001b[K\r\n"
+            + string.Concat(Enumerable.Repeat("\u001b[K\r\n", 21)) + "\u001b[K\u001b[3;1H\u001b[?25h";
+        const string end = "\u001b[?9001l\u001b[?1004l";
+        const string expected = ui + leave + "\u001b[2;1H488319a fix: gif\u001b[3;1H";
+
+        static bool Same(string actual, string expected, string what)
+        {
+            if (actual != expected)
+                Console.Error.WriteLine($"  {what}: {Show(actual)}{Environment.NewLine}  expected {Show(expected)}");
+            return actual == expected;
+        }
+
+        static string Show(string text) => text.Replace("\u001b", "\\e", StringComparison.Ordinal).Replace("\r", "\\r", StringComparison.Ordinal).Replace("\n", "\\n", StringComparison.Ordinal);
+
+        var ok = Same(Filter(ui, leave, redraw, end), expected, "fzf");
+        // Cut between any two reads. A read that ends in the text, with no sequence after it yet, ends the cleanup as other
+        // text does: the rest goes out as it is, and the text is at the cursor that leaving the alternate screen put back,
+        // the row the line was printed on.
+        var textStart = redraw.IndexOf("488319a", StringComparison.Ordinal);
+        var textEnd = textStart + "488319a fix: gif".Length;
+        for (var cut = 1; cut < redraw.Length; cut++)
+        {
+            var output = Filter(ui, leave, redraw[..cut], redraw[cut..], end);
+            ok &= cut > textStart && cut <= textEnd
+                ? Same(output[..(ui + leave + "488319a fix: gif").Length], ui + leave + "488319a fix: gif", $"cut at {cut}")
+                : Same(output, expected, $"cut at {cut}");
+        }
+
+        // Text with colors and an erase in its row keeps the colors. The text of later rows keeps the line breaks that
+        // bring it there. A cursor move that goes out leaves the text where that move put it.
+        ok &= Same(Filter(ui, leave, "\u001b[H\u001b[K\r\n\u001b[38;5;2mone\u001b[m\u001b[5Xtwo\u001b[K\r\nthree\u001b[K\r\n\u001b[K\u001b[4;1H"),
+            ui + leave + "\u001b[38;5;2m\u001b[2;1Hone\u001b[mtwo\r\nthree\u001b[4;1H", "colors");
+        ok &= Same(Filter(ui, leave, "\u001b[H\u001b[3Cpicked\u001b[K\u001b[2;1H"), ui + leave + "\u001b[3Cpicked\u001b[2;1H", "cursor move");
+        // A redraw without text goes as before, and off Windows the program's own cleanup does too.
+        ok &= Same(Filter(ui, leave, "\u001b[?25l\u001b[H\u001b[K\r\n\u001b[K\u001b[2;1H\u001b[?25h", end, "after"), ui + leave + "after", "no text");
+        var unix = new PtyLeadingInitFilter(conPty: false);
+        var unixOutput = Encoding.UTF8.GetString([.. unix.Process(Encoding.UTF8.GetBytes(ui + leave + redraw)).ToArray(), .. unix.Complete().ToArray()]);
+        ok &= Same(unixOutput, ui + leave, "off Windows");
+        return ok;
     }
 
     internal static bool OscEndsWhereTheCastFilterEndsIt()
