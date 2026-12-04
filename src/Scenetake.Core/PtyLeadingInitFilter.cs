@@ -34,6 +34,8 @@ internal sealed class PtyLeadingInitFilter(bool conPty = true, bool keepCursorQu
     private bool cleanupPositionKnown;
     private int cleanupRow;
     private int cleanupColumn;
+    // Whether the last color sequence in that cleanup set colors or attributes, so that a space draws something.
+    private bool cleanupColorsSet;
 
     internal int StrippedByteCount { get; private set; }
 
@@ -321,6 +323,7 @@ internal sealed class PtyLeadingInitFilter(bool conPty = true, bool keepCursorQu
                     mode = FilterMode.AfterAlternateScreenExit;
                     cleanupBytesSeen = 0;
                     cleanupPositionKnown = false;
+                    cleanupColorsSet = false;
                 }
                 return true;
             }
@@ -341,6 +344,8 @@ internal sealed class PtyLeadingInitFilter(bool conPty = true, bool keepCursorQu
             // A cursor move that goes out moves the cursor from a place the output does not show.
             if (context == EscapeContext.AfterAlternateScreenExit && finalByte is >= (byte)'A' and <= (byte)'G' or (byte)'d' or (byte)'`')
                 cleanupPositionKnown = false;
+            if (context == EscapeContext.AfterAlternateScreenExit && finalByte == (byte)'m')
+                cleanupColorsSet = SetsColors(parameters);
 
             AppendRange(output, pending, 0, length);
             pending.RemoveRange(0, length);
@@ -589,27 +594,44 @@ internal sealed class PtyLeadingInitFilter(bool conPty = true, bool keepCursorQu
     /// screen: the rows it knows with their text, such as the line fzf prints when it leaves the screen, and an erase on
     /// every row, since it does not know what earlier steps left there. The text goes where the cleanup put the cursor,
     /// and the line breaks after the last text are left out with the erases, since the position at the end moves the
-    /// cursor anyway.
+    /// cursor anyway. The spaces that start a row are blank cells to ConPTY for the same reason, such as where the
+    /// recording drew the prompt: they move the cursor instead, or go with the row when nothing else is on it. A redraw
+    /// that draws nothing then goes as a whole, as one without text does.
     /// </summary>
     private void KeepRedrawText(List<byte> output, int end)
     {
+        var outputStart = output.Count;
+        var drew = false;
         if (cleanupPositionKnown)
             AppendPosition(output, cleanupRow, cleanupColumn);
 
         var finalStart = pending.LastIndexOf(Esc, end - 1);
         var breaksStart = -1;
+        var atRowStart = cleanupPositionKnown && cleanupColumn == 1;
+        var heldSpaces = 0;
         for (var i = 0; i < finalStart;)
         {
             var value = pending[i];
             if (value is (byte)'\r' or (byte)'\n')
             {
+                StrippedByteCount += heldSpaces;
+                heldSpaces = 0;
+                atRowStart = true;
                 if (breaksStart < 0)
                     breaksStart = i;
                 i++;
                 continue;
             }
 
+            if (value == (byte)' ' && atRowStart && !cleanupColorsSet)
+            {
+                heldSpaces++;
+                i++;
+                continue;
+            }
+
             var length = 1;
+            var colors = false;
             if (value == Esc && i + 1 < finalStart && pending[i + 1] == (byte)'[')
             {
                 var csiEnd = i + 2;
@@ -624,6 +646,8 @@ internal sealed class PtyLeadingInitFilter(bool conPty = true, bool keepCursorQu
                         i += length;
                         continue;
                     }
+
+                    colors = pending[csiEnd] == (byte)'m';
                 }
             }
 
@@ -633,14 +657,38 @@ internal sealed class PtyLeadingInitFilter(bool conPty = true, bool keepCursorQu
                 breaksStart = -1;
             }
 
+            if (heldSpaces > 0)
+            {
+                AppendCursorForward(output, heldSpaces);
+                StrippedByteCount += heldSpaces;
+                heldSpaces = 0;
+            }
+
+            // A color sequence draws nothing, so the spaces after it may still start the row.
+            if (colors)
+                cleanupColorsSet = SetsColors(CollectionsMarshal.AsSpan(pending)[(i + 2)..(i + length - 1)]);
+            else
+                atRowStart = false;
+            drew |= length == 1;
+
             AppendRange(output, pending, i, length);
             i += length;
         }
 
+        StrippedByteCount += heldSpaces;
         if (breaksStart >= 0)
             StrippedByteCount += CountBreaks(breaksStart, finalStart);
 
-        AppendRange(output, pending, finalStart, end - finalStart);
+        if (drew)
+        {
+            AppendRange(output, pending, finalStart, end - finalStart);
+        }
+        else
+        {
+            StrippedByteCount += end - finalStart;
+            output.RemoveRange(outputStart, output.Count - outputStart);
+        }
+
         var parameters = CollectionsMarshal.AsSpan(pending)[(finalStart + 2)..(end - 1)];
         (cleanupRow, cleanupColumn) = ReadPosition(parameters);
         cleanupPositionKnown = true;
@@ -707,6 +755,23 @@ internal sealed class PtyLeadingInitFilter(bool conPty = true, bool keepCursorQu
         }
 
         text[length++] = (byte)'H';
+        foreach (var value in text[..length])
+            output.Add(value);
+    }
+
+    // Whether SGR parameters leave colors or attributes set: anything but CSI m and CSI 0 m.
+    private static bool SetsColors(ReadOnlySpan<byte> parameters) =>
+        parameters.IndexOfAnyExcept((byte)'0', (byte)';') >= 0;
+
+    // CSI n C: the cursor moves n columns right, and the cells it passes keep what they show.
+    private static void AppendCursorForward(List<byte> output, int count)
+    {
+        Span<byte> text = stackalloc byte[16];
+        text[0] = Esc;
+        text[1] = (byte)'[';
+        count.TryFormat(text[2..], out var written, default, CultureInfo.InvariantCulture);
+        var length = 2 + written;
+        text[length++] = (byte)'C';
         foreach (var value in text[..length])
             output.Add(value);
     }

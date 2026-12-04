@@ -253,7 +253,11 @@ internal static class PtyContinueCases
             "\u001b[=0;1u\u001b[>4;0m\u001b[?1049l",
             summary + "\u001b[8;1H\u001b[?25h",
             "$ ");
-        return output == "\u001b[?1049hcopilot\u001b[=0;1u\u001b[>4;0m\u001b[?1049l" + summary + "\u001b[8;1H$ ";
+        // The spaces that start a row after a line break move the cursor, so they leave what the recording drew there.
+        var kept = summary
+            .Replace("\r\n   \u001b", "\r\n\u001b[3C\u001b", StringComparison.Ordinal)
+            .Replace("\r\n  \u001b", "\r\n\u001b[2C\u001b", StringComparison.Ordinal);
+        return output == "\u001b[?1049hcopilot\u001b[=0;1u\u001b[>4;0m\u001b[?1049l" + kept + "\u001b[8;1H$ ";
     }
 
     internal static bool KeepTextOfConPtyRedraw()
@@ -297,6 +301,14 @@ internal static class PtyContinueCases
         ok &= Same(Filter(ui, leave, "\u001b[H\u001b[K\r\n\u001b[38;5;2mone\u001b[m\u001b[5Xtwo\u001b[K\r\nthree\u001b[K\r\n\u001b[K\u001b[4;1H"),
             ui + leave + "\u001b[38;5;2m\u001b[2;1Hone\u001b[mtwo\r\nthree\u001b[4;1H", "colors");
         ok &= Same(Filter(ui, leave, "\u001b[H\u001b[3Cpicked\u001b[K\u001b[2;1H"), ui + leave + "\u001b[3Cpicked\u001b[2;1H", "cursor move");
+        // The spaces that start a row are cells ConPTY thinks blank, such as where the recording drew the prompt before the
+        // command (2026-12-04, Copilot CLI's summary: "$ " was lost). They move the cursor, and a row of spaces alone goes
+        // with its erase. Spaces in colors draw, so they stay. A redraw of spaces alone goes as one without text does.
+        ok &= Same(Filter(ui, leave, "\u001b[H\u001b[K\r\n  \u001b[K\r\n  ╭─╮ Changes \u001b[32m+0\u001b[m\u001b[K\r\n   ▔▔ Resume\u001b[K\r\n\u001b[K\u001b[5;1H"),
+            ui + leave + "\u001b[2;1H\r\n\u001b[2C╭─╮ Changes \u001b[32m+0\u001b[m\r\n\u001b[3C▔▔ Resume\u001b[5;1H", "leading spaces");
+        ok &= Same(Filter(ui, leave, "\u001b[H\u001b[K\r\n\u001b[44m    \u001b[m\u001b[K\r\n\u001b[K\u001b[3;1H"),
+            ui + leave + "\u001b[44m\u001b[2;1H    \u001b[m\u001b[3;1H", "spaces in colors");
+        ok &= Same(Filter(ui, leave, "\u001b[H\u001b[K\r\n  \u001b[K\r\n\u001b[K\u001b[3;1H", end, "after"), ui + leave + "after", "spaces alone");
         // A redraw without text goes as before, and off Windows the program's own cleanup does too.
         ok &= Same(Filter(ui, leave, "\u001b[?25l\u001b[H\u001b[K\r\n\u001b[K\u001b[2;1H\u001b[?25h", end, "after"), ui + leave + "after", "no text");
         var unix = new PtyLeadingInitFilter(conPty: false);
