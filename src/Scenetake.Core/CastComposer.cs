@@ -153,6 +153,8 @@ internal static partial class ScenarioCast
         // The outputs file keeps the folder name masked, as the prompt shows it: a secret that masking finds stays on
         // this machine. An outputs file already holds it masked.
         string MaskFolder(string folder) => options.Masker is { } folderMasker ? folderMasker.MaskUncounted(folder) : folder;
+        // A command or step name in a console line, hidden as the recording hides it: a CI log can be public too.
+        string Logged(string text) => options.Masker is { } logMasker ? logMasker.MaskUncounted(text) : text;
         // A prompt drawn at every step: masked without counting, so a folder name is not counted once per step.
         string Prompt(string? folder) =>
             promptTemplate.Render(folder ?? "") is var prompt && options.Masker is { } promptMasker ? promptMasker.MaskUncounted(prompt) : prompt;
@@ -273,7 +275,7 @@ internal static partial class ScenarioCast
                 // step calls, and is stopped before post. With wait, the next step starts when its output shows the
                 // text. The recording shows nothing of it, and the playground skips it.
                 if (options.LogRunning)
-                    Console.Error.WriteLine($"  starting (background): {command.Cmd}");
+                    Console.Error.WriteLine($"  starting (background): {Logged(command.Cmd)}");
                 var (waitFor, waitLimit) = GetBackgroundWait(command.Extra);
                 var started = await run(new StepStart(
                     i, command, false, false,
@@ -291,7 +293,7 @@ internal static partial class ScenarioCast
                     // The steps after it call what it starts, so they would fail in the recording without saying why.
                     if (!GetBool(command.Extra, false, "continue-on-error"))
                         return (events, new FailedStep(i + 1, command.Cmd, started.ExitCode, FailureOutputTail(started)) { Background = true, Problem = problem });
-                    Console.Error.WriteLine($"Warning: background step {i + 1} {problem}, and the steps go on (continue-on-error): {command.Cmd}");
+                    Console.Error.WriteLine($"Warning: background step {i + 1} {problem}, and the steps go on (continue-on-error): {Logged(command.Cmd)}");
                 }
 
                 continue;
@@ -303,7 +305,7 @@ internal static partial class ScenarioCast
                 // The command runs between the steps around it, as pre runs before them, and the recording shows
                 // nothing of it. Nothing it does reaches the cast or the outputs file, so the playground skips it.
                 if (options.LogRunning)
-                    Console.Error.WriteLine($"  running (show: none): {command.Cmd}");
+                    Console.Error.WriteLine($"  running (show: none): {Logged(command.Cmd)}");
                 var hiddenPty = GetBool(command.Extra, false, "pty");
                 var hiddenInteractive = GetBool(command.Extra, false, "interactive");
                 var hiddenMayFail = GetBool(command.Extra, false, "continue-on-error");
@@ -453,7 +455,7 @@ internal static partial class ScenarioCast
                     height) is double reusedEnd)
                 {
                     if (options.LogRunning)
-                        Console.Error.WriteLine($"  not run (rerun: false): {command.Cmd}");
+                        Console.Error.WriteLine($"  not run (rerun: false): {reusedRun}");
                     options.Times?.Add(new StepTime(i + 1, StepLabel(reusedRun), stepStart) { Typing = stepTyping, Output = reusedEnd - t, End = reusedEnd, Id = StepIdOf(command), At = reusedEnd });
                     t = reusedEnd + cmdPost;
                     continue;
@@ -461,7 +463,7 @@ internal static partial class ScenarioCast
             }
 
             if (options.LogRunning)
-                Console.Error.WriteLine($"  running: {command.Cmd}");
+                Console.Error.WriteLine($"  running: {Logged(command.Cmd)}");
             // The keys' typing delays come from the step's own sequence, after its typed command. The playground ignores
             // the keys, and the steps after them type the same way in both, as each has a sequence of its own.
             var keys = BuildKeyActions(command.Extra, cmdSpeed, cmdJitter, stepRandom);
@@ -483,7 +485,7 @@ internal static partial class ScenarioCast
             {
                 if (options.Strict)
                     return (events, new FailedStep(i + 1, command.Cmd, execution.ExitCode, FailureOutputTail(execution)));
-                WarnStepExitCode(command.Name, command.Cmd, execution.ExitCode);
+                WarnStepExitCode(command.Name is { } exitName ? Logged(exitName) : null, Logged(command.Cmd), execution.ExitCode);
             }
 
             // Keys that did not play as written leave a demo that shows something else, and the command's exit code does

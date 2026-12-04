@@ -565,7 +565,10 @@ var outputPath = (capture?.SavePath is not null && outputFormat != OutputFormat.
     ? RenderSettingsResolver.ResolveOutputStem(scenarioPath, null)
     : outputStem) + ".cast";
 
-Console.Error.WriteLine(capture is null ? $"Loading: {FormatDisplayPath(scenarioPath)}" : $"Capturing: {capture.CommandLine}");
+// A capture's command line may hold a token that the recording hides, and this line can land in a CI log. The rules
+// that need no scenario hide it here: token formats, secret pairs, and secret variables' values.
+Console.Error.WriteLine(capture is null ? $"Loading: {FormatDisplayPath(scenarioPath)}"
+    : $"Capturing: {SecretMasker.ForScenario(new Scenario(), SecretMasker.ProcessEnvironment())?.MaskUncounted(capture.CommandLine) ?? capture.CommandLine}");
 string? yaml = null;
 Scenario scenario;
 try
@@ -1042,11 +1045,11 @@ try
             Console.Error.WriteLine(LeftRunning.TerminalWarning(step.Index + 1, capture is not null));
         return AfterStep(step switch
         {
-            { Background: true } => RunBackgroundAsync(step, scenario.Cwd, shell, shellState, backgroundSteps),
+            { Background: true } => RunBackgroundAsync(step, scenario.Cwd, shell, shellState, backgroundSteps, masker?.MaskUncounted(step.Command.Cmd) ?? step.Command.Cmd),
             { UseInteractive: true } => RunInteractivePtyAsync(step.Command.Cmd, scenario.Cwd, shell, shellState, step.Width, step.Height, verbose),
             { UsePty: true } when step.Keys.Count > 0 || step.Timeout is not null => RunPtyWithInputAsync(step, scenario.Cwd, shell, shellState, verbose),
             _ => RunCommandCoreAsync(step.Command.Cmd, scenario.Cwd, shell, shellState, step.UsePty, step.Width, step.Height, verbose, step.PtyStartCursor, step.Timeout,
-                LeftRunning.StepWarning(step.Index + 1, step.Command.Cmd, capture is not null),
+                LeftRunning.StepWarning(step.Index + 1, masker?.MaskUncounted(step.Command.Cmd) ?? step.Command.Cmd, capture is not null),
                 capture is null ? null : CaptureWait.Note(
                     capture.SavePath is null ? null : FormatDisplayPath(scenarioPath),
                     terminal: !Console.IsInputRedirected && !Console.IsOutputRedirected,
@@ -1077,13 +1080,15 @@ if (keysWriteError is not null)
 // the outputs of an earlier run stay as they were, and post runs. The cast is not there to show why the
 // step failed, so the end of its output is part of the error.
 if (strictFailure is not null)
-    return await StopAfterPreAsync(FormatStrictFailure(strictFailure, capture));
+    return await StopAfterPreAsync(FormatStrictFailure(strictFailure, masker, capture));
 
 // OSC titles and similar sequences are never drawn, but a committed cast handed them to every reader:
 // ConPTY sets the title to the shell's full path, often under C:\Users\<name>.
 var filterMap = new int[events.Count + 1];
 events = CastOscFilter.RemovePrivateSequences(events, filterMap);
 var stepSlots = Rerecording.MapIndices(rerecorder.Slots, filterMap);
+// After the steps, so a secret that one exported is hidden in the title too.
+renderSettings = MaskTitles(masker, scenario, renderSettings, outputPlans);
 
 try
 {
@@ -1200,12 +1205,13 @@ async Task<int> ReplayAsync(StepOutputs outputs, string path)
 
     if (failure is not null)
     {
-        Console.Error.WriteLine($"Error: {FormatStrictFailure(failure)}");
+        Console.Error.WriteLine($"Error: {FormatStrictFailure(failure, replayMasker)}");
         return 1;
     }
 
     var replayMap = new int[replayed.Count + 1];
     replayed = CastOscFilter.RemovePrivateSequences(replayed, replayMap);
+    renderSettings = MaskTitles(replayMasker, scenario, renderSettings, outputPlans);
     try
     {
         WriteCast(scenario, replayed, outputPath, outputs.Shell, CastTimestamp, renderSettings, Rerecording.MapIndices(replayRerecorder.Slots, replayMap), replayTimes);
@@ -2958,12 +2964,40 @@ static void PrintScenarioCommandFailure(string phase, string cmd, int exitCode)
 
 
 /// <summary>
+/// Hides secrets in the recording's title and the title bar's text, as in the steps: the cast's header keeps them,
+/// the SVG names itself with them, and a window draws them. A capture's title is its command line, so a token typed
+/// there showed in every file. Counted as output is, so the Masked line names a secret that only a title shows.
+/// </summary>
+static ResolvedRenderSettings MaskTitles(SecretMasker? masker, Scenario scenario, ResolvedRenderSettings settings, List<OutputPlan> plans)
+{
+    if (masker is null)
+        return settings;
+
+    if (scenario.Title is { } title)
+        scenario.Title = masker.MaskText(title);
+    foreach (var plan in plans)
+        plan.Overrides?.MaskWindowTitle(masker);
+    // The files are drawn from the cast as written, so the cast's title and its st:window-title tag are what they show.
+    return settings.WindowTitle is { } windowTitle ? settings with { WindowTitle = masker.MaskText(windowTitle) } : settings;
+}
+
+/// <summary>
 /// The error for a run that stopped at <paramref name="failure"/>: a --strict run, or a <c>show: none</c> step that
 /// failed. Without the "Error: " prefix. A <paramref name="capture"/> has one command and no step to set
 /// <c>continue-on-error</c> on, so its error speaks of the command, and of the scenario file it may have written.
+/// The command and its output are hidden by <paramref name="masker"/> as the recording would hide them: the error
+/// lands in a CI log.
 /// </summary>
-static string FormatStrictFailure(FailedStep failure, CaptureRequest? capture = null)
+static string FormatStrictFailure(FailedStep failure, SecretMasker? masker, CaptureRequest? capture = null)
 {
+    if (masker is not null)
+    {
+        var tail = new string[failure.OutputTail.Count];
+        for (var i = 0; i < tail.Length; i++)
+            tail[i] = masker.MaskUncounted(failure.OutputTail[i]);
+        failure = failure with { Cmd = masker.MaskUncounted(failure.Cmd), OutputTail = tail };
+    }
+
     var plainCapture = capture is not null && !failure.Background && !failure.Hidden;
     var builder = new StringBuilder(
         failure.AfterReady ? $"--strict stopped: background step {failure.Number} {failure.Problem}: {failure.Cmd}"
@@ -2987,13 +3021,14 @@ static string FormatStrictFailure(FailedStep failure, CaptureRequest? capture = 
 
 /// <summary>
 /// Starts a <c>background: true</c> step's command as a pipe step would start, with the shell state so far, and waits
-/// until it is ready (<see cref="BackgroundSteps.StartAsync"/>).
+/// until it is ready (<see cref="BackgroundSteps.StartAsync"/>). <paramref name="shownCmd"/> is the command as the
+/// console lines and errors about it name it, with secrets hidden.
 /// </summary>
-static Task<CommandExecution> RunBackgroundAsync(StepStart step, string? cwd, ShellLaunch shell, ShellState? state, BackgroundSteps background)
+static Task<CommandExecution> RunBackgroundAsync(StepStart step, string? cwd, ShellLaunch shell, ShellState? state, BackgroundSteps background, string shownCmd)
 {
     var prepared = state?.PrepareDetached(step.Command.Cmd) ?? new PreparedCommand(step.Command.Cmd, null);
     var psi = CreateShellStartInfo(shell, prepared, cwd);
-    return background.StartAsync(step.Index + 1, step.Command.Cmd, IsStepFlagSet(step.Command.Extra, "continue-on-error"), psi, step.WaitFor, step.WaitLimit);
+    return background.StartAsync(step.Index + 1, shownCmd, IsStepFlagSet(step.Command.Extra, "continue-on-error"), psi, step.WaitFor, step.WaitLimit);
 }
 
 /// <summary>
