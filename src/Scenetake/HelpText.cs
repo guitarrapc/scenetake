@@ -65,8 +65,10 @@ static class HelpText
                                    extension sets the format: '-o demo.gif' writes a GIF.
           --save-scenario FILE     Write the command as a scenario to FILE first, with the options
                                    for its look and its output. 'scenetake FILE' then records it
-                                   again. The files are named after FILE and go next to it, and
-                                   with -o the image has that name. FILE must not exist.
+                                   again. With --interactive, replayable sessions save the keys in
+                                   FILE. On Windows, saved keys can include passwords. Files are named
+                                   after FILE and go next to it, and with -o the image has that
+                                   name. FILE must not exist.
 
         """;
 
@@ -97,9 +99,9 @@ static class HelpText
                                            own options. One format a run here: list several under
                                            'outputs:', or convert the cast, such as 'scenetake gif demo.cast'.
                   --save-keys FILE         Write the keys typed in the 'interactive: true' steps to FILE as
-                                           'keys' entries, which replay them without a person. Written even
-                                           when the run stops at a later step. On Windows a password typed
-                                           in a step is saved too.
+                                           'keys' entries. Put them in a step in place of 'interactive: true',
+                                           and they replay without a person. Written even when the run stops
+                                           at a later step. On Windows a password typed in a step is saved too.
                   --save-outputs FILE      Write what each step printed to FILE (JSON), for --replay.
                                            Secrets are hidden as in the cast.
                   --replay FILE            Run no command: take each step's output from FILE, written by

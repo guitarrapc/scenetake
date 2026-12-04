@@ -136,6 +136,7 @@ internal static class PlaygroundRender
                 Console.Error.WriteLine($"Warning: {note}");
 
             var rerecorder = new Rerecorder(previous: null, masker: null);
+            var masker = SecretMasker.ForScenario(scenario, environment: null);
             // The steps' numbers for the warning of a length the recording cannot keep, and their ids for the cast, as on the CLI.
             var times = new List<StepTime>();
             var generateOptions = new GenerateOptions
@@ -147,7 +148,7 @@ internal static class PlaygroundRender
                 LogRunning = false,
                 // The outputs were masked when they were recorded, with the recording machine's environment, which the
                 // browser does not have. Masking again hides only what the YAML adds, such as a new settings.mask text.
-                Masker = SecretMasker.ForScenario(scenario, environment: null),
+                Masker = masker,
                 Rerecorder = rerecorder,
                 Replay = replay,
             };
@@ -156,6 +157,11 @@ internal static class PlaygroundRender
             var (events, _) = GenerateAsync(scenario, generateOptions, replay.RunAsync).GetAwaiter().GetResult();
             var filterMap = new int[events.Count + 1];
             events = CastOscFilter.RemovePrivateSequences(events, filterMap);
+
+            var title = outputs.ReplayTitle(scenario.Title);
+            var windowTitle = outputs.ReplayTitle(renderSettings.WindowTitle);
+            scenario.Title = title is null ? null : masker?.MaskUncounted(title) ?? title;
+            renderSettings = renderSettings with { WindowTitle = windowTitle is null ? null : masker?.MaskUncounted(windowTitle) ?? windowTitle };
 
             // The same st:steps tag as the CLI writes, so a cast from here gives the CLI's next recording its steps.
             using var castWriter = new StringWriter();

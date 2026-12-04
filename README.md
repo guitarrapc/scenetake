@@ -20,9 +20,9 @@ scenetake makes demos and screenshots easy to remake. It follows a YAML scenario
 
 | You want | Command | You get |
 | --- | --- | --- |
-| An image of one command | `scenetake capture --format png --window macos -- git log --oneline -5` | `git.png` |
-| A recording of you using an app | `scenetake capture --interactive -- vim` | `vim.svg` (animated SVG) |
-| A demo with automatic typing | `scenetake init`, then `scenetake --format svg scenario.yaml` | `scenario.yaml` to edit, and `scenario.svg` (animated SVG) |
+| An image of one command | `scenetake capture --format png --window macos -- git log --oneline -5` | PNG |
+| A recording of you using an app | `scenetake capture --interactive -- vim` | SVG |
+| A demo with automatic typing | `scenetake init`, then `scenetake scenario.yaml` | `scenario.yaml` to edit, and SVG |
 
 ## Gallery
 
@@ -125,10 +125,10 @@ Make a starter scenario, scenario.yaml:
 scenetake init
 ```
 
-Run the scenario and record it as scenario.svg. scenario.cast is written too:
+Run the scenario and record it. It writes scenario.cast, and scenario.svg as its `outputs` list asks:
 
 ```sh
-scenetake --format svg scenario.yaml
+scenetake scenario.yaml
 ```
 
 Record one command without a scenario, or keep it as a scenario to add steps to:
@@ -141,7 +141,7 @@ scenetake capture --save-scenario help.yaml -- mycli --help
 Record every scenario in a folder:
 
 ```sh
-scenetake --format svg demos/*.yaml
+scenetake demos/*.yaml
 ```
 
 Make an mp4 from the cast, without running the commands again:
@@ -188,9 +188,9 @@ The tables below say what each command and option is for. `scenetake --help` and
 | Option | Use it to |
 | --- | --- |
 | **Recording** | |
-| `--format cast\|svg\|mp4\|png\|gif` | Write one format besides the cast |
+| `--format cast\|svg\|mp4\|png\|gif` | Set the format of the video or image |
 | `--strict` | Stop with an error when a step's command fails or the text a `keys` `wait` expects does not appear |
-| `--save-keys FILE` | Save what you type in `interactive: true` steps, so later recordings type it for you |
+| `--save-keys FILE` | Save the keys you type in `interactive: true` steps to FILE |
 | `--save-outputs FILE` | Save each step's output for `--replay` |
 | `--replay FILE` | Change the look, timing, or format without running the commands again |
 | `--rerun` | Run every step, including those with `rerun: false` |
@@ -226,7 +226,7 @@ The tables below say what each command and option is for. `scenetake --help` and
 | `--interactive` | Type into the interactive command yourself |
 | `--timeout N` | Stop a command that does not end by itself |
 | `-o, --output NAME` | Name the output files. `demo.gif` writes a GIF |
-| `--save-scenario FILE` | Save the command as a scenario, with the options for its look and output. `scenetake FILE` records it again |
+| `--save-scenario FILE` | Also save the recorded command and the options you gave as a scenario |
 | **init** | |
 | `--shell bash\|pwsh\|powershell` | Write the template's steps for that shell |
 
@@ -370,11 +370,32 @@ steps:
 | --- | --- |
 | ![](samples/interactive-pty.gif) | ![](samples/interactive-pty.svg) |
 
-Save your keys with `--save-keys`, and later recordings play them back for you. On Windows, a password is saved too.
+If you save your keys with `--save-keys`, later recordings play them back for you.
+On Windows, saved keys can include passwords. This also applies to `capture --interactive --save-scenario`.
 
-```bash
-scenetake --save-keys keys.yaml demo.yaml
-```
+1. Record with `--save-keys`, and use the app. scenetake saves the keys that you type to keys.yaml.
+
+   ```bash
+   scenetake --save-keys keys.yaml demo.yaml
+   ```
+
+2. Copy the `keys:` part of keys.yaml into the same step of demo.yaml. Remove `interactive: true` and `normalize-typing` if present.
+
+   ```yaml
+   steps:
+     - run: vim README.md
+       pty: true
+       keys:                  # Copied from keys.yaml
+         - sleep: 1.2
+           type: "Go"
+         - sleep: 0.8
+           type: "Edited with scenetake"
+         - key: escape
+         - sleep: 0.6
+           type: ":wq\n"
+   ```
+
+3. Run `scenetake demo.yaml`. scenetake types the same keys again.
 
 ### Across steps
 

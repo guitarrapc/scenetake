@@ -20,9 +20,9 @@ scenetakeはデモや画像の作り直しを簡単にするツールです。YA
 
 | 作りたいもの | コマンド | できるファイル |
 | --- | --- | --- |
-| 1コマンドの画像 | `scenetake capture --format png --window macos -- git log --oneline -5` | `git.png` |
-| 自分でアプリを操作した録画 | `scenetake capture --interactive -- vim` | `vim.svg`（アニメーションSVG） |
-| 自動で入力するデモ | `scenetake init`の後に`scenetake --format svg scenario.yaml` | 編集する`scenario.yaml`と、`scenario.svg`（アニメーションSVG） |
+| 1コマンドの画像 | `scenetake capture --format png --window macos -- git log --oneline -5` | png |
+| 自分でアプリを操作した録画 | `scenetake capture --interactive -- vim` | svg |
+| 自動入力したいデモ | `scenetake init`の後に`scenetake scenario.yaml` | 編集する`scenario.yaml`とsvg |
 
 ## ギャラリー
 
@@ -126,10 +126,10 @@ sudo apt install ffmpeg
 scenetake init
 ```
 
-シナリオを実行してscenario.svgとして録画します。scenario.castも作成します。
+シナリオを実行して録画します。scenario.castと、`outputs`にあるscenario.svgを作成します。
 
 ```sh
-scenetake --format svg scenario.yaml
+scenetake scenario.yaml
 ```
 
 シナリオなしで1コマンドを録画します。シナリオとして残して、ステップを足すこともできます。
@@ -142,7 +142,7 @@ scenetake capture --save-scenario help.yaml -- mycli --help
 フォルダ内のシナリオをまとめて録画します。
 
 ```sh
-scenetake --format svg demos/*.yaml
+scenetake demos/*.yaml
 ```
 
 コマンドを実行し直さず、castからmp4を作ります。
@@ -193,9 +193,9 @@ npx skills add guitarrapc/scenetake
 | オプション | 用途 |
 | --- | --- |
 | **録画** | |
-| `--format cast\|svg\|mp4\|png\|gif` | castのほかに1つの形式を書く。|
+| `--format cast\|svg\|mp4\|png\|gif` | 動画や画像の形式を指定する |
 | `--strict` | ステップのコマンドが失敗したり、`keys`の`wait`で待つ文字が出なかったりしたらエラーで止める|
-| `--save-keys FILE` | `interactive: true`のステップで打ったキーを保存し、次からの録画で自動入力する |
+| `--save-keys FILE` | `interactive: true`のステップで打ったキーをFILEに保存する。 |
 | `--save-outputs FILE` | 各ステップの出力を`--replay`用に保存する |
 | `--replay FILE` | コマンドを実行し直さず、見た目、タイミング、形式を変える |
 | `--rerun` | `rerun: false`のステップも含めて、すべてのステップを実行する |
@@ -231,7 +231,7 @@ npx skills add guitarrapc/scenetake
 | `--interactive` | 対話コマンドを自分で操作する |
 | `--timeout N` | 自分では終わらないコマンドを止める |
 | `-o, --output NAME` | ファイル名を指定。`demo.gif`ならGIFを書く |
-| `--save-scenario FILE` | コマンドを、見た目と出力のオプションごとシナリオとして残す。`scenetake FILE`で撮り直せる |
+| `--save-scenario FILE` | 録画したコマンドと指定したオプションをシナリオとしても保存する |
 | **init** | |
 | `--shell bash\|pwsh\|powershell` | ひな形のステップをそのシェル向けに書く |
 
@@ -375,11 +375,32 @@ steps:
 | --- | --- |
 | ![](samples/interactive-pty.gif) | ![](samples/interactive-pty.svg) |
 
-`--save-keys`で操作を`keys`として保存しておけば、次からは同じ操作を自動で再生して録画できます。Windowsではパスワードも保存されます。
+`--save-keys`で操作を保存すれば、次からは同じ操作を自動で再生して録画できます。
+Windowsでは、入力したパスワードも保存されることがあります。`capture --interactive --save-scenario`でも同様です。
 
-```bash
-scenetake --save-keys keys.yaml demo.yaml
-```
+1. `--save-keys`を付けて録画し操作し、入力をKeys.yamlに保存する
+
+   ```bash
+   scenetake --save-keys keys.yaml demo.yaml
+   ```
+
+2. keys.yamlにある`keys:`部分をdemo.yamlの同じステップに貼り付け、`interactive: true`と、設定していれば`normalize-typing`を削除します。
+
+   ```yaml
+   steps:
+     - run: vim README.md
+       pty: true
+       keys:                  # keys.yamlから貼り付け
+         - sleep: 1.2
+           type: "Go"
+         - sleep: 0.8
+           type: "Edited with scenetake"
+         - key: escape
+         - sleep: 0.6
+           type: ":wq\n"
+   ```
+
+3. `scenetake demo.yaml`と実行すれば操作が再現されます。
 
 ### ステップをまたぐ
 

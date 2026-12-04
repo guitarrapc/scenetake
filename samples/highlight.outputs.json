@@ -12,7 +12,7 @@
       "exitCode": 0,
       "chunks": [
         {
-          "ticks": 4647049,
+          "ticks": 8695222,
           "out": "hello\n"
         }
       ]
@@ -23,7 +23,7 @@
       "exitCode": 0,
       "chunks": [
         {
-          "ticks": 3922732,
+          "ticks": 6645130,
           "out": "world\n"
         }
       ]
@@ -34,8 +34,8 @@
       "exitCode": 0,
       "chunks": [
         {
-          "ticks": 4485705,
-          "out": "15 Nov 2026 09:12:22\n"
+          "ticks": 5242972,
+          "out": "04 Dec 2026 18:08:04\n"
         }
       ]
     },
@@ -45,8 +45,8 @@
       "exitCode": 0,
       "chunks": [
         {
-          "ticks": 4154501,
-          "out": "15 Nov 2026 09:12:22\n"
+          "ticks": 6799941,
+          "out": "04 Dec 2026 18:08:04\n"
         }
       ]
     },
@@ -56,11 +56,11 @@
       "exitCode": 0,
       "chunks": [
         {
-          "ticks": 3941599,
+          "ticks": 6382352,
           "out": "line1 alpha\n"
         },
         {
-          "ticks": 3941933,
+          "ticks": 6383055,
           "out": "line2 beta gamma\nline3\n"
         }
       ]
@@ -71,7 +71,7 @@
       "exitCode": 0,
       "chunks": [
         {
-          "ticks": 3471626,
+          "ticks": 6803005,
           "err": "this is error\n"
         }
       ]
@@ -82,7 +82,7 @@
       "exitCode": 0,
       "chunks": [
         {
-          "ticks": 3875494,
+          "ticks": 4746859,
           "err": "this is error\n"
         }
       ]
@@ -93,7 +93,7 @@
       "exitCode": 0,
       "chunks": [
         {
-          "ticks": 3755241,
+          "ticks": 6528145,
           "err": "stderr style literal\n"
         }
       ]
@@ -104,7 +104,7 @@
       "exitCode": 0,
       "chunks": [
         {
-          "ticks": 3921312,
+          "ticks": 6666250,
           "out": "indexed color\n"
         }
       ]
@@ -115,7 +115,7 @@
       "exitCode": 0,
       "chunks": [
         {
-          "ticks": 3739417,
+          "ticks": 6485001,
           "out": "true color\n"
         }
       ]

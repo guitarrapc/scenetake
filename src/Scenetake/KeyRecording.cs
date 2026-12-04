@@ -10,6 +10,8 @@ namespace Scenetake;
 /// </summary>
 internal static class RecordedKeys
 {
+    internal const string WindowsPasswordWarning = "On Windows, saved keys can include passwords typed during recording.";
+
     /// <summary>A pause between typed characters at least this long starts a new entry, with a sleep before it.</summary>
     internal const double PauseSeconds = 0.5;
 
@@ -39,7 +41,7 @@ internal static class RecordedKeys
     /// What the person did, in order. Terminal answers that pass through the input, such as a cursor position
     /// report or focus events, are no keys and are left out without a note.
     /// </summary>
-    internal static List<Press> Decode(IReadOnlyList<TimedBytes> input, IReadOnlyList<TimeSpan>? hidden = null)
+    internal static List<Press> Decode(IReadOnlyList<TimedBytes> input, IReadOnlyList<TimeSpan>? hidden = null, bool markBracketedPaste = false)
     {
         var presses = new List<Press>();
         var decoder = Encoding.UTF8.GetDecoder();
@@ -57,11 +59,11 @@ internal static class RecordedKeys
             var tail = IncompleteTailStart(text);
             carry = text[tail..];
             carryTime = start;
-            ParseVt(FromWin32InputMode(text[..tail]), start, presses);
+            ParseVt(FromWin32InputMode(text[..tail]), start, presses, markBracketedPaste);
         }
 
         if (carry.Length > 0)
-            ParseVt(FromWin32InputMode(carry), carryTime, presses);
+            ParseVt(FromWin32InputMode(carry), carryTime, presses, markBracketedPaste);
 
         if (hidden is not { Count: > 0 })
             return presses;
@@ -209,18 +211,27 @@ internal static class RecordedKeys
             builder.Append("  # step ").Append(step.Number.ToString(CultureInfo.InvariantCulture)).Append('\n');
             builder.Append("  - run: ").Append(Quote(step.Run)).Append('\n');
             builder.Append("    pty: true\n");
-            var entries = ToEntries(Decode(step.Input, step.HiddenInput), step.TypingSpeed);
-            if (entries.Count == 0)
-            {
-                builder.Append("    # no keys were typed in this step\n");
-                continue;
-            }
-
-            builder.Append("    keys:\n");
-            foreach (var entry in entries)
-                AppendEntry(builder, entry);
+            builder.Append(FormatKeys(step) ?? "    # no keys were typed in this step\n");
         }
 
+        return builder.ToString();
+    }
+
+    /// <summary>
+    /// The <c>keys</c> of one interactive step, indented for a step in a top-level <c>steps</c> list: the block that
+    /// replays what the person typed. With <paramref name="requireCompleteInput"/>, a missing operation keeps the
+    /// original step interactive, since the command may wait for that operation to finish.
+    /// </summary>
+    internal static string? FormatKeys(SavedStepKeys step, bool requireCompleteInput = false)
+    {
+        var presses = Decode(step.Input, step.HiddenInput, markBracketedPaste: requireCompleteInput);
+        if (presses.Count == 0 || requireCompleteInput && presses.Any(static press => press.Kind is PressKind.Skipped or PressKind.Hidden))
+            return null;
+
+        var entries = ToEntries(presses, step.TypingSpeed);
+        var builder = new StringBuilder("    keys:\n");
+        foreach (var entry in entries)
+            AppendEntry(builder, entry);
         return builder.ToString();
     }
 
@@ -235,7 +246,7 @@ internal static class RecordedKeys
         if (entry.Type is { } type)
             lines.Add("type: " + Quote(type));
         if (entry.Key is { } key)
-            lines.Add("key: " + key);
+            lines.Add("key: " + (key.StartsWith("alt+", StringComparison.Ordinal) ? Quote(key) : key));
 
         for (var i = 0; i < lines.Count; i++)
             builder.Append(i == 0 ? "      - " : "        ").Append(lines[i]).Append('\n');
@@ -428,7 +439,7 @@ internal static class RecordedKeys
     };
 
     /// <summary>Reads xterm input bytes as presses, all at <paramref name="time"/>.</summary>
-    private static void ParseVt(string text, double time, List<Press> presses)
+    private static void ParseVt(string text, double time, List<Press> presses, bool markBracketedPaste)
     {
         var i = 0;
         while (i < text.Length)
@@ -436,7 +447,7 @@ internal static class RecordedKeys
             var c = text[i];
             if (c == '\u001b')
             {
-                i = ParseEscape(text, i, time, presses);
+                i = ParseEscape(text, i, time, presses, markBracketedPaste);
                 continue;
             }
 
@@ -463,7 +474,7 @@ internal static class RecordedKeys
     }
 
     /// <summary>Reads the sequence that starts with the ESC at <paramref name="start"/>, and returns where the next one starts.</summary>
-    private static int ParseEscape(string text, int start, double time, List<Press> presses)
+    private static int ParseEscape(string text, int start, double time, List<Press> presses, bool markBracketedPaste)
     {
         if (start + 1 >= text.Length)
         {
@@ -475,7 +486,7 @@ internal static class RecordedKeys
         switch (next)
         {
             case '[':
-                return ParseCsi(text, start, time, presses);
+                return ParseCsi(text, start, time, presses, markBracketedPaste);
 
             case 'O' when start + 2 < text.Length:
             {
@@ -526,7 +537,7 @@ internal static class RecordedKeys
         return null;
     }
 
-    private static int ParseCsi(string text, int start, double time, List<Press> presses)
+    private static int ParseCsi(string text, int start, double time, List<Press> presses, bool markBracketedPaste)
     {
         var end = start + 2;
         while (end < text.Length && text[end] is >= '0' and <= '?')
@@ -576,9 +587,13 @@ internal static class RecordedKeys
             _ => null,
         };
 
-        // Bracketed paste wraps pasted text in CSI 200 ~ and CSI 201 ~. The text between is typed as it is.
+        // A live application may interpret pasted text differently from ordinary keystrokes.
         if (final == '~' && parameters is "200" or "201")
+        {
+            if (markBracketedPaste)
+                presses.Add(new Press(time, PressKind.Skipped, "bracketed paste"));
             return next;
+        }
 
         presses.Add(name is null
             ? new Press(time, PressKind.Skipped, (final == 'Z' && parameters.Length == 0 ? "shift+tab" : Describe(sequence)) + ", which has no key name")

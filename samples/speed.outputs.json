@@ -12,7 +12,7 @@
       "exitCode": 0,
       "chunks": [
         {
-          "ticks": 5374588,
+          "ticks": 18655453,
           "out": "same recording, another speed\n"
         }
       ]
@@ -23,19 +23,19 @@
       "exitCode": 0,
       "chunks": [
         {
-          "ticks": 5023927,
+          "ticks": 4729536,
           "out": "build step 1/4 done\n"
         },
         {
-          "ticks": 9330969,
+          "ticks": 9034483,
           "out": "build step 2/4 done\n"
         },
         {
-          "ticks": 13708050,
+          "ticks": 13323220,
           "out": "build step 3/4 done\n"
         },
         {
-          "ticks": 18059312,
+          "ticks": 17620119,
           "out": "build step 4/4 done\n"
         }
       ]
@@ -50,107 +50,107 @@
       },
       "chunks": [
         {
-          "ticks": 4677690,
+          "ticks": 6905208,
           "data": "WyMgICAgICAgICAgICAgICAgICAgICAgIF0gICA0JQ=="
         },
         {
-          "ticks": 5543195,
+          "ticks": 7693807,
           "data": "DVsjIyAgICAgICAgICAgICAgICAgICAgICBdICAgOCU="
         },
         {
-          "ticks": 6300393,
+          "ticks": 8499203,
           "data": "DVsjIyMgICAgICAgICAgICAgICAgICAgICBdICAxMiU="
         },
         {
-          "ticks": 7069924,
+          "ticks": 9290732,
           "data": "DVsjIyMjICAgICAgICAgICAgICAgICAgICBdICAxNiU="
         },
         {
-          "ticks": 8634986,
+          "ticks": 10083344,
           "data": "DVsjIyMjIyAgICAgICAgICAgICAgICAgICBdICAyMCU="
         },
         {
-          "ticks": 9415615,
+          "ticks": 10863119,
           "data": "DVsjIyMjIyMgICAgICAgICAgICAgICAgICBdICAyNSU="
         },
         {
-          "ticks": 10191575,
+          "ticks": 11637569,
           "data": "DVsjIyMjIyMjICAgICAgICAgICAgICAgICBdICAyOSU="
         },
         {
-          "ticks": 10967349,
+          "ticks": 12436861,
           "data": "DVsjIyMjIyMjIyAgICAgICAgICAgICAgICBdICAzMyU="
         },
         {
-          "ticks": 11750374,
+          "ticks": 13255064,
           "data": "DVsjIyMjIyMjIyMgICAgICAgICAgICAgICBdICAzNyU="
         },
         {
-          "ticks": 12518903,
+          "ticks": 14036442,
           "data": "DVsjIyMjIyMjIyMjICAgICAgICAgICAgICBdICA0MSU="
         },
         {
-          "ticks": 13293771,
+          "ticks": 14812653,
           "data": "DVsjIyMjIyMjIyMjIyAgICAgICAgICAgICBdICA0NSU="
         },
         {
-          "ticks": 14078498,
+          "ticks": 15596054,
           "data": "DVsjIyMjIyMjIyMjIyMgICAgICAgICAgICBdICA1MCU="
         },
         {
-          "ticks": 14855804,
+          "ticks": 16379735,
           "data": "DVsjIyMjIyMjIyMjIyMjICAgICAgICAgICBdICA1NCU="
         },
         {
-          "ticks": 15628001,
+          "ticks": 17173102,
           "data": "DVsjIyMjIyMjIyMjIyMjIyAgICAgICAgICBdICA1OCU="
         },
         {
-          "ticks": 16388575,
+          "ticks": 17982243,
           "data": "DVsjIyMjIyMjIyMjIyMjIyMgICAgICAgICBdICA2MiU="
         },
         {
-          "ticks": 17159492,
+          "ticks": 18762897,
           "data": "DVsjIyMjIyMjIyMjIyMjIyMjICAgICAgICBdICA2NiU="
         },
         {
-          "ticks": 17931135,
+          "ticks": 19607742,
           "data": "DVsjIyMjIyMjIyMjIyMjIyMjIyAgICAgICBdICA3MCU="
         },
         {
-          "ticks": 19479138,
+          "ticks": 20388756,
           "data": "DVsjIyMjIyMjIyMjIyMjIyMjIyMgICAgICBdICA3NSU="
         },
         {
-          "ticks": 20256985,
+          "ticks": 22905594,
           "data": "DVsjIyMjIyMjIyMjIyMjIyMjIyMjICAgICBdICA3OSU="
         },
         {
-          "ticks": 21026627,
+          "ticks": 23696645,
           "data": "DVsjIyMjIyMjIyMjIyMjIyMjIyMjIyAgICBdICA4MyU="
         },
         {
-          "ticks": 21811046,
+          "ticks": 24497753,
           "data": "DVsjIyMjIyMjIyMjIyMjIyMjIyMjIyMgICBdICA4NyU="
         },
         {
-          "ticks": 22594324,
+          "ticks": 25289991,
           "data": "DVsjIyMjIyMjIyMjIyMjIyMjIyMjIyMjICBdICA5MSU="
         },
         {
-          "ticks": 23365473,
+          "ticks": 26075502,
           "data": "DVsjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyBdICA5NSU="
         },
         {
-          "ticks": 24142405,
+          "ticks": 26872185,
           "data": "DVsjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyNdIDEwMCU="
         },
         {
-          "ticks": 24934024,
+          "ticks": 27687100,
           "data": "DQo="
         },
         {
-          "ticks": 25444327,
+          "ticks": 28266317,
           "data": "G1s/OTAwMWwbWz8xMDA0bA=="
         }
       ]

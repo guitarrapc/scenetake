@@ -12,7 +12,7 @@
       "exitCode": 0,
       "chunks": [
         {
-          "ticks": 5002165,
+          "ticks": 4951898,
           "out": "\u001B[1;34mDark theme with macOS window chrome\u001B[0m\n"
         }
       ]
@@ -23,7 +23,7 @@
       "exitCode": 0,
       "chunks": [
         {
-          "ticks": 4495505,
+          "ticks": 6400443,
           "out": "16-color: \u001B[31mred\u001B[0m \u001B[32mgreen\u001B[0m \u001B[33myellow\u001B[0m \u001B[34mblue\u001B[0m\n"
         }
       ]
@@ -34,7 +34,7 @@
       "exitCode": 0,
       "chunks": [
         {
-          "ticks": 4850961,
+          "ticks": 4660686,
           "out": "256-color: \u001B[38;5;196m196\u001B[0m \u001B[38;5;46m46\u001B[0m \u001B[38;5;27m27\u001B[0m\n"
         }
       ]
@@ -45,7 +45,7 @@
       "exitCode": 0,
       "chunks": [
         {
-          "ticks": 4469724,
+          "ticks": 6390480,
           "out": "Done!\n"
         }
       ]

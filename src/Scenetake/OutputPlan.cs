@@ -37,4 +37,6 @@ sealed class OutputOverrides(int? fontSize, string? fontFamily, string? theme, W
     /// </summary>
     internal ResolvedRenderSettings Apply(ResolvedRenderSettings settings) =>
         style.ToOverrides().Apply(RenderSettingsResolver.ApplySvgOverrides(settings, fontSize, fontFamily, theme, window, maxFps, out _));
+
+    internal string? WindowTitle { get => style.WindowTitle; set => style.WindowTitle = value; }
 }

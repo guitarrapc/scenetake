@@ -565,7 +565,10 @@ var outputPath = (capture?.SavePath is not null && outputFormat != OutputFormat.
     ? RenderSettingsResolver.ResolveOutputStem(scenarioPath, null)
     : outputStem) + ".cast";
 
-Console.Error.WriteLine(capture is null ? $"Loading: {FormatDisplayPath(scenarioPath)}" : $"Capturing: {capture.CommandLine}");
+// A capture's command line may hold a token that the recording hides, and this line can land in a CI log. The rules
+// that need no scenario hide it here: token formats, secret pairs, and secret variables' values.
+Console.Error.WriteLine(capture is null ? $"Loading: {FormatDisplayPath(scenarioPath)}"
+    : $"Capturing: {SecretMasker.ForScenario(new Scenario(), SecretMasker.ProcessEnvironment())?.MaskUncounted(capture.CommandLine) ?? capture.CommandLine}");
 string? yaml = null;
 Scenario scenario;
 try
@@ -952,11 +955,17 @@ async Task<CommandExecution> AfterStep(Task<CommandExecution> running)
     return execution;
 }
 
-// The keys a person types in the interactive steps, for --save-keys. They are written even when the recording
-// stops at a later step: getting them again would mean doing the whole session again.
-List<SavedStepKeys>? savedKeys = saveKeysPath is null ? null : [];
+// The keys a person types in the interactive steps, for --save-keys, or for the scenario that capture --interactive
+// --save-scenario wrote. They are written even when the recording stops at a later step: getting them again would mean
+// doing the whole session again.
+List<SavedStepKeys>? savedKeys = saveKeysPath is not null || capture is { Interactive: true, SavePath: not null } ? [] : null;
+if (capture is { Interactive: true, SavePath: not null } && OperatingSystem.IsWindows())
+    Console.Error.WriteLine($"Warning: {RecordedKeys.WindowsPasswordWarning}");
+
 string? SaveKeys()
 {
+    if (capture?.SavePath is not null)
+        return SaveCaptureKeys();
     if (saveKeysPath is null || savedKeys is null)
         return null;
     if (savedKeys.Count == 0)
@@ -977,6 +986,38 @@ string? SaveKeys()
     }
 
     Console.Error.WriteLine($"Written: {FormatDisplayPath(saveKeysPath)}  (keys of {savedKeys.Count} interactive step{(savedKeys.Count == 1 ? "" : "s")})");
+    return null;
+}
+
+string? SaveCaptureKeys()
+{
+    if (capture is not { Interactive: true } || savedKeys is not [var step, ..])
+        return null;
+
+    if (RecordedKeys.FormatKeys(step, requireCompleteInput: true) is not { } keys)
+    {
+        if (step.Input.Count > 0 || step.HiddenInput.Count > 0)
+            Console.Error.WriteLine($"Warning: {FormatDisplayPath(scenarioPath)} still needs interactive input because the keys could not reproduce the session.");
+        return null;
+    }
+
+    try
+    {
+        // A file edited while the command ran is the person's now, and scenetake does not write over it.
+        if (File.ReadAllText(scenarioPath, Encoding.UTF8) != capture.Yaml)
+        {
+            Console.Error.WriteLine($"Warning: {FormatDisplayPath(scenarioPath)} changed while the command ran, so the keys you typed were not saved in it.");
+            return null;
+        }
+
+        File.WriteAllText(scenarioPath, capture.YamlWithKeys(keys, warnAboutPasswords: OperatingSystem.IsWindows()), new UTF8Encoding(false));
+    }
+    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+    {
+        return $"cannot write the keys to the scenario: {ex.Message}";
+    }
+
+    Console.Error.WriteLine($"Written: {FormatDisplayPath(scenarioPath)}  (with the keys you typed: {RecordCommand(OutputFormat.Cast, scenarioPath)} types them again)");
     return null;
 }
 
@@ -1042,11 +1083,11 @@ try
             Console.Error.WriteLine(LeftRunning.TerminalWarning(step.Index + 1, capture is not null));
         return AfterStep(step switch
         {
-            { Background: true } => RunBackgroundAsync(step, scenario.Cwd, shell, shellState, backgroundSteps),
+            { Background: true } => RunBackgroundAsync(step, scenario.Cwd, shell, shellState, backgroundSteps, masker),
             { UseInteractive: true } => RunInteractivePtyAsync(step.Command.Cmd, scenario.Cwd, shell, shellState, step.Width, step.Height, verbose),
             { UsePty: true } when step.Keys.Count > 0 || step.Timeout is not null => RunPtyWithInputAsync(step, scenario.Cwd, shell, shellState, verbose),
             _ => RunCommandCoreAsync(step.Command.Cmd, scenario.Cwd, shell, shellState, step.UsePty, step.Width, step.Height, verbose, step.PtyStartCursor, step.Timeout,
-                LeftRunning.StepWarning(step.Index + 1, step.Command.Cmd, capture is not null),
+                LeftRunning.StepWarning(step.Index + 1, masker?.MaskUncounted(step.Command.Cmd) ?? step.Command.Cmd, capture is not null),
                 capture is null ? null : CaptureWait.Note(
                     capture.SavePath is null ? null : FormatDisplayPath(scenarioPath),
                     terminal: !Console.IsInputRedirected && !Console.IsOutputRedirected,
@@ -1077,13 +1118,16 @@ if (keysWriteError is not null)
 // the outputs of an earlier run stay as they were, and post runs. The cast is not there to show why the
 // step failed, so the end of its output is part of the error.
 if (strictFailure is not null)
-    return await StopAfterPreAsync(FormatStrictFailure(strictFailure, capture));
+    return await StopAfterPreAsync(FormatStrictFailure(strictFailure, masker, capture));
 
 // OSC titles and similar sequences are never drawn, but a committed cast handed them to every reader:
 // ConPTY sets the title to the shell's full path, often under C:\Users\<name>.
 var filterMap = new int[events.Count + 1];
 events = CastOscFilter.RemovePrivateSequences(events, filterMap);
 var stepSlots = Rerecording.MapIndices(rerecorder.Slots, filterMap);
+// After the steps, so a secret that one exported is hidden in the title too.
+List<string>? maskedTitles = recordedSteps is null ? null : [];
+renderSettings = MaskTitles(masker, scenario, renderSettings, outputPlans, saveTitles: maskedTitles);
 
 try
 {
@@ -1122,6 +1166,7 @@ if (recordedSteps is not null)
             Steps = recordedSteps,
             EndFolder = generateOptions.EndFolder,
             EndPrompt = generateOptions.EndShellPrompt,
+            MaskedTitles = maskedTitles ?? [],
         }.WriteFile(outputsFilePath);
     }
     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -1200,12 +1245,13 @@ async Task<int> ReplayAsync(StepOutputs outputs, string path)
 
     if (failure is not null)
     {
-        Console.Error.WriteLine($"Error: {FormatStrictFailure(failure)}");
+        Console.Error.WriteLine($"Error: {FormatStrictFailure(failure, replayMasker)}");
         return 1;
     }
 
     var replayMap = new int[replayed.Count + 1];
     replayed = CastOscFilter.RemovePrivateSequences(replayed, replayMap);
+    renderSettings = MaskTitles(replayMasker, scenario, renderSettings, outputPlans, recordedTitles: outputs);
     try
     {
         WriteCast(scenario, replayed, outputPath, outputs.Shell, CastTimestamp, renderSettings, Rerecording.MapIndices(replayRerecorder.Slots, replayMap), replayTimes);
@@ -2864,6 +2910,8 @@ static async Task PumpInteractiveOutputAsync(
 #pragma warning disable CA2000 // Host standard output is process-owned and must not be disposed.
     var stdout = Console.OpenStandardOutput();
 #pragma warning restore CA2000
+    // ConPTY asks for win32-input-mode, and the console scenetake runs in would grant it to scenetake's own input.
+    var hostFilter = OperatingSystem.IsWindows() ? new HostInputModeFilter() : null;
 
     await foreach (var chunk in session.ReadOutputAsync().ConfigureAwait(false))
     {
@@ -2871,11 +2919,16 @@ static async Task PumpInteractiveOutputAsync(
         var data = chunk.Data.ToArray().AsMemory();
         chunks.Add(new PtyCaptureChunk(elapsed, data));
 
-        await stdout.WriteAsync(chunk.Data, CancellationToken.None).ConfigureAwait(false);
+        var shown = hostFilter is null ? chunk.Data : hostFilter.Filter(chunk.Data);
+        if (!shown.IsEmpty)
+            await stdout.WriteAsync(shown, CancellationToken.None).ConfigureAwait(false);
 
         if (verbose)
             Console.Error.WriteLine($"scenetake: interactive pty chunk: {data.Length} bytes at {elapsed.TotalSeconds:F3}s");
     }
+
+    if (hostFilter?.Flush() is { IsEmpty: false } rest)
+        await stdout.WriteAsync(rest, CancellationToken.None).ConfigureAwait(false);
 }
 
 static void ResetUnixHostCursorColumn()
@@ -2958,12 +3011,48 @@ static void PrintScenarioCommandFailure(string phase, string cmd, int exitCode)
 
 
 /// <summary>
+/// Hides secrets in the recording's title and the title bar's text, as in the steps: the cast's header keeps them,
+/// the SVG names itself with them, and a window draws them. A capture's title is its command line, so a token typed
+/// there showed in every file. Counted as output is, so the Masked line names a secret that only a title shows.
+/// </summary>
+static ResolvedRenderSettings MaskTitles(
+    SecretMasker? masker, Scenario scenario, ResolvedRenderSettings settings, List<OutputPlan> plans,
+    StepOutputs? recordedTitles = null, List<string>? saveTitles = null)
+{
+    string? Mask(string? title)
+    {
+        if (title is null)
+            return null;
+        var source = recordedTitles?.ReplayTitle(title) ?? title;
+        var masked = masker?.MaskText(source) ?? source;
+        if (saveTitles is not null && masked != title && !saveTitles.Contains(masked))
+            saveTitles.Add(masked);
+        return masked;
+    }
+
+    scenario.Title = Mask(scenario.Title);
+    foreach (var plan in plans)
+    {
+        if (plan.Overrides is not { WindowTitle: { } title } overrides)
+            continue;
+        overrides.WindowTitle = Mask(title);
+    }
+
+    return settings with { WindowTitle = Mask(settings.WindowTitle) };
+}
+
+/// <summary>
 /// The error for a run that stopped at <paramref name="failure"/>: a --strict run, or a <c>show: none</c> step that
 /// failed. Without the "Error: " prefix. A <paramref name="capture"/> has one command and no step to set
 /// <c>continue-on-error</c> on, so its error speaks of the command, and of the scenario file it may have written.
+/// The command and its output are hidden by <paramref name="masker"/> as the recording would hide them: the error
+/// lands in a CI log.
 /// </summary>
-static string FormatStrictFailure(FailedStep failure, CaptureRequest? capture = null)
+static string FormatStrictFailure(FailedStep failure, SecretMasker? masker, CaptureRequest? capture = null)
 {
+    if (masker is not null)
+        failure = failure with { Cmd = masker.MaskUncounted(failure.Cmd), Problem = failure.Problem is { } problem ? masker.MaskUncounted(problem) : null };
+
     var plainCapture = capture is not null && !failure.Background && !failure.Hidden;
     var builder = new StringBuilder(
         failure.AfterReady ? $"--strict stopped: background step {failure.Number} {failure.Problem}: {failure.Cmd}"
@@ -2989,11 +3078,12 @@ static string FormatStrictFailure(FailedStep failure, CaptureRequest? capture = 
 /// Starts a <c>background: true</c> step's command as a pipe step would start, with the shell state so far, and waits
 /// until it is ready (<see cref="BackgroundSteps.StartAsync"/>).
 /// </summary>
-static Task<CommandExecution> RunBackgroundAsync(StepStart step, string? cwd, ShellLaunch shell, ShellState? state, BackgroundSteps background)
+static Task<CommandExecution> RunBackgroundAsync(StepStart step, string? cwd, ShellLaunch shell, ShellState? state, BackgroundSteps background, SecretMasker? masker)
 {
     var prepared = state?.PrepareDetached(step.Command.Cmd) ?? new PreparedCommand(step.Command.Cmd, null);
     var psi = CreateShellStartInfo(shell, prepared, cwd);
-    return background.StartAsync(step.Index + 1, step.Command.Cmd, IsStepFlagSet(step.Command.Extra, "continue-on-error"), psi, step.WaitFor, step.WaitLimit);
+    var shownCmd = masker?.MaskUncounted(step.Command.Cmd) ?? step.Command.Cmd;
+    return background.StartAsync(step.Index + 1, shownCmd, IsStepFlagSet(step.Command.Extra, "continue-on-error"), psi, step.WaitFor, step.WaitLimit, masker);
 }
 
 /// <summary>

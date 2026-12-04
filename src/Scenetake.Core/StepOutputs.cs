@@ -1,6 +1,7 @@
 ﻿using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Globalization;
 
 namespace Scenetake.Core;
 
@@ -90,6 +91,56 @@ internal sealed class StepOutputs
     /// <summary>The prompt the shell drew for the closing prompt, when the scenario had set one (<see cref="RecordedStep.Prompt"/>).</summary>
     internal string? EndPrompt { get; init; }
 
+    internal IReadOnlyList<string> MaskedTitles { get; init; } = [];
+
+    // An outputs file stores the visible spelling only. Match all visible characters before reusing its redaction.
+    internal string? ReplayTitle(string? title)
+    {
+        if (title is null)
+            return null;
+        foreach (var masked in MaskedTitles)
+            if (MatchesMaskedTitle(title.AsSpan(), masked.AsSpan()))
+                return masked;
+        return title;
+    }
+
+    private static bool MatchesMaskedTitle(ReadOnlySpan<char> title, ReadOnlySpan<char> masked)
+    {
+        while (!masked.IsEmpty)
+        {
+            var stars = masked.IndexOf('*');
+            if (stars < 0)
+                return title.SequenceEqual(masked);
+            if (!title.StartsWith(masked[..stars], StringComparison.Ordinal))
+                return false;
+            title = title[stars..];
+            masked = masked[stars..];
+
+            var columns = masked.IndexOfAnyExcept('*');
+            if (columns < 0)
+                columns = masked.Length;
+            masked = masked[columns..];
+            var nextStar = masked.IndexOf('*');
+            var visibleSuffix = nextStar < 0 ? masked : masked[..nextStar];
+            while (!title.IsEmpty && Rune.DecodeFromUtf16(title, out var rune, out var consumed) == System.Buffers.OperationStatus.Done)
+            {
+                // A visible combining mark can immediately follow a hidden value without adding a column.
+                if (columns == 0 && !visibleSuffix.IsEmpty && title.StartsWith(visibleSuffix, StringComparison.Ordinal))
+                    break;
+                var category = Rune.GetUnicodeCategory(rune);
+                var width = category is UnicodeCategory.NonSpacingMark or UnicodeCategory.EnclosingMark or UnicodeCategory.SpacingCombiningMark
+                    ? 0 : ScreenBuffer.IsWideCodePoint(rune.Value) ? 2 : 1;
+                if (columns < width)
+                    break;
+                columns -= width;
+                title = title[consumed..];
+            }
+            if (columns != 0)
+                return false;
+        }
+        return title.IsEmpty;
+    }
+
     internal static string CurrentOs =>
         OperatingSystem.IsWindows() ? "windows" : OperatingSystem.IsMacOS() ? "macos" : "linux";
 
@@ -119,6 +170,13 @@ internal sealed class StepOutputs
             writer.WriteString("endFolder", endFolder);
         if (EndPrompt is { } endPrompt)
             writer.WriteString("endPrompt", endPrompt);
+        if (MaskedTitles.Count > 0)
+        {
+            writer.WriteStartArray("maskedTitles");
+            foreach (var title in MaskedTitles)
+                writer.WriteStringValue(title);
+            writer.WriteEndArray();
+        }
         writer.WriteStartArray("steps");
         foreach (var step in Steps)
             WriteStep(writer, step);
@@ -237,6 +295,14 @@ internal sealed class StepOutputs
             foreach (var element in stepsElement.EnumerateArray())
                 steps.Add(ParseStep(element));
 
+            var maskedTitles = new List<string>();
+            if (root.TryGetProperty("maskedTitles", out var titles) && titles.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var item in titles.EnumerateArray())
+                    if (item.ValueKind == JsonValueKind.String && item.GetString() is { } title && title.Contains('*'))
+                        maskedTitles.Add(title);
+            }
+
             return new StepOutputs
             {
                 Scenetake = OptionalString(root, "scenetake") ?? "",
@@ -247,6 +313,7 @@ internal sealed class StepOutputs
                 Steps = steps,
                 EndFolder = OptionalString(root, "endFolder"),
                 EndPrompt = OptionalString(root, "endPrompt"),
+                MaskedTitles = maskedTitles,
             };
         }
     }

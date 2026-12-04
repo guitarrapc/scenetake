@@ -12,35 +12,35 @@
       "exitCode": 0,
       "chunks": [
         {
-          "ticks": 3718130,
+          "ticks": 9185708,
           "out": "\r\nPinging 127.0.0.1 "
         },
         {
-          "ticks": 3723547,
+          "ticks": 9189460,
           "out": "with 32 bytes of data:\r\nReply from 127.0.0.1: bytes=32 time<1ms TTL=128\r\n"
         },
         {
-          "ticks": 13717747,
+          "ticks": 19186127,
           "out": "Reply from 127.0.0.1: "
         },
         {
-          "ticks": 13718523,
+          "ticks": 19186646,
           "out": "bytes=32 time<1ms TTL=128\r\n"
         },
         {
-          "ticks": 23753798,
+          "ticks": 29196105,
           "out": "Reply from 127.0.0.1: "
         },
         {
-          "ticks": 23754261,
+          "ticks": 29196634,
           "out": "bytes=32 time<1ms TTL=128\r\n"
         },
         {
-          "ticks": 33780293,
+          "ticks": 39210925,
           "out": "Reply from 127.0.0.1: "
         },
         {
-          "ticks": 33780780,
+          "ticks": 39211470,
           "out": "bytes=32 time<1ms TTL=128\r\n\r\nPing statistics for 127.0.0.1:\r\n    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),\r\nApproximate round trip times in milli-seconds:\r\n    Minimum = 0ms, Maximum = 0ms, Average = 0ms\r\n"
         }
       ]
@@ -51,43 +51,43 @@
       "exitCode": 0,
       "chunks": [
         {
-          "ticks": 3693613,
+          "ticks": 12412484,
           "out": "\r\nPinging 127.0.0.1 "
         },
         {
-          "ticks": 3693967,
+          "ticks": 12413303,
           "out": "with 32 bytes of data:\r\n"
         },
         {
-          "ticks": 3696574,
+          "ticks": 12415767,
           "out": "Reply from 127.0.0.1: "
         },
         {
-          "ticks": 3696707,
+          "ticks": 12415907,
           "out": "bytes=32 time<1ms TTL=128\r\n"
         },
         {
-          "ticks": 13838582,
+          "ticks": 22420941,
           "out": "Reply from 127.0.0.1: "
         },
         {
-          "ticks": 13839250,
+          "ticks": 22421501,
           "out": "bytes=32 time<1ms TTL=128\r\n"
         },
         {
-          "ticks": 23979909,
+          "ticks": 32434867,
           "out": "Reply from 127.0.0.1: "
         },
         {
-          "ticks": 23980491,
+          "ticks": 32436017,
           "out": "bytes=32 time<1ms TTL=128\r\n"
         },
         {
-          "ticks": 33993661,
+          "ticks": 42445493,
           "out": "Reply from 127.0.0.1: "
         },
         {
-          "ticks": 33994454,
+          "ticks": 42446574,
           "out": "bytes=32 time<1ms TTL=128\r\n\r\nPing statistics for 127.0.0.1:\r\n    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),\r\nApproximate round trip times in milli-seconds:\r\n    Minimum = 0ms, Maximum = 0ms, Average = 0ms\r\n"
         }
       ]
