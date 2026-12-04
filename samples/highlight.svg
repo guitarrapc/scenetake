@@ -447,7 +447,7 @@ text { dominant-baseline: alphabetic; }
 <g class="l di"><text x="18 37.84 47.76" y="167.2">$da</text><use href="#c" x="57.68" y="152"/></g>
 <g class="l dj"><text x="18 37.84 47.76 57.68" y="167.2">$dat</text><use href="#c" x="67.6" y="152"/></g>
 <text class="l dl f" x="18" textLength="59.52">$ date</text>
-<g class="l dn"><g id="r30"><text x="18" y="187.2" textLength="198.4">15 Nov 2026 09:12:22</text></g></g>
+<g class="l dn"><g id="r30"><text x="18" y="187.2" textLength="198.4">04 Dec 2026 18:08:04</text></g></g>
 <g class="l dp"><g id="r31"><text class="a" x="18" y="207.2" textLength="198.4"># run color override</text></g></g>
 <g class="l dq"><text x="18" y="227.2">$</text><use href="#c" x="37.84" y="212"/></g>
 <g class="l dr"><text x="18" y="227.2" textLength="9.92">$</text><text class="g" x="37.84" y="227.2" font-weight="bold" text-decoration="underline" textLength="9.92">d</text><use href="#c" x="47.76" y="212"/></g>

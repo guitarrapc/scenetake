@@ -12,7 +12,7 @@
       "exitCode": 0,
       "chunks": [
         {
-          "ticks": 4632372,
+          "ticks": 6637668,
           "out": "opacity 0.7, blur 6\n"
         }
       ]
@@ -23,11 +23,11 @@
       "exitCode": 0,
       "chunks": [
         {
-          "ticks": 3913097,
+          "ticks": 6896032,
           "out": " PASS  render svg\n"
         },
         {
-          "ticks": 3913631,
+          "ticks": 6896514,
           "out": " PASS  render mp4\n WARN  bright image\n"
         }
       ]
@@ -38,7 +38,7 @@
       "exitCode": 0,
       "chunks": [
         {
-          "ticks": 4480907,
+          "ticks": 4681825,
           "out": "Done!\n"
         }
       ]

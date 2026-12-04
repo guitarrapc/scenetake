@@ -383,11 +383,11 @@ text { dominant-baseline: alphabetic; }
 <g class="l ag"><g id="r74"><text class="g" x="18" y="187.2" textLength="327.36">Location: https://www.google.com/</text></g></g>
 <g class="l ag"><g id="r75"><text class="g" x="18" y="207.2" textLength="376.96">Content-Type: text/html; charset=UTF-8</text></g></g>
 <g class="l ag"><g id="r76"><text class="g" x="18" y="227.2" textLength="793.6">Content-Security-Policy-Report-Only: object-src 'none';base-uri 'self';script-sr</text></g></g>
-<g class="l ag"><g id="r77"><text class="g" x="18" y="247.2" textLength="783.68">c 'nonce-5RFh1uunnWcssfOWpKcY6Q' 'strict-dynamic' 'report-sample' 'unsafe-eval'</text></g></g>
+<g class="l ag"><g id="r77"><text class="g" x="18" y="247.2" textLength="783.68">c 'nonce-qvyj_n-fO-RE_ZbqjX6eeQ' 'strict-dynamic' 'report-sample' 'unsafe-eval'</text></g></g>
 <g class="l ag"><g id="r78"><text class="g" x="18" y="267.2" textLength="793.6">'unsafe-inline' https: http:;report-uri https://csp.withgoogle.com/csp/gws/other</text></g></g>
 <g class="l ag"><g id="r79"><text class="g" x="18 27.92 37.84" y="287.2">-hp</text></g></g>
-<g class="l ag"><g id="r80"><text class="g" x="18" y="307.2" textLength="347.2">Date: Sun, 15 Nov 2026 08:15:46 GMT</text></g></g>
-<g class="l ag"><g id="r81"><text class="g" x="18" y="327.2" textLength="376.96">Expires: Tue, 15 Dec 2026 08:15:46 GMT</text></g></g>
+<g class="l ag"><g id="r80"><text class="g" x="18" y="307.2" textLength="347.2">Date: Fri, 04 Dec 2026 09:07:55 GMT</text></g></g>
+<g class="l ag"><g id="r81"><text class="g" x="18" y="327.2" textLength="376.96">Expires: Sun, 03 Jan 2027 09:07:55 GMT</text></g></g>
 <g class="l ag"><g id="r82"><text class="g" x="18" y="347.2" textLength="376.96">Cache-Control: public, max-age=2592000</text></g></g>
 <g class="l ag"><g id="r83"><text class="g" x="18" y="367.2" textLength="109.12">Server: gws</text></g></g>
 <g class="l ag"><g id="r84"><text class="g" x="18" y="387.2" textLength="188.48">Content-Length: 220</text></g></g>

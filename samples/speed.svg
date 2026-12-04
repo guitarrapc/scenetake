@@ -4,7 +4,7 @@
 text { font-family: ui-monospace, "Cascadia Mono", "Cascadia Code", "JetBrains Mono", "Noto Sans Mono", SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-size: 16px; white-space: pre; }
 text { dominant-baseline: alphabetic; }
 .bg,rect:not([class]) { shape-rendering: crispEdges; }
-.l { visibility: hidden; animation: 13.187s step-start infinite; }
+.l { visibility: hidden; animation: 13.232s step-start infinite; }
 .c { fill: #d0d0d0; fill-opacity: 0.5; }
 .b{transform:translate(0,85.2px)}
 .d{transform:translate(0,145.2px)}
@@ -12,166 +12,166 @@ text { dominant-baseline: alphabetic; }
 .f{transform:translate(0,285.2px)}
 .a{fill:#7dd6cf}
 .g{visibility:visible}
-@keyframes ad{7.204065%{visibility:visible}}
-.ae{animation-delay:0.05s;animation-name:ad}
-@keyframes j{0.28058%{visibility:visible}}
-.af{animation-delay:1s;animation-name:j}
-@keyframes ag{0.348829%{visibility:visible}}
-.ah{animation-delay:1.037s;animation-name:ag}
-@keyframes r{0.341246%{visibility:visible}}
-.ai{animation-delay:1.083s;animation-name:r}
-@keyframes aj{0.720407%{visibility:visible}}
-.ak{animation-delay:1.128s;animation-name:aj}
-@keyframes s{0.401911%{visibility:visible}}
-.al{animation-delay:1.223s;animation-name:s}
-@keyframes am{0.447411%{visibility:visible}}
-.an{animation-delay:1.276s;animation-name:am}
-@keyframes t{0.462577%{visibility:visible}}
-.ao{animation-delay:1.335s;animation-name:t}
-@keyframes ap{0.470161%{visibility:visible}}
-.aq{animation-delay:1.396s;animation-name:ap}
-@keyframes ar{0.735573%{visibility:visible}}
-.as{animation-delay:1.458s;animation-name:ar}
-@keyframes n{0.432244%{visibility:visible}}
-.at{animation-delay:1.555s;animation-name:n}
-@keyframes u{0.439828%{visibility:visible}}
-.au{animation-delay:1.612s;animation-name:u}
-@keyframes v{0.371579%{visibility:visible}}
-.av{animation-delay:1.67s;animation-name:v}
-@keyframes w{0.356412%{visibility:visible}}
-.aw{animation-delay:1.719s;animation-name:w}
-.ax{animation-delay:1.766s;animation-name:s}
-@keyframes x{0.310913%{visibility:visible}}
-.ay{animation-delay:1.819s;animation-name:x}
-.az{animation-delay:1.86s;animation-name:t}
-@keyframes a0{0.30333%{visibility:visible}}
-.a1{animation-delay:1.921s;animation-name:a0}
-@keyframes k{0.379162%{visibility:visible}}
-.a2{animation-delay:1.961s;animation-name:k}
-@keyframes a3{0.712824%{visibility:visible}}
-.a4{animation-delay:2.011s;animation-name:a3}
-@keyframes o{0.477744%{visibility:visible}}
-.a5{animation-delay:2.105s;animation-name:o}
-@keyframes a6{0.295746%{visibility:visible}}
-.a7{animation-delay:2.168s;animation-name:a6}
-.a8{animation-delay:2.207s;animation-name:j}
-@keyframes y{0.49291%{visibility:visible}}
-.a9{animation-delay:2.244s;animation-name:y}
-@keyframes m{0.333662%{visibility:visible}}
-.ba{animation-delay:2.309s;animation-name:m}
-@keyframes z{0.265413%{visibility:visible}}
-.bb{animation-delay:2.353s;animation-name:z}
-@keyframes bc{0.917571%{visibility:visible}}
-.bd{animation-delay:2.388s;animation-name:bc}
-.be{animation-delay:2.509s;animation-name:m}
-.bf{animation-delay:2.553s;animation-name:m}
-.bh{animation-delay:2.597s;animation-name:r}
-@keyframes bi{0.288163%{visibility:visible}}
-.bj{animation-delay:2.642s;animation-name:bi}
-@keyframes p{0.386745%{visibility:visible}}
-.bk{animation-delay:2.68s;animation-name:p}
-@keyframes bl{20.709789%{visibility:hidden}to{visibility:visible}}
-.bl{animation-name:bl}
-@keyframes bm{22.598013%{visibility:hidden}to{visibility:visible}}
-.bm{animation-name:bm}
-@keyframes bn{30.188822%{visibility:hidden}to{visibility:visible}}
+@keyframes ag{7.179565%{visibility:visible}}
+.ah{animation-delay:0.05s;animation-name:ag}
+@keyframes j{0.279626%{visibility:visible}}
+.ai{animation-delay:1s;animation-name:j}
+@keyframes aj{0.347643%{visibility:visible}}
+.ak{animation-delay:1.037s;animation-name:aj}
+@keyframes r{0.340085%{visibility:visible}}
+.al{animation-delay:1.083s;animation-name:r}
+@keyframes am{0.717957%{visibility:visible}}
+.an{animation-delay:1.128s;animation-name:am}
+@keyframes s{0.400545%{visibility:visible}}
+.ao{animation-delay:1.223s;animation-name:s}
+@keyframes t{0.445889%{visibility:visible}}
+.ap{animation-delay:1.276s;animation-name:t}
+@keyframes u{0.461004%{visibility:visible}}
+.aq{animation-delay:1.335s;animation-name:u}
+@keyframes ar{0.468562%{visibility:visible}}
+.as{animation-delay:1.396s;animation-name:ar}
+@keyframes at{0.733072%{visibility:visible}}
+.au{animation-delay:1.458s;animation-name:at}
+@keyframes o{0.430774%{visibility:visible}}
+.av{animation-delay:1.555s;animation-name:o}
+@keyframes v{0.438332%{visibility:visible}}
+.aw{animation-delay:1.612s;animation-name:v}
+@keyframes w{0.370315%{visibility:visible}}
+.ax{animation-delay:1.67s;animation-name:w}
+@keyframes x{0.3552%{visibility:visible}}
+.ay{animation-delay:1.719s;animation-name:x}
+.az{animation-delay:1.766s;animation-name:s}
+@keyframes y{0.309855%{visibility:visible}}
+.a0{animation-delay:1.819s;animation-name:y}
+.a1{animation-delay:1.86s;animation-name:u}
+@keyframes a2{0.302298%{visibility:visible}}
+.a3{animation-delay:1.921s;animation-name:a2}
+@keyframes k{0.377872%{visibility:visible}}
+.a4{animation-delay:1.961s;animation-name:k}
+@keyframes a5{0.7104%{visibility:visible}}
+.a6{animation-delay:2.011s;animation-name:a5}
+@keyframes p{0.476119%{visibility:visible}}
+.a7{animation-delay:2.105s;animation-name:p}
+@keyframes a8{0.294741%{visibility:visible}}
+.a9{animation-delay:2.168s;animation-name:a8}
+.ba{animation-delay:2.207s;animation-name:j}
+@keyframes z{0.491234%{visibility:visible}}
+.bb{animation-delay:2.244s;animation-name:z}
+@keyframes m{0.332528%{visibility:visible}}
+.bc{animation-delay:2.309s;animation-name:m}
+@keyframes aa{0.264511%{visibility:visible}}
+.bd{animation-delay:2.353s;animation-name:aa}
+@keyframes be{0.91445%{visibility:visible}}
+.bf{animation-delay:2.388s;animation-name:be}
+.bh{animation-delay:2.509s;animation-name:m}
+.bi{animation-delay:2.553s;animation-name:m}
+.bj{animation-delay:2.597s;animation-name:r}
+@keyframes bk{0.287183%{visibility:visible}}
+.bl{animation-delay:2.642s;animation-name:bk}
+@keyframes ab{0.38543%{visibility:visible}}
+.bm{animation-delay:2.68s;animation-name:ab}
+@keyframes bn{20.639359%{visibility:hidden}to{visibility:visible}}
 .bn{animation-name:bn}
-@keyframes aa{3.412452%{visibility:visible}}
-.bo{animation-delay:4.031s;animation-name:aa}
-.bp{animation-delay:4.481s;animation-name:n}
-.bq{animation-delay:4.538s;animation-name:o}
-.br{animation-delay:4.601s;animation-name:j}
-.bs{animation-delay:4.638s;animation-name:z}
-@keyframes bt{35.436414%{visibility:hidden}to{visibility:visible}}
-.bt{animation-name:bt}
-@keyframes bu{37.271555%{visibility:hidden}to{visibility:visible}}
-.bu{animation-name:bu}
-@keyframes bv{40.532342%{visibility:hidden}to{visibility:visible}}
+@keyframes bo{22.52116%{visibility:hidden}to{visibility:visible}}
+.bo{animation-name:bo}
+@keyframes bp{30.086154%{visibility:hidden}to{visibility:visible}}
+.bp{animation-name:bp}
+@keyframes ac{3.400847%{visibility:visible}}
+.bq{animation-delay:4.031s;animation-name:ac}
+.br{animation-delay:4.481s;animation-name:o}
+.bs{animation-delay:4.538s;animation-name:p}
+.bt{animation-delay:4.601s;animation-name:j}
+.bu{animation-delay:4.638s;animation-name:aa}
+@keyframes bv{35.3159%{visibility:hidden}to{visibility:visible}}
 .bv{animation-name:bv}
-@keyframes bw{43.853795%{visibility:hidden}to{visibility:visible}}
+@keyframes bw{37.1448%{visibility:hidden}to{visibility:visible}}
 .bw{animation-name:bw}
-@keyframes bx{47.152498%{visibility:hidden}to{visibility:visible}}
+@keyframes bx{40.394498%{visibility:hidden}to{visibility:visible}}
 .bx{animation-name:bx}
-@keyframes by{54.743307%{visibility:hidden}to{visibility:visible}}
+@keyframes by{43.636638%{visibility:hidden}to{visibility:visible}}
 .by{animation-name:by}
-.bz{animation-delay:7.269s;animation-name:aa}
-.b0{animation-delay:7.719s;animation-name:j}
-@keyframes ab{0.363995%{visibility:visible}}
-.b1{animation-delay:7.756s;animation-name:ab}
-@keyframes b2{0.272997%{visibility:visible}}
-.b3{animation-delay:7.804s;animation-name:b2}
-@keyframes b4{0.454994%{visibility:visible}}
-.b5{animation-delay:7.84s;animation-name:b4}
-.b6{animation-delay:7.9s;animation-name:ab}
-.b7{animation-delay:7.948s;animation-name:u}
-.b8{animation-delay:8.006s;animation-name:o}
-@keyframes b9{61.189049%{visibility:hidden}to{visibility:visible}}
-.b9{animation-name:b9}
-@keyframes ca{0.659741%{visibility:visible}}
-.cb{animation-delay:8.31s;animation-name:ca}
-@keyframes cc{0.568742%{visibility:visible}}
-.cd{animation-delay:8.397s;animation-name:cc}
-@keyframes i{0.583909%{visibility:visible}}
-.ce{animation-delay:8.472s;animation-name:i}
-@keyframes cf{1.190567%{visibility:visible}}
-.cg{animation-delay:8.549s;animation-name:cf}
-@keyframes h{0.591492%{visibility:visible}}
-.ch{animation-delay:8.706s;animation-name:h}
-.ci{animation-delay:8.784s;animation-name:h}
-.cj{animation-delay:8.862s;animation-name:i}
-.ck{animation-delay:8.939s;animation-name:h}
-.cl{animation-delay:9.017s;animation-name:i}
-.cm{animation-delay:9.094s;animation-name:h}
-.cn{animation-delay:9.172s;animation-name:h}
-.co{animation-delay:9.25s;animation-name:h}
-.cp{animation-delay:9.328s;animation-name:i}
-@keyframes cq{0.576326%{visibility:visible}}
-.cr{animation-delay:9.405s;animation-name:cq}
-.cs{animation-delay:9.481s;animation-name:i}
-.ct{animation-delay:9.558s;animation-name:h}
-@keyframes cu{1.167817%{visibility:visible}}
-.cv{animation-delay:9.636s;animation-name:cu}
-.cw{animation-delay:9.79s;animation-name:h}
-.cx{animation-delay:9.868s;animation-name:i}
-@keyframes cy{0.599075%{visibility:visible}}
-.cz{animation-delay:9.945s;animation-name:cy}
-.c0{animation-delay:10.024s;animation-name:h}
-.c1{animation-delay:10.102s;animation-name:i}
-.c2{animation-delay:10.179s;animation-name:h}
-@keyframes c3{77.781148%{visibility:hidden}to{visibility:visible}}
+@keyframes bz{46.886336%{visibility:hidden}to{visibility:visible}}
+.bz{animation-name:bz}
+@keyframes b0{54.443772%{visibility:hidden}to{visibility:visible}}
+.b0{animation-name:b0}
+.b1{animation-delay:7.254s;animation-name:ac}
+.b2{animation-delay:7.704s;animation-name:j}
+@keyframes ad{0.362757%{visibility:visible}}
+.b3{animation-delay:7.741s;animation-name:ad}
+@keyframes b4{0.272068%{visibility:visible}}
+.b5{animation-delay:7.789s;animation-name:b4}
+@keyframes b6{0.453447%{visibility:visible}}
+.b7{animation-delay:7.825s;animation-name:b6}
+.b8{animation-delay:7.885s;animation-name:ad}
+.b9{animation-delay:7.933s;animation-name:v}
+.ca{animation-delay:7.991s;animation-name:p}
+@keyframes cb{60.867593%{visibility:hidden}to{visibility:visible}}
+.cb{animation-name:cb}
+@keyframes h{0.597038%{visibility:visible}}
+.cc{animation-delay:8.295s;animation-name:h}
+@keyframes ae{0.612153%{visibility:visible}}
+.cd{animation-delay:8.374s;animation-name:ae}
+.ce{animation-delay:8.455s;animation-name:h}
+.cf{animation-delay:8.534s;animation-name:h}
+@keyframes i{0.589481%{visibility:visible}}
+.cg{animation-delay:8.613s;animation-name:i}
+@keyframes ch{0.581923%{visibility:visible}}
+.ci{animation-delay:8.691s;animation-name:ch}
+@keyframes n{0.604595%{visibility:visible}}
+.cj{animation-delay:8.768s;animation-name:n}
+@keyframes ck{0.61971%{visibility:visible}}
+.cl{animation-delay:8.848s;animation-name:ck}
+.cm{animation-delay:8.93s;animation-name:i}
+.cn{animation-delay:9.008s;animation-name:i}
+.co{animation-delay:9.086s;animation-name:i}
+.cp{animation-delay:9.164s;animation-name:h}
+.cq{animation-delay:9.243s;animation-name:h}
+.cr{animation-delay:9.322s;animation-name:ae}
+.cs{animation-delay:9.403s;animation-name:i}
+@keyframes ct{0.634825%{visibility:visible}}
+.cu{animation-delay:9.481s;animation-name:ct}
+.cv{animation-delay:9.565s;animation-name:h}
+@keyframes cw{1.896917%{visibility:visible}}
+.cx{animation-delay:9.644s;animation-name:cw}
+.cy{animation-delay:9.895s;animation-name:h}
+.cz{animation-delay:9.974s;animation-name:n}
+.c0{animation-delay:10.054s;animation-name:n}
+.c1{animation-delay:10.134s;animation-name:i}
+.c2{animation-delay:10.212s;animation-name:n}
+@keyframes c3{77.781136%{visibility:hidden}to{visibility:visible}}
 .c3{animation-name:c3}
 .k{animation-name:k}
-.c4{animation-delay:1.128s;animation-name:p}
+.c4{animation-delay:1.128s;animation-name:ab}
 .c5{animation-delay:1.179s;animation-name:m}
 .c6{animation-delay:1.458s;animation-name:k}
-.c7{animation-delay:1.508s;animation-name:w}
+.c7{animation-delay:1.508s;animation-name:x}
 .c8{animation-delay:2.011s;animation-name:j}
-.c9{animation-delay:2.048s;animation-name:n}
-.da{animation-delay:2.388s;animation-name:y}
-@keyframes db{0.424661%{visibility:visible}}
+.c9{animation-delay:2.048s;animation-name:o}
+.da{animation-delay:2.388s;animation-name:z}
+@keyframes db{0.423217%{visibility:visible}}
 .dc{animation-delay:2.453s;animation-name:db}
-.dd{animation-delay:2.731s;animation-name:v}
-@keyframes q{1.516646%{visibility:visible}}
+.dd{animation-delay:2.731s;animation-name:w}
+@keyframes q{1.511488%{visibility:visible}}
 .de{animation-delay:2.78s;animation-name:q}
-@keyframes ac{7.59081%{visibility:visible}}
-.df{animation-delay:2.98s;animation-name:ac}
-.dg{animation-delay:3.981s;animation-name:k}
-@keyframes dh{0.318496%{visibility:visible}}
-.di{animation-delay:4.673s;animation-name:dh}
-.dj{animation-delay:4.715s;animation-name:q}
-@keyframes dk{3.260788%{visibility:visible}}
-.dl{animation-delay:4.915s;animation-name:dk}
-@keyframes dm{3.321453%{visibility:visible}}
+@keyframes df{7.564994%{visibility:visible}}
+.dg{animation-delay:2.98s;animation-name:df}
+.dh{animation-delay:3.981s;animation-name:k}
+@keyframes di{0.317413%{visibility:visible}}
+.dj{animation-delay:4.673s;animation-name:di}
+.dk{animation-delay:4.715s;animation-name:q}
+@keyframes af{3.249698%{visibility:visible}}
+.dl{animation-delay:4.915s;animation-name:af}
+@keyframes dm{3.242141%{visibility:visible}}
 .dn{animation-delay:5.345s;animation-name:dm}
-@keyframes do{3.298704%{visibility:visible}}
-.dp{animation-delay:5.783s;animation-name:do}
-.dq{animation-delay:6.218s;animation-name:ac}
-.dr{animation-delay:7.219s;animation-name:k}
-.ds{animation-delay:8.069s;animation-name:x}
-.dt{animation-delay:8.11s;animation-name:q}
-@keyframes du{15.363616%{visibility:visible}}
-.dv{animation-delay:8.31s;animation-name:du}
-.dw{animation-delay:10.336s;animation-name:p}
+.do{animation-delay:5.774s;animation-name:af}
+@keyframes dp{7.557437%{visibility:visible}}
+.dq{animation-delay:6.204s;animation-name:dp}
+.dr{animation-delay:7.204s;animation-name:k}
+.ds{animation-delay:8.054s;animation-name:y}
+.dt{animation-delay:8.095s;animation-name:q}
+@keyframes du{15.704354%{visibility:visible}}
+.dv{animation-delay:8.295s;animation-name:du}
+.dw{animation-delay:10.373s;animation-name:t}
 </style>
 <defs>
 <filter id="window-shadow" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-opacity="0.22"/></filter>
@@ -190,80 +190,80 @@ text { dominant-baseline: alphabetic; }
 <g mask="url(#viewport-mask)" fill="#d0d0d0">
 <rect class="bg l g viewport-bg-0" x="12" y="46" width="734.24" height="268" fill="#282c34"/>
 <text class="l g a" x="22" y="65.2" textLength="436.48"># Typing and pauses play twice as fast at 2x</text>
-<g class="l ae"><text x="22" y="85.2">$</text><use href="#c" x="41.84" y="70"/></g>
-<g class="l af"><text x="22 41.84" y="85.2">$e</text><use href="#c" x="51.76" y="70"/></g>
-<g class="l ah"><text x="22 41.84 51.76" y="85.2">$ec</text><use href="#c" x="61.68" y="70"/></g>
-<g class="l ai"><text x="22 41.84 51.76 61.68" y="85.2">$ech</text><use href="#c" x="71.6" y="70"/></g>
-<text class="l ak b" x="22" textLength="59.52">$ echo</text>
-<g class="l al b"><text x="22" textLength="79.36">$ echo &quot;</text><use href="#c" x="101.36" y="-15.2"/></g>
-<g class="l an b"><text x="22" textLength="89.28">$ echo &quot;s</text><use href="#c" x="111.28" y="-15.2"/></g>
-<g class="l ao b"><text x="22" textLength="99.2">$ echo &quot;sa</text><use href="#c" x="121.2" y="-15.2"/></g>
-<g class="l aq b"><text x="22" textLength="109.12">$ echo &quot;sam</text><use href="#c" x="131.12" y="-15.2"/></g>
-<text class="l as b" x="22" textLength="119.04">$ echo &quot;same</text>
-<g class="l at b"><text x="22" textLength="138.88">$ echo &quot;same r</text><use href="#c" x="160.88" y="-15.2"/></g>
-<g class="l au b"><text x="22" textLength="148.8">$ echo &quot;same re</text><use href="#c" x="170.8" y="-15.2"/></g>
-<g class="l av b"><text x="22" textLength="158.72">$ echo &quot;same rec</text><use href="#c" x="180.72" y="-15.2"/></g>
-<g class="l aw b"><text x="22" textLength="168.64">$ echo &quot;same reco</text><use href="#c" x="190.64" y="-15.2"/></g>
-<g class="l ax b"><text x="22" textLength="178.56">$ echo &quot;same recor</text><use href="#c" x="200.56" y="-15.2"/></g>
-<g class="l ay b"><text x="22" textLength="188.48">$ echo &quot;same record</text><use href="#c" x="210.48" y="-15.2"/></g>
-<g class="l az b"><text x="22" textLength="198.4">$ echo &quot;same recordi</text><use href="#c" x="220.4" y="-15.2"/></g>
-<g class="l a1 b"><text x="22" textLength="208.32">$ echo &quot;same recordin</text><use href="#c" x="230.32" y="-15.2"/></g>
-<g class="l a2 b"><text x="22" textLength="218.24">$ echo &quot;same recording</text><use href="#c" x="240.24" y="-15.2"/></g>
-<text class="l a4 b" x="22" textLength="228.16">$ echo &quot;same recording,</text>
-<g class="l a5 b"><text x="22" textLength="248">$ echo &quot;same recording, a</text><use href="#c" x="270" y="-15.2"/></g>
-<g class="l a7 b"><text x="22" textLength="257.92">$ echo &quot;same recording, an</text><use href="#c" x="279.92" y="-15.2"/></g>
-<g class="l a8 b"><text x="22" textLength="267.84">$ echo &quot;same recording, ano</text><use href="#c" x="289.84" y="-15.2"/></g>
-<g class="l a9 b"><text x="22" textLength="277.76">$ echo &quot;same recording, anot</text><use href="#c" x="299.76" y="-15.2"/></g>
-<g class="l ba b"><text x="22" textLength="287.68">$ echo &quot;same recording, anoth</text><use href="#c" x="309.68" y="-15.2"/></g>
-<g class="l bb b"><text x="22" textLength="297.6">$ echo &quot;same recording, anothe</text><use href="#c" x="319.6" y="-15.2"/></g>
-<text class="l bd b" x="22" textLength="307.52">$ echo &quot;same recording, another</text>
-<g class="l be b"><text x="22" textLength="327.36">$ echo &quot;same recording, another s</text><use href="#c" x="349.36" y="-15.2"/></g>
-<g class="l bf b"><text x="22" textLength="337.28">$ echo &quot;same recording, another sp</text><use href="#c" x="359.28" y="-15.2"/></g>
-<g class="l bh b"><text x="22" textLength="347.2">$ echo &quot;same recording, another spe</text><use href="#c" x="369.2" y="-15.2"/></g>
-<g class="l bj b"><text x="22" textLength="357.12">$ echo &quot;same recording, another spee</text><use href="#c" x="379.12" y="-15.2"/></g>
-<g class="l bk b"><text x="22" textLength="367.04">$ echo &quot;same recording, another speed</text><use href="#c" x="389.04" y="-15.2"/></g>
-<text class="l bl b" x="22" textLength="376.96">$ echo &quot;same recording, another speed&quot;</text>
-<text class="l bm" x="22" y="105.2" textLength="287.68">same recording, another speed</text>
-<text class="l bn a" x="22" y="125.2" textLength="337.28"># Streamed output keeps its rhythm</text>
-<g class="l bo"><text x="22" y="145.2">$</text><use href="#c" x="41.84" y="130"/></g>
-<g class="l bp"><text x="22 41.84" y="145.2">$b</text><use href="#c" x="51.76" y="130"/></g>
-<g class="l bq"><text x="22 41.84 51.76" y="145.2">$bu</text><use href="#c" x="61.68" y="130"/></g>
-<g class="l br"><text x="22 41.84 51.76 61.68" y="145.2">$bui</text><use href="#c" x="71.6" y="130"/></g>
-<g class="l bs d"><text x="22" textLength="59.52">$ buil</text><use href="#c" x="81.52" y="-15.2"/></g>
-<text class="l bt d" x="22" textLength="69.44">$ build</text>
-<text class="l bu" x="22" y="165.2" textLength="188.48">build step 1/4 done</text>
-<text class="l bv" x="22" y="185.2" textLength="188.48">build step 2/4 done</text>
-<text class="l bw" x="22" y="205.2" textLength="188.48">build step 3/4 done</text>
-<text class="l bx" x="22" y="225.2" textLength="188.48">build step 4/4 done</text>
-<text class="l by a" x="22" y="245.2" textLength="357.12"># A progress bar redraws as smoothly</text>
-<g class="l bz"><text x="22" y="265.2">$</text><use href="#c" x="41.84" y="250"/></g>
-<g class="l b0"><text x="22 41.84" y="265.2">$p</text><use href="#c" x="51.76" y="250"/></g>
-<g class="l b1"><text x="22 41.84 51.76" y="265.2">$pr</text><use href="#c" x="61.68" y="250"/></g>
-<g class="l b3"><text x="22 41.84 51.76 61.68" y="265.2">$pro</text><use href="#c" x="71.6" y="250"/></g>
-<g class="l b5 e"><text x="22" textLength="59.52">$ prog</text><use href="#c" x="81.52" y="-15.2"/></g>
-<g class="l b6 e"><text x="22" textLength="69.44">$ progr</text><use href="#c" x="91.44" y="-15.2"/></g>
-<g class="l b7 e"><text x="22" textLength="79.36">$ progre</text><use href="#c" x="101.36" y="-15.2"/></g>
-<g class="l b8 e"><text x="22" textLength="89.28">$ progres</text><use href="#c" x="111.28" y="-15.2"/></g>
-<text class="l b9 e" x="22" textLength="99.2">$ progress</text>
-<text class="l cb" x="22 31.92 270 309.68 319.6" y="285.2">[#]4%</text>
+<g class="l ah"><text x="22" y="85.2">$</text><use href="#c" x="41.84" y="70"/></g>
+<g class="l ai"><text x="22 41.84" y="85.2">$e</text><use href="#c" x="51.76" y="70"/></g>
+<g class="l ak"><text x="22 41.84 51.76" y="85.2">$ec</text><use href="#c" x="61.68" y="70"/></g>
+<g class="l al"><text x="22 41.84 51.76 61.68" y="85.2">$ech</text><use href="#c" x="71.6" y="70"/></g>
+<text class="l an b" x="22" textLength="59.52">$ echo</text>
+<g class="l ao b"><text x="22" textLength="79.36">$ echo &quot;</text><use href="#c" x="101.36" y="-15.2"/></g>
+<g class="l ap b"><text x="22" textLength="89.28">$ echo &quot;s</text><use href="#c" x="111.28" y="-15.2"/></g>
+<g class="l aq b"><text x="22" textLength="99.2">$ echo &quot;sa</text><use href="#c" x="121.2" y="-15.2"/></g>
+<g class="l as b"><text x="22" textLength="109.12">$ echo &quot;sam</text><use href="#c" x="131.12" y="-15.2"/></g>
+<text class="l au b" x="22" textLength="119.04">$ echo &quot;same</text>
+<g class="l av b"><text x="22" textLength="138.88">$ echo &quot;same r</text><use href="#c" x="160.88" y="-15.2"/></g>
+<g class="l aw b"><text x="22" textLength="148.8">$ echo &quot;same re</text><use href="#c" x="170.8" y="-15.2"/></g>
+<g class="l ax b"><text x="22" textLength="158.72">$ echo &quot;same rec</text><use href="#c" x="180.72" y="-15.2"/></g>
+<g class="l ay b"><text x="22" textLength="168.64">$ echo &quot;same reco</text><use href="#c" x="190.64" y="-15.2"/></g>
+<g class="l az b"><text x="22" textLength="178.56">$ echo &quot;same recor</text><use href="#c" x="200.56" y="-15.2"/></g>
+<g class="l a0 b"><text x="22" textLength="188.48">$ echo &quot;same record</text><use href="#c" x="210.48" y="-15.2"/></g>
+<g class="l a1 b"><text x="22" textLength="198.4">$ echo &quot;same recordi</text><use href="#c" x="220.4" y="-15.2"/></g>
+<g class="l a3 b"><text x="22" textLength="208.32">$ echo &quot;same recordin</text><use href="#c" x="230.32" y="-15.2"/></g>
+<g class="l a4 b"><text x="22" textLength="218.24">$ echo &quot;same recording</text><use href="#c" x="240.24" y="-15.2"/></g>
+<text class="l a6 b" x="22" textLength="228.16">$ echo &quot;same recording,</text>
+<g class="l a7 b"><text x="22" textLength="248">$ echo &quot;same recording, a</text><use href="#c" x="270" y="-15.2"/></g>
+<g class="l a9 b"><text x="22" textLength="257.92">$ echo &quot;same recording, an</text><use href="#c" x="279.92" y="-15.2"/></g>
+<g class="l ba b"><text x="22" textLength="267.84">$ echo &quot;same recording, ano</text><use href="#c" x="289.84" y="-15.2"/></g>
+<g class="l bb b"><text x="22" textLength="277.76">$ echo &quot;same recording, anot</text><use href="#c" x="299.76" y="-15.2"/></g>
+<g class="l bc b"><text x="22" textLength="287.68">$ echo &quot;same recording, anoth</text><use href="#c" x="309.68" y="-15.2"/></g>
+<g class="l bd b"><text x="22" textLength="297.6">$ echo &quot;same recording, anothe</text><use href="#c" x="319.6" y="-15.2"/></g>
+<text class="l bf b" x="22" textLength="307.52">$ echo &quot;same recording, another</text>
+<g class="l bh b"><text x="22" textLength="327.36">$ echo &quot;same recording, another s</text><use href="#c" x="349.36" y="-15.2"/></g>
+<g class="l bi b"><text x="22" textLength="337.28">$ echo &quot;same recording, another sp</text><use href="#c" x="359.28" y="-15.2"/></g>
+<g class="l bj b"><text x="22" textLength="347.2">$ echo &quot;same recording, another spe</text><use href="#c" x="369.2" y="-15.2"/></g>
+<g class="l bl b"><text x="22" textLength="357.12">$ echo &quot;same recording, another spee</text><use href="#c" x="379.12" y="-15.2"/></g>
+<g class="l bm b"><text x="22" textLength="367.04">$ echo &quot;same recording, another speed</text><use href="#c" x="389.04" y="-15.2"/></g>
+<text class="l bn b" x="22" textLength="376.96">$ echo &quot;same recording, another speed&quot;</text>
+<text class="l bo" x="22" y="105.2" textLength="287.68">same recording, another speed</text>
+<text class="l bp a" x="22" y="125.2" textLength="337.28"># Streamed output keeps its rhythm</text>
+<g class="l bq"><text x="22" y="145.2">$</text><use href="#c" x="41.84" y="130"/></g>
+<g class="l br"><text x="22 41.84" y="145.2">$b</text><use href="#c" x="51.76" y="130"/></g>
+<g class="l bs"><text x="22 41.84 51.76" y="145.2">$bu</text><use href="#c" x="61.68" y="130"/></g>
+<g class="l bt"><text x="22 41.84 51.76 61.68" y="145.2">$bui</text><use href="#c" x="71.6" y="130"/></g>
+<g class="l bu d"><text x="22" textLength="59.52">$ buil</text><use href="#c" x="81.52" y="-15.2"/></g>
+<text class="l bv d" x="22" textLength="69.44">$ build</text>
+<text class="l bw" x="22" y="165.2" textLength="188.48">build step 1/4 done</text>
+<text class="l bx" x="22" y="185.2" textLength="188.48">build step 2/4 done</text>
+<text class="l by" x="22" y="205.2" textLength="188.48">build step 3/4 done</text>
+<text class="l bz" x="22" y="225.2" textLength="188.48">build step 4/4 done</text>
+<text class="l b0 a" x="22" y="245.2" textLength="357.12"># A progress bar redraws as smoothly</text>
+<g class="l b1"><text x="22" y="265.2">$</text><use href="#c" x="41.84" y="250"/></g>
+<g class="l b2"><text x="22 41.84" y="265.2">$p</text><use href="#c" x="51.76" y="250"/></g>
+<g class="l b3"><text x="22 41.84 51.76" y="265.2">$pr</text><use href="#c" x="61.68" y="250"/></g>
+<g class="l b5"><text x="22 41.84 51.76 61.68" y="265.2">$pro</text><use href="#c" x="71.6" y="250"/></g>
+<g class="l b7 e"><text x="22" textLength="59.52">$ prog</text><use href="#c" x="81.52" y="-15.2"/></g>
+<g class="l b8 e"><text x="22" textLength="69.44">$ progr</text><use href="#c" x="91.44" y="-15.2"/></g>
+<g class="l b9 e"><text x="22" textLength="79.36">$ progre</text><use href="#c" x="101.36" y="-15.2"/></g>
+<g class="l ca e"><text x="22" textLength="89.28">$ progres</text><use href="#c" x="111.28" y="-15.2"/></g>
+<text class="l cb e" x="22" textLength="99.2">$ progress</text>
+<text class="l cc" x="22 31.92 270 309.68 319.6" y="285.2">[#]4%</text>
 <text class="l cd" x="22 31.92 41.84 270 309.68 319.6" y="285.2">[##]8%</text>
 <text class="l ce" x="22 31.92 41.84 51.76 270 299.76 309.68 319.6" y="285.2">[###]12%</text>
-<text class="l cg" x="22" y="285.2" textLength="307.52">[####                    ]  16%</text>
-<text class="l ch f" x="22" textLength="307.52">[#####                   ]  20%</text>
+<text class="l cf" x="22" y="285.2" textLength="307.52">[####                    ]  16%</text>
+<text class="l cg f" x="22" textLength="307.52">[#####                   ]  20%</text>
 <text class="l ci f" x="22" textLength="307.52">[######                  ]  25%</text>
 <text class="l cj f" x="22" textLength="307.52">[#######                 ]  29%</text>
-<text class="l ck f" x="22" textLength="307.52">[########                ]  33%</text>
-<text class="l cl f" x="22" textLength="307.52">[#########               ]  37%</text>
-<text class="l cm f" x="22" textLength="307.52">[##########              ]  41%</text>
-<text class="l cn f" x="22" textLength="307.52">[###########             ]  45%</text>
-<text class="l co f" x="22" textLength="307.52">[############            ]  50%</text>
-<text class="l cp f" x="22" textLength="307.52">[#############           ]  54%</text>
+<text class="l cl f" x="22" textLength="307.52">[########                ]  33%</text>
+<text class="l cm f" x="22" textLength="307.52">[#########               ]  37%</text>
+<text class="l cn f" x="22" textLength="307.52">[##########              ]  41%</text>
+<text class="l co f" x="22" textLength="307.52">[###########             ]  45%</text>
+<text class="l cp f" x="22" textLength="307.52">[############            ]  50%</text>
+<text class="l cq f" x="22" textLength="307.52">[#############           ]  54%</text>
 <text class="l cr f" x="22" textLength="307.52">[##############          ]  58%</text>
 <text class="l cs f" x="22" textLength="307.52">[###############         ]  62%</text>
-<text class="l ct f" x="22" textLength="307.52">[################        ]  66%</text>
+<text class="l cu f" x="22" textLength="307.52">[################        ]  66%</text>
 <text class="l cv f" x="22" textLength="307.52">[#################       ]  70%</text>
-<text class="l cw f" x="22" textLength="307.52">[##################      ]  75%</text>
-<text class="l cx f" x="22" textLength="307.52">[###################     ]  79%</text>
+<text class="l cx f" x="22" textLength="307.52">[##################      ]  75%</text>
+<text class="l cy f" x="22" textLength="307.52">[###################     ]  79%</text>
 <text class="l cz f" x="22" textLength="307.52">[####################    ]  83%</text>
 <text class="l c0 f" x="22" textLength="307.52">[#####################   ]  87%</text>
 <text class="l c1 f" x="22" textLength="307.52">[######################  ]  91%</text>
@@ -280,13 +280,13 @@ text { dominant-baseline: alphabetic; }
 <use href="#c" x="339.44" y="70" class="l dc"/>
 <use href="#c" x="398.96" y="70" class="l dd"/>
 <use href="#c" x="22" y="90" class="l de"/>
-<use href="#c" x="22" y="110" class="l df"/>
-<use href="#c" x="22" y="130" class="l dg"/>
-<use href="#c" x="91.44" y="130" class="l di"/>
-<use href="#c" x="22" y="150" class="l dj"/>
+<use href="#c" x="22" y="110" class="l dg"/>
+<use href="#c" x="22" y="130" class="l dh"/>
+<use href="#c" x="91.44" y="130" class="l dj"/>
+<use href="#c" x="22" y="150" class="l dk"/>
 <use href="#c" x="22" y="170" class="l dl"/>
 <use href="#c" x="22" y="190" class="l dn"/>
-<use href="#c" x="22" y="210" class="l dp"/>
+<use href="#c" x="22" y="210" class="l do"/>
 <use href="#c" x="22" y="230" class="l dq"/>
 <use href="#c" x="22" y="250" class="l dr"/>
 <use href="#c" x="121.2" y="250" class="l ds"/>

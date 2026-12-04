@@ -12,7 +12,7 @@
       "exitCode": 0,
       "chunks": [
         {
-          "ticks": 3876323,
+          "ticks": 4955084,
           "out": "Hello, World!\n"
         }
       ]
@@ -23,7 +23,7 @@
       "exitCode": 0,
       "chunks": [
         {
-          "ticks": 4170608,
+          "ticks": 6813989,
           "out": "Current directory:\n"
         }
       ]
@@ -34,8 +34,8 @@
       "exitCode": 0,
       "chunks": [
         {
-          "ticks": 6127749,
-          "out": "HTTP/1.1 301 Moved Permanently\r\nLocation: https://www.google.com/\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Security-Policy-Report-Only: object-src 'none';base-uri 'self';script-src 'nonce-5RFh1uunnWcssfOWpKcY6Q' 'strict-dynamic' 'report-sample' 'unsafe-eval' 'unsafe-inline' https: http:;report-uri https://csp.withgoogle.com/csp/gws/other-hp\r\nDate: Sun, 15 Nov 2026 08:15:46 GMT\r\nExpires: Tue, 15 Dec 2026 08:15:46 GMT\r\nCache-Control: public, max-age=2592000\r\nServer: gws\r\nContent-Length: 220\r\nX-XSS-Protection: 0\r\nX-Frame-Options: SAMEORIGIN\r\nAlt-Svc: h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000\r\n\r\n"
+          "ticks": 8894941,
+          "out": "HTTP/1.1 301 Moved Permanently\r\nLocation: https://www.google.com/\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Security-Policy-Report-Only: object-src 'none';base-uri 'self';script-src 'nonce-qvyj_n-fO-RE_ZbqjX6eeQ' 'strict-dynamic' 'report-sample' 'unsafe-eval' 'unsafe-inline' https: http:;report-uri https://csp.withgoogle.com/csp/gws/other-hp\r\nDate: Fri, 04 Dec 2026 09:07:55 GMT\r\nExpires: Sun, 03 Jan 2027 09:07:55 GMT\r\nCache-Control: public, max-age=2592000\r\nServer: gws\r\nContent-Length: 220\r\nX-XSS-Protection: 0\r\nX-Frame-Options: SAMEORIGIN\r\nAlt-Svc: h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000\r\n\r\n"
         }
       ]
     },
@@ -45,7 +45,7 @@
       "exitCode": 0,
       "chunks": [
         {
-          "ticks": 4332630,
+          "ticks": 6973884,
           "out": "Wait for 2 seconds...\n"
         }
       ]
@@ -62,7 +62,7 @@
       "exitCode": 0,
       "chunks": [
         {
-          "ticks": 4154660,
+          "ticks": 12420633,
           "err": "stderr output is red by default\n"
         }
       ]
@@ -73,7 +73,7 @@
       "exitCode": 0,
       "chunks": [
         {
-          "ticks": 4225751,
+          "ticks": 8594429,
           "out": "Done!\n"
         }
       ]
