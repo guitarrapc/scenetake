@@ -2870,6 +2870,8 @@ static async Task PumpInteractiveOutputAsync(
 #pragma warning disable CA2000 // Host standard output is process-owned and must not be disposed.
     var stdout = Console.OpenStandardOutput();
 #pragma warning restore CA2000
+    // ConPTY asks for win32-input-mode, and the console scenetake runs in would grant it to scenetake's own input.
+    var hostFilter = OperatingSystem.IsWindows() ? new HostInputModeFilter() : null;
 
     await foreach (var chunk in session.ReadOutputAsync().ConfigureAwait(false))
     {
@@ -2877,11 +2879,16 @@ static async Task PumpInteractiveOutputAsync(
         var data = chunk.Data.ToArray().AsMemory();
         chunks.Add(new PtyCaptureChunk(elapsed, data));
 
-        await stdout.WriteAsync(chunk.Data, CancellationToken.None).ConfigureAwait(false);
+        var shown = hostFilter is null ? chunk.Data : hostFilter.Filter(chunk.Data);
+        if (!shown.IsEmpty)
+            await stdout.WriteAsync(shown, CancellationToken.None).ConfigureAwait(false);
 
         if (verbose)
             Console.Error.WriteLine($"scenetake: interactive pty chunk: {data.Length} bytes at {elapsed.TotalSeconds:F3}s");
     }
+
+    if (hostFilter?.Flush() is { IsEmpty: false } rest)
+        await stdout.WriteAsync(rest, CancellationToken.None).ConfigureAwait(false);
 }
 
 static void ResetUnixHostCursorColumn()
