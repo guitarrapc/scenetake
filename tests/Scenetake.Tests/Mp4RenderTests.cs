@@ -973,42 +973,57 @@ internal static class Mp4RenderCases
 
     internal static bool SyntheticBoldKeepsLettersOpen()
     {
-        // The installed monospace font's regular face as --font-file is a family of that face alone, so its bold
-        // is synthetic (Cascadia Mono, a variable font, has no bold face for stb_truetype anyway). Across the
-        // sizes demos use, bold m keeps its three strokes apart on the middle row of its x-height, with a lighter
-        // gap between them, and still draws more ink than regular m. Smeared a whole pixel, 16 px m had no gap.
-        var regular = GlyphSource.Create("monospace", null, RasterLayout.Create(16, 1, 1)).Primary;
-        foreach (var size in (ReadOnlySpan<int>)[12, 14, 16, 18, 20, 24, 32])
+        // A font written here, so every OS draws the same outlines: its m is three bars a quarter of an em wide
+        // with gaps of 0.09 em, about the gaps of Cascadia Mono's m. A family of one face has no bold face,
+        // so its bold is synthetic. Across the sizes demos use, bold takes at most a 24th of the font size from
+        // each gap and still draws more ink than regular. Smeared a whole pixel, the gaps of 1.08 px at 12 px had
+        // 0.08 px left. A bold gap can measure a tenth of a pixel wider than that rule leaves it: a pixel that
+        // holds both edges of the gap gets the larger of the two bars' coverage, not their sum.
+        // The cell is two columns wide, so the glyph of one em is not shrunk to fit it.
+        var font = new ColorEmojiCases.FontBuilder { Family = "Test Bars" };
+        font.Cmap['m'] = font.Glyph(Bar(0), Bar(340), Bar(680));
+        var path = font.Write();
+        try
         {
-            var glyphs = GlyphSource.Create("monospace", regular.Path, RasterLayout.Create(size, 1, 1));
-            var bold = glyphs.Get("m", bold: true, italic: false, 1);
-            var plain = glyphs.Get("m", bold: false, italic: false, 1);
-            if (Strokes(bold, bold.Height / 2) != 3 || Strokes(plain, plain.Height / 2) != 3)
-                return false;
-            if (bold.Alpha.Sum(a => (int)a) < plain.Alpha.Sum(a => (int)a) * 1.1)
-                return false;
-        }
-
-        return true;
-
-        // Runs of ink on a row, split where the coverage falls to two thirds of the row's darkest pixel or below.
-        static int Strokes(RasterGlyph glyph, int row)
-        {
-            var values = glyph.Alpha.AsSpan(row * glyph.Width, glyph.Width);
-            var darkest = 0;
-            foreach (var value in values)
-                darkest = Math.Max(darkest, value);
-            var runs = 0;
-            var inRun = false;
-            foreach (var value in values)
+            foreach (var size in (ReadOnlySpan<int>)[12, 14, 16, 18, 20, 24, 32])
             {
-                var ink = value * 3 > darkest * 2;
-                if (ink && !inRun)
-                    runs++;
-                inRun = ink;
+                var glyphs = GlyphSource.Create("monospace", path, RasterLayout.Create(size, 2, 1));
+                var plain = glyphs.Get("m", bold: false, italic: false, 2);
+                var bold = glyphs.Get("m", bold: true, italic: false, 2);
+                var plainGaps = 2 * 0.09 * size;
+                var boldGaps = plainGaps - 2 * size / 24.0;
+                var ink = bold.Alpha.Sum(a => (int)a) / (double)plain.Alpha.Sum(a => (int)a);
+                if (Math.Abs(Gaps(plain) - plainGaps) > 0.05 || Gaps(bold) < boldGaps - 0.05 || ink < 1.1)
+                {
+                    Console.Error.WriteLine(
+                        $"  {size} px: regular gaps {Gaps(plain):0.00} px (expected {plainGaps:0.00}), bold gaps {Gaps(bold):0.00} px (expected {boldGaps:0.00} or more), bold ink {ink:0.00} times regular (expected 1.1 or more)");
+                    return false;
+                }
             }
 
-            return runs;
+            return true;
+        }
+        finally
+        {
+            LoadedFace.ReleaseAll();
+            TryDeleteFile(path);
+        }
+
+        static int[] Bar(int x) => [x, 0, x, 500, x + 250, 500, x + 250, 0];
+
+        // The width in pixels left open between the bars on the glyph's middle row: what the pixels between the
+        // first and the last fully inked one lack to be fully inked. -1 when no pixel is fully inked.
+        static double Gaps(RasterGlyph glyph)
+        {
+            var row = glyph.Alpha.AsSpan(glyph.Height / 2 * glyph.Width, glyph.Width);
+            var first = row.IndexOf((byte)255);
+            if (first < 0)
+                return -1;
+
+            var open = 0;
+            foreach (var value in row[first..(row.LastIndexOf((byte)255) + 1)])
+                open += 255 - value;
+            return open / 255.0;
         }
     }
 
