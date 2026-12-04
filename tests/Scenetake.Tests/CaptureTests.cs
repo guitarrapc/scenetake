@@ -99,8 +99,8 @@ internal static class CaptureCases
         var request = new CaptureRequest { Command = "git log --oneline | fzf", Interactive = true, SavePath = Path.GetFullPath("log.yaml") };
         var (yaml, error) = Finish(request, OutputFormat.Svg);
         var typed = new SavedStepKeys(1, request.Command, 0.05,
-            [KeyRecordingCases.At(5.2, "f"), KeyRecordingCases.At(5.3, "i"), KeyRecordingCases.At(5.4, "x"), KeyRecordingCases.At(6.3, "\u001b[B"), KeyRecordingCases.At(7.0, "\r")], []);
-        var keys = RecordedKeys.FormatKeys(typed);
+            [KeyRecordingCases.At(5.2, "f"), KeyRecordingCases.At(5.3, "i"), KeyRecordingCases.At(5.4, "x"), KeyRecordingCases.At(6.3, "\u001b[B"), KeyRecordingCases.At(6.7, "\u001b:"), KeyRecordingCases.At(7.0, "\r")], []);
+        var keys = RecordedKeys.FormatKeys(typed, requireCompleteInput: true);
         var ok = Expect(keys is not null && error.Length == 0, $"no keys: {error}");
         if (!ok)
             return false;
@@ -116,13 +116,18 @@ internal static class CaptureCases
             return false;
 
         var written = string.Concat(BuildKeyActions(ParseCommand(scenario.Steps![0]).Extra, 0.05, 0, new Random(1)).Select(static action => action.Text));
-        ok &= Expect(written == "fix\u001b[B\r", $"keys write {KeyRecordingCases.Show(written)}{Environment.NewLine}{saved}");
+        ok &= Expect(written == "fix\u001b[B\u001b:\r", $"keys write {KeyRecordingCases.Show(written)}{Environment.NewLine}{saved}");
 
         // Nothing to type, nothing typed or only a click, and the step stays interactive. A step that is not interactive
         // has no line to replace.
-        ok &= Expect(RecordedKeys.FormatKeys(typed with { Input = [] }, needsAKey: true) is null, "keys without a key typed");
+        ok &= Expect(RecordedKeys.FormatKeys(typed with { Input = [] }, requireCompleteInput: true) is null, "keys without a key typed");
         var click = typed with { Input = [KeyRecordingCases.At(1.0, "\u001b[<0;3;4M")] };
-        ok &= Expect(RecordedKeys.FormatKeys(click, needsAKey: true) is null, $"keys for a click:{Environment.NewLine}{RecordedKeys.FormatKeys(click, needsAKey: true)}");
+        ok &= Expect(RecordedKeys.FormatKeys(click, requireCompleteInput: true) is null, "keys for a click");
+        var mixed = click with { Input = [KeyRecordingCases.At(0.5, "x"), .. click.Input] };
+        ok &= Expect(RecordedKeys.FormatKeys(mixed, requireCompleteInput: true) is null, "typing does not replace a session that also needs a click");
+        var paste = typed with { Input = [KeyRecordingCases.At(1, "\u001b[200~pasted\ntext\u001b[201~")] };
+        ok &= Expect(RecordedKeys.FormatKeys(paste, requireCompleteInput: true) is null, "bracketed paste keeps the session interactive");
+        ok &= Expect(request.YamlWithKeys(keys!, warnAboutPasswords: true).Contains("# " + RecordedKeys.WindowsPasswordWarning, StringComparison.Ordinal), "Windows password note");
         ok &= Expect(RecordedKeys.FormatKeys(click) is { } notes && notes.Contains("not saved: mouse input", StringComparison.Ordinal), "the --save-keys file still notes the click");
         var plain = new CaptureRequest { Command = "git log", SavePath = Path.GetFullPath("plain.yaml") };
         var (plainYaml, _) = Finish(plain, OutputFormat.Svg);

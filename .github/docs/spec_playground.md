@@ -67,6 +67,7 @@ The playground is a .NET WebAssembly build of the same source files that the CLI
 | `width`, `height` | The terminal size of the recording |
 | `endFolder` | Only when the prompt shows `{dir}`: the folder the last step left, which the closing prompt shows with `end-prompt: true`, masked as it showed it. It is kept without `end-prompt` too, so a replay may turn it on ([spec_scenario.md](spec_scenario.md) → Prompt) |
 | `endPrompt` | Only with `shell-prompt: true`, once the scenario has set a prompt: the prompt the shell drew after the last step, masked, as `endFolder` is kept ([spec_scenario.md](spec_scenario.md) → Shell prompt) |
+| `maskedTitles` | Titles and window titles that masking changed. A replay can reapply a redaction when the visible text and the widths of the hidden parts still match. |
 | `steps` | One entry for each step that ran, in order |
 
 Each step entry:

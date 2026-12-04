@@ -38,10 +38,5 @@ sealed class OutputOverrides(int? fontSize, string? fontFamily, string? theme, W
     internal ResolvedRenderSettings Apply(ResolvedRenderSettings settings) =>
         style.ToOverrides().Apply(RenderSettingsResolver.ApplySvgOverrides(settings, fontSize, fontFamily, theme, window, maxFps, out _));
 
-    /// <summary>Hides secrets in the entry's <c>window-title</c>, which its file's title bar shows, as the recording hides them.</summary>
-    internal void MaskWindowTitle(SecretMasker masker)
-    {
-        if (style.WindowTitle is { } windowTitle)
-            style.WindowTitle = masker.MaskText(windowTitle);
-    }
+    internal string? WindowTitle { get => style.WindowTitle; set => style.WindowTitle = value; }
 }

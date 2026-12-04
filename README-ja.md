@@ -376,6 +376,7 @@ steps:
 | ![](samples/interactive-pty.gif) | ![](samples/interactive-pty.svg) |
 
 `--save-keys`で操作を保存すれば、次からは同じ操作を自動で再生して録画できます。
+Windowsでは、入力したパスワードも保存されることがあります。`capture --interactive --save-scenario`でも同様です。
 
 1. `--save-keys`を付けて録画し操作し、入力をKeys.yamlに保存する
 
@@ -383,7 +384,7 @@ steps:
    scenetake --save-keys keys.yaml demo.yaml
    ```
 
-2. keys.yamlにある`keys:`部分をdemo.yamlの同じステップに貼り付け、`interactive: true`行を消します。
+2. keys.yamlにある`keys:`部分をdemo.yamlの同じステップに貼り付け、`interactive: true`と、設定していれば`normalize-typing`を削除します。
 
    ```yaml
    steps:

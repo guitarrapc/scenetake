@@ -34,6 +34,9 @@ internal sealed class PtyLeadingInitFilter(bool conPty = true, bool keepCursorQu
     private bool cleanupPositionKnown;
     private int cleanupRow;
     private int cleanupColumn;
+    private bool cleanupMovedCursor;
+    private bool cleanupAwaitingRedraw;
+    private bool cleanupSawErase;
     // Whether the last color sequence in that cleanup set colors or attributes, so that a space draws something.
     private bool cleanupColorsSet;
 
@@ -85,6 +88,14 @@ internal sealed class PtyLeadingInitFilter(bool conPty = true, bool keepCursorQu
         {
             mode = FilterMode.Passthrough;
             output = input.ToArray();
+            return true;
+        }
+
+        // A text-only read in a redraw can be held without building an output list.
+        if (conPty && mode == FilterMode.AfterAlternateScreenExit && cleanupAwaitingRedraw
+            && IsPrintableUtf8Start(span[0]) && cleanupBytesSeen + span.Length <= CleanupByteLimit)
+        {
+            AppendPending(span);
             return true;
         }
 
@@ -194,8 +205,10 @@ internal sealed class PtyLeadingInitFilter(bool conPty = true, bool keepCursorQu
                 return true;
             }
 
+            // A read can stop in the first word, before the erase or cursor position that identifies the redraw.
             if (PendingEndsWithIncompleteCsi()
-                || (pending.IndexOf(Esc) >= 0 && cleanupBytesSeen + pending.Count <= CleanupByteLimit))
+                || (((conPty && cleanupAwaitingRedraw) || pending.IndexOf(Esc) >= 0)
+                    && cleanupBytesSeen + pending.Count <= CleanupByteLimit))
             {
                 incomplete = true;
                 return false;
@@ -220,9 +233,11 @@ internal sealed class PtyLeadingInitFilter(bool conPty = true, bool keepCursorQu
                 return false;
             }
         }
-        else if (first is ShiftOut or ShiftIn)
+        else if (first is ShiftOut or ShiftIn || cleanupMovedCursor && first is (byte)'\r' or (byte)'\n')
         {
-            // They choose the character set of what comes next, and draw nothing.
+            // Line breaks after a forwarded move reach the row where the redraw will write.
+            if (first == (byte)'\r')
+                cleanupColumn = 1;
             output.Add(first);
             pending.RemoveAt(0);
         }
@@ -324,16 +339,29 @@ internal sealed class PtyLeadingInitFilter(bool conPty = true, bool keepCursorQu
                     cleanupBytesSeen = 0;
                     cleanupPositionKnown = false;
                     cleanupColorsSet = false;
+                    cleanupMovedCursor = false;
+                    cleanupAwaitingRedraw = false;
+                    cleanupSawErase = false;
                 }
                 return true;
             }
 
-            if (ShouldStripCsi(finalByte, parameters, context))
+            var conPtyCleanup = conPty && context == EscapeContext.AfterAlternateScreenExit;
+            var restoresAttributes = conPtyCleanup && cleanupColorsSet && finalByte == (byte)'m';
+            if (!restoresAttributes && ShouldStripCsi(finalByte, parameters, context))
             {
                 if (context == EscapeContext.AfterAlternateScreenExit && finalByte is (byte)'H' or (byte)'f')
                 {
+                    // An erase followed by another position can close a redraw with no printable cells.
+                    cleanupAwaitingRedraw = !cleanupPositionKnown || !cleanupSawErase;
+                    cleanupSawErase = false;
                     (cleanupRow, cleanupColumn) = ReadPosition(parameters);
                     cleanupPositionKnown = true;
+                    cleanupMovedCursor = false;
+                }
+                else if (conPtyCleanup && finalByte is (byte)'J' or (byte)'K')
+                {
+                    cleanupSawErase = true;
                 }
 
                 StrippedByteCount += length;
@@ -341,9 +369,15 @@ internal sealed class PtyLeadingInitFilter(bool conPty = true, bool keepCursorQu
                 return true;
             }
 
-            // A cursor move that goes out moves the cursor from a place the output does not show.
-            if (context == EscapeContext.AfterAlternateScreenExit && finalByte is >= (byte)'A' and <= (byte)'G' or (byte)'d' or (byte)'`')
+            // These moves need the row or column of the position removed from the redraw.
+            if (conPtyCleanup && cleanupPositionKnown && finalByte is >= (byte)'A' and <= (byte)'G' or (byte)'d' or (byte)'`')
+            {
+                AppendPosition(output, cleanupRow, cleanupColumn);
                 cleanupPositionKnown = false;
+                cleanupMovedCursor = true;
+            }
+            if (cleanupMovedCursor && finalByte is >= (byte)'A' and <= (byte)'G' or (byte)'`')
+                cleanupColumn = 0;
             if (context == EscapeContext.AfterAlternateScreenExit && finalByte == (byte)'m')
                 cleanupColorsSet = SetsColors(parameters);
 
@@ -601,13 +635,14 @@ internal sealed class PtyLeadingInitFilter(bool conPty = true, bool keepCursorQu
     private void KeepRedrawText(List<byte> output, int end)
     {
         var outputStart = output.Count;
+        var initialColorsSet = cleanupColorsSet;
         var drew = false;
         if (cleanupPositionKnown)
             AppendPosition(output, cleanupRow, cleanupColumn);
 
         var finalStart = pending.LastIndexOf(Esc, end - 1);
         var breaksStart = -1;
-        var atRowStart = cleanupPositionKnown && cleanupColumn == 1;
+        var atRowStart = (cleanupPositionKnown || cleanupMovedCursor) && cleanupColumn == 1;
         var heldSpaces = 0;
         for (var i = 0; i < finalStart;)
         {
@@ -686,12 +721,16 @@ internal sealed class PtyLeadingInitFilter(bool conPty = true, bool keepCursorQu
         else
         {
             StrippedByteCount += end - finalStart;
+            cleanupColorsSet = initialColorsSet;
             output.RemoveRange(outputStart, output.Count - outputStart);
         }
 
         var parameters = CollectionsMarshal.AsSpan(pending)[(finalStart + 2)..(end - 1)];
         (cleanupRow, cleanupColumn) = ReadPosition(parameters);
         cleanupPositionKnown = true;
+        cleanupMovedCursor = false;
+        cleanupAwaitingRedraw = false;
+        cleanupSawErase = false;
         pending.RemoveRange(0, end);
     }
 

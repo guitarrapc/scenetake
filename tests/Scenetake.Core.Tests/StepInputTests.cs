@@ -57,6 +57,19 @@ public sealed class StepInputTests
     public async Task FailureShowsTheScreen() => await Assert.That(StepInputCases.FailureShowsTheScreen()).IsTrue();
 
     [Test]
+    public async Task FailureMasksMultilineOutputBeforeTakingItsTail()
+    {
+        var header = "-----BEGIN " + "PRIVATE KEY-----";
+        const string payload = "mock-body-for-test";
+        var text = header + "\n" + string.Concat(Enumerable.Repeat(payload + "\n", 24)) + "-----END " + "PRIVATE KEY-----\n";
+        var masker = SecretMasker.ForScenario(new Scenario(), environment: null);
+        var lines = FailureOutputTail(CommandExecution.FromPipe(text, "", 1), masker, maxLines: 2);
+        await Assert.That(lines).IsEquivalentTo(new[] { new string('*', payload.Length), "-----END " + "PRIVATE KEY-----" });
+        var separate = FailureOutputTail(CommandExecution.FromPipe(header + "\n" + payload, "stderr diagnostic", 1), masker, maxLines: 2);
+        await Assert.That(separate).IsEquivalentTo(new[] { new string('*', payload.Length), "stderr diagnostic" });
+    }
+
+    [Test]
     public async Task BackgroundFailureStopsBeforeTheNextStep() => await Assert.That(StepInputCases.BackgroundFailureStopsBeforeTheNextStep()).IsTrue();
 
     [Test]

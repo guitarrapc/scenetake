@@ -371,6 +371,7 @@ steps:
 | ![](samples/interactive-pty.gif) | ![](samples/interactive-pty.svg) |
 
 If you save your keys with `--save-keys`, later recordings play them back for you.
+On Windows, saved keys can include passwords. This also applies to `capture --interactive --save-scenario`.
 
 1. Record with `--save-keys`, and use the app. scenetake saves the keys that you type to keys.yaml.
 
@@ -378,7 +379,7 @@ If you save your keys with `--save-keys`, later recordings play them back for yo
    scenetake --save-keys keys.yaml demo.yaml
    ```
 
-2. Copy the `keys:` part of keys.yaml into the same step of demo.yaml. Delete the `interactive: true` line.
+2. Copy the `keys:` part of keys.yaml into the same step of demo.yaml. Remove `interactive: true` and `normalize-typing` if present.
 
    ```yaml
    steps:

@@ -292,8 +292,8 @@ internal static partial class ScenarioCast
                 {
                     // The steps after it call what it starts, so they would fail in the recording without saying why.
                     if (!GetBool(command.Extra, false, "continue-on-error"))
-                        return (events, new FailedStep(i + 1, command.Cmd, started.ExitCode, FailureOutputTail(started)) { Background = true, Problem = problem });
-                    Console.Error.WriteLine($"Warning: background step {i + 1} {problem}, and the steps go on (continue-on-error): {Logged(command.Cmd)}");
+                        return (events, new FailedStep(i + 1, command.Cmd, started.ExitCode, FailureOutputTail(started, options.Masker)) { Background = true, Problem = problem });
+                    Console.Error.WriteLine($"Warning: background step {i + 1} {Logged(problem)}, and the steps go on (continue-on-error): {Logged(command.Cmd)}");
                 }
 
                 continue;
@@ -329,12 +329,12 @@ internal static partial class ScenarioCast
                 // failure stops the recording, with or without --strict, as a failing pre command does. So do keys that
                 // did not play: what they were to set up is not there.
                 if (hidden.ExitCode != 0 && !hiddenMayFail)
-                    return (events, new FailedStep(i + 1, command.Cmd, hidden.ExitCode, FailureOutputTail(hidden)) { Hidden = true });
+                    return (events, new FailedStep(i + 1, command.Cmd, hidden.ExitCode, FailureOutputTail(hidden, options.Masker)) { Hidden = true });
                 if (hidden.KeysProblem is { } hiddenKeysProblem)
                 {
                     if (!hiddenMayFail)
                     {
-                        return (events, new FailedStep(i + 1, command.Cmd, hidden.ExitCode, FailureScreenTail(hidden, scenario.Width ?? RenderSettingsResolver.DefaultTerminalCols, scenario.Height ?? RenderSettingsResolver.DefaultTerminalRows))
+                        return (events, new FailedStep(i + 1, command.Cmd, hidden.ExitCode, FailureScreenTail(hidden, scenario.Width ?? RenderSettingsResolver.DefaultTerminalCols, scenario.Height ?? RenderSettingsResolver.DefaultTerminalRows, options.Masker))
                         {
                             Hidden = true,
                             Problem = hiddenKeysProblem,
@@ -484,7 +484,7 @@ internal static partial class ScenarioCast
             if (execution.ExitCode != 0 && !continueOnError)
             {
                 if (options.Strict)
-                    return (events, new FailedStep(i + 1, command.Cmd, execution.ExitCode, FailureOutputTail(execution)));
+                    return (events, new FailedStep(i + 1, command.Cmd, execution.ExitCode, FailureOutputTail(execution, options.Masker)));
                 WarnStepExitCode(command.Name is { } exitName ? Logged(exitName) : null, Logged(command.Cmd), execution.ExitCode);
             }
 
@@ -493,7 +493,7 @@ internal static partial class ScenarioCast
             if (execution.KeysProblem is { } keysProblem)
             {
                 if (options.Strict && !continueOnError)
-                    return (events, new FailedStep(i + 1, command.Cmd, execution.ExitCode, FailureScreenTail(execution, width, height)) { Problem = keysProblem });
+                    return (events, new FailedStep(i + 1, command.Cmd, execution.ExitCode, FailureScreenTail(execution, width, height, options.Masker)) { Problem = keysProblem });
                 Console.Error.WriteLine($"Warning: step {i + 1} {keysProblem}");
             }
 
@@ -1585,7 +1585,7 @@ internal static partial class ScenarioCast
     /// control characters removed, and a line redrawn with <c>\r</c> reduced to what was drawn last. PTY
     /// output is the terminal byte stream, so this is only an approximation of its screen.
     /// </summary>
-    internal static IReadOnlyList<string> FailureOutputTail(CommandExecution execution, int maxLines = 20)
+    internal static IReadOnlyList<string> FailureOutputTail(CommandExecution execution, SecretMasker? masker = null, int maxLines = 20)
     {
         string text;
         if (execution.IsPty && execution.PtyByteChunks is { } chunks)
@@ -1593,17 +1593,19 @@ internal static partial class ScenarioCast
             var bytes = new ArrayBufferWriter<byte>();
             foreach (var chunk in chunks)
                 bytes.Write(chunk.Data.Span);
-            text = Encoding.UTF8.GetString(bytes.WrittenSpan);
+            text = PrepareStream(Encoding.UTF8.GetString(bytes.WrittenSpan));
         }
         else
         {
-            text = execution.Output.Length == 0 || execution.Output.EndsWith('\n')
-                ? execution.Output + execution.Stderr
-                : execution.Output + "\n" + execution.Stderr;
+            var stdout = PrepareStream(execution.Output);
+            var stderr = PrepareStream(execution.Stderr);
+            text = stdout.Length == 0 || stdout.EndsWith('\n')
+                ? stdout + stderr
+                : stdout + "\n" + stderr;
         }
 
         var lines = new List<string>();
-        foreach (var rawLine in StripTerminalControls(text).Split('\n'))
+        foreach (var rawLine in text.Split('\n'))
         {
             var line = rawLine.TrimEnd('\r');
             lines.Add(line[(line.LastIndexOf('\r') + 1)..].TrimEnd());
@@ -1615,6 +1617,13 @@ internal static partial class ScenarioCast
         while (start < lines.Count && lines[start].Length == 0)
             start++;
         return lines.GetRange(start, lines.Count - start);
+
+        // A multiline secret can start before the diagnostic tail. The two pipe streams have independent boundaries.
+        string PrepareStream(string value)
+        {
+            var plain = StripTerminalControls(value);
+            return masker?.MaskUncounted(plain) ?? plain;
+        }
     }
 
     /// <summary>
@@ -1622,7 +1631,7 @@ internal static partial class ScenarioCast
     /// text, its empty lines at the ends left out: what a <c>wait</c> did not find its text in. A TUI draws by moving the
     /// cursor, so its bytes without escape sequences would run together in one line.
     /// </summary>
-    internal static IReadOnlyList<string> FailureScreenTail(CommandExecution execution, int width, int height, int maxLines = 24)
+    internal static IReadOnlyList<string> FailureScreenTail(CommandExecution execution, int width, int height, SecretMasker? masker = null, int maxLines = 24)
     {
         var theme = TerminalTheme.ForMeasuring();
         var buffer = new ScreenBuffer(width, height, theme);
@@ -1652,6 +1661,9 @@ internal static partial class ScenarioCast
 
             lines.Add(line.ToString().TrimEnd());
         }
+
+        if (masker is not null)
+            lines = [.. masker.MaskUncounted(string.Join('\n', lines)).Split('\n')];
 
         while (lines.Count > 0 && lines[^1].Length == 0)
             lines.RemoveAt(lines.Count - 1);

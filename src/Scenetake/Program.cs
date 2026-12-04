@@ -959,6 +959,9 @@ async Task<CommandExecution> AfterStep(Task<CommandExecution> running)
 // --save-scenario wrote. They are written even when the recording stops at a later step: getting them again would mean
 // doing the whole session again.
 List<SavedStepKeys>? savedKeys = saveKeysPath is not null || capture is { Interactive: true, SavePath: not null } ? [] : null;
+if (capture is { Interactive: true, SavePath: not null } && OperatingSystem.IsWindows())
+    Console.Error.WriteLine($"Warning: {RecordedKeys.WindowsPasswordWarning}");
+
 string? SaveKeys()
 {
     if (capture?.SavePath is not null)
@@ -986,13 +989,17 @@ string? SaveKeys()
     return null;
 }
 
-// capture --interactive --save-scenario: scenetake wrote that scenario, so the keys go into it, in place of
-// interactive: true, and recording it again types them. A session with no key to type, such as one of mouse clicks,
-// leaves the step interactive: an empty keys list would type nothing.
 string? SaveCaptureKeys()
 {
-    if (capture is not { Interactive: true } || savedKeys is not [var step, ..] || RecordedKeys.FormatKeys(step, needsAKey: true) is not { } keys)
+    if (capture is not { Interactive: true } || savedKeys is not [var step, ..])
         return null;
+
+    if (RecordedKeys.FormatKeys(step, requireCompleteInput: true) is not { } keys)
+    {
+        if (step.Input.Count > 0 || step.HiddenInput.Count > 0)
+            Console.Error.WriteLine($"Warning: {FormatDisplayPath(scenarioPath)} still needs interactive input because the keys could not reproduce the session.");
+        return null;
+    }
 
     try
     {
@@ -1003,7 +1010,7 @@ string? SaveCaptureKeys()
             return null;
         }
 
-        File.WriteAllText(scenarioPath, capture.YamlWithKeys(keys), new UTF8Encoding(false));
+        File.WriteAllText(scenarioPath, capture.YamlWithKeys(keys, warnAboutPasswords: OperatingSystem.IsWindows()), new UTF8Encoding(false));
     }
     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
     {
@@ -1076,7 +1083,7 @@ try
             Console.Error.WriteLine(LeftRunning.TerminalWarning(step.Index + 1, capture is not null));
         return AfterStep(step switch
         {
-            { Background: true } => RunBackgroundAsync(step, scenario.Cwd, shell, shellState, backgroundSteps, masker?.MaskUncounted(step.Command.Cmd) ?? step.Command.Cmd),
+            { Background: true } => RunBackgroundAsync(step, scenario.Cwd, shell, shellState, backgroundSteps, masker),
             { UseInteractive: true } => RunInteractivePtyAsync(step.Command.Cmd, scenario.Cwd, shell, shellState, step.Width, step.Height, verbose),
             { UsePty: true } when step.Keys.Count > 0 || step.Timeout is not null => RunPtyWithInputAsync(step, scenario.Cwd, shell, shellState, verbose),
             _ => RunCommandCoreAsync(step.Command.Cmd, scenario.Cwd, shell, shellState, step.UsePty, step.Width, step.Height, verbose, step.PtyStartCursor, step.Timeout,
@@ -1119,7 +1126,8 @@ var filterMap = new int[events.Count + 1];
 events = CastOscFilter.RemovePrivateSequences(events, filterMap);
 var stepSlots = Rerecording.MapIndices(rerecorder.Slots, filterMap);
 // After the steps, so a secret that one exported is hidden in the title too.
-renderSettings = MaskTitles(masker, scenario, renderSettings, outputPlans);
+List<string>? maskedTitles = recordedSteps is null ? null : [];
+renderSettings = MaskTitles(masker, scenario, renderSettings, outputPlans, saveTitles: maskedTitles);
 
 try
 {
@@ -1158,6 +1166,7 @@ if (recordedSteps is not null)
             Steps = recordedSteps,
             EndFolder = generateOptions.EndFolder,
             EndPrompt = generateOptions.EndShellPrompt,
+            MaskedTitles = maskedTitles ?? [],
         }.WriteFile(outputsFilePath);
     }
     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -1242,7 +1251,7 @@ async Task<int> ReplayAsync(StepOutputs outputs, string path)
 
     var replayMap = new int[replayed.Count + 1];
     replayed = CastOscFilter.RemovePrivateSequences(replayed, replayMap);
-    renderSettings = MaskTitles(replayMasker, scenario, renderSettings, outputPlans);
+    renderSettings = MaskTitles(replayMasker, scenario, renderSettings, outputPlans, recordedTitles: outputs);
     try
     {
         WriteCast(scenario, replayed, outputPath, outputs.Shell, CastTimestamp, renderSettings, Rerecording.MapIndices(replayRerecorder.Slots, replayMap), replayTimes);
@@ -3006,17 +3015,30 @@ static void PrintScenarioCommandFailure(string phase, string cmd, int exitCode)
 /// the SVG names itself with them, and a window draws them. A capture's title is its command line, so a token typed
 /// there showed in every file. Counted as output is, so the Masked line names a secret that only a title shows.
 /// </summary>
-static ResolvedRenderSettings MaskTitles(SecretMasker? masker, Scenario scenario, ResolvedRenderSettings settings, List<OutputPlan> plans)
+static ResolvedRenderSettings MaskTitles(
+    SecretMasker? masker, Scenario scenario, ResolvedRenderSettings settings, List<OutputPlan> plans,
+    StepOutputs? recordedTitles = null, List<string>? saveTitles = null)
 {
-    if (masker is null)
-        return settings;
+    string? Mask(string? title)
+    {
+        if (title is null)
+            return null;
+        var source = recordedTitles?.ReplayTitle(title) ?? title;
+        var masked = masker?.MaskText(source) ?? source;
+        if (saveTitles is not null && masked != title && !saveTitles.Contains(masked))
+            saveTitles.Add(masked);
+        return masked;
+    }
 
-    if (scenario.Title is { } title)
-        scenario.Title = masker.MaskText(title);
+    scenario.Title = Mask(scenario.Title);
     foreach (var plan in plans)
-        plan.Overrides?.MaskWindowTitle(masker);
-    // The files are drawn from the cast as written, so the cast's title and its st:window-title tag are what they show.
-    return settings.WindowTitle is { } windowTitle ? settings with { WindowTitle = masker.MaskText(windowTitle) } : settings;
+    {
+        if (plan.Overrides is not { WindowTitle: { } title } overrides)
+            continue;
+        overrides.WindowTitle = Mask(title);
+    }
+
+    return settings with { WindowTitle = Mask(settings.WindowTitle) };
 }
 
 /// <summary>
@@ -3029,12 +3051,7 @@ static ResolvedRenderSettings MaskTitles(SecretMasker? masker, Scenario scenario
 static string FormatStrictFailure(FailedStep failure, SecretMasker? masker, CaptureRequest? capture = null)
 {
     if (masker is not null)
-    {
-        var tail = new string[failure.OutputTail.Count];
-        for (var i = 0; i < tail.Length; i++)
-            tail[i] = masker.MaskUncounted(failure.OutputTail[i]);
-        failure = failure with { Cmd = masker.MaskUncounted(failure.Cmd), OutputTail = tail };
-    }
+        failure = failure with { Cmd = masker.MaskUncounted(failure.Cmd), Problem = failure.Problem is { } problem ? masker.MaskUncounted(problem) : null };
 
     var plainCapture = capture is not null && !failure.Background && !failure.Hidden;
     var builder = new StringBuilder(
@@ -3059,14 +3076,14 @@ static string FormatStrictFailure(FailedStep failure, SecretMasker? masker, Capt
 
 /// <summary>
 /// Starts a <c>background: true</c> step's command as a pipe step would start, with the shell state so far, and waits
-/// until it is ready (<see cref="BackgroundSteps.StartAsync"/>). <paramref name="shownCmd"/> is the command as the
-/// console lines and errors about it name it, with secrets hidden.
+/// until it is ready (<see cref="BackgroundSteps.StartAsync"/>).
 /// </summary>
-static Task<CommandExecution> RunBackgroundAsync(StepStart step, string? cwd, ShellLaunch shell, ShellState? state, BackgroundSteps background, string shownCmd)
+static Task<CommandExecution> RunBackgroundAsync(StepStart step, string? cwd, ShellLaunch shell, ShellState? state, BackgroundSteps background, SecretMasker? masker)
 {
     var prepared = state?.PrepareDetached(step.Command.Cmd) ?? new PreparedCommand(step.Command.Cmd, null);
     var psi = CreateShellStartInfo(shell, prepared, cwd);
-    return background.StartAsync(step.Index + 1, shownCmd, IsStepFlagSet(step.Command.Extra, "continue-on-error"), psi, step.WaitFor, step.WaitLimit);
+    var shownCmd = masker?.MaskUncounted(step.Command.Cmd) ?? step.Command.Cmd;
+    return background.StartAsync(step.Index + 1, shownCmd, IsStepFlagSet(step.Command.Extra, "continue-on-error"), psi, step.WaitFor, step.WaitLimit, masker);
 }
 
 /// <summary>

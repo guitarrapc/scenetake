@@ -177,13 +177,15 @@ sealed class CaptureRequest
     /// <c>interactive: true</c>, so recording it again types what the person typed. Unchanged when the step is not
     /// interactive.
     /// </summary>
-    internal string YamlWithKeys(string keys)
+    internal string YamlWithKeys(string keys, bool warnAboutPasswords = false)
     {
         // The step's last line: --interactive takes no --timeout.
         const string InteractiveLine = "    interactive: true\n";
-        return Yaml.EndsWith(InteractiveLine, StringComparison.Ordinal)
-            ? string.Concat(Yaml.AsSpan(0, Yaml.Length - InteractiveLine.Length), keys)
-            : Yaml;
+        if (!Yaml.EndsWith(InteractiveLine, StringComparison.Ordinal))
+            return Yaml;
+
+        var warning = warnAboutPasswords ? $"    # {RecordedKeys.WindowsPasswordWarning}\n" : "";
+        return string.Concat(Yaml.AsSpan(0, Yaml.Length - InteractiveLine.Length), warning, keys);
     }
 
     /// <summary>

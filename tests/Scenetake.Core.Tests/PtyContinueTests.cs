@@ -283,24 +283,19 @@ internal static class PtyContinueCases
         static string Show(string text) => text.Replace("\u001b", "\\e", StringComparison.Ordinal).Replace("\r", "\\r", StringComparison.Ordinal).Replace("\n", "\\n", StringComparison.Ordinal);
 
         var ok = Same(Filter(ui, leave, redraw, end), expected, "fzf");
-        // Cut between any two reads. A read that ends in the text, with no sequence after it yet, ends the cleanup as other
-        // text does: the rest goes out as it is, and the text is at the cursor that leaving the alternate screen put back,
-        // the row the line was printed on.
-        var textStart = redraw.IndexOf("488319a", StringComparison.Ordinal);
-        var textEnd = textStart + "488319a fix: gif".Length;
+        // A read that ends inside the result has no closing cursor position yet.
         for (var cut = 1; cut < redraw.Length; cut++)
-        {
-            var output = Filter(ui, leave, redraw[..cut], redraw[cut..], end);
-            ok &= cut > textStart && cut <= textEnd
-                ? Same(output[..(ui + leave + "488319a fix: gif").Length], ui + leave + "488319a fix: gif", $"cut at {cut}")
-                : Same(output, expected, $"cut at {cut}");
-        }
+            ok &= Same(Filter(ui, leave, redraw[..cut], redraw[cut..], end), expected, $"cut at {cut}");
 
         // Text with colors and an erase in its row keeps the colors. The text of later rows keeps the line breaks that
         // bring it there. A cursor move that goes out leaves the text where that move put it.
         ok &= Same(Filter(ui, leave, "\u001b[H\u001b[K\r\n\u001b[38;5;2mone\u001b[m\u001b[5Xtwo\u001b[K\r\nthree\u001b[K\r\n\u001b[K\u001b[4;1H"),
             ui + leave + "\u001b[38;5;2m\u001b[2;1Hone\u001b[mtwo\r\nthree\u001b[4;1H", "colors");
-        ok &= Same(Filter(ui, leave, "\u001b[H\u001b[3Cpicked\u001b[K\u001b[2;1H"), ui + leave + "\u001b[3Cpicked\u001b[2;1H", "cursor move");
+        ok &= Same(Filter(ui, leave, "\u001b[4;2H\u001b[3Cpicked\u001b[K\u001b[5;1H"), ui + leave + "\u001b[4;2H\u001b[3Cpicked\u001b[5;1H", "cursor move");
+        ok &= Same(Filter(ui, leave, "\u001b[4;2H\u001b[3C\r\npicked\u001b[K\u001b[6;1H"),
+            ui + leave + "\u001b[4;2H\u001b[3C\r\npicked\u001b[6;1H", "line after cursor move");
+        ok &= Same(Filter(ui, leave, "\u001b[4;1H\u001b[44m\u001b[m   picked\u001b[K\u001b[5;1H"),
+            ui + leave + "\u001b[44m\u001b[m\u001b[4;1H\u001b[3Cpicked\u001b[5;1H", "reset before text");
         // The spaces that start a row are cells ConPTY thinks blank, such as where the recording drew the prompt before the
         // command (2026-12-04, Copilot CLI's summary: "$ " was lost). They move the cursor, and a row of spaces alone goes
         // with its erase. Spaces in colors draw, so they stay. A redraw of spaces alone goes as one without text does.
@@ -311,6 +306,12 @@ internal static class PtyContinueCases
         ok &= Same(Filter(ui, leave, "\u001b[H\u001b[K\r\n  \u001b[K\r\n\u001b[K\u001b[3;1H", end, "after"), ui + leave + "after", "spaces alone");
         // A redraw without text goes as before, and off Windows the program's own cleanup does too.
         ok &= Same(Filter(ui, leave, "\u001b[?25l\u001b[H\u001b[K\r\n\u001b[K\u001b[2;1H\u001b[?25h", end, "after"), ui + leave + "after", "no text");
+        foreach (var cleanup in new[] { "", "\u001b[H\u001b[K\r\n\u001b[K\u001b[2;1H", "\u001b[H\u001b[K\r\npicked\u001b[K\u001b[3;1H" })
+        {
+            var direct = new PtyLeadingInitFilter();
+            _ = direct.Process(Encoding.UTF8.GetBytes(ui + leave + cleanup));
+            ok &= Same(Encoding.UTF8.GetString(direct.Process("first"u8.ToArray()).Span), "first", "ordinary text is emitted in its original read");
+        }
         var unix = new PtyLeadingInitFilter(conPty: false);
         var unixOutput = Encoding.UTF8.GetString([.. unix.Process(Encoding.UTF8.GetBytes(ui + leave + redraw)).ToArray(), .. unix.Complete().ToArray()]);
         ok &= Same(unixOutput, ui + leave, "off Windows");

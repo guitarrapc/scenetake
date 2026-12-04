@@ -29,7 +29,7 @@ internal sealed class BackgroundSteps : IDisposable
     /// command exits before the text, or the text does not come in time; the command keeps running in the latter case
     /// until <see cref="StopAll"/>.
     /// </summary>
-    internal async Task<CommandExecution> StartAsync(int number, string cmd, bool continueOnError, ProcessStartInfo psi, string? waitFor, double waitLimit)
+    internal async Task<CommandExecution> StartAsync(int number, string cmd, bool continueOnError, ProcessStartInfo psi, string? waitFor, double waitLimit, SecretMasker? masker = null)
     {
         psi.RedirectStandardInput = true;
         psi.RedirectStandardOutput = true;
@@ -41,7 +41,7 @@ internal sealed class BackgroundSteps : IDisposable
         // A background command reads no input: the terminal belongs to the steps.
         process.StandardInput.Close();
 
-        var running = new Running(number, cmd, continueOnError, process, job);
+        var running = new Running(number, cmd, continueOnError, process, job, masker);
         lock (_running)
             _running.Add(running);
 
@@ -65,7 +65,7 @@ internal sealed class BackgroundSteps : IDisposable
         if (first == found)
         {
             running.StopWaiting();
-            Console.Error.WriteLine($"  ready after {stopwatch.Elapsed.TotalSeconds.ToString("0.0", CultureInfo.InvariantCulture)} s: \"{waitFor}\"");
+            Console.Error.WriteLine($"  ready after {stopwatch.Elapsed.TotalSeconds.ToString("0.0", CultureInfo.InvariantCulture)} s: \"{masker?.MaskUncounted(waitFor) ?? waitFor}\"");
             return CommandExecution.FromPipe("", "", 0);
         }
 
@@ -137,6 +137,7 @@ internal sealed class BackgroundSteps : IDisposable
         private readonly bool _continueOnError;
         private readonly Process _process;
         private readonly ProcessJob? _job;
+        private readonly SecretMasker? _masker;
         // One watcher per stream: the bytes of a character never come half from stdout and half from stderr.
         private readonly PtyOutputWatcher _stdout = new();
         private readonly PtyOutputWatcher _stderr = new();
@@ -148,13 +149,14 @@ internal sealed class BackgroundSteps : IDisposable
         private volatile bool _ignoring;
         private bool _reported;
 
-        internal Running(int number, string cmd, bool continueOnError, Process process, ProcessJob? job)
+        internal Running(int number, string cmd, bool continueOnError, Process process, ProcessJob? job, SecretMasker? masker)
         {
             _number = number;
             _cmd = cmd;
             _continueOnError = continueOnError;
             _process = process;
             _job = job;
+            _masker = masker;
             _pumps = Task.WhenAll(
                 PumpAsync(process.StandardOutput.BaseStream, _stdout, _lastStdout),
                 PumpAsync(process.StandardError.BaseStream, _stderr, _lastStderr));
@@ -199,7 +201,7 @@ internal sealed class BackgroundSteps : IDisposable
         {
             // What it printed up to the wait is in the tail, and what came after it in the last bytes.
             var execution = CommandExecution.FromPipe(Tail() + _lastStdout.Decode(CreateDecoder()), _lastStderr.Decode(CreateDecoder()), exitCode);
-            return new FailedStep(_number, _cmd, exitCode, ScenarioCast.FailureOutputTail(execution))
+            return new FailedStep(_number, _cmd, exitCode, ScenarioCast.FailureOutputTail(execution, _masker))
             {
                 Background = true,
                 AfterReady = true,

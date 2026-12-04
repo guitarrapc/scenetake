@@ -23,6 +23,9 @@ public sealed class TitleMaskTests
 
     [Test]
     public async Task IntegrationConsoleLinesHideSecrets() => await Assert.That(TitleMaskCases.IntegrationConsoleLinesHideSecrets(TestEnv.Binary, Work)).IsTrue();
+
+    [Test]
+    public async Task IntegrationReplayedTitlesKeepLearnedMasks() => await Assert.That(TitleMaskCases.IntegrationReplayedTitlesKeepLearnedMasks(TestEnv.Binary, Work)).IsTrue();
 }
 
 internal static class TitleMaskCases
@@ -160,5 +163,40 @@ internal static class TitleMaskCases
                 && strict.Stderr.Contains("--strict stopped at step 4", StringComparison.Ordinal)
                 && strict.Stderr.Contains("  | ghp_", StringComparison.Ordinal), $"strict: exit {strict.ExitCode}{Environment.NewLine}{strict.Stderr}")
             & NoneShows("strict", folder, strict.Stderr, [], Token);
+    }
+
+    internal static bool IntegrationReplayedTitlesKeepLearnedMasks(string scenetake, string work)
+    {
+        TestEnv.RequireOnPath("bash");
+        const string value = "mock-title-value-482";
+        var folder = NewFolder(work, "learned-title");
+        var path = Path.Combine(folder, "demo.yaml");
+        var yaml = $"""
+            title: "Title {value}"
+            shell: bash
+            render:
+              window: macos
+              window-title: "Window {value}"
+            outputs:
+              - format: svg
+                window-title: "Override {value}"
+                file: demo.svg
+            steps:
+              - run: "export DEMO_API_KEY=mock-title-value-'482'"
+                show: none
+              - echo hi
+            """;
+        File.WriteAllText(path, yaml);
+
+        var recorded = Run(scenetake, folder, "--save-outputs", "demo.outputs.json", "demo.yaml");
+        var replay = Run(scenetake, folder, "--replay", "demo.outputs.json", "demo.yaml");
+        var files = new[] { "demo.cast", "demo.svg", "demo.outputs.json" };
+        var ok = Expect(recorded.ExitCode == 0 && replay.ExitCode == 0, recorded.Stderr + replay.Stderr)
+            & NoneShows("replay", folder, replay.Stderr, files, value)
+            & Expect(CastTitle(Path.Combine(folder, files[0])) == "Title " + new string('*', value.Length), "replay kept the recorded title mask")
+            & Expect(File.ReadAllText(Path.Combine(folder, files[1])).Contains("Override " + new string('*', value.Length), StringComparison.Ordinal), "replay kept the output title mask");
+        File.WriteAllText(path, yaml.Replace($"title: \"Title {value}\"", "title: \"Edited heading\"", StringComparison.Ordinal));
+        var edited = Run(scenetake, folder, "--replay", "demo.outputs.json", "demo.yaml");
+        return ok & Expect(edited.ExitCode == 0 && CastTitle(Path.Combine(folder, files[0])) == "Edited heading", edited.Stderr);
     }
 }

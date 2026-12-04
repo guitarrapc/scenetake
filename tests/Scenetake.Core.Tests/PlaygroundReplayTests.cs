@@ -12,6 +12,18 @@ namespace Scenetake.Core.Tests;
 public sealed class PlaygroundReplayTests
 {
     [Test]
+    public async Task ReplayTitleMatchesVisibleTextAndRedactedWidth()
+    {
+        var outputs = new StepOutputs { Scenetake = "test", Os = "windows", Shell = "pwsh", Steps = [], MaskedTitles = ["Title ****", "Window ***", "Label ***\u0301"] };
+        await Assert.That(outputs.ReplayTitle("Title 秘密")).IsEqualTo("Title ****");
+        await Assert.That(outputs.ReplayTitle("Window abc")).IsEqualTo("Window ***");
+        await Assert.That(outputs.ReplayTitle("Label abc\u0301")).IsEqualTo("Label ***\u0301");
+        await Assert.That(outputs.ReplayTitle("A new title")).IsEqualTo("A new title");
+        await Assert.That(outputs.ReplayTitle("")).IsEqualTo("");
+        await Assert.That(outputs.ReplayTitle(null)).IsNull();
+    }
+
+    [Test]
     public async Task SamplesReplayToCommittedCasts() => await Assert.That(PlaygroundReplayCases.SamplesReplayToCommittedCasts(TestEnv.RepoRoot)).IsTrue();
 
     [Test]
