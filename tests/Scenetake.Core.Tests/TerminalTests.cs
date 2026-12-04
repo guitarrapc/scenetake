@@ -87,6 +87,9 @@ public sealed class TerminalTests
     public async Task NameCommentPrefixIgnoresTrailingAnsiControls() => await Assert.That(TerminalCases.NameCommentPrefixIgnoresTrailingAnsiControls()).IsTrue();
 
     [Test]
+    public async Task NameCommentPrefixAfterAlternateScreen() => await Assert.That(TerminalCases.NameCommentPrefixAfterAlternateScreen()).IsTrue();
+
+    [Test]
     public async Task AlternateScreenRestoreKeepsNextPromptAdjacent() => await Assert.That(TerminalCases.AlternateScreenRestoreKeepsNextPromptAdjacent()).IsTrue();
 
     [Test]
@@ -959,6 +962,36 @@ internal static class TerminalCases
     };
 
         return CastEventLayout.NameCommentPrefixForLastEvent(events) == "";
+    }
+
+    internal static bool NameCommentPrefixAfterAlternateScreen()
+    {
+        static string Prefix(params string[] outputs) =>
+            CastEventLayout.NameCommentPrefixForLastEvent(outputs.Select((o, i) => CastEvent.Output(i * 0.1, o)).ToList());
+
+        // less ends its alternate screen on "(END)" with no line break: the main screen comes back on the line
+        // below the typed command, so the next step's comment follows with no blank line.
+        var less = Prefix("$ less long.txt\r\n", "\u001b[?1049h\u001b[22;0;0t\u001b[?1h\u001b=\rline 1\r\nline 2\r\n\u001b[7m(END)\u001b[27m", "\r\u001b[K\u001b[?1l\u001b>\u001b[?1049l\u001b[23;0;0t");
+        // Among other modes in one sequence too.
+        var combined = Prefix("$ tui\r\n", "\u001b[?1004;1049hdrawn", "\u001b[?1049;1004l");
+        // A line the main screen had not ended still needs its line break after the switch back.
+        var unended = Prefix("partial", "\u001b[?1049hdrawn\r\n", "\u001b[?1049l");
+        // Text after the switch back counts as usual.
+        var printedAfter = Prefix("$ fzf\r\n", "\u001b[?1049hlist", "\u001b[?1049lbanana");
+        // A switch back with no switch to the alternate screen in the whole recording changes nothing.
+        var strayLeave = Prefix("$ tool\r\n", "abc\u001b[?1049l");
+        // ?47 and ?1047 do not restore the cursor: only 1049 does.
+        var otherMode = Prefix("$ tui\r\n", "\u001b[?1047hdrawn", "\u001b[?1047l");
+        // A switch to the alternate screen before the 4096 characters read: the switch back finds the line ended.
+        var longTui = Prefix("$ long\r\n", "\u001b[?1049h" + new string('x', 5000), "\u001b[?1049l");
+
+        return less == ""
+            && combined == ""
+            && unended == "\r\n"
+            && printedAfter == "\r\n"
+            && strayLeave == "\r\n"
+            && otherMode == "\r\n"
+            && longTui == "";
     }
 
     internal static bool VimRedrawAtScenarioHeight()

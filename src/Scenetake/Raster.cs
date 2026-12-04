@@ -966,21 +966,27 @@ internal sealed unsafe class GlyphSource
             if (measure || Rune.IsWhiteSpace(first))
                 return (RasterGlyph.Empty, advancePx);
 
-            var glyph = RasterizeAt(font, glyphIndex, scale, pen);
-            for (var i = first.Utf16SequenceLength; i < text.Length;)
+            RasterGlyph Draw(float at)
             {
-                if (!Rune.TryGetRuneAt(text, i, out var rune))
-                    break;
-                i += rune.Utf16SequenceLength;
-                if (Rune.GetUnicodeCategory(rune) is not (UnicodeCategory.NonSpacingMark or UnicodeCategory.EnclosingMark))
-                    continue;
-                var markIndex = face.GlyphIndex(rune.Value);
-                if (markIndex != 0)
-                    glyph = Union(glyph, RasterizeAt(font, markIndex, scale, pen + advancePx));
+                var drawn = RasterizeAt(font, glyphIndex, scale, at);
+                for (var i = first.Utf16SequenceLength; i < text.Length;)
+                {
+                    if (!Rune.TryGetRuneAt(text, i, out var rune))
+                        break;
+                    i += rune.Utf16SequenceLength;
+                    if (Rune.GetUnicodeCategory(rune) is not (UnicodeCategory.NonSpacingMark or UnicodeCategory.EnclosingMark))
+                        continue;
+                    var markIndex = face.GlyphIndex(rune.Value);
+                    if (markIndex != 0)
+                        drawn = Union(drawn, RasterizeAt(font, markIndex, scale, at + advancePx));
+                }
+
+                return drawn;
             }
 
+            var glyph = Draw(pen);
             if (syntheticBold)
-                glyph = Embolden(glyph, Math.Max(1, (int)Math.Round(_layout.FontSize / 16.0)));
+                glyph = Union(glyph, Draw(pen + BoldShift));
             return (glyph, advancePx);
         }
 
@@ -1036,7 +1042,7 @@ internal sealed unsafe class GlyphSource
 
             var glyph = Rasterize(face, text, span);
             if (syntheticBold)
-                glyph = Embolden(glyph, Math.Max(1, (int)Math.Round(_layout.FontSize / 16.0)));
+                glyph = Union(glyph, Rasterize(face, text, span, BoldShift));
             if (syntheticItalic)
                 glyph = Slant(glyph);
             return glyph;
@@ -1068,7 +1074,16 @@ internal sealed unsafe class GlyphSource
     /// Draws the first scalar of <paramref name="text"/> centered on its advance in the cell
     /// span (shrunk to fit when wider), plus any combining marks over it.
     /// </summary>
-    private RasterGlyph Rasterize(LoadedFace face, string text, int span)
+    /// <summary>
+    /// How far synthetic bold draws a glyph again to the right: a 24th of the font size, as FreeType's synthetic
+    /// bold widens strokes. The union of the two widens each stroke by that much, with its edges antialiased. A
+    /// whole pixel at 16 px filled the narrow gaps of m, w, M, W, and @ in Cascadia Mono, whose variable font has
+    /// no bold face for stb_truetype to draw.
+    /// </summary>
+    private float BoldShift => _layout.FontSize / 24f;
+
+    /// <summary>The mask of <paramref name="text"/> in one cell or <paramref name="span"/> cells, <paramref name="shift"/> pixels right of center.</summary>
+    private RasterGlyph Rasterize(LoadedFace face, string text, int span, float shift = 0)
     {
         var font = face.Font;
         var first = Rune.GetRuneAt(text, 0);
@@ -1084,7 +1099,7 @@ internal sealed unsafe class GlyphSource
             advancePx = box;
         }
 
-        var pen = (box - advancePx) / 2f;
+        var pen = (box - advancePx) / 2f + shift;
         var glyph = RasterizeAt(font, glyphIndex, scale, pen);
 
         // Combining marks are drawn at the end of the base glyph's advance, where fonts expect them.
@@ -1154,33 +1169,6 @@ internal sealed unsafe class GlyphSource
         }
 
         return result;
-    }
-
-    /// <summary>Synthetic bold: widens strokes by <paramref name="strength"/> pixels to the right.</summary>
-    internal static RasterGlyph Embolden(RasterGlyph glyph, int strength)
-    {
-        if (glyph.Width == 0)
-            return glyph;
-
-        var width = glyph.Width + strength;
-        var alpha = new byte[width * glyph.Height];
-        for (var y = 0; y < glyph.Height; y++)
-        {
-            for (var x = 0; x < width; x++)
-            {
-                byte value = 0;
-                for (var k = 0; k <= strength; k++)
-                {
-                    var sx = x - k;
-                    if (sx >= 0 && sx < glyph.Width)
-                        value = Math.Max(value, glyph.Alpha[y * glyph.Width + sx]);
-                }
-
-                alpha[y * width + x] = value;
-            }
-        }
-
-        return glyph with { Width = width, Alpha = alpha };
     }
 
     /// <summary>Synthetic italic: shears rows right in proportion to their height above the baseline.</summary>

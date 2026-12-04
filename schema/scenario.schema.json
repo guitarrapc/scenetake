@@ -555,7 +555,7 @@
       "minProperties": 1,
       "properties": {
         "sleep": {
-          "description": "Seconds to wait first. Without one, a key waits 0.5 s after what came before it, so viewers see what each key did. sleep: 0 sends it at once.",
+          "description": "Seconds to wait first. Without one, a key, and typed text after a key or a wait, waits 0.5 s, so viewers see what each key did. sleep: 0 sends it at once.",
           "$ref": "#/definitions/seconds"
         },
         "wait": {
@@ -563,7 +563,7 @@
           "type": ["string", "number"]
         },
         "type": {
-          "description": "Text to type, one character at a time at typing-speed. A line break is Enter.",
+          "description": "Text to type, one character at a time at typing-speed. A line break is Enter. After a key or a wait it waits 0.5 s first, unless a sleep sets the time.",
           "type": ["string", "number"]
         },
         "key": { "$ref": "#/definitions/keyName" }

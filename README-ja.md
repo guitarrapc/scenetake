@@ -358,7 +358,7 @@ steps:
       - type: ":wq\n"
 ```
 
-`key`は、直前のもの（キー、入力、`wait`、コマンドの開始）から0.5秒待ってから送ります。見る人が各キーの結果を目で追えるようにするためです。前に`sleep`を書けばその時間になり、`sleep: 0`ならすぐ送ります。上の`escape`のように入力の直後なら、1文字の入力と同じだけ待ちます。
+`key`と、キーや`wait`の後の`type`は、0.5秒待ってから送ります。直前に`sleep: 0`を書くと待たずに送ります。
 
 #### 対話型アプリケーション出力
 
@@ -689,7 +689,7 @@ scenetake --replay demo.outputs.json --format mp4 --theme dracula demo.yaml
 
 ### 撮り直しても差分を出さない
 
-撮り直したとき、出力が前回と同じステップは前回の録画をそのまま使います。`date`のように毎回変わる出力でも前回の出力を再利用するには`keep-output: true`を指定します。
+撮り直す時、出力が前回と同じステップは前回の録画を再利用します。`date`のように毎回変わる出力も前回のままにするには`keep-output: true`を指定します。
 
 ```text
 Compared with the earlier cast: 4 of 5 steps printed the same, 1 changed

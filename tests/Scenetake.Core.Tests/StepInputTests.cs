@@ -33,6 +33,9 @@ public sealed class StepInputTests
     public async Task KeyActionsPauseBeforeKeys() => await Assert.That(StepInputCases.KeyActionsPauseBeforeKeys()).IsTrue();
 
     [Test]
+    public async Task KeyActionsSettleLaterAfterEscape() => await Assert.That(StepInputCases.KeyActionsSettleLaterAfterEscape()).IsTrue();
+
+    [Test]
     public async Task KeyEntryKeysAreChecked() => await Assert.That(StepInputCases.KeyEntryKeysAreChecked()).IsTrue();
 
     [Test]
@@ -224,7 +227,7 @@ internal static class StepInputCases
         var expected = new (double Delay, string Text)[]
         {
         (1.5, "\u001b"),   // both sleeps, then the key
-        (0, "a"),          // typing starts right after the key
+        (0.5, "a"),        // typing after a key waits the key pause, as a key does
         (0.1, "😀"),       // one grapheme, after a typing delay
         (0.1, "\r"),       // a line break is Enter
         (0.1, "b"),
@@ -261,22 +264,30 @@ internal static class StepInputCases
               - sleep: 0.5
         """;
         var actions = BuildKeyActions(ParseCommand(ParseScenario(withWaits).Steps![0]).Extra, speed: 0.1, jitter: 0, new Random(1));
-        var expected = new (double Delay, string Text, string? Wait, int Entry)[]
+        // Settled: recording again compares the screen before the write, as the program had time to answer the last one.
+        var expected = new (double Delay, string Text, string? Wait, int Entry, bool Settled)[]
         {
-        (1, "", "Continue? [y/N]", 1),   // the sleep, then the wait, which writes nothing
-        (0, "y", null, 1),               // typing starts when the text is there
-        (0.1, "n", null, 1),
-        (0.1, "", "42", 2),              // a number is text too, and the wait after typed text waits one typing delay
-        (0.5, "\r", null, 3),            // a key with no sleep before it waits half a second after the wait
+        (1, "", "Continue? [y/N]", 1, false),   // the sleep, then the wait, which writes nothing
+        (0.5, "y", null, 1, true),              // typing waits the key pause after the text is there
+        (0.1, "n", null, 1, true),
+        (0.1, "", "42", 2, false),              // a number is text too, and the wait after typed text waits one typing delay
+        (0.5, "\r", null, 3, true),             // a key with no sleep before it waits half a second after the wait
         };
 
         var ok = Expect(actions.Count == expected.Length, $"expected {expected.Length} actions, got {actions.Count}: {string.Join(", ", actions.Select(a => $"{a.Delay}:{Show(a.Text)}:{Show(a.Wait)}:{a.Entry}"))}");
         for (var i = 0; ok && i < expected.Length; i++)
         {
-            var (delay, text, wait, entry) = expected[i];
-            ok &= Expect(Math.Abs(actions[i].Delay - delay) < 1e-9 && actions[i].Text == text && actions[i].Wait == wait && actions[i].Entry == entry,
-                $"action {i + 1}: got {actions[i].Delay}:{Show(actions[i].Text)}:{Show(actions[i].Wait)}:{actions[i].Entry}, expected {delay}:{Show(text)}:{Show(wait)}:{entry}");
+            var (delay, text, wait, entry, settled) = expected[i];
+            ok &= Expect(Math.Abs(actions[i].Delay - delay) < 1e-9 && actions[i].Text == text && actions[i].Wait == wait && actions[i].Entry == entry && actions[i].Settled == settled,
+                $"action {i + 1}: got {actions[i].Delay}:{Show(actions[i].Text)}:{Show(actions[i].Wait)}:{actions[i].Entry}:{actions[i].Settled}, expected {delay}:{Show(text)}:{Show(wait)}:{entry}:{settled}");
         }
+
+        // At the default typing speed the screens between typed characters count. Typing faster than a program answers
+        // leaves none to compare.
+        var usual = BuildKeyActions(ParseCommand(ParseScenario(withWaits).Steps![0]).Extra, speed: 0.05, jitter: 0.015, new Random(1));
+        ok &= Expect(usual[2] is { Text: "n", Settled: true }, $"typed at 0.05 s: {usual[2].Delay} s, settled {usual[2].Settled}");
+        var fast = BuildKeyActions(ParseCommand(ParseScenario(withWaits).Steps![0]).Extra, speed: 0.01, jitter: 0, new Random(1));
+        ok &= Expect(fast[2] is { Text: "n", Settled: false } && fast[4] is { Text: "\r", Settled: true }, $"typed at 0.01 s: {fast[2].Settled}, key after it: {fast[4].Settled}");
 
         // A wait draws no typing delay, so the steps after it type as they would without it.
         var withRandom = new Random(7);
@@ -292,6 +303,33 @@ internal static class StepInputCases
         """).Steps![0]).Extra, 0.1, 0.05, withoutRandom);
         ok &= Expect(withRandom.Next() == withoutRandom.Next(), "a wait drew from the random sequence");
         return ok;
+    }
+
+    internal static bool KeyActionsSettleLaterAfterEscape()
+    {
+        const string vim = """
+        steps:
+          - run: vim
+            pty: true
+            keys:
+              - type: "ab"
+              - key: escape
+              - type: ":wq"
+              - key: escape
+              - key: tab
+              - key: escape
+              - wait: "x"
+              - sleep: 0
+                type: "y"
+              - sleep: 0.2
+                type: "z"
+        """;
+        var actions = BuildKeyActions(ParseCommand(ParseScenario(vim).Steps![0]).Extra, speed: 0.05, jitter: 0, new Random(1));
+        // A write at the key pause after Escape or sooner may come before the program tells Escape from a key
+        // sequence. A wait ends that time, and a write right after a wait, with sleep: 0, does not count either.
+        var expected = "a- b+ esc+ :- w+ q+ esc+ tab- esc+ wait- y- z+";
+        var got = string.Join(" ", actions.Select(static a => (a.Wait is not null ? "wait" : a.Text == "\u001b" ? "esc" : a.Text == "\t" ? "tab" : a.Text) + (a.Settled ? "+" : "-")));
+        return Expect(got == expected, $"settled writes: {got}, expected {expected}");
     }
 
     internal static bool KeyActionsPauseBeforeKeys()
@@ -314,7 +352,8 @@ internal static class StepInputCases
                 key: up
               - type: "ab"
               - key: enter
-              - type: "c"
+              - sleep: 0
+                type: "c"
               - sleep: 0.3
                 key: tab
         """;
@@ -330,10 +369,10 @@ internal static class StepInputCases
         (0.5, "\u001b[B", null),   // after the wait that found its text
         (0.2, "", "x"),
         (0.5, "\u001b[A", null),   // the sleep came before the wait, so the key still waits
-        (0, "a", null),            // typed text gets no pause
+        (0.5, "a", null),          // typed text after a key waits the key pause too
         (0.1, "b", null),
         (0.1, "\r", null),         // a key right after typed text waits one typing delay, as Enter after a line
-        (0, "c", null),
+        (0, "c", null),            // sleep: 0 types at once
         (0.4, "\t", null),         // a sleep after typed text adds to the typing delay
         };
 

@@ -353,7 +353,7 @@ steps:
       - type: ":wq\n"
 ```
 
-A `key` waits half a second after what came before it (a key, typed text, a `wait`, or the command's start), so viewers see what each key did. A `sleep` before it sets another time, and `sleep: 0` sends it at once. Right after typed text, as the `escape` above, it waits as long as one typed character.
+A `key`, and `type` after a key or a `wait`, waits half a second. A `sleep: 0` just before it sends it at once.
 
 #### Interactive application output
 
@@ -684,7 +684,7 @@ scenetake --replay demo.outputs.json --format mp4 --theme dracula demo.yaml
 
 ### Record again without noise
 
-When you record again, a step whose output did not change reuses the earlier recording. To reuse the earlier output even for output that changes every run, such as `date`, set `keep-output: true`.
+When you record again, each step whose output did not change reuses its earlier recording. To keep the earlier output of one that changes every run, such as `date`, set `keep-output: true`.
 
 ```text
 Compared with the earlier cast: 4 of 5 steps printed the same, 1 changed

@@ -99,6 +99,9 @@ public sealed class Mp4RenderTests
     public async Task SyntheticBoldAndItalic() => await Assert.That(Skipping.Run(() => Mp4RenderCases.SyntheticBoldAndItalic())).IsTrue();
 
     [Test]
+    public async Task SyntheticBoldKeepsLettersOpen() => await Assert.That(Skipping.Run(() => Mp4RenderCases.SyntheticBoldKeepsLettersOpen())).IsTrue();
+
+    [Test]
     public async Task FrameColorsMatchTheme() => await Assert.That(Skipping.Run(() => Mp4RenderCases.FrameColorsMatchTheme())).IsTrue();
 
     [Test]
@@ -952,7 +955,6 @@ internal static class Mp4RenderCases
     internal static bool SyntheticBoldAndItalic()
     {
         var bar = new RasterGlyph(1, 4, 0, -4, [255, 255, 255, 255]); // a 1px vertical bar above the baseline
-        var bold = GlyphSource.Embolden(bar, 1);
         var italic = GlyphSource.Slant(bar);
         int Column(RasterGlyph g, int row)
         {
@@ -966,8 +968,48 @@ internal static class Mp4RenderCases
             return g.OffsetX + best;
         }
 
-        return bold.Width == 2 && bold.Alpha.All(a => a == 255)
-            && Column(italic, 0) > Column(italic, 3); // the top leans right
+        return Column(italic, 0) > Column(italic, 3); // the top leans right
+    }
+
+    internal static bool SyntheticBoldKeepsLettersOpen()
+    {
+        // The installed monospace font's regular face as --font-file is a family of that face alone, so its bold
+        // is synthetic (Cascadia Mono, a variable font, has no bold face for stb_truetype anyway). Across the
+        // sizes demos use, bold m keeps its three strokes apart on the middle row of its x-height, with a lighter
+        // gap between them, and still draws more ink than regular m. Smeared a whole pixel, 16 px m had no gap.
+        var regular = GlyphSource.Create("monospace", null, RasterLayout.Create(16, 1, 1)).Primary;
+        foreach (var size in (ReadOnlySpan<int>)[12, 14, 16, 18, 20, 24, 32])
+        {
+            var glyphs = GlyphSource.Create("monospace", regular.Path, RasterLayout.Create(size, 1, 1));
+            var bold = glyphs.Get("m", bold: true, italic: false, 1);
+            var plain = glyphs.Get("m", bold: false, italic: false, 1);
+            if (Strokes(bold, bold.Height / 2) != 3 || Strokes(plain, plain.Height / 2) != 3)
+                return false;
+            if (bold.Alpha.Sum(a => (int)a) < plain.Alpha.Sum(a => (int)a) * 1.1)
+                return false;
+        }
+
+        return true;
+
+        // Runs of ink on a row, split where the coverage falls to two thirds of the row's darkest pixel or below.
+        static int Strokes(RasterGlyph glyph, int row)
+        {
+            var values = glyph.Alpha.AsSpan(row * glyph.Width, glyph.Width);
+            var darkest = 0;
+            foreach (var value in values)
+                darkest = Math.Max(darkest, value);
+            var runs = 0;
+            var inRun = false;
+            foreach (var value in values)
+            {
+                var ink = value * 3 > darkest * 2;
+                if (ink && !inRun)
+                    runs++;
+                inRun = ink;
+            }
+
+            return runs;
+        }
     }
 
     internal static bool FrameColorsMatchTheme()

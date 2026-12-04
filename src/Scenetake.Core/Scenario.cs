@@ -798,11 +798,46 @@ internal static partial class ScenarioCast
     /// command's start), then write <paramref name="Text"/>. With <paramref name="Wait"/> set it writes nothing:
     /// it waits until the output shows that text. <paramref name="Entry"/> is the 1-based <c>keys</c> entry, for messages.
     /// </summary>
-    internal readonly record struct KeyAction(double Delay, string Text, string? Wait = null, int Entry = 0);
+    internal readonly record struct KeyAction(double Delay, string Text, string? Wait = null, int Entry = 0)
+    {
+        /// <summary>
+        /// A write that comes <see cref="SettleSeconds"/> or more after the action before it: a typed character after
+        /// its typing delay, a key after the key pause, anything after a <c>sleep</c>. The program has had time to answer
+        /// the write before it, so the screen before this one is one it finished drawing. Recording again compares these
+        /// screens (<see cref="Rerecorder"/>). A write right after a <c>wait</c>, which <c>sleep: 0</c> makes, does not
+        /// count: the text it waited for may have come before the rest of the screen. Nor does a write soon after
+        /// Escape.
+        /// </summary>
+        internal bool Settled => Wait is null && Delay >= SettleSeconds && !SoonAfterEscape;
+
+        /// <summary>
+        /// Written <see cref="EscapeHoldSeconds"/> or less after a lone Escape. A program holds a lone Escape a while
+        /// to see whether a key sequence starts with it, and reads it and the key after it as one sequence or as two,
+        /// as the bytes happen to arrive: vim showed another screen 40 ms after <c>Esc</c> and <c>:</c> on some runs.
+        /// A write at the key pause after it is left out too, as readline and tmux decide at that time.
+        /// </summary>
+        internal bool SoonAfterEscape { get; init; }
+    }
 
     /// <summary>
-    /// How long a <c>key</c> waits when no <c>sleep</c> comes before it: a person looks at what the last key did before
-    /// pressing the next. Without it, a menu that three keys go through showed for 12 ms, too short for any viewer.
+    /// How long a program may hold a lone Escape before it takes it as the Escape key: vim waits 100 ms, zsh 400 ms,
+    /// readline and tmux 500 ms.
+    /// </summary>
+    internal const double EscapeHoldSeconds = 0.5;
+
+    /// <summary>
+    /// The shortest time before a write that makes the screen before it count when recording again compares a step:
+    /// longer than a TUI takes to draw what a key did, and shorter than a typing delay at the default speed
+    /// (0.035 s at the least). The screens between typed characters count, so a change that a TUI shows only while
+    /// text is typed into it is found. At 0.1 s, a vim step that only typed showed no screen before it quit.
+    /// </summary>
+    internal const double SettleSeconds = 0.02;
+
+    /// <summary>
+    /// How long a <c>key</c> waits when no <c>sleep</c> comes before it, and typed text after a key or a <c>wait</c>:
+    /// a person looks at what the last key did, or at what came, before going on. Without it, a menu that three keys
+    /// go through showed for 12 ms, too short for any viewer. Typed text went at once until 2026-12-05, and the page
+    /// that less showed before a typed <c>G</c> was on the screen for 1 ms.
     /// </summary>
     internal const double KeyPauseSeconds = 0.5;
 
@@ -893,7 +928,7 @@ internal static partial class ScenarioCast
     /// after it and is an action of its own, which writes nothing. <c>type</c> writes one character at a time, each
     /// after a typing delay drawn as for a typed command, and a line break in it is Enter. A <c>key</c> waits
     /// <see cref="KeyPauseSeconds"/> when no <c>sleep</c> came after the action before it, and one typing delay right
-    /// after typed text. Assumes <see cref="FindStepInputError"/> accepted the step. The playground draws the same
+    /// after typed text. Typed text waits <see cref="KeyPauseSeconds"/> too after a key or a wait. Assumes <see cref="FindStepInputError"/> accepted the step. The playground draws the same
     /// delays, so the typing of later steps stays the same as on the CLI. A wait and a key pause draw none.
     /// </summary>
     internal static IReadOnlyList<KeyAction> BuildKeyActions(Dictionary<string, object?> extra, double speed, double jitter, Random rng)
@@ -903,10 +938,12 @@ internal static partial class ScenarioCast
 
         var actions = new List<KeyAction>();
         var wait = 0.0;
-        // Since the last action: whether a sleep came, which sets the time of the next key, and whether it was typed
-        // text, after which a key waits one typing delay, as Enter after a typed line does.
+        // Since the last action: whether a sleep came, which sets the time of the next key, whether it was typed
+        // text, after which a key waits one typing delay, as Enter after a typed line does, and whether it was a key
+        // or a wait, after which typed text waits the key pause.
         var slept = false;
         var afterTyped = false;
+        var afterKeyOrWait = false;
         for (var index = 0; index < list.Count; index++)
         {
             if (list[index] is not Dictionary<object, object?> entry)
@@ -925,6 +962,7 @@ internal static partial class ScenarioCast
                 wait = 0;
                 slept = false;
                 afterTyped = false;
+                afterKeyOrWait = true;
             }
 
             if (entry.TryGetValue("key", out var key) && key is string name && KeyText(name) is { } keyText)
@@ -935,9 +973,13 @@ internal static partial class ScenarioCast
                 wait = 0;
                 slept = false;
                 afterTyped = false;
+                afterKeyOrWait = true;
             }
             else if (entry.TryGetValue("type", out var type) && TextToType(type) is { Length: > 0 } text)
             {
+                if (!slept && afterKeyOrWait)
+                    wait += KeyPauseSeconds;
+                afterKeyOrWait = false;
                 var normalized = text.Replace("\r\n", "\n");
                 for (var i = 0; i < normalized.Length;)
                 {
@@ -951,6 +993,24 @@ internal static partial class ScenarioCast
                 slept = false;
                 afterTyped = true;
             }
+        }
+
+        // The writes soon after a lone Escape. A wait ends that time: the program answered something.
+        var sinceEscape = double.PositiveInfinity;
+        for (var i = 0; i < actions.Count; i++)
+        {
+            var action = actions[i];
+            if (action.Wait is not null)
+            {
+                sinceEscape = double.PositiveInfinity;
+                continue;
+            }
+
+            sinceEscape += action.Delay;
+            if (sinceEscape <= EscapeHoldSeconds)
+                actions[i] = action with { SoonAfterEscape = true };
+            if (action.Text == "\u001b")
+                sinceEscape = 0;
         }
 
         return actions;

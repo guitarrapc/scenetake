@@ -499,6 +499,7 @@ internal static partial class ScenarioCast
 
             var commandStart = t;
             var outputFirst = events.Count;
+            long[]? pauses = null;
             // A replay starts from the text the recording masked, with what only the recording knew, such as an
             // exported secret, and masks it again for what the YAML has added since.
             var unmaskedRun = execution.MaskedRun ?? command.Cmd;
@@ -549,6 +550,9 @@ internal static partial class ScenarioCast
                     options.Verbose,
                     cmdHighlights,
                     command.Cmd);
+                // Output that stream-output or max-duration times anew no longer follows the clock of the keys.
+                if (execution.ScreenKeyTimes is { } keyTimes && !cmdCastTiming.UsesStreamEmission())
+                    pauses = ScreenOffsets(keyTimes, chunks, cmdExecutionDuration, commandStart);
             }
             else
             {
@@ -610,7 +614,8 @@ internal static partial class ScenarioCast
                         events.Count - outputFirst,
                         commandStart,
                         t,
-                        commandStart + cmdExecutionDuration),
+                        commandStart + cmdExecutionDuration,
+                        pauses),
                     ptyStartCursor,
                     width,
                     height,
@@ -944,6 +949,25 @@ internal static partial class ScenarioCast
         }
 
         return Math.Max(commandStart + executionDuration, commandStart + coalesced[^1].Time);
+    }
+
+    /// <summary>
+    /// When each of a PTY step's compared keys went out (<see cref="CommandExecution.ScreenKeyTimes"/>), in
+    /// milliseconds from <paramref name="commandStart"/> on the clock of the events that <see cref="EmitPtyStepOutput"/>
+    /// adds from the same <paramref name="chunks"/>: earlier by the startup it compresses.
+    /// </summary>
+    internal static long[] ScreenOffsets(IReadOnlyList<TimeSpan> keyTimes, IReadOnlyList<TimedBytes> chunks, double executionDuration, double commandStart)
+    {
+        var startupOffset = chunks.Count > 0 ? PtyCastTiming.ComputeStartupOffset(chunks[0].Time.TotalSeconds, executionDuration) : 0;
+        var startMs = Rerecording.ToMs(commandStart);
+        var offsets = new long[keyTimes.Count];
+        for (var i = 0; i < offsets.Length; i++)
+        {
+            var seconds = PtyCastTiming.AdjustChunkSeconds(keyTimes[i].TotalSeconds, startupOffset);
+            offsets[i] = Rerecording.ToMs(Math.Round(commandStart + Math.Max(0, seconds), 6)) - startMs;
+        }
+
+        return offsets;
     }
 
     /// <summary>
@@ -1940,6 +1964,12 @@ internal readonly record struct CommandExecution(
 
     /// <summary>When scenetake stopped the step's command, or null when it ended by itself.</summary>
     internal TimeSpan? StoppedAt { get; init; }
+
+    /// <summary>
+    /// A PTY step with <c>keys</c>: when each key that the program had time to answer the key before
+    /// (<see cref="ScenarioCast.KeyAction.Settled"/>) went out, on the clock of <see cref="PtyByteChunks"/>. Null when the step has no keys.
+    /// </summary>
+    internal IReadOnlyList<TimeSpan>? ScreenKeyTimes { get; init; }
 
     /// <summary>
     /// Interactive steps: when each key that <see cref="PtyInputChunks"/> leaves out was typed, because the program

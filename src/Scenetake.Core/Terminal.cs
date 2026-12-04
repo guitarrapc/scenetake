@@ -2660,18 +2660,38 @@ internal static class CastEventLayout
             return "";
 
         suffixParts.Reverse();
-        return VisualOutputEndsWithNewline(string.Concat(suffixParts)) ? "" : "\r\n";
+        return VisualOutputEndsWithNewline(string.Concat(suffixParts), startsMidway: suffixLength >= suffixLimit) ? "" : "\r\n";
     }
 
-    static bool VisualOutputEndsWithNewline(string output)
+    static bool VisualOutputEndsWithNewline(string output, bool startsMidway)
     {
         var endsWithNewline = false;
+        // Leaving the alternate screen (CSI ? 1049 l) shows the main screen again with its cursor where it was, so
+        // what a TUI such as less drew last does not count. The main screen is as the text before the switch left
+        // it. A switch back whose switch to the alternate screen is before the text read here finds the line
+        // ended by the Enter that started the program.
+        bool? mainScreenEndsWithNewline = null;
         for (var i = 0; i < output.Length;)
         {
             var ch = output[i];
             if (ch == '\u001b')
             {
-                i = SkipAnsiEscape(output, i);
+                var end = SkipAnsiEscape(output, i);
+                switch (AlternateScreenSwitch(output.AsSpan(i, end - i)))
+                {
+                    case true:
+                        mainScreenEndsWithNewline ??= endsWithNewline;
+                        break;
+                    case false when mainScreenEndsWithNewline is { } main:
+                        endsWithNewline = main;
+                        mainScreenEndsWithNewline = null;
+                        break;
+                    case false when startsMidway:
+                        endsWithNewline = true;
+                        break;
+                }
+
+                i = end;
                 continue;
             }
 
@@ -2693,6 +2713,31 @@ internal static class CastEventLayout
         }
 
         return endsWithNewline;
+    }
+
+    /// <summary>
+    /// true for a switch to the alternate screen that saves the cursor (CSI ? 1049 h, also among other modes),
+    /// false for the switch back (CSI ? 1049 l), null for any other sequence.
+    /// </summary>
+    static bool? AlternateScreenSwitch(ReadOnlySpan<char> sequence)
+    {
+        if (sequence.Length < 5 || sequence[1] != '[' || sequence[2] != '?')
+            return null;
+
+        var final = sequence[^1];
+        if (final is not ('h' or 'l'))
+            return null;
+
+        var parameters = sequence[3..^1];
+        while (parameters.Length > 0)
+        {
+            var separator = parameters.IndexOf(';');
+            if ((separator < 0 ? parameters : parameters[..separator]) is "1049")
+                return final == 'h';
+            parameters = separator < 0 ? default : parameters[(separator + 1)..];
+        }
+
+        return null;
     }
 
     static int SkipAnsiEscape(string output, int index)

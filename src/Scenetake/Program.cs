@@ -2649,7 +2649,8 @@ static async Task<CommandExecution> RunPtyWithInputAsync(StepStart step, string?
         var exit = session.WaitForExitAsync();
         using var stopKeys = new CancellationTokenSource();
         var play = new KeysPlay(step.Keys);
-        var keys = WriteKeysAsync(session, step, exit, stopwatch, output, play, cursorKeys, stopKeys.Token);
+        var screenKeyTimes = new List<TimeSpan>();
+        var keys = WriteKeysAsync(session, step, exit, stopwatch, output, play, cursorKeys, screenKeyTimes, stopKeys.Token);
         string? keysProblem = null;
         TimeSpan? stoppedAt = null;
         var timeout = step.Timeout is { } seconds ? Delays.Of(seconds - stopwatch.Elapsed.TotalSeconds) : Timeout.InfiniteTimeSpan;
@@ -2692,7 +2693,12 @@ static async Task<CommandExecution> RunPtyWithInputAsync(StepStart step, string?
         state?.Complete(keep: !stopped);
         if (verbose)
             Console.Error.WriteLine($"scenetake: pty verbose: chunks={chunks.Count} keys={step.Keys.Count} stopped={stopped}");
-        return new CommandExecution(stopped ? 0 : status.ExitCode, true, "", "", ToTimedBytes(chunks), null, null) { KeysProblem = keysProblem, StoppedAt = stoppedAt };
+        return new CommandExecution(stopped ? 0 : status.ExitCode, true, "", "", ToTimedBytes(chunks), null, null)
+        {
+            KeysProblem = keysProblem,
+            StoppedAt = stoppedAt,
+            ScreenKeyTimes = step.Keys.Count > 0 ? screenKeyTimes : null,
+        };
     }
     finally
     {
@@ -2723,8 +2729,9 @@ static async Task PumpPtyOutputAsync(PtySession session, List<PtyCaptureChunk> c
 /// Writes each key at its time since the command started. Times are kept against the start, so a slow write does
 /// not push the later keys back. A wait for text restarts the count where the text appeared. Stops when the
 /// command exits, as a person stops typing into a closed program. <paramref name="play"/> says how far it came.
+/// <paramref name="screenKeyTimes"/> gets when each settled key went out, for recording again to compare the screens before them.
 /// </summary>
-static async Task WriteKeysAsync(PtySession session, StepStart step, Task exit, Stopwatch stopwatch, PtyOutputWatcher? output, KeysPlay play, CursorKeyMode? cursorKeys, CancellationToken cancel)
+static async Task WriteKeysAsync(PtySession session, StepStart step, Task exit, Stopwatch stopwatch, PtyOutputWatcher? output, KeysPlay play, CursorKeyMode? cursorKeys, List<TimeSpan> screenKeyTimes, CancellationToken cancel)
 {
     var due = 0.0;
     for (; play.Next < step.Keys.Count; play.Done())
@@ -2772,6 +2779,8 @@ static async Task WriteKeysAsync(PtySession session, StepStart step, Task exit, 
 
         // A later wait looks for the answer to this key, not for what came before it.
         output?.Clear();
+        if (key.Settled)
+            screenKeyTimes.Add(stopwatch.Elapsed);
         try
         {
             await session.WriteInputAsync(cursorKeys?.TextOf(key.Text) ?? key.Text, Encoding.UTF8, cancel);

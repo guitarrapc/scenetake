@@ -23,7 +23,8 @@ internal sealed class StepSlot(
     int count,
     double start,
     double end,
-    double instantAt)
+    double instantAt,
+    long[]? screenTimes = null)
 {
     /// <summary>The step's 1-based position in <c>steps</c>.</summary>
     internal int Number { get; } = number;
@@ -58,17 +59,28 @@ internal sealed class StepSlot(
     /// <summary>Where output that the clock does not time appears: <see cref="Start"/> plus execution-duration.</summary>
     internal double InstantAt { get; } = instantAt;
 
+    /// <summary>
+    /// A PTY step with <c>keys</c>: when each key that its screens are compared at went out
+    /// (<see cref="ScenarioCast.KeyAction.Settled"/>), in milliseconds from <see cref="Start"/> on the clock of its
+    /// events. Null for any other step, and where the times of the output do not follow the clock one to one
+    /// (stream-output, max-duration).
+    /// </summary>
+    internal long[]? ScreenTimes { get; } = screenTimes;
+
     /// <summary>The same step with its events elsewhere: where the OSC filter left them.</summary>
     internal StepSlot At(int first, int count) =>
-        new(Number, Run, Id, Timing, Clock, KeepOutput, first, count, Start, End, InstantAt);
+        new(Number, Run, Id, Timing, Clock, KeepOutput, first, count, Start, End, InstantAt, ScreenTimes);
 
-    /// <summary>The same step showing the earlier recording's output, with the timing keys of the events it now has.</summary>
-    internal StepSlot Reused(int count, double end, uint timing) =>
-        new(Number, Run, Id, timing, Clock, KeepOutput, First, count, Start, end, InstantAt);
+    /// <summary>
+    /// The same step showing the earlier recording's output, with the timing keys of the events it now has, and the
+    /// times of their keys.
+    /// </summary>
+    internal StepSlot Reused(int count, double end, uint timing, long[]? screenTimes) =>
+        new(Number, Run, Id, timing, Clock, KeepOutput, First, count, Start, end, InstantAt, screenTimes);
 }
 
 /// <summary>A step as the earlier cast's <c>st:steps</c> tag has it. Times are whole milliseconds from the cast's start.</summary>
-internal sealed class PreviousStep(ulong id, uint timing, bool clock, int first, int count, long startMs, long endMs)
+internal sealed class PreviousStep(ulong id, uint timing, bool clock, int first, int count, long startMs, long endMs, long[]? screenTimes = null)
 {
     internal ulong Id { get; } = id;
     internal uint Timing { get; } = timing;
@@ -77,6 +89,9 @@ internal sealed class PreviousStep(ulong id, uint timing, bool clock, int first,
     internal int Count { get; } = count;
     internal long StartMs { get; } = startMs;
     internal long EndMs { get; } = endMs;
+
+    /// <summary><see cref="StepSlot.ScreenTimes"/> as the earlier recording wrote it, in milliseconds from <see cref="StartMs"/>.</summary>
+    internal long[]? ScreenTimes { get; } = screenTimes;
 
     /// <summary>Whether a step of this recording has found it already.</summary>
     internal bool Taken { get; set; }
@@ -342,6 +357,15 @@ internal sealed class PreviousCast
         _cursorAt = (width, height, index);
         return _cursor.Advance(_events, index);
     }
+
+    /// <summary>The screens of an earlier step with <see cref="PreviousStep.ScreenTimes"/>, as <see cref="StepScreens"/> takes them.</summary>
+    internal ulong[] Screens(PreviousStep step, int width, int height)
+    {
+        var screens = new StepScreens(width, height, CursorAt(step.First, width, height), step.ScreenTimes ?? []);
+        for (var i = step.First; i < step.First + step.Count; i++)
+            screens.Add(_events[i], _ms[i] - step.StartMs);
+        return screens.Finish();
+    }
 }
 
 /// <summary>
@@ -448,7 +472,7 @@ internal sealed class Rerecorder(PreviousCast? previous, SecretMasker? masker)
         }
 
         // The earlier timing keys stay with the earlier events, so a later recording that runs the step compares as usual.
-        var slot = new StepSlot(number, maskedRun, id, earlier.Timing, earlier.Clock, keepOutput, first, events.Count - first, start, end, instantAt);
+        var slot = new StepSlot(number, maskedRun, id, earlier.Timing, earlier.Clock, keepOutput, first, events.Count - first, start, end, instantAt, earlier.ScreenTimes);
         NotRun.Add(slot);
         Slots.Add(slot);
         return end;
@@ -474,6 +498,15 @@ internal sealed class Rerecorder(PreviousCast? previous, SecretMasker? masker)
         var same = colorsFollowReads
             ? string.Equals(Rerecording.WithoutColors(printed), Rerecording.WithoutColors(before), StringComparison.Ordinal)
             : string.Equals(printed, before, StringComparison.Ordinal);
+        // A TUI draws in another order on each run: how its reads and redraws fall against the keys decides it. With
+        // the same keys at the same times, the step counts as the same when it shows the same screens before its keys
+        // and when it ends, and keeps the earlier recording of them.
+        if (!same && slot.Clock && slot.Timing == earlier.Timing
+            && slot.ScreenTimes is { } screenTimes && earlier.ScreenTimes is { } earlierTimes && screenTimes.Length == earlierTimes.Length)
+        {
+            same = Screens(events, slot, screenTimes, width, height).AsSpan().SequenceEqual(previous.Screens(earlier, width, height));
+        }
+
         var keep = slot.KeepOutput && !same && MayKeep(slot, earlier, before, startCursor, width, height);
         (same ? Same : keep ? Kept : Changed).Add(slot);
 
@@ -487,7 +520,7 @@ internal sealed class Rerecorder(PreviousCast? previous, SecretMasker? masker)
                 events.Add(previous.EventAt(i) with { Time = (startMs + previous.MsAt(i) - earlier.StartMs) / 1000.0 });
             var end = (startMs + earlier.EndMs - earlier.StartMs) / 1000.0;
             // The timing keys of these events: a later recording without keep-output then sees what changed.
-            Slots.Add(slot.Reused(earlier.Count, end, earlier.Timing));
+            Slots.Add(slot.Reused(earlier.Count, end, earlier.Timing, earlier.ScreenTimes));
             return end;
         }
 
@@ -498,12 +531,35 @@ internal sealed class Rerecorder(PreviousCast? previous, SecretMasker? masker)
             events.RemoveRange(slot.First, slot.Count);
             if (before.Length > 0)
                 events.Add(CastEvent.Output(at, before));
-            Slots.Add(slot.Reused(events.Count - slot.First, slot.End, slot.Timing));
+            Slots.Add(slot.Reused(events.Count - slot.First, slot.End, slot.Timing, slot.ScreenTimes));
             return slot.End;
         }
 
         Slots.Add(slot);
         return slot.End;
+    }
+
+    // Where each step of this recording starts on the screen, played on from the step before, as PreviousCast does.
+    private CastCursorTracker? _cursor;
+    private (int Width, int Height) _cursorSize;
+
+    /// <summary>
+    /// The screens of a step of this recording at its <paramref name="screenTimes"/> and at its end (<see cref="StepScreens"/>),
+    /// drawn from where it starts on the screen.
+    /// </summary>
+    private ulong[] Screens(List<CastEvent> events, StepSlot slot, long[] screenTimes, int width, int height)
+    {
+        if (_cursor is null || _cursorSize != (width, height))
+        {
+            _cursor = new CastCursorTracker(width, height);
+            _cursorSize = (width, height);
+        }
+
+        var screens = new StepScreens(width, height, _cursor.Advance(events, slot.First), screenTimes);
+        var startMs = Rerecording.ToMs(slot.Start);
+        for (var i = slot.First; i < slot.First + slot.Count; i++)
+            screens.Add(events[i], Rerecording.ToMs(events[i].Time) - startMs);
+        return screens.Finish();
     }
 
     private bool MayKeep(StepSlot slot, PreviousStep earlier, string before, (int Row, int Column)? startCursor, int width, int height)
@@ -526,6 +582,73 @@ internal sealed class Rerecorder(PreviousCast? previous, SecretMasker? masker)
     }
 }
 
+/// <summary>
+/// What a step shows where viewers look: a signature of the screen just before each key that the program had time
+/// to answer the key before (<see cref="ScenarioCast.KeyAction.Settled"/>), of the last screen of a full-screen
+/// program before it leaves the alternate screen, and of the screen after the step's last output, in the order they
+/// came. The step draws on an empty screen from the cell where it started, so the steps before it do not count.
+/// Recording again compares these between two recordings of a TUI step whose output differs in how its redraws
+/// fell (<see cref="Rerecorder.Finish"/>).
+/// </summary>
+internal sealed class StepScreens
+{
+    private readonly ScreenBuffer _buffer;
+    private readonly AnsiParser _parser;
+    private readonly long[] _times;
+    private readonly List<ulong> _screens = [];
+    private int _next;
+
+    internal StepScreens(int width, int height, (int Row, int Column) start, long[] screenTimes)
+    {
+        var theme = TerminalTheme.ForMeasuring();
+        _buffer = new ScreenBuffer(width, height, theme);
+        _parser = new AnsiParser(_buffer, theme);
+        _parser.Process($"\u001b[{start.Row};{start.Column}H");
+        _times = screenTimes;
+    }
+
+    private static ReadOnlySpan<byte> LeaveAlternateScreen => "\u001b[?1049l"u8;
+
+    private ulong Shown() => _buffer.ComputeCanvasSignature(_buffer.Width, _buffer.Height);
+
+    /// <summary>Draws an event of the step that came <paramref name="ms"/> milliseconds after the step started.</summary>
+    internal void Add(CastEvent ev, long ms)
+    {
+        // A key's answer comes after the key, so the screen before it holds what came in earlier milliseconds.
+        for (; _next < _times.Length && ms >= _times[_next]; _next++)
+            _screens.Add(Shown());
+
+        if (ev.Kind != CastEventKind.Output)
+        {
+            TerminalReplay.Apply(_buffer, _parser, ev);
+            return;
+        }
+
+        ReadOnlySpan<byte> bytes = ev.HasUtf8Output ? ev.Utf8Output.Span : Encoding.UTF8.GetBytes(ev.Data);
+        int at;
+        while ((at = bytes.IndexOf(LeaveAlternateScreen)) >= 0)
+        {
+            _parser.ProcessUtf8(bytes[..at]);
+            if (_buffer.IsAlternateScreen)
+                _screens.Add(Shown());
+            _parser.ProcessUtf8(bytes.Slice(at, LeaveAlternateScreen.Length));
+            bytes = bytes[(at + LeaveAlternateScreen.Length)..];
+        }
+
+        _parser.ProcessUtf8(bytes);
+    }
+
+    /// <summary>The screens in the order they came, the final screen last.</summary>
+    internal ulong[] Finish()
+    {
+        var shown = Shown();
+        for (; _next < _times.Length; _next++)
+            _screens.Add(shown);
+        _screens.Add(shown);
+        return [.. _screens];
+    }
+}
+
 /// <summary>The <c>st:steps</c> tag and what a recording says about comparing with the earlier cast (<see cref="Rerecorder"/>).</summary>
 internal static class Rerecording
 {
@@ -543,6 +666,13 @@ internal static class Rerecording
     /// </summary>
     internal static ulong StepId(bool pty, bool interactive, StepShow show, string maskedRun) =>
         Fnv64($"{(interactive ? "interactive" : pty ? "pty" : "pipe")}\n{(show == StepShow.Output ? "output" : "all")}\n{maskedRun}");
+
+    /// <summary>
+    /// How scenetake paces a step's <c>keys</c> (<see cref="ScenarioCast.BuildKeyActions"/>), part of
+    /// <see cref="TimingHash"/>. A new number makes each step with keys take this run's timing once. 2: typed text
+    /// waits the key pause after a key or a wait (2026-12-05).
+    /// </summary>
+    internal const int KeyPacing = 2;
 
     /// <summary>
     /// The keys that time a step's output, hashed. A step whose output is the same keeps its earlier timing only when
@@ -563,10 +693,11 @@ internal static class Rerecording
     {
         var text = new StringBuilder();
         text.Append(CultureInfo.InvariantCulture, $"{executionDuration:R}|{timing.SilenceThreshold:R}|{timing.MaxIdle:R}|{timing.MaxDuration:R}|{timing.StreamOutput}|{normalizeTyping}|{timeout:R}");
-        // The keys a step types, and its typing speed, time its output only when it types keys.
+        // The keys a step types, and its typing speed, time its output only when it types keys. So does how scenetake
+        // paces them (KeyPacing): a step recorded before typed text after a key or a wait paused kept its old timing.
         if (typesKeys)
         {
-            text.Append(CultureInfo.InvariantCulture, $"|{typingSpeed:R}|{typingJitter:R}|");
+            text.Append(CultureInfo.InvariantCulture, $"|{KeyPacing}|{typingSpeed:R}|{typingJitter:R}|");
             Describe(text, keys);
         }
 
@@ -692,7 +823,8 @@ internal static class Rerecording
     /// <summary>
     /// The <c>st:steps</c> tag: how many events the cast has and where it ends in milliseconds, which tell whether the
     /// cast was edited since, then for each step its id, timing hash, c or d (clock), first event, event count, and
-    /// start and end in milliseconds.
+    /// start and end in milliseconds. A PTY step with keys adds when the keys that its screens are compared at went
+    /// out, in milliseconds from its start, joined by commas: <c>:512,1530</c>, or <c>:</c> alone for none.
     /// </summary>
     internal static string FormatTag(IReadOnlyList<StepSlot> slots, int eventCount, long castMs)
     {
@@ -710,6 +842,12 @@ internal static class Rerecording
                 .Append(':').Append(slot.Count.ToString(CultureInfo.InvariantCulture))
                 .Append(':').Append(ToMs(slot.Start).ToString(CultureInfo.InvariantCulture))
                 .Append(':').Append(ToMs(slot.End).ToString(CultureInfo.InvariantCulture));
+            if (slot.ScreenTimes is { } screenTimes)
+            {
+                text.Append(':');
+                for (var p = 0; p < screenTimes.Length; p++)
+                    (p == 0 ? text : text.Append(',')).Append(screenTimes[p].ToString(CultureInfo.InvariantCulture));
+            }
         }
 
         return text.ToString();
@@ -762,7 +900,9 @@ internal static class Rerecording
         for (var e = 1; e < entries.Length; e++)
         {
             var parts = entries[e].Split(':');
-            if (parts.Length != 7
+            long[]? screenTimes = null;
+            if (parts.Length is not (7 or 8)
+                || (parts.Length == 8 && !TryParseScreenTimes(parts[7], out screenTimes))
                 || !TryParseHex(parts[0], 16, out var id)
                 || !TryParseHex(parts[1], 8, out var timing)
                 || parts[2] is not ("c" or "d")
@@ -775,7 +915,25 @@ internal static class Rerecording
                 return false;
             }
 
-            steps.Add(new PreviousStep(id, (uint)timing, parts[2] == "c", first, count, startMs, endMs));
+            steps.Add(new PreviousStep(id, (uint)timing, parts[2] == "c", first, count, startMs, endMs, screenTimes));
+        }
+
+        return true;
+    }
+
+    /// <summary>The times of a step's compared keys, as <see cref="FormatTag"/> writes them: none, or numbers joined by commas.</summary>
+    private static bool TryParseScreenTimes(string text, out long[] screenTimes)
+    {
+        screenTimes = [];
+        if (text.Length == 0)
+            return true;
+
+        var parts = text.Split(',');
+        screenTimes = new long[parts.Length];
+        for (var i = 0; i < parts.Length; i++)
+        {
+            if (!long.TryParse(parts[i], NumberStyles.None, CultureInfo.InvariantCulture, out screenTimes[i]))
+                return false;
         }
 
         return true;
