@@ -126,17 +126,18 @@ sudo apt install ffmpeg
 scenetake init
 ```
 
-シナリオを実行して録画します。scenario.castと、`outputs`にあるscenario.svgを作成します。
+シナリオを実行して録画します。scenario.castと、`outputs`で指定したscenario.svgを作成します。
 
 ```sh
 scenetake scenario.yaml
 ```
 
-シナリオなしで1コマンドを録画します。シナリオとして残して、ステップを足すこともできます。
+シナリオなしで1コマンドを録画します。シナリオとして残して、ステップを足すこともできます。`--interactive`で操作したキーもシナリオに残り、次からは自動で再生します。
 
 ```sh
 scenetake capture -- git log --oneline -5
 scenetake capture --save-scenario help.yaml -- mycli --help
+scenetake capture --interactive --save-scenario vim.yaml -- vim
 ```
 
 フォルダ内のシナリオをまとめて録画します。
@@ -231,7 +232,7 @@ npx skills add guitarrapc/scenetake
 | `--interactive` | 対話コマンドを自分で操作する |
 | `--timeout N` | 自分では終わらないコマンドを止める |
 | `-o, --output NAME` | ファイル名を指定。`demo.gif`ならGIFを書く |
-| `--save-scenario FILE` | 録画したコマンドと指定したオプションをシナリオとしても保存する |
+| `--save-scenario FILE` | 録画したコマンドと指定したオプションをシナリオとしても保存する。`--interactive`なら操作したキーも保存する |
 | **init** | |
 | `--shell bash\|pwsh\|powershell` | ひな形のステップをそのシェル向けに書く |
 
@@ -375,10 +376,12 @@ steps:
 | --- | --- |
 | ![](samples/interactive-pty.gif) | ![](samples/interactive-pty.svg) |
 
-`--save-keys`で操作を保存すれば、次からは同じ操作を自動で再生して録画できます。
-Windowsでは、入力したパスワードも保存されることがあります。`capture --interactive --save-scenario`でも同様です。
+`--save-keys`で操作を保存し、同じ操作を再生して録画できます。`scenetake capture --interactive --save-scenario`も同様に操作を保存してシナリオに反映します。
 
-1. `--save-keys`を付けて録画し操作し、入力をKeys.yamlに保存する
+> [!WARNING]
+> Windowsでは、入力したパスワードも保存されることがあります。
+
+1. `--save-keys`を付けて録画しながらアプリを操作します。入力したキーはkeys.yamlに保存されます。
 
    ```bash
    scenetake --save-keys keys.yaml demo.yaml

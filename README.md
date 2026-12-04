@@ -131,11 +131,12 @@ Run the scenario and record it. It writes scenario.cast, and scenario.svg as its
 scenetake scenario.yaml
 ```
 
-Record one command without a scenario, or keep it as a scenario to add steps to:
+Record one command without a scenario, or keep it as a scenario to add steps to. With `--interactive`, the scenario keeps the keys you type too, and later recordings play them back:
 
 ```sh
 scenetake capture -- git log --oneline -5
 scenetake capture --save-scenario help.yaml -- mycli --help
+scenetake capture --interactive --save-scenario vim.yaml -- vim
 ```
 
 Record every scenario in a folder:
@@ -226,7 +227,7 @@ The tables below say what each command and option is for. `scenetake --help` and
 | `--interactive` | Type into the interactive command yourself |
 | `--timeout N` | Stop a command that does not end by itself |
 | `-o, --output NAME` | Name the output files. `demo.gif` writes a GIF |
-| `--save-scenario FILE` | Also save the recorded command and the options you gave as a scenario |
+| `--save-scenario FILE` | Also save the recorded command and the options you gave as a scenario. With `--interactive`, the keys you type too |
 | **init** | |
 | `--shell bash\|pwsh\|powershell` | Write the template's steps for that shell |
 
@@ -370,8 +371,10 @@ steps:
 | --- | --- |
 | ![](samples/interactive-pty.gif) | ![](samples/interactive-pty.svg) |
 
-If you save your keys with `--save-keys`, later recordings play them back for you.
-On Windows, saved keys can include passwords. This also applies to `capture --interactive --save-scenario`.
+`--save-keys` saves the keys you type, and later recordings play them back. `capture --interactive --save-scenario` saves them into its scenario in the same way.
+
+> [!WARNING]
+> On Windows, saved keys can include passwords that you type.
 
 1. Record with `--save-keys`, and use the app. scenetake saves the keys that you type to keys.yaml.
 

@@ -65,10 +65,12 @@ static class HelpText
                                    extension sets the format: '-o demo.gif' writes a GIF.
           --save-scenario FILE     Write the command as a scenario to FILE first, with the options
                                    for its look and its output. 'scenetake FILE' then records it
-                                   again. With --interactive, replayable sessions save the keys in
-                                   FILE. On Windows, saved keys can include passwords. Files are named
-                                   after FILE and go next to it, and with -o the image has that
-                                   name. FILE must not exist.
+                                   again. With --interactive, the keys you type are added to FILE,
+                                   and 'scenetake FILE' types them for you. Input that keys cannot
+                                   give, such as the mouse, leaves the step interactive. On Windows,
+                                   saved keys can include passwords. Files are named after FILE and
+                                   go next to it, and with -o the image has that name. FILE must
+                                   not exist.
 
         """;
 
