@@ -218,6 +218,9 @@ internal static class KeyRecordingCases
         // Enter after a pause, or after a key, is a key of its own.
         P(5.0, Kind.Key, "enter"),
         P(5.1, Kind.Key, "down"), P(5.13, Kind.Key, "enter"),
+        // Typing right after a key, as at a prompt that Enter opened.
+        P(5.15, Kind.Text, "n"),
+        P(5.8, Kind.Key, "tab"), P(6.0, Kind.Text, "x"),
     ], typingSpeed: 0.05);
         // The sleep before typed text keeps the person's pause. After typed text the replay already waits one
         // typing delay, so the sleep is that much shorter: 2.0 - 1.23 - 0.05 = 0.72.
@@ -231,7 +234,11 @@ internal static class KeyRecordingCases
             (0.6, null, "enter"),
             (0.1, null, "down"),
             // A key at once after a key says so, because one without a sleep waits half a second in the replay.
-            (0.0, null, "enter"));
+            (0.0, null, "enter"),
+            // So does typing at once after a key, which waits half a second too.
+            (0.0, "n", null),
+            (0.6, null, "tab"),
+            (0.2, "x", null));
     }
 
     internal static bool EntriesNoteWhatIsNotSaved()

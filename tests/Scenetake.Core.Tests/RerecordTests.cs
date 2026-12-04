@@ -130,6 +130,12 @@ public sealed class RerecordTests
     public async Task ColorsCountForPtyOutput() => await Assert.That(RerecordCases.ColorsCountForPtyOutput()).IsTrue();
 
     [Test]
+    public async Task TuiRedrawsInAnotherOrderAreTheSame() => await Assert.That(RerecordCases.TuiRedrawsInAnotherOrderAreTheSame()).IsTrue();
+
+    [Test]
+    public async Task TuiScreensNeedTheEarlierKeyTimes() => await Assert.That(RerecordCases.TuiScreensNeedTheEarlierKeyTimes()).IsTrue();
+
+    [Test]
     public async Task CarriageReturnPairsOnlyWithItsOwnStream() => await Assert.That(RerecordCases.CarriageReturnPairsOnlyWithItsOwnStream()).IsTrue();
 
     [Test]
@@ -469,15 +475,20 @@ internal static class RerecordCases
         [
             new(1, "a", 0x0123456789abcdefUL, 0xdeadbeefU, true, false, 4, 3, 1.2345, 2.5, 1.3),
         new(2, "b", 42UL, 7U, false, true, 9, 0, 3.0004, 3.05, 3.05),
+        new(3, "c", 43UL, 8U, true, false, 9, 0, 3.1, 3.2, 3.1, [512, 1530]),
+        new(4, "d", 44UL, 9U, true, false, 9, 0, 3.3, 3.4, 3.3, []),
     ];
         var tag = Rerecording.FormatTag(slots, 9, 3100);
-        var ok = Expect(tag == "st:steps=9:3100 0123456789abcdef:deadbeef:c:4:3:1235:2500 000000000000002a:00000007:d:9:0:3000:3050", tag)
-            & Expect(Rerecording.TryParseTag(tag[Rerecording.TagPrefix.Length..], 9, 3100, out var steps) && steps.Count == 2, "parse")
-            && Expect(Describe(steps[0]) == "81985529216486895 3735928559 True 4 3 1235 2500", Describe(steps[0]))
-            & Expect(Describe(steps[1]) == "42 7 False 9 0 3000 3050", Describe(steps[1]));
+        var ok = Expect(tag == "st:steps=9:3100 0123456789abcdef:deadbeef:c:4:3:1235:2500 000000000000002a:00000007:d:9:0:3000:3050"
+                + " 000000000000002b:00000008:c:9:0:3100:3200:512,1530 000000000000002c:00000009:c:9:0:3300:3400:", tag)
+            & Expect(Rerecording.TryParseTag(tag[Rerecording.TagPrefix.Length..], 9, 3100, out var steps) && steps.Count == 4, "parse")
+            && Expect(Describe(steps[0]) == "81985529216486895 3735928559 True 4 3 1235 2500 none", Describe(steps[0]))
+            & Expect(Describe(steps[1]) == "42 7 False 9 0 3000 3050 none", Describe(steps[1]))
+            & Expect(Describe(steps[2]) == "43 8 True 9 0 3100 3200 512,1530", Describe(steps[2]))
+            & Expect(Describe(steps[3]) == "44 9 True 9 0 3300 3400 ", Describe(steps[3]));
         // An entry that names events the cast does not have, or that is malformed, makes the tag unusable.
         const string id = "0000000000000000:00000000";
-        foreach (var bad in new[] { $"{id}:c:5:5:0:1", $"{id}:x:0:1:0:1", $"{id}:c:0:1:0", "zz00000000000000:00000000:c:0:1:0:1", "0:0:c:0:1:0:1", $"{id}:c:-1:1:0:1", "0000000000000000:0000000A:c:0:1:0:1" })
+        foreach (var bad in new[] { $"{id}:c:5:5:0:1", $"{id}:x:0:1:0:1", $"{id}:c:0:1:0", "zz00000000000000:00000000:c:0:1:0:1", "0:0:c:0:1:0:1", $"{id}:c:-1:1:0:1", "0000000000000000:0000000A:c:0:1:0:1", $"{id}:c:0:1:0:1:5,x", $"{id}:c:0:1:0:1:5,", $"{id}:c:0:1:0:1:-5", $"{id}:c:0:1:0:1:5:6" })
             ok &= Expect(!Rerecording.TryParseTag($"9:3100 {bad}", 9, 3100, out _), $"accepted {bad}");
         // The cast's own event count and end must be what the tag says.
         ok &= Expect(!Rerecording.TryParseTag("9:3100", 8, 3100, out _), "another event count");
@@ -485,7 +496,7 @@ internal static class RerecordCases
         ok &= Expect(!Rerecording.TryParseTag("", 0, 0, out _), "an empty tag");
         return ok;
 
-        static string Describe(PreviousStep step) => $"{step.Id} {step.Timing} {step.Clock} {step.First} {step.Count} {step.StartMs} {step.EndMs}";
+        static string Describe(PreviousStep step) => $"{step.Id} {step.Timing} {step.Clock} {step.First} {step.Count} {step.StartMs} {step.EndMs} {(step.ScreenTimes is { } pauses ? string.Join(",", pauses) : "none")}";
     }
 
     internal static bool KeepOutputDoesNotBringBackMaskedText()
@@ -773,6 +784,79 @@ internal static class RerecordCases
         return Expect(replayed.Result.Slots[0].Run == "echo ********** **********", replayed.Result.Slots[0].Run)
             & Expect(replayed.Result.Slots[0].Id == recorded.Result.Slots[0].Id, "the replay's step id differs from a recording's")
             & Expect(replayedPty.Result.Slots[0].Id == recordedPty.Result.Slots[0].Id, "the replayed PTY step's id differs from a recording's");
+    }
+
+    internal static bool TuiRedrawsInAnotherOrderAreTheSame()
+    {
+        // A TUI with keys draws the same screens in another order on each run, as fzf's list and prompt race its
+        // matcher. The key after the pause goes out at 0.5 s.
+        const string yaml = "steps:\n  - run: pick\n    pty: true\n    keys:\n      - wait: \"list\"\n      - key: enter\n  - echo after\n";
+        TimeSpan[] keyAt = [TimeSpan.FromSeconds(0.5)];
+        CommandExecution Pick(params (double Time, string Text)[] parts) => Pty(parts) with { ScreenKeyTimes = keyAt };
+        CommandExecution Run(StepStart step, CommandExecution pick) => step.Command.Cmd == "pick" ? pick : Pipe("after\n");
+        var first = Record(yaml, step => Run(step, Pick(
+            (0.1, "\u001b[?1049h\u001b[H\u001b[2Jlist: a b c"), (0.2, "\u001b[3;1H> "),
+            (0.6, "\u001b[3;3Hx"), (0.65, "\u001b[?1049lpicked\r\n"))));
+        // The list after the prompt, the alternate screen left in the same read as the key's answer.
+        var again = Record(yaml, step => Run(step, Pick(
+            (0.1, "\u001b[?1049h\u001b[H\u001b[2J"), (0.12, "\u001b[3;1H> "), (0.15, "\u001b[1;1Hlist: a b c\u001b[3;3H"),
+            (0.61, "\u001b[3;3Hx\u001b[?1049l"), (0.62, "picked\r\n"))), first.Cast);
+        // What the screen shows at the pause changed.
+        var otherList = Record(yaml, step => Run(step, Pick(
+            (0.1, "\u001b[?1049h\u001b[H\u001b[2Jlist: a b d"), (0.2, "\u001b[3;1H> "),
+            (0.6, "\u001b[3;3Hx"), (0.65, "\u001b[?1049lpicked\r\n"))), first.Cast);
+        // Only the screen at the pause changed: after the key the program clears it and draws what it drew before.
+        var cleared = (string list) => Pick(
+            (0.1, $"\u001b[?1049h\u001b[H\u001b[2J{list}"), (0.2, "\u001b[3;1H> "),
+            (0.6, "\u001b[H\u001b[2Jdone"), (0.65, "\u001b[?1049lpicked\r\n"));
+        var clearedFirst = Record(yaml, step => Run(step, cleared("list: a b c")));
+        var otherPause = Record(yaml, step => Run(step, cleared("list: a b d")), clearedFirst.Cast);
+        // Only the program's last screen changed, before it leaves the alternate screen.
+        var otherLast = Record(yaml, step => Run(step, Pick(
+            (0.1, "\u001b[?1049h\u001b[H\u001b[2Jlist: a b c"), (0.2, "\u001b[3;1H> "),
+            (0.6, "\u001b[3;3Hy"), (0.65, "\u001b[?1049lpicked\r\n"))), first.Cast);
+        // The answer to the key comes after it: drawn before it, it is on the screen at the pause. The same text at
+        // other times would count as the same output, so these draw in the other order too.
+        var early = Record(yaml, step => Run(step, Pick(
+            (0.1, "\u001b[?1049h\u001b[H\u001b[2J"), (0.12, "\u001b[3;1H> "), (0.15, "\u001b[1;1Hlist: a b c\u001b[3;3H"),
+            (0.45, "\u001b[3;3Hx\u001b[?1049l"), (0.62, "picked\r\n"))), first.Cast);
+        // The key did not go out: the program ended before it.
+        var noKey = Record(yaml, step => Run(step, Pty(
+            (0.1, "\u001b[?1049h\u001b[H\u001b[2J"), (0.12, "\u001b[3;1H> "), (0.15, "\u001b[1;1Hlist: a b c\u001b[3;3H"),
+            (0.61, "\u001b[3;3Hx\u001b[?1049l"), (0.62, "picked\r\n")) with { ScreenKeyTimes = [] }), first.Cast);
+        return Expect(first.Result.Slots[0].ScreenTimes is [_] && StepEntries(first.Cast)[0].Split(':').Length == 8, $"the tag lacks the key's time: {first.Cast.Split('\n')[0]}")
+            & Expect(again.Cast == first.Cast, $"the cast differs: {FirstDifference(first.Cast, again.Cast)}")
+            & Expect(again.Result.Same.Count == 2, $"same {again.Result.Same.Count}, changed {again.Result.Changed.Count}")
+            & Expect(otherList.Result.Changed is [{ Number: 1 }], $"another list: changed {otherList.Result.Changed.Count}")
+            & Expect(otherPause.Result.Changed is [{ Number: 1 }], $"another screen at the pause: changed {otherPause.Result.Changed.Count}")
+            & Expect(otherLast.Result.Changed is [{ Number: 1 }], $"another last screen: changed {otherLast.Result.Changed.Count}")
+            & Expect(early.Result.Changed is [{ Number: 1 }], $"an answer before the key: changed {early.Result.Changed.Count}")
+            & Expect(noKey.Result.Changed is [{ Number: 1 }], $"no key: changed {noKey.Result.Changed.Count}");
+    }
+
+    internal static bool TuiScreensNeedTheEarlierKeyTimes()
+    {
+        // A cast whose tag has no key times, as an earlier scenetake wrote it, is compared by its output text: other
+        // text that draws the same screen counts as changed. The cast that recording writes has the times, so the
+        // recording after it compares the screens.
+        const string yaml = "steps:\n  - run: pick\n    pty: true\n    keys:\n      - key: enter\n";
+        TimeSpan[] keyAt = [TimeSpan.FromSeconds(0.5)];
+        var first = Record(yaml, _ => Pty((0.1, "list"), (0.2, "\r\n> ")));
+        var same = Record(yaml, _ => Pty((0.1, "li"), (0.2, "st\r\n> ")) with { ScreenKeyTimes = keyAt }, first.Cast);
+        var redrawn = Record(yaml, _ => Pty((0.1, "list"), (0.2, "\r\n\u001b[0m> ")) with { ScreenKeyTimes = keyAt }, first.Cast);
+        var redrawnAgain = Record(yaml, _ => Pty((0.1, "list"), (0.2, "\r\n\u001b[m> ")) with { ScreenKeyTimes = keyAt }, redrawn.Cast);
+        return Expect(StepEntries(first.Cast)[0].Split(':').Length == 7, first.Cast.Split('\n')[0])
+            & Expect(same.Result.Same.Count == 1, $"the same text in other reads: same {same.Result.Same.Count}")
+            & Expect(redrawn.Result.Changed.Count == 1, $"other text, no earlier key times: changed {redrawn.Result.Changed.Count}")
+            & Expect(redrawnAgain.Result.Same.Count == 1, $"other text, the same screens: same {redrawnAgain.Result.Same.Count}");
+    }
+
+    // The entries of a cast's st:steps tag, one per step.
+    internal static string[] StepEntries(string cast)
+    {
+        var header = cast.Split('\n')[0];
+        var start = header.IndexOf(Rerecording.TagPrefix, StringComparison.Ordinal) + Rerecording.TagPrefix.Length;
+        return header[start..header.IndexOf('"', start)].Split(' ')[1..];
     }
 
     internal static bool ColorsCountForPtyOutput()
