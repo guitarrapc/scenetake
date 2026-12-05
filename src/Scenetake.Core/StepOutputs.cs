@@ -28,6 +28,13 @@ internal sealed class RecordedStep
 
     internal IReadOnlyList<PipeStreamChunk> PipeChunks { get; init; } = [];
     internal IReadOnlyList<TimedBytes> PtyChunks { get; init; } = [];
+
+    /// <summary>
+    /// A PTY step with <c>keys</c>: when each compared key went out (<see cref="CommandExecution.ScreenKeyTimes"/>),
+    /// on the clock of <see cref="PtyChunks"/>. A replay plays no key, so without these its cast would lack the
+    /// screen times that the recording's cast has, and the two casts would differ.
+    /// </summary>
+    internal IReadOnlyList<TimeSpan>? ScreenKeyTimes { get; init; }
     internal ComposedPtyOutput? Composed { get; init; }
 
     /// <summary>
@@ -53,8 +60,8 @@ internal sealed class RecordedStep
     internal static RecordedStep Pipe(string run, int exitCode, IReadOnlyList<PipeStreamChunk> chunks, string? maskedRun = null, string? folder = null, string? prompt = null) =>
         new() { Run = run, Kind = RecordedStepKind.Pipe, ExitCode = exitCode, PipeChunks = chunks, MaskedRun = ChangedText(run, maskedRun), Folder = folder, Prompt = prompt };
 
-    internal static RecordedStep Pty(string run, int exitCode, (int Row, int Column)? cursor, IReadOnlyList<TimedBytes> chunks, string? maskedRun = null, string? folder = null, string? prompt = null) =>
-        new() { Run = run, Kind = RecordedStepKind.Pty, ExitCode = exitCode, Cursor = cursor, PtyChunks = chunks, MaskedRun = ChangedText(run, maskedRun), Folder = folder, Prompt = prompt };
+    internal static RecordedStep Pty(string run, int exitCode, (int Row, int Column)? cursor, IReadOnlyList<TimedBytes> chunks, string? maskedRun = null, string? folder = null, string? prompt = null, IReadOnlyList<TimeSpan>? screenKeyTimes = null) =>
+        new() { Run = run, Kind = RecordedStepKind.Pty, ExitCode = exitCode, Cursor = cursor, PtyChunks = chunks, MaskedRun = ChangedText(run, maskedRun), Folder = folder, Prompt = prompt, ScreenKeyTimes = screenKeyTimes };
 
     internal static RecordedStep Interactive(string run, int exitCode, ComposedPtyOutput output, string? maskedRun = null, string? folder = null, string? prompt = null) =>
         new() { Run = run, Kind = RecordedStepKind.Interactive, ExitCode = exitCode, Composed = output, MaskedRun = ChangedText(run, maskedRun), Folder = folder, Prompt = prompt };
@@ -242,6 +249,14 @@ internal sealed class StepOutputs
                 }
 
                 writer.WriteEndArray();
+                if (step.ScreenKeyTimes is { } keyTimes)
+                {
+                    writer.WriteStartArray("keyTicks");
+                    foreach (var time in keyTimes)
+                        writer.WriteNumberValue(time.Ticks);
+                    writer.WriteEndArray();
+                }
+
                 break;
             }
 
@@ -368,7 +383,15 @@ internal sealed class StepOutputs
                         ptyChunks.Add(new TimedBytes(TimeSpan.FromTicks(chunk.GetProperty("ticks").GetInt64()), chunk.GetProperty("data").GetBytesFromBase64()));
                 }
 
-                return RecordedStep.Pty(run, exitCode, cursor, ptyChunks, maskedRun, folder, prompt);
+                List<TimeSpan>? keyTimes = null;
+                if (element.TryGetProperty("keyTicks", out var keyTicks) && keyTicks.ValueKind == JsonValueKind.Array)
+                {
+                    keyTimes = [];
+                    foreach (var ticks in keyTicks.EnumerateArray())
+                        keyTimes.Add(TimeSpan.FromTicks(ticks.GetInt64()));
+                }
+
+                return RecordedStep.Pty(run, exitCode, cursor, ptyChunks, maskedRun, folder, prompt, keyTimes);
             }
 
             default:
@@ -637,7 +660,13 @@ internal sealed class StepOutputsReplay
         return kind switch
         {
             RecordedStepKind.Pipe => new CommandExecution(source.ExitCode, false, "", "", null, null, source.PipeChunks) { MaskedRun = source.MaskedRun },
-            RecordedStepKind.Pty => new CommandExecution(source.ExitCode, true, "", "", source.PtyChunks, null, null) { PtyLeadingInitRemoved = true, MaskedRun = source.MaskedRun },
+            // As a recording gives them: only for a step that has keys.
+            RecordedStepKind.Pty => new CommandExecution(source.ExitCode, true, "", "", source.PtyChunks, null, null)
+            {
+                PtyLeadingInitRemoved = true,
+                MaskedRun = source.MaskedRun,
+                ScreenKeyTimes = step.Keys.Count > 0 ? source.ScreenKeyTimes : null,
+            },
             _ => new CommandExecution(source.ExitCode, true, "", "", null, null, null) { ComposedOutput = source.Composed, MaskedRun = source.MaskedRun },
         };
     }

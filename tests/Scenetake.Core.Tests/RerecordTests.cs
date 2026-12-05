@@ -154,6 +154,9 @@ public sealed class RerecordTests
     public async Task OutputsFileKeepsTheMaskedRun() => await Assert.That(RerecordCases.OutputsFileKeepsTheMaskedRun()).IsTrue();
 
     [Test]
+    public async Task ReplayKeepsTheKeyTimes() => await Assert.That(RerecordCases.ReplayKeepsTheKeyTimes()).IsTrue();
+
+    [Test]
     public async Task SplitCharactersMoveWhole() => await Assert.That(RerecordCases.SplitCharactersMoveWhole()).IsTrue();
 
     [Test]
@@ -257,7 +260,7 @@ internal static class RerecordCases
 
     // Records the scenario with the outputs that run gives each step, compared with an earlier cast when there is one,
     // and returns the cast as scenetake writes it.
-    internal static (string Cast, Rerecorder Result) Record(string yaml, Func<StepStart, CommandExecution> run, string? earlier = null, bool trackCursor = false, bool rerunAll = false)
+    internal static (string Cast, Rerecorder Result) Record(string yaml, Func<StepStart, CommandExecution> run, string? earlier = null, bool trackCursor = false, bool rerunAll = false, List<RecordedStep>? record = null)
     {
         var scenario = ParseScenario(yaml);
         PreviousCast? previous = null;
@@ -270,7 +273,7 @@ internal static class RerecordCases
 
         var masker = SecretMasker.ForScenario(scenario, environment: null);
         var result = new Rerecorder(previous, masker);
-        var options = new GenerateOptions { LogRunning = false, Masker = masker, Rerecorder = result, TrackPtyCursor = trackCursor, RerunAll = rerunAll };
+        var options = new GenerateOptions { LogRunning = false, Masker = masker, Rerecorder = result, TrackPtyCursor = trackCursor, RerunAll = rerunAll, Record = record };
         var (events, failure) = GenerateAsync(scenario, options, step => Task.FromResult(run(step))).GetAwaiter().GetResult();
         if (failure is not null)
             throw new InvalidOperationException($"step {failure.Number} failed");
@@ -950,6 +953,48 @@ internal static class RerecordCases
         return Expect(read.Steps[0].MaskedRun == "login *******", $"read {read.Steps[0].MaskedRun}")
             // A run that masking left alone adds nothing to the file, so existing outputs files stay the same.
             & Expect(read.Steps[1].MaskedRun is null && json.Split("maskedRun").Length == 2, json);
+    }
+
+    internal static bool ReplayKeepsTheKeyTimes()
+    {
+        // A replay plays no key, so it cannot tell when the keys went out. The outputs file holds those times: the
+        // replayed cast has the screen times of the recorded one, and the recording after it compares the screens.
+        const string keyed = "steps:\n  - run: pick\n    pty: true\n    keys:\n      - wait: \"list\"\n      - key: enter\n";
+        const string plain = "steps:\n  - run: pick\n    pty: true\n";
+        TimeSpan[] keyAt = [TimeSpan.FromSeconds(0.5)];
+        static StepOutputs File(List<RecordedStep> steps, out string json)
+        {
+            using var stream = new MemoryStream();
+            new StepOutputs { Scenetake = "t", Os = "linux", Shell = "bash", Width = 80, Height = 24, Steps = steps }.Write(stream);
+            json = Encoding.UTF8.GetString(stream.ToArray());
+            return StepOutputs.Parse(json);
+        }
+
+        var steps = new List<RecordedStep>();
+        var recorded = Record(keyed, _ => Pty((0.1, "list"), (0.2, "\r\n> "), (0.6, "picked\r\n")) with { ScreenKeyTimes = keyAt }, record: steps);
+        var outputs = File(steps, out var json);
+        var replayed = Record(keyed, new StepOutputsReplay(outputs).Run);
+        // The step lost its keys in the YAML: a recording of it has no key times, so the replay has none.
+        var withoutKeys = Record(plain, new StepOutputsReplay(outputs).Run);
+        // Another order of the same screens after the replay, as a TUI draws on each run.
+        var again = Record(keyed, _ => Pty((0.1, "li"), (0.15, "st\r\n"), (0.2, "> "), (0.6, "picked\r\n")) with { ScreenKeyTimes = keyAt }, replayed.Cast);
+
+        // A step without keys adds nothing to the file, so existing outputs files stay the same. Keys that did not
+        // go out are an empty list, as in the cast.
+        var plainSteps = new List<RecordedStep>();
+        Record(plain, _ => Pty((0.1, "list\r\n")), record: plainSteps);
+        File(plainSteps, out var plainJson);
+        var noneSteps = new List<RecordedStep>();
+        var none = Record(keyed, _ => Pty((0.1, "list\r\n")) with { ScreenKeyTimes = [] }, record: noneSteps);
+        var noneReplayed = Record(keyed, new StepOutputsReplay(File(noneSteps, out _)).Run);
+
+        return Expect(StepEntries(recorded.Cast)[0].Split(':').Length == 8, $"the recording has no key times: {recorded.Cast.Split('\n')[0]}")
+            & Expect(json.Contains("\"keyTicks\"", StringComparison.Ordinal) && outputs.Steps[0].ScreenKeyTimes is [{ Ticks: 5_000_000 }], json)
+            & Expect(replayed.Cast == recorded.Cast, $"the replayed cast differs: {FirstDifference(recorded.Cast, replayed.Cast)}")
+            & Expect(StepEntries(withoutKeys.Cast)[0].Split(':').Length == 7, $"a step without keys has key times: {withoutKeys.Cast.Split('\n')[0]}")
+            & Expect(again.Result.Same.Count == 1, $"after a replay: same {again.Result.Same.Count}, changed {again.Result.Changed.Count}")
+            & Expect(!plainJson.Contains("keyTicks", StringComparison.Ordinal), plainJson)
+            & Expect(noneReplayed.Cast == none.Cast, $"no key went out: {FirstDifference(none.Cast, noneReplayed.Cast)}");
     }
 
     internal static bool SplitCharactersMoveWhole()

@@ -540,7 +540,7 @@ internal static partial class ScenarioCast
                 if (ptyStartCursor is { } wrapCursor && !execution.PtyLeadingInitRemoved)
                     chunks = JoinConPtyWraps(chunks, width, height, wrapCursor);
                 chunks = masker?.MaskPty(chunks) ?? chunks;
-                options.Record?.Add(RecordedStep.Pty(command.Cmd, execution.ExitCode, ptyStartCursor, chunks, maskedRun, stepFolder, recordedPrompt));
+                options.Record?.Add(RecordedStep.Pty(command.Cmd, execution.ExitCode, ptyStartCursor, chunks, maskedRun, stepFolder, recordedPrompt, execution.ScreenKeyTimes));
                 t = EmitPtyStepOutput(
                     events,
                     commandStart,

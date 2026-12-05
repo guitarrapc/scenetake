@@ -14,7 +14,7 @@
       "folder": "scenetake",
       "chunks": [
         {
-          "ticks": 8673450,
+          "ticks": 8969574,
           "out": "Hello, World!\n"
         }
       ]
@@ -26,11 +26,11 @@
       "folder": "scenetake",
       "chunks": [
         {
-          "ticks": 4943519,
+          "ticks": 10700332,
           "out": "name\tversion\n"
         },
         {
-          "ticks": 4943815,
+          "ticks": 10700666,
           "out": "scenetake\t1.0\n"
         }
       ]
@@ -42,7 +42,7 @@
       "folder": "scenetake",
       "chunks": [
         {
-          "ticks": 6873346,
+          "ticks": 10712682,
           "out": "typing slowly...\n"
         }
       ]
@@ -61,43 +61,43 @@
       "folder": "scenetake",
       "chunks": [
         {
-          "ticks": 17473734,
+          "ticks": 11988140,
           "out": "\r\nPinging 127.0.0.1 "
         },
         {
-          "ticks": 17473965,
+          "ticks": 11988388,
           "out": "with 32 bytes of data:\r\n"
         },
         {
-          "ticks": 17478176,
+          "ticks": 11991905,
           "out": "Reply from 127.0.0.1: "
         },
         {
-          "ticks": 17478354,
+          "ticks": 11992089,
           "out": "bytes=32 time<1ms TTL=128\r\n"
         },
         {
-          "ticks": 27484883,
+          "ticks": 22000211,
           "out": "Reply from 127.0.0.1: "
         },
         {
-          "ticks": 27485120,
+          "ticks": 22000444,
           "out": "bytes=32 time<1ms TTL=128\r\n"
         },
         {
-          "ticks": 37514670,
+          "ticks": 32006868,
           "out": "Reply from 127.0.0.1: "
         },
         {
-          "ticks": 37514950,
+          "ticks": 32007144,
           "out": "bytes=32 time<1ms TTL=128\r\n"
         },
         {
-          "ticks": 47521073,
+          "ticks": 42012179,
           "out": "Reply from 127.0.0.1: "
         },
         {
-          "ticks": 47521412,
+          "ticks": 42012421,
           "out": "bytes=32 time<1ms TTL=128\r\n\r\nPing statistics for 127.0.0.1:\r\n    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),\r\nApproximate round trip times in milli-seconds:\r\n    Minimum = 0ms, Maximum = 0ms, Average = 0ms\r\n"
         }
       ]
@@ -109,47 +109,43 @@
       "folder": "scenetake",
       "chunks": [
         {
-          "ticks": 8196171,
+          "ticks": 7183715,
           "out": "\r\nPinging 127.0.0.1 "
         },
         {
-          "ticks": 8196392,
+          "ticks": 7184019,
           "out": "with 32 bytes of data:\r\n"
         },
         {
-          "ticks": 8199947,
+          "ticks": 7188657,
           "out": "Reply from 127.0.0.1: "
         },
         {
-          "ticks": 8200044,
-          "out": "bytes=32 time<1ms "
-        },
-        {
-          "ticks": 8200096,
-          "out": "TTL=128\r\n"
-        },
-        {
-          "ticks": 18213802,
-          "out": "Reply from 127.0.0.1: "
-        },
-        {
-          "ticks": 18214132,
+          "ticks": 7188756,
           "out": "bytes=32 time<1ms TTL=128\r\n"
         },
         {
-          "ticks": 28228436,
+          "ticks": 17197420,
           "out": "Reply from 127.0.0.1: "
         },
         {
-          "ticks": 28228660,
+          "ticks": 17197730,
           "out": "bytes=32 time<1ms TTL=128\r\n"
         },
         {
-          "ticks": 38237459,
+          "ticks": 27204648,
           "out": "Reply from 127.0.0.1: "
         },
         {
-          "ticks": 38237762,
+          "ticks": 27204879,
+          "out": "bytes=32 time<1ms TTL=128\r\n"
+        },
+        {
+          "ticks": 37218967,
+          "out": "Reply from 127.0.0.1: "
+        },
+        {
+          "ticks": 37219220,
           "out": "bytes=32 time<1ms TTL=128\r\n\r\nPing statistics for 127.0.0.1:\r\n    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),\r\nApproximate round trip times in milli-seconds:\r\n    Minimum = 0ms, Maximum = 0ms, Average = 0ms\r\n"
         }
       ]
@@ -165,11 +161,11 @@
       },
       "chunks": [
         {
-          "ticks": 6876356,
+          "ticks": 7362965,
           "data": "VGhpcyBjb21tYW5kIHJ1bnMgaW4gYSBQVFksIHNvIG91dHB1dCBhcHBlYXJzIGltbWVkaWF0ZWx5IGFuZCBjYW4gaW5jbHVkZSBpbnRlcmFjdGl2ZSBmZWF0dXJlcyBsaWtlIGNvbG9ycyBhbmQgcHJvZ3Jlc3MgYmFycy4NCg=="
         },
         {
-          "ticks": 7261477,
+          "ticks": 7688761,
           "data": "G1s/OTAwMWwbWz8xMDA0bA=="
         }
       ]
@@ -185,61 +181,73 @@
       },
       "chunks": [
         {
-          "ticks": 4761662,
+          "ticks": 5049061,
           "data": "WW91ciBuYW1lPyA="
         },
         {
-          "ticks": 5054558,
+          "ticks": 5131895,
           "data": "cw=="
         },
         {
-          "ticks": 5369721,
+          "ticks": 5372700,
           "data": "Yw=="
         },
         {
-          "ticks": 5681722,
+          "ticks": 5684287,
           "data": "ZQ=="
         },
         {
-          "ticks": 5994476,
+          "ticks": 5986493,
           "data": "bg=="
         },
         {
-          "ticks": 6304906,
+          "ticks": 6296501,
           "data": "ZQ=="
         },
         {
-          "ticks": 6629404,
+          "ticks": 6621450,
           "data": "dA=="
         },
         {
-          "ticks": 7115425,
+          "ticks": 7115055,
           "data": "YQ=="
         },
         {
-          "ticks": 7596142,
+          "ticks": 7588890,
           "data": "aw=="
         },
         {
-          "ticks": 7957532,
+          "ticks": 7952033,
           "data": "ZQ=="
         },
         {
-          "ticks": 13461184,
+          "ticks": 13454121,
           "data": "DQo="
         },
         {
-          "ticks": 13463249,
+          "ticks": 13455387,
           "data": "SGVsbG8sIHNjZW5ldGFrZQ=="
         },
         {
-          "ticks": 13546278,
+          "ticks": 13539547,
           "data": "DQo="
         },
         {
-          "ticks": 13772019,
+          "ticks": 13736180,
           "data": "G1s/OTAwMWwbWz8xMDA0bA=="
         }
+      ],
+      "keyTicks": [
+        4993054,
+        5364307,
+        5675968,
+        5977871,
+        6289052,
+        6612937,
+        7106600,
+        7580383,
+        7944198,
+        13446150
       ]
     },
     {
@@ -249,7 +257,7 @@
       "folder": "scenetake",
       "chunks": [
         {
-          "ticks": 6865622,
+          "ticks": 5041338,
           "out": "done\n"
         }
       ]
@@ -261,11 +269,11 @@
       "folder": "scenetake",
       "chunks": [
         {
-          "ticks": 4882567,
+          "ticks": 7086966,
           "out": "line1 alpha\n"
         },
         {
-          "ticks": 4882817,
+          "ticks": 7087204,
           "out": "line2 beta gamma\nline3\n"
         }
       ]
@@ -277,7 +285,7 @@
       "folder": "scenetake",
       "chunks": [
         {
-          "ticks": 6934606,
+          "ticks": 5136429,
           "err": "plain stderr\n"
         }
       ]
@@ -289,7 +297,7 @@
       "folder": "scenetake",
       "chunks": [
         {
-          "ticks": 7438906,
+          "ticks": 7254981,
           "err": "bright yellow stderr\n"
         }
       ]
@@ -301,7 +309,7 @@
       "folder": "scenetake",
       "chunks": [
         {
-          "ticks": 5131654,
+          "ticks": 7071968,
           "out": "Done!\n"
         }
       ]
