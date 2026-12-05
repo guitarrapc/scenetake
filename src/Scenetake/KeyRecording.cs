@@ -87,9 +87,9 @@ internal static class RecordedKeys
     /// The <c>keys</c> entries that replay <paramref name="presses"/>. Characters typed without a pause of
     /// <see cref="PauseSeconds"/> become one <c>type</c>, and Enter right after them ends it as a line break. Each
     /// other key is an entry of its own. A sleep keeps each pause as the person made it, to a tenth of a second:
-    /// the replay types at <paramref name="typingSpeed"/>, and a key after typed text already waits one typing delay.
-    /// Any other key has a sleep, <c>0.0</c> too, because a key without one waits half a second in the replay, and so
-    /// does typed text right after a key, which waits half a second too.
+    /// the replay types at <paramref name="typingSpeed"/>, and after typed text it already waits one typing delay, so
+    /// the sleep there is that much shorter. Every key has a sleep, <c>0.0</c> too, because a key without one waits
+    /// half a second in the replay, and so does typed text right after a key, which waits half a second too.
     /// </summary>
     internal static List<Entry> ToEntries(IReadOnlyList<Press> presses, double typingSpeed)
     {
@@ -131,8 +131,8 @@ internal static class RecordedKeys
                 case PressKind.Key:
                     FlushTyped();
                     // A key with no sleep before it waits half a second in the replay, so one that came at once says
-                    // so. Right after typed text it waits one typing delay, which SleepBefore takes off already.
-                    entries.Add(new Entry(SleepBefore(press.Time) ?? (lastWasType ? null : 0), null, press.Value, TakeComments()));
+                    // so, after typed text too.
+                    entries.Add(new Entry(SleepBefore(press.Time) ?? 0, null, press.Value, TakeComments()));
                     lastEnd = press.Time;
                     lastWasType = false;
                     lastWasKey = true;

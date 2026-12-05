@@ -670,9 +670,9 @@ internal static class Rerecording
     /// <summary>
     /// How scenetake paces a step's <c>keys</c> (<see cref="ScenarioCast.BuildKeyActions"/>), part of
     /// <see cref="TimingHash"/>. A new number makes each step with keys take this run's timing once. 2: typed text
-    /// waits the key pause after a key or a wait (2026-12-05).
+    /// waits the key pause after a key or a wait (2026-12-05). 3: a key waits it after typed text too (2026-12-05).
     /// </summary>
-    internal const int KeyPacing = 2;
+    internal const int KeyPacing = 3;
 
     /// <summary>
     /// The keys that time a step's output, hashed. A step whose output is the same keeps its earlier timing only when
@@ -694,7 +694,7 @@ internal static class Rerecording
         var text = new StringBuilder();
         text.Append(CultureInfo.InvariantCulture, $"{executionDuration:R}|{timing.SilenceThreshold:R}|{timing.MaxIdle:R}|{timing.MaxDuration:R}|{timing.StreamOutput}|{normalizeTyping}|{timeout:R}");
         // The keys a step types, and its typing speed, time its output only when it types keys. So does how scenetake
-        // paces them (KeyPacing): a step recorded before typed text after a key or a wait paused kept its old timing.
+        // paces them (KeyPacing): a step recorded before a pause was added kept its old timing.
         if (typesKeys)
         {
             text.Append(CultureInfo.InvariantCulture, $"|{KeyPacing}|{typingSpeed:R}|{typingJitter:R}|");

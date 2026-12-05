@@ -227,7 +227,8 @@ internal static class KeyRecordingCases
         return ExpectEntries(entries,
             (1.2, "i", null),
             (0.7, "Hi", null),
-            (null, null, "escape"),
+            // A key at once after typed text says so too: without a sleep it would wait half a second in the replay.
+            (0.0, null, "escape"),
             (0.9, ":wq\n", null),
             (0.1, "y", null),
             (0.6, "z", null),

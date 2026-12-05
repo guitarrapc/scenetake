@@ -125,7 +125,7 @@ A TUI often runs until a key ends it, and a demo often needs a menu choice or a 
 
 - Entries run in order. Times count from the command's start, and after a `wait` from when its text appeared.
 - An entry holds at least one of the four, and not both `type` and `key`. Within an entry, `sleep` comes first, then `wait`, then `type` or `key`.
-- A key right after typed text waits one typing delay. So does a `wait` right after it.
+- A `wait` right after typed text waits one typing delay. A key right after typed text waits that delay and then its half second.
 - Writing stops when the command exits. Keys left over are dropped without a message. A `wait` left over is not ([Keys that did not play](#keys-that-did-not-play)).
 
 #### Pause before a key
@@ -134,11 +134,12 @@ A person looks at what a key did before pressing the next one, and a viewer need
 
 - **Half a second.** A `key` waits 0.5 s after the action before it: a key, typed text, a `wait` that found its text, or the command's start.
 - **A `sleep` sets the time instead.** When a `sleep` comes between the action before and the key, in the key's entry or in an entry of its own, the key waits only that long. `sleep: 0` writes it at once. A `sleep` before a `wait` in the same entry comes before the wait, so the key after the wait still waits 0.5 s.
-- **Right after typed text**, a key waits one typing delay, as Enter after a typed line does.
+- **Right after typed text**, a key waits the 0.5 s too, on top of one typing delay, as a `sleep` there adds to that delay. So `sleep: 0` leaves the typing delay alone, and a line break at the end of the `type` text is Enter after one typing delay as well.
 - **Typed text after a key or a `wait`** waits 0.5 s before its first character too, and a `sleep` sets that time as for a key. Its characters then show one by one at `typing-speed`, which a viewer can follow. Typed text right after typed text gets no pause.
 - **The pause is fixed.** It draws nothing from the step's random sequence, so the typing of later steps and the playground stay the same.
 - **Recordings change once.** A scenario with a key that had no `sleep` before it records more slowly than before, by half a second for each such key. A step whose `timeout` was short may then stop before its last keys, which `--strict` reports. `--save-keys` writes `sleep: 0.0` before a key that came at once, and before typed text that came at once after a key, so saved keys replay as they were typed ([Saving the keys of an interactive step](#saving-the-keys-of-an-interactive-step---save-keys)).
 - **Typed text paused from 2026-12-05.** It went at once after a key or a `wait`: the page that less showed before a typed `G` was on the screen for 1 ms, and the list fzf showed when a `wait` found it for one typing delay. A viewer could not see them, and recording again could not compare them ([spec_scenario.md](spec_scenario.md#recording-again) → Recording again). Each step with keys takes this run's timing once after the change, also where its output is the same.
+- **A key after typed text paused from 2026-12-05 too.** It waited one typing delay, as Enter after a typed command does. In a usability check, a TUI author wrote `type: "main"` and `key: enter` for fzf, the first thing such a demo does: the filtered list was on the screen for 53 ms, and the demo showed only the picked line. The README said that a key waits half a second, and the author read it as every key. Enter at once after a typed line is still there as a line break in the `type` text. Each step with keys takes this run's timing once more.
 
 #### `wait`
 
@@ -288,7 +289,7 @@ steps:
   | Characters with less than 0.5 s between them | One `type`. The replay types it at the step's `typing-speed`, so uneven typing evens out. |
   | Enter right after them | A line break that ends the `type`. What the person typed next came after the program's answer. |
   | A key from the key table, and Enter after a pause | One `key` |
-  | A pause | A `sleep` on the next entry, to 0.1 s. After typed text it is one typing delay shorter, because the replay waits that long by itself. A key that came at once after anything but typed text gets `sleep: 0.0`, and so does typed text that came at once after a key, because both wait half a second without a `sleep` ([Pause before a key](#pause-before-a-key)). |
+  | A pause | A `sleep` on the next entry, to 0.1 s. After typed text it is one typing delay shorter, because the replay waits that long by itself. A key that came at once gets `sleep: 0.0`, after typed text too, and so does typed text that came at once after a key, because both wait half a second without a `sleep` ([Pause before a key](#pause-before-a-key)). |
   | Input without a key name: mouse reports, and keys with modifiers outside the key table, such as Ctrl+Up or Shift+Tab | A comment `not saved: ...` where it was |
   | Answers the host terminal sends to the program's queries (cursor position, device attributes, modes, colors), focus events, and bracketed paste markers | Nothing. The person did not type them. |
 
