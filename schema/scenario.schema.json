@@ -555,7 +555,7 @@
       "minProperties": 1,
       "properties": {
         "sleep": {
-          "description": "Seconds to wait first. Without one, a key, and typed text after a key or a wait, waits 0.5 s, so viewers see what each key did. sleep: 0 sends it at once.",
+          "description": "Seconds to wait first. Without a sleep, a key, and typed text after a key or a wait, waits 0.5 s so viewers see what each key did. sleep: 0 skips the pause. After typed text, one typing delay still applies.",
           "$ref": "#/definitions/seconds"
         },
         "wait": {

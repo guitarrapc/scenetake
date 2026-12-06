@@ -39,6 +39,9 @@ public sealed class PlaygroundReplayTests
     public async Task OutputsFileRoundTripsExactly() => await Assert.That(PlaygroundReplayCases.OutputsFileRoundTripsExactly()).IsTrue();
 
     [Test]
+    public async Task OutputsFileRejectsInvalidKeyTicks() => await Assert.That(PlaygroundReplayCases.OutputsFileRejectsInvalidKeyTicks()).IsTrue();
+
+    [Test]
     public async Task OutputsFileMasksPrivateOsc() => await Assert.That(PlaygroundReplayCases.OutputsFileMasksPrivateOsc()).IsTrue();
 
     [Test]
@@ -546,6 +549,29 @@ internal static class PlaygroundReplayCases
                 return true;
             }
         }
+    }
+
+    internal static bool OutputsFileRejectsInvalidKeyTicks()
+    {
+        static string OutputsWithKeyTicks(string value) =>
+            $$"""{"version":{{StepOutputs.FormatVersion}},"width":80,"height":24,"steps":[{"run":"pick","kind":"pty","chunks":[],"keyTicks":{{value}}}]}""";
+
+        var ok = true;
+        foreach (var value in new[] { "42", "[\"42\"]", "[0.5]", "[9223372036854775808]", "[-1]", "[20,10]" })
+        {
+            try
+            {
+                StepOutputs.Parse(OutputsWithKeyTicks(value));
+                ok &= Expect(false, $"accepted keyTicks: {value}");
+            }
+            catch (FormatException ex)
+            {
+                ok &= Expect(ex.Message.Contains("keyTicks", StringComparison.Ordinal), ex.Message);
+            }
+        }
+
+        var tied = StepOutputs.Parse(OutputsWithKeyTicks("[0,10,10]"));
+        return ok & Expect(tied.Steps[0].ScreenKeyTimes is [{ Ticks: 0 }, { Ticks: 10 }, { Ticks: 10 }], "equal key times should be accepted");
     }
 
     internal static bool NotAppliedKeysAreListed()

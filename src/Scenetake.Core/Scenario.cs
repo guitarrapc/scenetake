@@ -834,10 +834,7 @@ internal static partial class ScenarioCast
     internal const double SettleSeconds = 0.02;
 
     /// <summary>
-    /// How long a <c>key</c> waits when no <c>sleep</c> comes before it, and typed text after a key or a <c>wait</c>:
-    /// a person looks at what the last key did, or at what came, before going on. Without it, a menu that three keys
-    /// go through showed for 12 ms, too short for any viewer. Typed text went at once until 2026-12-05, and the page
-    /// that less showed before a typed <c>G</c> was on the screen for 1 ms.
+    /// Gives the viewer time to see what changed before the next scripted input.
     /// </summary>
     internal const double KeyPauseSeconds = 0.5;
 
@@ -927,9 +924,10 @@ internal static partial class ScenarioCast
     /// A step's <c>keys</c> as timed writes. <c>sleep</c> adds to the wait before the next write. <c>wait</c> comes
     /// after it and is an action of its own, which writes nothing. <c>type</c> writes one character at a time, each
     /// after a typing delay drawn as for a typed command, and a line break in it is Enter. A <c>key</c> waits
-    /// <see cref="KeyPauseSeconds"/> when no <c>sleep</c> came after the action before it, and one typing delay right
-    /// after typed text. Typed text waits <see cref="KeyPauseSeconds"/> too after a key or a wait. Assumes <see cref="FindStepInputError"/> accepted the step. The playground draws the same
-    /// delays, so the typing of later steps stays the same as on the CLI. A wait and a key pause draw none.
+    /// <see cref="KeyPauseSeconds"/> when no <c>sleep</c> came after the action before it. Right after typed text
+    /// that time comes on top of one typing delay, as a <c>sleep</c> there does. Typed text waits
+    /// <see cref="KeyPauseSeconds"/> too after a key or a wait. Assumes <see cref="FindStepInputError"/> accepted
+    /// the step. A wait and a key pause leave the step's typing sequence unchanged.
     /// </summary>
     internal static IReadOnlyList<KeyAction> BuildKeyActions(Dictionary<string, object?> extra, double speed, double jitter, Random rng)
     {
@@ -938,11 +936,7 @@ internal static partial class ScenarioCast
 
         var actions = new List<KeyAction>();
         var wait = 0.0;
-        // Since the last action: whether a sleep came, which sets the time of the next key, whether it was typed
-        // text, after which a key waits one typing delay, as Enter after a typed line does, and whether it was a key
-        // or a wait, after which typed text waits the key pause.
         var slept = false;
-        var afterTyped = false;
         var afterKeyOrWait = false;
         for (var index = 0; index < list.Count; index++)
         {
@@ -961,18 +955,16 @@ internal static partial class ScenarioCast
                 actions.Add(new KeyAction(wait, "", waitText, number));
                 wait = 0;
                 slept = false;
-                afterTyped = false;
                 afterKeyOrWait = true;
             }
 
             if (entry.TryGetValue("key", out var key) && key is string name && KeyText(name) is { } keyText)
             {
-                if (!slept && !afterTyped)
+                if (!slept)
                     wait += KeyPauseSeconds;
                 actions.Add(new KeyAction(wait, keyText, Entry: number));
                 wait = 0;
                 slept = false;
-                afterTyped = false;
                 afterKeyOrWait = true;
             }
             else if (entry.TryGetValue("type", out var type) && TextToType(type) is { Length: > 0 } text)
@@ -991,7 +983,6 @@ internal static partial class ScenarioCast
                 }
 
                 slept = false;
-                afterTyped = true;
             }
         }
 

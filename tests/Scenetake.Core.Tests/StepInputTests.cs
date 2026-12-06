@@ -231,7 +231,7 @@ internal static class StepInputCases
         (0.1, "😀"),       // one grapheme, after a typing delay
         (0.1, "\r"),       // a line break is Enter
         (0.1, "b"),
-        (0.1, "\r"),       // the key after typed text waits one typing delay
+        (0.6, "\r"),       // the key after typed text waits the key pause after the typing delay
                            // The trailing sleep writes nothing, so it is no action.
         };
 
@@ -356,6 +356,9 @@ internal static class StepInputCases
                 type: "c"
               - sleep: 0.3
                 key: tab
+              - type: "d"
+              - sleep: 0
+                key: enter
         """;
         var random = new Random(7);
         var actions = BuildKeyActions(ParseCommand(ParseScenario(menu).Steps![0]).Extra, speed: 0.1, jitter: 0, random);
@@ -371,9 +374,11 @@ internal static class StepInputCases
         (0.5, "\u001b[A", null),   // the sleep came before the wait, so the key still waits
         (0.5, "a", null),          // typed text after a key waits the key pause too
         (0.1, "b", null),
-        (0.1, "\r", null),         // a key right after typed text waits one typing delay, as Enter after a line
+        (0.6, "\r", null),         // a key right after typed text waits the key pause after the typing delay
         (0, "c", null),            // sleep: 0 types at once
         (0.4, "\t", null),         // a sleep after typed text adds to the typing delay
+        (0.5, "d", null),
+        (0.1, "\r", null),         // sleep: 0 after typed text leaves the typing delay, as Enter in a typed line
         };
 
         var ok = Expect(actions.Count == expected.Length, $"expected {expected.Length} actions, got {actions.Count}: {string.Join(", ", actions.Select(a => $"{a.Delay}:{Show(a.Text)}:{Show(a.Wait)}"))}");
@@ -384,9 +389,9 @@ internal static class StepInputCases
                 $"action {i + 1}: got {actions[i].Delay}:{Show(actions[i].Text)}:{Show(actions[i].Wait)}, expected {delay}:{Show(text)}:{Show(wait)}");
         }
 
-        // Only the typed characters draw from the random sequence: three of them.
+        // Only the typed characters draw from the random sequence: four of them.
         var drawn = new Random(7);
-        for (var i = 0; i < 3; i++)
+        for (var i = 0; i < 4; i++)
             drawn.NextDouble();
         ok &= Expect(random.Next() == drawn.Next(), "a key pause drew from the random sequence");
         return ok;
@@ -463,12 +468,11 @@ internal static class StepInputCases
         ok &= Expect(result.Steps.All(static step => step.Recorded), "a step lost its recording");
         ok &= Expect(result.NotApplied.Count == 0, $"keys or timeout listed as not applied: {string.Join("; ", result.NotApplied)}");
 
-        // The typed command after the keys step types with the delays the CLI draws: keys typing draws two delays
-        // first. Without keys, `echo after` would start typing earlier in the random sequence.
+        // The cast header records the keys' timing settings. Compare event lines to check the visible timing.
         var plain = PlaygroundRender.RenderScenario(withoutKeys, recordedCat, new PlaygroundOptions());
         ok &= Expect(plain.Error is null, $"render without keys failed: {plain.Error}");
-        ok &= Expect(!Encoding.UTF8.GetString(result.Cast!).Equals(Encoding.UTF8.GetString(plain.Cast!), StringComparison.Ordinal),
-            "removing keys did not change the typing of later steps, so the playground does not draw their delays");
+        ok &= Expect(RerecordCases.EventLines(Encoding.UTF8.GetString(result.Cast!)).SequenceEqual(
+            RerecordCases.EventLines(Encoding.UTF8.GetString(plain.Cast!))), "removing keys changed the replayed cast events");
         return ok;
     }
 

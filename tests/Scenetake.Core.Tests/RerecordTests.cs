@@ -154,6 +154,12 @@ public sealed class RerecordTests
     public async Task OutputsFileKeepsTheMaskedRun() => await Assert.That(RerecordCases.OutputsFileKeepsTheMaskedRun()).IsTrue();
 
     [Test]
+    public async Task ReplayKeepsTheKeyTimes() => await Assert.That(RerecordCases.ReplayKeepsTheKeyTimes()).IsTrue();
+
+    [Test]
+    public async Task InteractiveTimingHashSurvivesKeyPacingChanges() => await Assert.That(RerecordCases.InteractiveTimingHashSurvivesKeyPacingChanges()).IsTrue();
+
+    [Test]
     public async Task SplitCharactersMoveWhole() => await Assert.That(RerecordCases.SplitCharactersMoveWhole()).IsTrue();
 
     [Test]
@@ -257,7 +263,7 @@ internal static class RerecordCases
 
     // Records the scenario with the outputs that run gives each step, compared with an earlier cast when there is one,
     // and returns the cast as scenetake writes it.
-    internal static (string Cast, Rerecorder Result) Record(string yaml, Func<StepStart, CommandExecution> run, string? earlier = null, bool trackCursor = false, bool rerunAll = false)
+    internal static (string Cast, Rerecorder Result) Record(string yaml, Func<StepStart, CommandExecution> run, string? earlier = null, bool trackCursor = false, bool rerunAll = false, List<RecordedStep>? record = null)
     {
         var scenario = ParseScenario(yaml);
         PreviousCast? previous = null;
@@ -270,7 +276,7 @@ internal static class RerecordCases
 
         var masker = SecretMasker.ForScenario(scenario, environment: null);
         var result = new Rerecorder(previous, masker);
-        var options = new GenerateOptions { LogRunning = false, Masker = masker, Rerecorder = result, TrackPtyCursor = trackCursor, RerunAll = rerunAll };
+        var options = new GenerateOptions { LogRunning = false, Masker = masker, Rerecorder = result, TrackPtyCursor = trackCursor, RerunAll = rerunAll, Record = record };
         var (events, failure) = GenerateAsync(scenario, options, step => Task.FromResult(run(step))).GetAwaiter().GetResult();
         if (failure is not null)
             throw new InvalidOperationException($"step {failure.Number} failed");
@@ -952,6 +958,65 @@ internal static class RerecordCases
             & Expect(read.Steps[1].MaskedRun is null && json.Split("maskedRun").Length == 2, json);
     }
 
+    internal static bool ReplayKeepsTheKeyTimes()
+    {
+        // A replay plays no key, so it cannot tell when the keys went out. The outputs file holds those times: the
+        // replayed cast has the screen times of the recorded one, and the recording after it compares the screens.
+        const string keyed = "steps:\n  - run: pick\n    pty: true\n    keys:\n      - wait: \"list\"\n      - key: enter\n";
+        const string plain = "steps:\n  - run: pick\n    pty: true\n";
+        TimeSpan[] keyAt = [TimeSpan.FromSeconds(0.5)];
+        static StepOutputs File(List<RecordedStep> steps, out string json)
+        {
+            using var stream = new MemoryStream();
+            new StepOutputs { Scenetake = "t", Os = "linux", Shell = "bash", Width = 80, Height = 24, Steps = steps }.Write(stream);
+            json = Encoding.UTF8.GetString(stream.ToArray());
+            return StepOutputs.Parse(json);
+        }
+
+        var steps = new List<RecordedStep>();
+        var recorded = Record(keyed, _ => Pty((0.1, "list"), (0.2, "\r\n> "), (0.6, "picked\r\n")) with { ScreenKeyTimes = keyAt }, record: steps);
+        var outputs = File(steps, out var json);
+        var replayed = Record(keyed, new StepOutputsReplay(outputs).Run);
+        var step = steps[0];
+        var legacy = File([RecordedStep.Pty(step.Run, step.ExitCode, step.Cursor, step.PtyChunks)], out _);
+        var oldReplay = Record(keyed, new StepOutputsReplay(legacy).Run);
+        var refreshed = Record(keyed, new StepOutputsReplay(outputs).Run, oldReplay.Cast);
+        // The step lost its keys in the YAML: a recording of it has no key times, so the replay has none.
+        var withoutKeys = Record(plain, new StepOutputsReplay(outputs).Run);
+        // The reset changes the bytes without changing the screen, so equal text cannot pass this check.
+        CommandExecution Redraw(StepStart _) => Pty((0.1, "list\r\n"), (0.2, "\u001b[0m> "), (0.6, "picked\r\n")) with { ScreenKeyTimes = keyAt };
+        var again = Record(keyed, Redraw, refreshed.Cast);
+        var withoutTimes = Record(keyed, Redraw, oldReplay.Cast);
+
+        // A step without keys adds nothing to the file, so existing outputs files stay the same. Keys that did not
+        // go out are an empty list, as in the cast.
+        var plainSteps = new List<RecordedStep>();
+        Record(plain, _ => Pty((0.1, "list\r\n")), record: plainSteps);
+        File(plainSteps, out var plainJson);
+        var noneSteps = new List<RecordedStep>();
+        var none = Record(keyed, _ => Pty((0.1, "list\r\n")) with { ScreenKeyTimes = [] }, record: noneSteps);
+        var noneReplayed = Record(keyed, new StepOutputsReplay(File(noneSteps, out _)).Run);
+
+        return Expect(StepEntries(recorded.Cast)[0].Split(':').Length == 8, $"the recording has no key times: {recorded.Cast.Split('\n')[0]}")
+            & Expect(json.Contains("\"keyTicks\"", StringComparison.Ordinal) && outputs.Steps[0].ScreenKeyTimes is [{ Ticks: 5_000_000 }], json)
+            & Expect(replayed.Cast == recorded.Cast, $"the replayed cast differs: {FirstDifference(recorded.Cast, replayed.Cast)}")
+            & Expect(refreshed.Cast == recorded.Cast, $"replaying over a cast without key times differs: {FirstDifference(recorded.Cast, refreshed.Cast)}")
+            & Expect(StepEntries(withoutKeys.Cast)[0].Split(':').Length == 7, $"a step without keys has key times: {withoutKeys.Cast.Split('\n')[0]}")
+            & Expect(again.Result.Same.Count == 1, $"after a replay: same {again.Result.Same.Count}, changed {again.Result.Changed.Count}")
+            & Expect(withoutTimes.Result.Changed.Count == 1, "the redraw matched without earlier screen times")
+            & Expect(!plainJson.Contains("keyTicks", StringComparison.Ordinal), plainJson)
+            & Expect(noneReplayed.Cast == none.Cast, $"no key went out: {FirstDifference(none.Cast, noneReplayed.Cast)}");
+    }
+
+    internal static bool InteractiveTimingHashSurvivesKeyPacingChanges()
+    {
+        const string yaml = "steps:\n  - run: pick\n    pty: true\n    interactive: true\n    typing-speed: 0.1\n    typing-jitter: 0\n";
+        var result = Record(yaml, _ => Pty((0.1, "picked\r\n")));
+        // An older cast can reuse its events only if the manual input step still has the same timing hash.
+        const uint earlierTiming = 0xc4e760e4;
+        return Expect(result.Result.Slots[0].Timing == earlierTiming, $"interactive timing hash: {result.Result.Slots[0].Timing:x8}");
+    }
+
     internal static bool SplitCharactersMoveWhole()
     {
         static List<(double Time, ReadOnlyMemory<byte> Data)> Chunks(params byte[][] parts) =>
@@ -980,7 +1045,7 @@ internal static class RerecordCases
         var hides = masker.Hides("say hunter2");
         var hidesStars = masker.Hides(masked);
         var timing = new CastTimingSettings(0.1, 1, null, false);
-        uint Hash(string waitText) => Rerecording.TimingHash(0.05, timing, false, null, true, 0.05, 0.01,
+        uint Hash(string waitText) => Rerecording.TimingHash(0.05, timing, false, null, true, false, 0.05, 0.01,
             new List<object?> { new Dictionary<object, object?> { ["wait"] = waitText } }, masker);
         return Expect(masked == "say *******", masked)
             & Expect(hides && !hidesStars, $"hides {hides}, hides its own stars {hidesStars}")
@@ -1025,7 +1090,7 @@ internal static class RerecordCases
 
         var timing = new CastTimingSettings(0.1, 1, null, false);
         uint Hash(double duration = 0.05, CastTimingSettings? settings = null, bool normalize = false, double? timeout = null, bool types = false, double speed = 0.05, double jitter = 0.01, object? keys = null) =>
-            Rerecording.TimingHash(duration, settings ?? timing, normalize, timeout, types, speed, jitter, keys, masker: null);
+            Rerecording.TimingHash(duration, settings ?? timing, normalize, timeout, types, interactive: false, speed, jitter, keys, masker: null);
         static List<object?> Keys(string key, object value) => [new Dictionary<object, object?> { [key] = value }];
         var plain = Hash();
         foreach (var (name, other) in new (string, uint)[]
