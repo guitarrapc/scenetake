@@ -3,7 +3,7 @@ using static Scenetake.Core.Tests.RerecordCases;
 
 namespace Scenetake.Core.Tests;
 
-// A step's id (.github/docs/spec_scenario.md → Step ids): --at and an outputs entry's at name a step by it, for the
+// A step's id (.github/docs/specs/spec_scenario.md → Step ids): --at and an outputs entry's at name a step by it, for the
 // screen right after its output, or where a card or a clear step shows. The cast keeps each id's time in its st:ids
 // tag, so a cast alone resolves it too.
 

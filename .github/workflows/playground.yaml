@@ -1,6 +1,6 @@
 name: Deploy Playground
 
-# Builds the browser playground (.github/docs/spec_playground.md) from a release tag and deploys it to GitHub Pages.
+# Builds the browser playground (.github/docs/specs/spec_playground.md) from a release tag and deploys it to GitHub Pages.
 # The site's samples and outputs files come from the same tag as its code.
 
 concurrency:

@@ -1939,7 +1939,7 @@ internal static class Mp4RenderCases
         if (OperatingSystem.IsWindows())
         {
             // Not "more >nul": with enough LF bytes in its input, more stops reading and waits, and raw frames
-            // can hold that many. spec_mp4.md records the measurement.
+            // can hold that many (spec_mp4.md → Lessons Learned).
             const string WindowsStdinSink = "powershell -NoProfile -NonInteractive -Command \"[Console]::OpenStandardInput().CopyTo([IO.Stream]::Null)\"";
             var path = Path.Combine(directory, $"scenetake-ffmpeg-{Guid.NewGuid():N}.cmd");
             File.WriteAllText(path,

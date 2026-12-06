@@ -3,7 +3,7 @@ using static Scenetake.Core.Tests.RerecordCases;
 
 namespace Scenetake.Core.Tests;
 
-// rerun: false (.github/docs/spec_scenario.md → Recording again): a step whose output the earlier cast has shows it
+// rerun: false (.github/docs/specs/spec_scenario.md → Recording again): a step whose output the earlier cast has shows it
 // without its command running. It runs when the earlier cast does not have it, when masking would hide part of the
 // earlier output now, and with --rerun.
 

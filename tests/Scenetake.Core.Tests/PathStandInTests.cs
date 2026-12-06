@@ -4,7 +4,7 @@ using static Scenetake.Core.Tests.SecretMaskCases;
 
 namespace Scenetake.Core.Tests;
 
-// The path that shows as a stand-in (.github/docs/spec_scenario.md → Paths in the recording): cwd as cwd-as gives it.
+// The path that shows as a stand-in (.github/docs/specs/spec_scenario.md → Paths in the recording): cwd as cwd-as gives it.
 // The folders are a made-up person's, as the CLI would collect them. The home folder has no stand-in, and its path
 // shows as it is.
 

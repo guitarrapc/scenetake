@@ -9,7 +9,7 @@
     <RootNamespace>Scenetake</RootNamespace>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <InvariantGlobalization>true</InvariantGlobalization>
-    <!-- Smaller with no measured loss of speed (.github/docs/spec_install.md → Binary size). -->
+    <!-- Smaller with no measured loss of speed (.github/docs/specs/spec_install.md → Binary size). -->
     <OptimizationPreference>Size</OptimizationPreference>
     <IlcFoldIdenticalMethodBodies>true</IlcFoldIdenticalMethodBodies>
   </PropertyGroup>

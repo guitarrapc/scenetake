@@ -7,7 +7,7 @@ using Scenetake.TestSupport;
 
 namespace Scenetake.Tests;
 
-// Shell state across steps, and the step keys show, clear, and background (.github/docs/spec_scenario.md → Shell
+// Shell state across steps, and the step keys show, clear, and background (.github/docs/specs/spec_scenario.md → Shell
 // state across steps, steps). The unit tests need only the sources. The integration tests record fixtures with a
 // published binary (SCENETAKE_BIN) and need bash, on Windows Git Bash. The PowerShell, zsh, and sh ones skip when
 // the shell is not on PATH.

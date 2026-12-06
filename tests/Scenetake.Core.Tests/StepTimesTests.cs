@@ -5,7 +5,7 @@ using static Scenetake.Core.Tests.RerecordCases;
 
 namespace Scenetake.Core.Tests;
 
-// The time per step (.github/docs/spec_scenario.md → Time per step): after the cast's Written line, the CLI prints each
+// The time per step (.github/docs/specs/spec_scenario.md → Time per step): after the cast's Written line, the CLI prints each
 // shown step's time in the cast, split into typing, output, and pauses, then the final screen and the whole cast. The
 // warning of a length the recording cannot keep names the steps that take longest at their shortest, split as the table
 // splits the cast. The recordings come from the composer and the cast writer, as the CLI makes them.

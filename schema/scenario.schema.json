@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$comment": "The scenetake scenario format for editors. tests/Scenetake.Tests/ScenarioSchemaTests.cs keeps its keys and names in step with the code, and checks every sample and fixture against it. Spec: .github/docs/spec_scenario.md → Editor schema.",
+  "$comment": "The scenetake scenario format for editors. tests/Scenetake.Tests/ScenarioSchemaTests.cs keeps its keys and names in step with the code, and checks every sample and fixture against it. Spec: .github/docs/specs/spec_scenario.md → Editor schema.",
   "title": "scenetake scenario",
   "description": "A scenetake scenario: the commands that scenetake types and runs for a terminal recording, and how the recording looks. Only steps is required.",
   "type": "object",

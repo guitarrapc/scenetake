@@ -2,7 +2,7 @@ using System.Text;
 
 namespace Scenetake.Tests;
 
-// Which form the arrow keys go out in (.github/docs/spec_pty.md → Key names). A program that reads them is recorded in
+// Which form the arrow keys go out in (.github/docs/specs/spec_pty.md → Key names). A program that reads them is recorded in
 // StepInputTests.
 
 public sealed class CursorKeyModeTests

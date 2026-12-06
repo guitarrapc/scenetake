@@ -5,7 +5,7 @@ using Scenetake.TestSupport;
 namespace Scenetake.Core.Tests;
 
 // The playground and the CLI's --replay replay outputs files instead of running commands
-// (.github/docs/spec_playground.md, spec_cli.md → Replay). These tests check that a replay gives the CLI's cast and
+// (.github/docs/specs/spec_playground.md, spec_cli.md → Replay). These tests check that a replay gives the CLI's cast and
 // SVG byte for byte, that steps match recorded output by run text, kind, and occurrence, and that an outputs file
 // keeps no OSC text that the cast leaves out.
 

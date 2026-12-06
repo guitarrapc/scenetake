@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace Scenetake.Core.Tests;
 
-// The SVG's accessible name (.github/docs/spec_svg.md → Accessible name): what a screen reader says for the image. It is
+// The SVG's accessible name (.github/docs/specs/spec_svg.md → Accessible name): what a screen reader says for the image. It is
 // the title bar's text, which is the scenario's title unless window-title gives another, then the title when the window
 // title is "", and "Terminal recording" without either.
 

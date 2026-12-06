@@ -2,7 +2,7 @@ using Scenetake.TestSupport;
 
 namespace Scenetake.Tests;
 
-// What the extension of an output name asks for (.github/docs/spec_cli.md → Output name).
+// What the extension of an output name asks for (.github/docs/specs/spec_cli.md → Output name).
 
 public sealed class OutputNameTests
 {

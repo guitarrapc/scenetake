@@ -3,7 +3,7 @@ using System.Text;
 namespace Scenetake.Tests;
 
 // An interactive step's output reaches the console scenetake runs in without ConPTY's win32-input-mode request
-// (.github/docs/spec_pty.md → Interactive PTY). With it, the console sends a click or focus report as separate keys,
+// (.github/docs/specs/spec_pty.md → Interactive PTY). With it, the console sends a click or focus report as separate keys,
 // and the program reads an Esc key: fzf quit at a click on 2026-12-04.
 
 public sealed class HostInputModeFilterTests

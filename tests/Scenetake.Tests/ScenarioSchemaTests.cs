@@ -10,7 +10,7 @@ using SchemaOutput = Json.Schema.OutputFormat;
 
 namespace Scenetake.Tests;
 
-// The editor schema, schema/scenario.schema.json (.github/docs/spec_scenario.md → Editor schema), against the code that
+// The editor schema, schema/scenario.schema.json (.github/docs/specs/spec_scenario.md → Editor schema), against the code that
 // reads a scenario: the same keys and names, no mark on a scenario that scenetake records, and a mark on the mistakes
 // that scenetake stops at or warns about.
 

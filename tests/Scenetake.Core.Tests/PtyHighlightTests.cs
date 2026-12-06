@@ -5,7 +5,7 @@ using static Scenetake.Core.Tests.RerecordCases;
 
 namespace Scenetake.Core.Tests;
 
-// highlight on a pty: true step (.github/docs/spec_highlight.md → PTY output): lines end at a line feed, a carriage
+// highlight on a pty: true step (.github/docs/specs/spec_highlight.md → PTY output): lines end at a line feed, a carriage
 // return alone stays in its line, the program's own colors neither end the highlight nor are lost after it, and the
 // parts of the output join to the same text however the reads fell, so recording again finds the step the same.
 

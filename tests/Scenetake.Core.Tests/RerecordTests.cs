@@ -5,7 +5,7 @@ using Scenetake.TestSupport;
 
 namespace Scenetake.Core.Tests;
 
-// Recording again to an earlier cast (.github/docs/spec_scenario.md → Recording again): a step that prints the same
+// Recording again to an earlier cast (.github/docs/specs/spec_scenario.md → Recording again): a step that prints the same
 // keeps its earlier events and timing, keep-output keeps them whatever the step prints, and only changed steps differ.
 // The integration tests need SCENETAKE_BIN and bash.
 

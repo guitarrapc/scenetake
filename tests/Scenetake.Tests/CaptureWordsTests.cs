@@ -1,6 +1,6 @@
 namespace Scenetake.Tests;
 
-// scenetake capture -- <words> (.github/docs/spec_cli.md → capture): the caller's shell has split the words, and they
+// scenetake capture -- <words> (.github/docs/specs/spec_cli.md → capture): the caller's shell has split the words, and they
 // are quoted again for the shell that runs the step, so each reaches the command as it was given.
 
 public sealed class CaptureWordsTests

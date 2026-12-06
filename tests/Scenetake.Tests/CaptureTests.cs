@@ -4,7 +4,7 @@ using Scenetake.TestSupport;
 namespace Scenetake.Tests;
 
 // What `capture --save-scenario` keeps of the output, and a capture whose command waits for keys
-// (.github/docs/spec_cli.md → Capture).
+// (.github/docs/specs/spec_cli.md → Capture).
 
 public sealed class CaptureTests
 {

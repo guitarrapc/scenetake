@@ -2,7 +2,7 @@ using static Scenetake.Core.Tests.RerecordCases;
 
 namespace Scenetake.Core.Tests;
 
-// render.length (.github/docs/spec_svg.md → Length): a recording plays in at most that many seconds. Waits in a
+// render.length (.github/docs/specs/spec_svg.md → Length): a recording plays in at most that many seconds. Waits in a
 // command's output shrink first, then pauses, then typing, each down to a floor. Motion and structural gaps stay, a
 // shorter recording stays as it is, and one that cannot fit stops at its floors. The recordings here come from the
 // composer and the cast writer, as the CLI makes them, and are read back as the renderers read them.

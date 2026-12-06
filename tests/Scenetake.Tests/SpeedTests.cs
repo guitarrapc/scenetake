@@ -4,7 +4,7 @@ using Scenetake.TestSupport;
 
 namespace Scenetake.Tests;
 
-// render.speed and --speed (.github/docs/spec_svg.md → Playback speed) through a published binary (SCENETAKE_BIN). The
+// render.speed and --speed (.github/docs/specs/spec_svg.md → Playback speed) through a published binary (SCENETAKE_BIN). The
 // timeline itself is tested in Scenetake.Core.Tests (SvgRenderTests). The scenarios run in bash. The mp4 and GIF tests
 // need ffmpeg on PATH, and skip without it.
 

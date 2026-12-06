@@ -3,7 +3,7 @@ using Scenetake.TestSupport;
 
 namespace Scenetake.Tests;
 
-// settings.mask-personal (.github/docs/spec_scenario.md → Masking personal details). The masker's rules are tested in
+// settings.mask-personal (.github/docs/specs/spec_scenario.md → Masking personal details). The masker's rules are tested in
 // Scenetake.Core.Tests (SecretMaskTests). These check what the CLI collects and that a recording hides it. They need git
 // on PATH, and the integration test a published binary (SCENETAKE_BIN). It records in the default shell: pwsh on
 // Windows, $SHELL elsewhere.

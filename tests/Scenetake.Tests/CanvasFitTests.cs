@@ -2,7 +2,7 @@
 
 namespace Scenetake.Tests;
 
-// render.fit and render.crop-* (.github/docs/spec_svg.md → Fit and crop): the part of the terminal that a render
+// render.fit and render.crop-* (.github/docs/specs/spec_svg.md → Fit and crop): the part of the terminal that a render
 // draws.
 
 public sealed class CanvasFitTests

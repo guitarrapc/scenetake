@@ -2,7 +2,7 @@ using Scenetake.TestSupport;
 
 namespace Scenetake.Tests;
 
-// Secrets in the titles and in the console lines (.github/docs/spec_scenario.md → Masking secrets), through a published
+// Secrets in the titles and in the console lines (.github/docs/specs/spec_scenario.md → Masking secrets), through a published
 // binary (SCENETAKE_BIN) in bash. A capture's title is its command line, so a token typed there showed in the cast's
 // header, the SVG's accessible name, and the title bar, while the recording itself hid it. The token is put together at
 // run time, so no file in the repository holds one that a secret scanner would report.

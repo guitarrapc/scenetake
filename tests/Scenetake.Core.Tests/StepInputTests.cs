@@ -7,7 +7,7 @@ using Scenetake.TestSupport;
 
 namespace Scenetake.Core.Tests;
 
-// Step keys `keys` and `timeout` (.github/docs/spec_scenario.md → steps, spec_pty.md → Keys and timeout).
+// Step keys `keys` and `timeout` (.github/docs/specs/spec_scenario.md → steps, spec_pty.md → Keys and timeout).
 // The parsing tests need only the sources. The integration tests record fixtures with a published binary
 // (SCENETAKE_BIN) and need bash; on Windows that is Git Bash.
 

@@ -2,7 +2,7 @@ using System.Text;
 
 namespace Scenetake.Core.Tests;
 
-// A line that wraps on the last row, which ConPTY writes in two (.github/docs/spec_pty.md → Lines that wrap on the last
+// A line that wraps on the last row, which ConPTY writes in two (.github/docs/specs/spec_pty.md → Lines that wrap on the last
 // row). The outputs are what ConPTY wrote on Windows 11 for an 80x24 screen that had scrolled.
 
 public sealed class ConPtyWrapsTests

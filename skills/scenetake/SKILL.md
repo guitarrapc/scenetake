@@ -91,7 +91,7 @@ post:
   - cd .. && rm -rf demo-project   # post starts in the folder the last step left: demo-project
 ```
 
-Only `steps` is required. The editor schema, https://raw.githubusercontent.com/guitarrapc/scenetake/main/schema/scenario.schema.json, describes every key. The full reference is https://github.com/guitarrapc/scenetake/blob/main/.github/docs/spec_scenario.md.
+Only `steps` is required. The editor schema, https://raw.githubusercontent.com/guitarrapc/scenetake/main/schema/scenario.schema.json, describes every key. The full reference is https://github.com/guitarrapc/scenetake/blob/main/.github/docs/specs/spec_scenario.md.
 
 ## Rules that decide whether a demo works
 

@@ -4,7 +4,7 @@ using Scenetake.TestSupport;
 
 namespace Scenetake.Core.Tests;
 
-// Secret masking (.github/docs/spec_scenario.md → Masking secrets). Every secret here is put together at run time,
+// Secret masking (.github/docs/specs/spec_scenario.md → Masking secrets). Every secret here is put together at run time,
 // so no file in the repository holds a whole token that a secret scanner would report.
 
 public sealed class SecretMaskTests

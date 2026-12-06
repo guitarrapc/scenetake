@@ -4,7 +4,7 @@ using static Scenetake.Core.ScenarioCast;
 namespace Scenetake.Core.Tests;
 
 // Each step types from a random sequence seeded by the step itself, and starts on a whole millisecond
-// (.github/docs/spec_scenario.md → Determinism): an edit to a comment, the look, or one step leaves the cast lines of the
+// (.github/docs/specs/spec_scenario.md → Determinism): an edit to a comment, the look, or one step leaves the cast lines of the
 // other steps as they were, so recording again shows only the step that changed.
 
 public sealed class TypingSeedTests

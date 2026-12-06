@@ -3,7 +3,7 @@ using Scenetake.TestSupport;
 
 namespace Scenetake.Tests;
 
-// A command that leaves a program running, as `npm run dev &` does (.github/docs/spec_scenario.md → Background steps).
+// A command that leaves a program running, as `npm run dev &` does (.github/docs/specs/spec_scenario.md → Background steps).
 
 public sealed class LeftRunningTests
 {

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.WebAssembly">
 
   <!--
-    The browser playground (.github/docs/spec_playground.md). It runs Scenetake.Core, which the CLI shares, without
+    The browser playground (.github/docs/specs/spec_playground.md). It runs Scenetake.Core, which the CLI shares, without
     the code that starts processes, and replays the outputs files of the samples instead of running commands.
 
     Local run (from the repository root):

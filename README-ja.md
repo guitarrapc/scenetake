@@ -273,7 +273,7 @@ outputs:
 
 ## シナリオファイル形式
 
-`steps`キーのみ必須です。`: `を含むコマンドは`run: 'echo "answer: $a"'`のように引用符で囲んでください。キーの詳細は[spec_scenario.md](.github/docs/spec_scenario.md)にあります。
+`steps`キーのみ必須です。`: `を含むコマンドは`run: 'echo "answer: $a"'`のように引用符で囲んでください。キーの詳細は[spec_scenario.md](.github/docs/specs/spec_scenario.md)にあります。
 
 | キー | 既定値 | 内容 |
 | --- | --- | --- |
@@ -776,8 +776,6 @@ dotnet test
 # このマシン向けのNative AOTバイナリを発行する
 dotnet publish src/Scenetake/Scenetake.csproj -c Release -p:PublishAot=true
 ```
-
-仕様は[.github/docs](.github/docs/spec_index.md)にあります。
 
 ## ライセンス
 

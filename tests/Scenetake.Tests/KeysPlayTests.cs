@@ -2,7 +2,7 @@ using System.Text;
 
 namespace Scenetake.Tests;
 
-// What a PTY step says when it ends before its keys were all played (.github/docs/spec_pty.md → Keys that did not play).
+// What a PTY step says when it ends before its keys were all played (.github/docs/specs/spec_pty.md → Keys that did not play).
 // The steps themselves are recorded in StepInputTests.
 
 public sealed class KeysPlayTests

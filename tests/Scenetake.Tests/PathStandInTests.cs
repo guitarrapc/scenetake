@@ -2,7 +2,7 @@ using Scenetake.TestSupport;
 
 namespace Scenetake.Tests;
 
-// The path that shows as a stand-in (.github/docs/spec_scenario.md → Paths in the recording): the forms of a folder
+// The path that shows as a stand-in (.github/docs/specs/spec_scenario.md → Paths in the recording): the forms of a folder
 // that the CLI collects, and a recording in bash through a published binary (SCENETAKE_BIN). The masker's rules are
 // tested in Scenetake.Core.Tests (PathStandInTests).
 

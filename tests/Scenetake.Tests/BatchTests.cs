@@ -3,7 +3,7 @@ using Scenetake.TestSupport;
 
 namespace Scenetake.Tests;
 
-// Several scenarios in one run (.github/docs/spec_cli.md → Several scenarios). The unit tests need only the source.
+// Several scenarios in one run (.github/docs/specs/spec_cli.md → Several scenarios). The unit tests need only the source.
 // The integration tests record small scenarios with a published binary (SCENETAKE_BIN), in the default shell: pwsh on
 // Windows, $SHELL elsewhere.
 

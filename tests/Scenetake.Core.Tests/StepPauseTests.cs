@@ -2,7 +2,7 @@ using static Scenetake.Core.Tests.RerecordCases;
 
 namespace Scenetake.Core.Tests;
 
-// The pauses around a step (.github/docs/spec_scenario.md → settings): a step's comment and prompt show as soon as the
+// The pauses around a step (.github/docs/specs/spec_scenario.md → settings): a step's comment and prompt show as soon as the
 // step before has paused for its post-delay, and its own pre-delay passes with the prompt on the screen, before the
 // typing. The first step shows at once, before the opening pause. The final screen holds the closing prompt. The
 // recordings come from the composer and the cast writer, and are read back as the renderers read them.

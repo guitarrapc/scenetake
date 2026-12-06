@@ -202,7 +202,7 @@ static int RunScenario(string repoRoot, string toolPath, string scenarioPath)
     var listsOutputs = Regex.IsMatch(File.ReadAllText(scenarioPath), @"^outputs:", RegexOptions.Multiline);
     foreach (var arg in listsOutputs ? ScenetakeRun(toolPath, relativeScenario) : ScenetakeRun(toolPath, "--format", "svg", relativeScenario))
         psi.ArgumentList.Add(arg);
-    // The playground replays what each step printed in this run (.github/docs/spec_playground.md). The outputs
+    // The playground replays what each step printed in this run (.github/docs/specs/spec_playground.md). The outputs
     // file comes from the same run as the cast, so a replay of the unmodified YAML gives the same cast.
     psi.Environment["SCENETAKE_OUTPUTS"] = Path.Combine(
         Path.GetDirectoryName(scenarioPath)!,

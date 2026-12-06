@@ -3,7 +3,7 @@ using System.Globalization;
 
 namespace Scenetake;
 
-/// <summary>mp4 options. Defaults and the reasons for them are in .github/docs/spec_mp4.md.</summary>
+/// <summary>mp4 options. Defaults and the reasons for them are in .github/docs/specs/spec_mp4.md.</summary>
 /// <remarks>
 /// <see cref="FrameWidth"/> and <see cref="FrameHeight"/> are <c>--size WxH</c>, and <see cref="ShapeWidth"/> and
 /// <see cref="ShapeHeight"/> are <c>--size W:H</c>. 0 means none.
@@ -14,7 +14,7 @@ internal readonly record struct Mp4Settings(int Fps, int Crf, int MaxWidth, int 
     // CRF 0 is lossless, and x264 then writes the High 4:4:4 Predictive profile, which X and many players reject.
     internal const int DefaultCrf = 23, MinCrf = 1, MaxCrf = 51;
     internal const int MinSize = 16, MaxSize = 16384;
-    // x264 settings chosen for terminal frames. The measurements are in spec_mp4.md → Lessons Learned.
+    // x264 settings chosen for terminal frames. The reasons are in spec_mp4.md → Encoding.
     internal const string Preset = "slower";
     internal const int PresetRefs = 8;          // x264 "slower"
     internal const int MotionSearchRange = 128; // pixels; "slower" searches 16, less than one row at the default font size
@@ -454,7 +454,7 @@ internal static class Mp4Render
     /// The frames to force as keyframes, from the frames where a full-screen program entered or left the
     /// alternate screen and the new screen first shows. x264's own scene-cut test misses some of these, more
     /// so when <c>--size</c> pads the frame, and then codes the new screen in predicted frames at lower quality
-    /// (spec_mp4.md → Lessons Learned → Scene-cut threshold). A switch less than a second after the last
+    /// (spec_mp4.md → Encoding). A switch less than a second after the last
     /// forced keyframe is left to x264, so a program that flips screens rapidly does not turn every frame
     /// into a keyframe, and at most <see cref="Mp4Settings.MaxForcedKeyframes"/> are forced.
     /// </summary>

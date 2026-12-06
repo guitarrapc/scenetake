@@ -268,7 +268,7 @@ outputs:
 
 ## Scenario format
 
-Only the `steps` key is required. Quote a command that contains `: `, for example `run: 'echo "answer: $a"'`. See [spec_scenario.md](.github/docs/spec_scenario.md) for every key.
+Only the `steps` key is required. Quote a command that contains `: `, for example `run: 'echo "answer: $a"'`. See [spec_scenario.md](.github/docs/specs/spec_scenario.md) for every key.
 
 | Key | Default | What it sets |
 | --- | --- | --- |
@@ -771,8 +771,6 @@ dotnet test
 # Publish a Native AOT binary for this machine
 dotnet publish src/Scenetake/Scenetake.csproj -c Release -p:PublishAot=true
 ```
-
-The specifications are in [.github/docs](.github/docs/spec_index.md).
 
 ## License
 

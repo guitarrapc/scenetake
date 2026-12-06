@@ -6,7 +6,7 @@ using Scenetake.TestSupport;
 namespace Scenetake.Tests;
 
 // --save-keys turns the keys typed in an interactive step into `keys` entries, and `wait` entries match a PTY's
-// output as text (.github/docs/spec_pty.md → Saving the keys of an interactive step, Keys and timeout).
+// output as text (.github/docs/specs/spec_pty.md → Saving the keys of an interactive step, Keys and timeout).
 
 public sealed class KeyRecordingTests
 {
