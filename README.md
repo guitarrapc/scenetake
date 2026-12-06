@@ -354,7 +354,7 @@ steps:
       - type: ":wq\n"
 ```
 
-A `key`, and `type` after a key or a `wait`, waits half a second. A `sleep: 0` just before it sends it at once.
+A `key`, and `type` after a key or a `wait`, waits half a second. A `sleep: 0` skips that pause. After typed text, the next action still waits one typing delay.
 
 #### Interactive application output
 

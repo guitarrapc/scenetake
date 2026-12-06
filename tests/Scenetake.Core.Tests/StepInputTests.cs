@@ -468,12 +468,11 @@ internal static class StepInputCases
         ok &= Expect(result.Steps.All(static step => step.Recorded), "a step lost its recording");
         ok &= Expect(result.NotApplied.Count == 0, $"keys or timeout listed as not applied: {string.Join("; ", result.NotApplied)}");
 
-        // The typed command after the keys step types with the delays the CLI draws: keys typing draws two delays
-        // first. Without keys, `echo after` would start typing earlier in the random sequence.
+        // The cast header records the keys' timing settings. Compare event lines to check the visible timing.
         var plain = PlaygroundRender.RenderScenario(withoutKeys, recordedCat, new PlaygroundOptions());
         ok &= Expect(plain.Error is null, $"render without keys failed: {plain.Error}");
-        ok &= Expect(!Encoding.UTF8.GetString(result.Cast!).Equals(Encoding.UTF8.GetString(plain.Cast!), StringComparison.Ordinal),
-            "removing keys did not change the typing of later steps, so the playground does not draw their delays");
+        ok &= Expect(RerecordCases.EventLines(Encoding.UTF8.GetString(result.Cast!)).SequenceEqual(
+            RerecordCases.EventLines(Encoding.UTF8.GetString(plain.Cast!))), "removing keys changed the replayed cast events");
         return ok;
     }
 

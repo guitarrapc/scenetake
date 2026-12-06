@@ -384,11 +384,22 @@ internal sealed class StepOutputs
                 }
 
                 List<TimeSpan>? keyTimes = null;
-                if (element.TryGetProperty("keyTicks", out var keyTicks) && keyTicks.ValueKind == JsonValueKind.Array)
+                if (element.TryGetProperty("keyTicks", out var keyTicks))
                 {
+                    if (keyTicks.ValueKind != JsonValueKind.Array)
+                        throw new FormatException("the outputs file step's 'keyTicks' must be an array");
+
                     keyTimes = [];
+                    long previousTicks = 0;
                     foreach (var ticks in keyTicks.EnumerateArray())
-                        keyTimes.Add(TimeSpan.FromTicks(ticks.GetInt64()));
+                    {
+                        if (ticks.ValueKind != JsonValueKind.Number || !ticks.TryGetInt64(out var value))
+                            throw new FormatException("the outputs file step's 'keyTicks' must contain 64-bit integers");
+                        if (value < previousTicks)
+                            throw new FormatException("the outputs file step's 'keyTicks' must be nonnegative and in chronological order");
+                        keyTimes.Add(TimeSpan.FromTicks(value));
+                        previousTicks = value;
+                    }
                 }
 
                 return RecordedStep.Pty(run, exitCode, cursor, ptyChunks, maskedRun, folder, prompt, keyTimes);
@@ -660,11 +671,11 @@ internal sealed class StepOutputsReplay
         return kind switch
         {
             RecordedStepKind.Pipe => new CommandExecution(source.ExitCode, false, "", "", null, null, source.PipeChunks) { MaskedRun = source.MaskedRun },
-            // As a recording gives them: only for a step that has keys.
             RecordedStepKind.Pty => new CommandExecution(source.ExitCode, true, "", "", source.PtyChunks, null, null)
             {
                 PtyLeadingInitRemoved = true,
                 MaskedRun = source.MaskedRun,
+                // Edited YAML can remove the keys while still matching the recorded output.
                 ScreenKeyTimes = step.Keys.Count > 0 ? source.ScreenKeyTimes : null,
             },
             _ => new CommandExecution(source.ExitCode, true, "", "", null, null, null) { ComposedOutput = source.Composed, MaskedRun = source.MaskedRun },

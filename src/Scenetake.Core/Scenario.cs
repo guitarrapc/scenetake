@@ -834,11 +834,7 @@ internal static partial class ScenarioCast
     internal const double SettleSeconds = 0.02;
 
     /// <summary>
-    /// How long a <c>key</c> waits when no <c>sleep</c> comes before it, and typed text after a key or a <c>wait</c>:
-    /// a person looks at what the last key did, or at what came, before going on. Without it, a menu that three keys
-    /// go through showed for 12 ms, too short for any viewer. Typed text went at once until 2026-12-05, and the page
-    /// that less showed before a typed <c>G</c> was on the screen for 1 ms. A key right after typed text waited only
-    /// one typing delay until the same day, and the list fzf showed for a typed filter was gone 50 ms later.
+    /// Gives the viewer time to see what changed before the next scripted input.
     /// </summary>
     internal const double KeyPauseSeconds = 0.5;
 
@@ -931,8 +927,7 @@ internal static partial class ScenarioCast
     /// <see cref="KeyPauseSeconds"/> when no <c>sleep</c> came after the action before it. Right after typed text
     /// that time comes on top of one typing delay, as a <c>sleep</c> there does. Typed text waits
     /// <see cref="KeyPauseSeconds"/> too after a key or a wait. Assumes <see cref="FindStepInputError"/> accepted
-    /// the step. The playground draws the same delays, so the typing of later steps stays the same as on the CLI.
-    /// A wait and a key pause draw none.
+    /// the step. A wait and a key pause leave the step's typing sequence unchanged.
     /// </summary>
     internal static IReadOnlyList<KeyAction> BuildKeyActions(Dictionary<string, object?> extra, double speed, double jitter, Random rng)
     {
@@ -941,8 +936,6 @@ internal static partial class ScenarioCast
 
         var actions = new List<KeyAction>();
         var wait = 0.0;
-        // Since the last action: whether a sleep came, which sets the time of the next key, and whether it was a key
-        // or a wait, after which typed text waits the key pause.
         var slept = false;
         var afterKeyOrWait = false;
         for (var index = 0; index < list.Count; index++)
@@ -967,7 +960,6 @@ internal static partial class ScenarioCast
 
             if (entry.TryGetValue("key", out var key) && key is string name && KeyText(name) is { } keyText)
             {
-                // After typed text, wait still holds the typing delay drawn after its last character.
                 if (!slept)
                     wait += KeyPauseSeconds;
                 actions.Add(new KeyAction(wait, keyText, Entry: number));

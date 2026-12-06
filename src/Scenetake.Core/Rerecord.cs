@@ -510,7 +510,9 @@ internal sealed class Rerecorder(PreviousCast? previous, SecretMasker? masker)
         var keep = slot.KeepOutput && !same && MayKeep(slot, earlier, before, startCursor, width, height);
         (same ? Same : keep ? Kept : Changed).Add(slot);
 
-        if (slot.Clock && (keep || (same && (slot.KeepOutput || slot.Timing == earlier.Timing))))
+        // New key times belong to the new events. Reusing the earlier events would keep the times missing.
+        var addsScreenTimes = slot.ScreenTimes is not null && earlier.ScreenTimes is null;
+        if (slot.Clock && (keep || (same && (slot.KeepOutput || (slot.Timing == earlier.Timing && !addsScreenTimes)))))
         {
             // The earlier events, at their earlier offsets from the command's start, in whole milliseconds as the
             // file has them. With nothing changed before the step, they land where they were.
@@ -668,11 +670,12 @@ internal static class Rerecording
         Fnv64($"{(interactive ? "interactive" : pty ? "pty" : "pipe")}\n{(show == StepShow.Output ? "output" : "all")}\n{maskedRun}");
 
     /// <summary>
-    /// How scenetake paces a step's <c>keys</c> (<see cref="ScenarioCast.BuildKeyActions"/>), part of
-    /// <see cref="TimingHash"/>. A new number makes each step with keys take this run's timing once. 2: typed text
-    /// waits the key pause after a key or a wait (2026-12-05). 3: a key waits it after typed text too (2026-12-05).
+    /// Makes steps with scripted keys take new timing when their pacing changes.
     /// </summary>
     internal const int KeyPacing = 3;
+
+    // Manual input needs a separate version because changes to scripted keys do not affect it.
+    private const int InteractiveTimingVersion = 2;
 
     /// <summary>
     /// The keys that time a step's output, hashed. A step whose output is the same keeps its earlier timing only when
@@ -685,6 +688,7 @@ internal static class Rerecording
         bool normalizeTyping,
         double? timeout,
         bool typesKeys,
+        bool interactive,
         double typingSpeed,
         double typingJitter,
         object? keys,
@@ -693,11 +697,10 @@ internal static class Rerecording
     {
         var text = new StringBuilder();
         text.Append(CultureInfo.InvariantCulture, $"{executionDuration:R}|{timing.SilenceThreshold:R}|{timing.MaxIdle:R}|{timing.MaxDuration:R}|{timing.StreamOutput}|{normalizeTyping}|{timeout:R}");
-        // The keys a step types, and its typing speed, time its output only when it types keys. So does how scenetake
-        // paces them (KeyPacing): a step recorded before a pause was added kept its old timing.
-        if (typesKeys)
+        if (typesKeys || interactive)
         {
-            text.Append(CultureInfo.InvariantCulture, $"|{KeyPacing}|{typingSpeed:R}|{typingJitter:R}|");
+            var inputVersion = interactive ? InteractiveTimingVersion : KeyPacing;
+            text.Append(CultureInfo.InvariantCulture, $"|{inputVersion}|{typingSpeed:R}|{typingJitter:R}|");
             Describe(text, keys);
         }
 

@@ -82,7 +82,7 @@ Each step entry:
 | `prompt` | Only with `shell-prompt: true`, once the scenario has set a prompt: the prompt the shell drew before the step, as the cast shows it, masked. A replay and the playground draw it while `shell-prompt` is on, and `settings.prompt` for a step without it |
 | `cursor` | Non-interactive PTY steps on Windows only: the start cursor that scenetake reported to ConPTY, as `row` and `column` ([spec_pty.md](spec_pty.md)) |
 | `chunks` | Output in arrival order (below) |
-| `keyTicks` | PTY steps with `keys` only: when each key went out that recording again compares the screen before, in ticks since the command started. A replay and the playground play no key, so they take the times from here and write the same `st:steps` tag as the recording ([spec_scenario.md](spec_scenario.md#recording-again) → Recording again). Empty when no such key went out |
+| `keyTicks` | PTY steps with `keys` only. An array of nonnegative 64-bit integers in chronological order, with equal times allowed. Each value is the send time of a key used for screen comparison, in ticks since the command started. Replay uses these times to write the cast's `st:steps` tag ([spec_scenario.md](spec_scenario.md#recording-again) → Recording again). The array is empty when no such key went out. Older files can omit it |
 | `end` | Interactive steps only: where the step's output ends, in seconds since the command started |
 
 Each chunk, by step kind:
