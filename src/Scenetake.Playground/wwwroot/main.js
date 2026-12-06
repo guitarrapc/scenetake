@@ -373,7 +373,7 @@ const SAMPLE_NOTES = {
   pty: 'a full-screen TUI in a PTY',
   sl: 'the steam locomotive, drawn with curses',
   vim: 'vim edited by scripted keys, then git diff, on an image',
-  quickstart: 'the README quick start',
+  quickstart: 'the README quick start: init, record, and an mp4',
   resize: 'a v2 cast that resizes the terminal',
   scenario_format: 'every scenario key in one file',
   speed: 'one recording as recorded and at 2x (try --speed)',

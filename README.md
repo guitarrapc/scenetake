@@ -117,7 +117,7 @@ sudo apt install ffmpeg
 
 ### Record a demo
 
-![](samples/quickstart.svg)
+![](samples/showcase/quickstart.svg)
 
 Make a starter scenario, scenario.yaml:
 

@@ -118,7 +118,7 @@ sudo apt install ffmpeg
 
 ### 録画する
 
-![](samples/quickstart.svg)
+![](samples/showcase/quickstart.svg)
 
 ひな形のシナリオscenario.yamlを作ります。
 

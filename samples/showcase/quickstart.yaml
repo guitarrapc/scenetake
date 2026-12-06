@@ -30,10 +30,13 @@ steps:
     run: scenetake init
     pty: true
   - name: "[bright-cyan]Its steps are the commands to record"
-    run: bat -S -r 67:79 scenario.yaml
+    run: bat -P -r 67:79 scenario.yaml   # -P: no pager. With -S, less stayed open even when the lines fit
+    timeout: 10
     pty: true
     post-delay: 3.5
   - clear: true
+    pre-delay: 0
+    post-delay: 0.3
   - name: "[bright-cyan]Record it"
     run: scenetake scenario.yaml
     pty: true

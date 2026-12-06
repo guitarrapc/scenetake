@@ -1,391 +1,379 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="976.8" height="586" viewBox="0 0 976.8 586" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Quickstart">
+<svg xmlns="http://www.w3.org/2000/svg" width="1076" height="586" viewBox="0 0 1076 586" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Quickstart">
 <style>
 text { font-family: ui-monospace, "Cascadia Mono", "Cascadia Code", "JetBrains Mono", "Noto Sans Mono", SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-size: 16px; white-space: pre; }
 text { dominant-baseline: alphabetic; }
 .bg,rect:not([class]) { shape-rendering: crispEdges; }
-.l { visibility: hidden; animation: 24.958s step-start infinite; }
+.l { visibility: hidden; animation: 23.358s step-start infinite; }
 .c { fill: #d0d0d0; fill-opacity: 0.5; }
-.y{transform:translate(0,85.2px)}
+.g{transform:translate(0,85.2px)}
 .b{transform:translate(0,105.2px)}
-.ag{transform:translate(0,125.2px)}
-.z{transform:translate(0,145.2px)}
-.e{transform:translate(0,165.2px)}
-.ad{transform:translate(0,185.2px)}
-.ae{transform:translate(0,205.2px)}
-.af{transform:translate(0,225.2px)}
-.aa{transform:translate(0,245.2px)}
-.k{transform:translate(0,265.2px)}
-.ab{transform:translate(0,285.2px)}
-.n{transform:translate(0,305.2px)}
-.o{transform:translate(0,325.2px)}
-.q{transform:translate(0,345.2px)}
-.r{transform:translate(0,365.2px)}
-.s{transform:translate(0,385.2px)}
-.t{transform:translate(0,405.2px)}
-.u{transform:translate(0,425.2px)}
-.ac{transform:translate(0,445.2px)}
-.v{transform:translate(0,465.2px)}
-.w{transform:translate(0,485.2px)}
-.x{transform:translate(0,505.2px)}
+.ae{transform:translate(0,125.2px)}
+.h{transform:translate(0,145.2px)}
+.d{transform:translate(0,165.2px)}
+.ab{transform:translate(0,185.2px)}
+.ac{transform:translate(0,205.2px)}
+.k{transform:translate(0,225.2px)}
+.n{transform:translate(0,245.2px)}
+.af{transform:translate(0,265.2px)}
+.p{transform:translate(0,285.2px)}
+.q{transform:translate(0,305.2px)}
+.s{transform:translate(0,325.2px)}
+.t{transform:translate(0,345.2px)}
+.u{transform:translate(0,365.2px)}
+.v{transform:translate(0,385.2px)}
+.w{transform:translate(0,405.2px)}
+.ag{transform:translate(0,425.2px)}
+.x{transform:translate(0,445.2px)}
+.y{transform:translate(0,465.2px)}
+.z{transform:translate(0,485.2px)}
+.aa{transform:translate(0,505.2px)}
 .ah{transform:translate(0,525.2px)}
-.ai{transform:translate(0,545.2px)}
+.ad{transform:translate(0,545.2px)}
 .a{fill:#7dd6cf}
-.d{fill:#e66e6c}
-.f{fill:#839496}
-.g{fill:#fafafa}
-.h{fill:#F92672}
-.i{fill:#F8F8F2}
-.j{fill:#75715E}
-.m{fill:#E6DB74}
-.p{fill:#BE84FF}
-@keyframes b4{22.545878%{visibility:visible}}
-.b4{animation-name:b4}
-@keyframes b5{4.207068%{visibility:visible}}
-.b6{animation-delay:0.05s;animation-name:b5}
-@keyframes ba{0.216364%{visibility:visible}}
-.b7{animation-delay:1.1s;animation-name:ba}
-@keyframes au{0.224377%{visibility:visible}}
-.b8{animation-delay:1.154s;animation-name:au}
-@keyframes ax{0.192324%{visibility:visible}}
-.b9{animation-delay:1.21s;animation-name:ax}
-@keyframes a2{0.17229%{visibility:visible}}
-.ca{animation-delay:1.258s;animation-name:a2}
-@keyframes cb{0.260438%{visibility:visible}}
-.cc{animation-delay:1.301s;animation-name:cb}
-@keyframes ay{0.156263%{visibility:visible}}
-.cd{animation-delay:1.366s;animation-name:ay}
-@keyframes ar{0.236398%{visibility:visible}}
-.ce{animation-delay:1.405s;animation-name:ar}
-@keyframes av{0.240404%{visibility:visible}}
-.cf{animation-delay:1.464s;animation-name:av}
-@keyframes cg{0.436734%{visibility:visible}}
-.ch{animation-delay:1.524s;animation-name:cg}
-@keyframes a3{0.212357%{visibility:visible}}
-.ci{animation-delay:1.633s;animation-name:a3}
-@keyframes a4{0.220371%{visibility:visible}}
-.cj{animation-delay:1.686s;animation-name:a4}
-@keyframes a5{0.256431%{visibility:visible}}
-.ck{animation-delay:1.741s;animation-name:a5}
-@keyframes cl{15.313728%{visibility:visible}}
-.cm{animation-delay:1.805s;animation-name:cl}
-@keyframes cn{14.259957%{visibility:visible}}
-.co{animation-delay:2.068s;animation-name:cn}
-@keyframes cp{8.245854%{visibility:visible}}
-.cq{animation-delay:3.569s;animation-name:cp}
-@keyframes az{2.203703%{visibility:visible}}
-.bb{animation-delay:3.619s;animation-name:az}
-.cr{animation-delay:4.169s;animation-name:ay}
-@keyframes as{0.188317%{visibility:visible}}
-.cs{animation-delay:4.208s;animation-name:as}
-@keyframes ct{0.476802%{visibility:visible}}
-.cu{animation-delay:4.255s;animation-name:ct}
-.cv{animation-delay:4.374s;animation-name:av}
-@keyframes cw{0.424714%{visibility:visible}}
-.cx{animation-delay:4.434s;animation-name:cw}
-.cy{animation-delay:4.54s;animation-name:ar}
-.cz{animation-delay:4.599s;animation-name:av}
-.c0{animation-delay:4.659s;animation-name:ay}
-@keyframes bc{0.144243%{visibility:visible}}
-.c1{animation-delay:4.698s;animation-name:bc}
-@keyframes c2{0.328552%{visibility:visible}}
-.c3{animation-delay:4.734s;animation-name:c2}
-.c4{animation-delay:4.816s;animation-name:au}
-.c5{animation-delay:4.872s;animation-name:a4}
-@keyframes a0{0.208351%{visibility:visible}}
-.c6{animation-delay:4.927s;animation-name:a0}
-.c7{animation-delay:4.979s;animation-name:au}
-.c8{animation-delay:5.035s;animation-name:av}
-@keyframes bd{0.168283%{visibility:visible}}
-.c9{animation-delay:5.095s;animation-name:bd}
-@keyframes ap{0.228384%{visibility:visible}}
-.da{animation-delay:5.137s;animation-name:ap}
-.db{animation-delay:5.194s;animation-name:bc}
-@keyframes dc{0.176297%{visibility:visible}}
-.dd{animation-delay:5.23s;animation-name:dc}
-.de{animation-delay:5.274s;animation-name:ax}
-@keyframes a6{0.16027%{visibility:visible}}
-.df{animation-delay:5.322s;animation-name:a6}
-@keyframes at{0.164276%{visibility:visible}}
-.dg{animation-delay:5.362s;animation-name:at}
-@keyframes dh{0.897508%{visibility:visible}}
-.di{animation-delay:5.403s;animation-name:dh}
-@keyframes dj{0.004007%{visibility:visible}}
-.an{animation-delay:5.626s;animation-name:dj}
-@keyframes dk{16.155141%{visibility:visible}}
-.aj{animation-delay:5.627s;animation-name:dk}
-@keyframes dl{6.010097%{visibility:visible}}
-.dm{animation-delay:9.659s;animation-name:dl}
-@keyframes dn{29.918263%{visibility:visible}}
-.do{animation-delay:11.159s;animation-name:dn}
-.be{animation-delay:11.209s;animation-name:az}
-.bf{animation-delay:11.759s;animation-name:at}
-@keyframes a7{0.252425%{visibility:visible}}
-.bh{animation-delay:11.8s;animation-name:a7}
-@keyframes bi{0.232391%{visibility:visible}}
-.bj{animation-delay:11.863s;animation-name:bi}
-@keyframes bk{0.140236%{visibility:visible}}
-.bl{animation-delay:11.921s;animation-name:bk}
-.bm{animation-delay:11.956s;animation-name:ar}
-.bn{animation-delay:12.015s;animation-name:a5}
-.bo{animation-delay:12.079s;animation-name:bd}
-.bp{animation-delay:12.121s;animation-name:ar}
-@keyframes dp{0.416701%{visibility:visible}}
-.dq{animation-delay:12.18s;animation-name:dp}
-.dr{animation-delay:12.284s;animation-name:bk}
-@keyframes bq{0.18431%{visibility:visible}}
-.ds{animation-delay:12.319s;animation-name:bq}
-@keyframes dt{0.244411%{visibility:visible}}
-.du{animation-delay:12.365s;animation-name:dt}
-@keyframes a1{0.204344%{visibility:visible}}
-.dv{animation-delay:12.426s;animation-name:a1}
-.dw{animation-delay:12.477s;animation-name:as}
-.dx{animation-delay:12.524s;animation-name:a1}
-.dy{animation-delay:12.575s;animation-name:a0}
-@keyframes a8{0.180303%{visibility:visible}}
-.dz{animation-delay:12.627s;animation-name:a8}
-.d0{animation-delay:12.672s;animation-name:as}
-.d1{animation-delay:12.719s;animation-name:ap}
-.d2{animation-delay:12.776s;animation-name:ar}
-.d3{animation-delay:12.835s;animation-name:a5}
-@keyframes d4{22.946551%{visibility:visible}}
-.d5{animation-delay:12.899s;animation-name:d4}
-@keyframes d6{21.952881%{visibility:visible}}
-.d7{animation-delay:13.147s;animation-name:d6}
-@keyframes d8{21.688437%{visibility:visible}}
-.d9{animation-delay:13.213s;animation-name:d8}
-@keyframes ea{21.496114%{visibility:visible}}
-.eb{animation-delay:13.261s;animation-name:ea}
-@keyframes ec{21.436013%{visibility:visible}}
-.ed{animation-delay:13.276s;animation-name:ec}
-@keyframes ee{21.331838%{visibility:visible}}
-.ef{animation-delay:13.302s;animation-name:ee}
-@keyframes eg{21.295777%{visibility:visible}}
-.eh{animation-delay:13.311s;animation-name:eg}
-@keyframes ei{21.087427%{visibility:visible}}
-.ej{animation-delay:13.363s;animation-name:ei}
-@keyframes ek{21.079414%{visibility:visible}}
-.aq{animation-delay:13.365s;animation-name:ek}
-@keyframes el{21.03534%{visibility:visible}}
-.em{animation-delay:13.376s;animation-name:el}
-@keyframes en{20.822983%{visibility:visible}}
-.br{animation-delay:13.429s;animation-name:en}
-@keyframes eo{10.806155%{visibility:visible}}
-.ep{animation-delay:15.929s;animation-name:eo}
-.bs{animation-delay:15.979s;animation-name:az}
-.bt{animation-delay:16.529s;animation-name:as}
-.bu{animation-delay:16.576s;animation-name:ba}
-.bv{animation-delay:16.63s;animation-name:a8}
-@keyframes aw{0.200337%{visibility:visible}}
-.bw{animation-delay:16.675s;animation-name:aw}
-.bx{animation-delay:16.725s;animation-name:a2}
-@keyframes eq{0.152256%{visibility:visible}}
-.by{animation-delay:16.768s;animation-name:eq}
-.bz{animation-delay:16.806s;animation-name:bi}
-.b0{animation-delay:16.864s;animation-name:av}
-@keyframes er{0.336566%{visibility:visible}}
-.es{animation-delay:16.924s;animation-name:er}
-.et{animation-delay:17.008s;animation-name:as}
-.eu{animation-delay:17.055s;animation-name:a8}
-@keyframes ev{0.384647%{visibility:visible}}
-.ew{animation-delay:17.1s;animation-name:ev}
-.ex{animation-delay:17.196s;animation-name:ay}
-.ey{animation-delay:17.235s;animation-name:a1}
-.ez{animation-delay:17.286s;animation-name:a1}
-.e0{animation-delay:17.337s;animation-name:a7}
-.e1{animation-delay:17.4s;animation-name:ax}
-.e2{animation-delay:17.448s;animation-name:ap}
-.e3{animation-delay:17.505s;animation-name:ar}
-@keyframes b1{0.14825%{visibility:visible}}
-.e4{animation-delay:17.564s;animation-name:b1}
-.e5{animation-delay:17.601s;animation-name:a6}
-.e6{animation-delay:17.641s;animation-name:ap}
-.e7{animation-delay:17.698s;animation-name:bq}
-.e8{animation-delay:17.744s;animation-name:ap}
-@keyframes e9{3.305554%{visibility:visible}}
-.fa{animation-delay:17.801s;animation-name:e9}
-@keyframes fb{2.331918%{visibility:visible}}
-.fc{animation-delay:18.044s;animation-name:fb}
-@keyframes fd{8.542352%{visibility:visible}}
-.al{animation-delay:18.626s;animation-name:fd}
-.b2{animation-delay:20.126s;animation-name:az}
-.fe{animation-delay:20.676s;animation-name:at}
-.ff{animation-delay:20.717s;animation-name:at}
-@keyframes a9{0.801347%{visibility:visible}}
-.ak{animation-delay:20.758s;animation-name:a9}
-@keyframes am{83.973074%{visibility:hidden}to{visibility:visible}}
-.am{animation-name:am}
-.aw{animation-name:aw}
-.fg{animation-delay:1.524s;animation-name:a0}
-.fh{animation-delay:1.576s;animation-name:ap}
-.fi{animation-delay:1.805s;animation-name:a7}
-.fj{animation-delay:1.868s;animation-name:a9}
-@keyframes fk{6.014104%{visibility:visible}}
-.fl{animation-delay:2.068s;animation-name:fk}
-.fm{animation-delay:3.569s;animation-name:aw}
-@keyframes fn{0.248418%{visibility:visible}}
-.fo{animation-delay:4.255s;animation-name:fn}
-.fp{animation-delay:4.317s;animation-name:ap}
-@keyframes b3{0.19633%{visibility:visible}}
-.fq{animation-delay:4.434s;animation-name:b3}
-.fr{animation-delay:4.483s;animation-name:ap}
-.fs{animation-delay:4.734s;animation-name:at}
-.ft{animation-delay:4.775s;animation-name:at}
-.fu{animation-delay:5.403s;animation-name:au}
-@keyframes fv{0.669125%{visibility:visible}}
-.fw{animation-delay:5.459s;animation-name:fv}
-.fx{animation-delay:11.159s;animation-name:aw}
-.fy{animation-delay:12.18s;animation-name:a4}
-.fz{animation-delay:12.235s;animation-name:b3}
-.f0{animation-delay:12.899s;animation-name:a3}
-@keyframes f1{0.781313%{visibility:visible}}
-.f2{animation-delay:12.952s;animation-name:f1}
-@keyframes f3{0.264445%{visibility:visible}}
-.f4{animation-delay:13.147s;animation-name:f3}
-.f5{animation-delay:13.213s;animation-name:ax}
-@keyframes f6{0.060101%{visibility:visible}}
-.f7{animation-delay:13.261s;animation-name:f6}
-@keyframes f8{0.104176%{visibility:visible}}
-.f9{animation-delay:13.276s;animation-name:f8}
-@keyframes ga{0.036061%{visibility:visible}}
-.gb{animation-delay:13.302s;animation-name:ga}
-.gc{animation-delay:13.311s;animation-name:a0}
-@keyframes gd{0.008014%{visibility:visible}}
-.ge{animation-delay:13.363s;animation-name:gd}
-@keyframes gf{0.044075%{visibility:visible}}
-.gg{animation-delay:13.365s;animation-name:gf}
-.gh{animation-delay:13.376s;animation-name:a3}
-@keyframes gi{10.016829%{visibility:visible}}
-.gj{animation-delay:13.429s;animation-name:gi}
-.gk{animation-delay:15.929s;animation-name:aw}
-.gl{animation-delay:16.924s;animation-name:as}
-.gm{animation-delay:16.971s;animation-name:b1}
-.gn{animation-delay:17.1s;animation-name:au}
-.go{animation-delay:17.156s;animation-name:a6}
-.gp{animation-delay:17.801s;animation-name:a2}
-.gq{animation-delay:17.844s;animation-name:a9}
-@keyframes gr{8.342015%{visibility:visible}}
-.gs{animation-delay:18.044s;animation-name:gr}
-.ao{visibility:visible}
+.e{fill:#839496}
+.f{fill:#fafafa}
+.i{fill:#F92672}
+.j{fill:#F8F8F2}
+.m{fill:#75715E}
+.o{fill:#E6DB74}
+.r{fill:#BE84FF}
+@keyframes b5{24.625397%{visibility:visible}}
+.b5{animation-name:b5}
+@keyframes b6{4.495248%{visibility:visible}}
+.b7{animation-delay:0.05s;animation-name:b6}
+@keyframes a8{0.17981%{visibility:visible}}
+.b8{animation-delay:1.1s;animation-name:a8}
+@keyframes a2{0.171248%{visibility:visible}}
+.b9{animation-delay:1.142s;animation-name:a2}
+@keyframes at{0.256872%{visibility:visible}}
+.ca{animation-delay:1.182s;animation-name:at}
+@keyframes au{0.205498%{visibility:visible}}
+.cb{animation-delay:1.242s;animation-name:au}
+@keyframes av{0.188373%{visibility:visible}}
+.cc{animation-delay:1.29s;animation-name:av}
+@keyframes aw{0.222622%{visibility:visible}}
+.cd{animation-delay:1.334s;animation-name:aw}
+@keyframes ax{0.158404%{visibility:visible}}
+.ce{animation-delay:1.386s;animation-name:ax}
+@keyframes ar{0.273997%{visibility:visible}}
+.cf{animation-delay:1.423s;animation-name:ar}
+@keyframes a9{0.445244%{visibility:visible}}
+.cg{animation-delay:1.487s;animation-name:a9}
+@keyframes ch{0.278278%{visibility:visible}}
+.ci{animation-delay:1.591s;animation-name:ch}
+.cj{animation-delay:1.656s;animation-name:ar}
+@keyframes ay{0.184092%{visibility:visible}}
+.ck{animation-delay:1.72s;animation-name:ay}
+@keyframes cl{17.077661%{visibility:visible}}
+.cm{animation-delay:1.763s;animation-name:cl}
+@keyframes cn{16.02877%{visibility:visible}}
+.co{animation-delay:2.008s;animation-name:cn}
+@keyframes cp{9.585581%{visibility:visible}}
+.cq{animation-delay:3.513s;animation-name:cp}
+@keyframes az{2.354654%{visibility:visible}}
+.ba{animation-delay:3.563s;animation-name:az}
+@keyframes bb{0.154123%{visibility:visible}}
+.cr{animation-delay:4.113s;animation-name:bb}
+@keyframes am{0.244028%{visibility:visible}}
+.cs{animation-delay:4.149s;animation-name:am}
+@keyframes ct{0.440963%{visibility:visible}}
+.cu{animation-delay:4.206s;animation-name:ct}
+@keyframes a3{0.248309%{visibility:visible}}
+.cv{animation-delay:4.309s;animation-name:a3}
+@keyframes cw{0.436682%{visibility:visible}}
+.cx{animation-delay:4.367s;animation-name:cw}
+@keyframes aq{0.218341%{visibility:visible}}
+.cy{animation-delay:4.469s;animation-name:aq}
+@keyframes cz{0.509462%{visibility:visible}}
+.c0{animation-delay:4.52s;animation-name:cz}
+@keyframes a0{0.192654%{visibility:visible}}
+.c1{animation-delay:4.639s;animation-name:a0}
+.c2{animation-delay:4.684s;animation-name:ax}
+.c3{animation-delay:4.721s;animation-name:ay}
+@keyframes an{0.252591%{visibility:visible}}
+.c4{animation-delay:4.764s;animation-name:an}
+@keyframes c5{0.483775%{visibility:visible}}
+.c6{animation-delay:4.823s;animation-name:c5}
+.c7{animation-delay:4.936s;animation-name:av}
+@keyframes a4{0.196935%{visibility:visible}}
+.c8{animation-delay:4.98s;animation-name:a4}
+.c9{animation-delay:5.026s;animation-name:at}
+.da{animation-delay:5.086s;animation-name:av}
+@keyframes ao{0.21406%{visibility:visible}}
+.db{animation-delay:5.13s;animation-name:ao}
+.dc{animation-delay:5.18s;animation-name:au}
+@keyframes dd{0.265434%{visibility:visible}}
+.de{animation-delay:5.228s;animation-name:dd}
+.df{animation-delay:5.29s;animation-name:bb}
+@keyframes bc{0.261153%{visibility:visible}}
+.dg{animation-delay:5.326s;animation-name:bc}
+.dh{animation-delay:5.387s;animation-name:aw}
+.di{animation-delay:5.439s;animation-name:aw}
+@keyframes a5{0.166967%{visibility:visible}}
+.dj{animation-delay:5.491s;animation-name:a5}
+@keyframes dk{0.950424%{visibility:visible}}
+.dl{animation-delay:5.53s;animation-name:dk}
+@keyframes bd{0.004282%{visibility:visible}}
+.a1{animation-delay:5.751s;animation-name:bd}
+@keyframes dm{15.134002%{visibility:visible}}
+.ai{animation-delay:5.752s;animation-name:dm}
+@keyframes dn{1.284357%{visibility:visible}}
+.do{animation-delay:9.287s;animation-name:dn}
+@keyframes dp{40.975255%{visibility:visible}}
+.dq{animation-delay:9.587s;animation-name:dp}
+.be{animation-delay:9.637s;animation-name:az}
+@keyframes a6{0.175529%{visibility:visible}}
+.bf{animation-delay:10.187s;animation-name:a6}
+@keyframes a7{0.269715%{visibility:visible}}
+.bh{animation-delay:10.228s;animation-name:a7}
+.bi{animation-delay:10.291s;animation-name:a3}
+@keyframes bj{0.149842%{visibility:visible}}
+.bk{animation-delay:10.349s;animation-name:bj}
+.bl{animation-delay:10.384s;animation-name:an}
+.bm{animation-delay:10.443s;animation-name:ar}
+.bn{animation-delay:10.507s;animation-name:a8}
+.bo{animation-delay:10.549s;animation-name:an}
+.dr{animation-delay:10.608s;animation-name:a9}
+.ds{animation-delay:10.712s;animation-name:bj}
+.dt{animation-delay:10.747s;animation-name:a4}
+.du{animation-delay:10.793s;animation-name:bc}
+.dv{animation-delay:10.854s;animation-name:aq}
+@keyframes as{0.201216%{visibility:visible}}
+.dw{animation-delay:10.905s;animation-name:as}
+.dx{animation-delay:10.952s;animation-name:aq}
+.dy{animation-delay:11.003s;animation-name:aw}
+.dz{animation-delay:11.055s;animation-name:a0}
+.d0{animation-delay:11.1s;animation-name:as}
+.d1{animation-delay:11.147s;animation-name:am}
+.d2{animation-delay:11.204s;animation-name:an}
+.d3{animation-delay:11.263s;animation-name:ar}
+@keyframes d4{33.525987%{visibility:visible}}
+.d5{animation-delay:11.327s;animation-name:d4}
+@keyframes d6{32.464253%{visibility:visible}}
+.d7{animation-delay:11.575s;animation-name:d6}
+@keyframes d8{32.156007%{visibility:visible}}
+.d9{animation-delay:11.647s;animation-name:d8}
+@keyframes ea{32.027571%{visibility:visible}}
+.eb{animation-delay:11.677s;animation-name:ea}
+@keyframes ec{31.963354%{visibility:visible}}
+.ed{animation-delay:11.692s;animation-name:ec}
+@keyframes ee{31.852043%{visibility:visible}}
+.ef{animation-delay:11.718s;animation-name:ee}
+@keyframes eg{31.813512%{visibility:visible}}
+.eh{animation-delay:11.727s;animation-name:eg}
+@keyframes ei{31.608015%{visibility:visible}}
+.ej{animation-delay:11.775s;animation-name:ei}
+@keyframes ek{31.603734%{visibility:visible}}
+.ap{animation-delay:11.776s;animation-name:ek}
+@keyframes el{31.359706%{visibility:visible}}
+.bp{animation-delay:11.833s;animation-name:el}
+@keyframes em{20.656735%{visibility:visible}}
+.en{animation-delay:14.333s;animation-name:em}
+.bq{animation-delay:14.383s;animation-name:az}
+.br{animation-delay:14.933s;animation-name:as}
+@keyframes eo{0.231185%{visibility:visible}}
+.bs{animation-delay:14.98s;animation-name:eo}
+.bt{animation-delay:15.034s;animation-name:a0}
+.bu{animation-delay:15.079s;animation-name:ao}
+.bv{animation-delay:15.129s;animation-name:ay}
+@keyframes ep{0.162686%{visibility:visible}}
+.bw{animation-delay:15.172s;animation-name:ep}
+.bx{animation-delay:15.21s;animation-name:a3}
+.by{animation-delay:15.268s;animation-name:at}
+@keyframes eq{0.35962%{visibility:visible}}
+.er{animation-delay:15.328s;animation-name:eq}
+.es{animation-delay:15.412s;animation-name:as}
+.et{animation-delay:15.459s;animation-name:a0}
+@keyframes eu{0.410995%{visibility:visible}}
+.ev{animation-delay:15.504s;animation-name:eu}
+.ew{animation-delay:15.6s;animation-name:a5}
+.ex{animation-delay:15.639s;animation-name:aq}
+.ey{animation-delay:15.69s;animation-name:aq}
+.ez{animation-delay:15.741s;animation-name:a7}
+.e0{animation-delay:15.804s;animation-name:au}
+.e1{animation-delay:15.852s;animation-name:am}
+.e2{animation-delay:15.909s;animation-name:an}
+.e3{animation-delay:15.968s;animation-name:ax}
+.e4{animation-delay:16.005s;animation-name:a2}
+.e5{animation-delay:16.045s;animation-name:am}
+.e6{animation-delay:16.102s;animation-name:a4}
+.e7{animation-delay:16.148s;animation-name:am}
+@keyframes e8{12.64235%{visibility:visible}}
+.e9{animation-delay:16.205s;animation-name:e8}
+@keyframes fa{11.602021%{visibility:visible}}
+.fb{animation-delay:16.448s;animation-name:fa}
+@keyframes fc{9.131775%{visibility:visible}}
+.bz{animation-delay:17.025s;animation-name:fc}
+.b0{animation-delay:18.526s;animation-name:az}
+.fd{animation-delay:19.076s;animation-name:a6}
+.fe{animation-delay:19.117s;animation-name:a6}
+@keyframes b1{0.856238%{visibility:visible}}
+.aj{animation-delay:19.158s;animation-name:b1}
+@keyframes ak{82.875246%{visibility:hidden}to{visibility:visible}}
+.ak{animation-name:ak}
+.ao{animation-name:ao}
+@keyframes b2{0.226903%{visibility:visible}}
+.ff{animation-delay:1.487s;animation-name:b2}
+.fg{animation-delay:1.54s;animation-name:aq}
+.fh{animation-delay:1.763s;animation-name:ao}
+@keyframes b3{0.834832%{visibility:visible}}
+.fi{animation-delay:1.813s;animation-name:b3}
+@keyframes fj{6.443189%{visibility:visible}}
+.fk{animation-delay:2.008s;animation-name:fj}
+.fl{animation-delay:3.513s;animation-name:ao}
+.fm{animation-delay:4.206s;animation-name:av}
+.fn{animation-delay:4.25s;animation-name:an}
+.fo{animation-delay:4.367s;animation-name:a7}
+.fp{animation-delay:4.43s;animation-name:a5}
+.fq{animation-delay:4.52s;animation-name:an}
+.fr{animation-delay:4.579s;animation-name:at}
+.fs{animation-delay:4.823s;animation-name:ar}
+@keyframes b4{0.209779%{visibility:visible}}
+.ft{animation-delay:4.887s;animation-name:b4}
+.fu{animation-delay:5.53s;animation-name:am}
+@keyframes fv{0.702115%{visibility:visible}}
+.fw{animation-delay:5.587s;animation-name:fv}
+.fx{animation-delay:9.587s;animation-name:ao}
+@keyframes fy{0.235466%{visibility:visible}}
+.fz{animation-delay:10.608s;animation-name:fy}
+.f0{animation-delay:10.663s;animation-name:b4}
+.f1{animation-delay:11.327s;animation-name:b2}
+.f2{animation-delay:11.38s;animation-name:b3}
+@keyframes f3{0.308246%{visibility:visible}}
+.f4{animation-delay:11.575s;animation-name:f3}
+@keyframes f5{0.128436%{visibility:visible}}
+.f6{animation-delay:11.647s;animation-name:f5}
+@keyframes f7{0.064218%{visibility:visible}}
+.f8{animation-delay:11.677s;animation-name:f7}
+@keyframes f9{0.111311%{visibility:visible}}
+.ga{animation-delay:11.692s;animation-name:f9}
+@keyframes gb{0.038531%{visibility:visible}}
+.gc{animation-delay:11.718s;animation-name:gb}
+.gd{animation-delay:11.727s;animation-name:au}
+.ge{animation-delay:11.775s;animation-name:bd}
+.gf{animation-delay:11.776s;animation-name:am}
+@keyframes gg{10.702972%{visibility:visible}}
+.gh{animation-delay:11.833s;animation-name:gg}
+.gi{animation-delay:14.333s;animation-name:ao}
+.gj{animation-delay:15.328s;animation-name:as}
+.gk{animation-delay:15.375s;animation-name:ax}
+@keyframes gl{0.239747%{visibility:visible}}
+.gm{animation-delay:15.504s;animation-name:gl}
+.gn{animation-delay:15.56s;animation-name:a2}
+.go{animation-delay:16.205s;animation-name:ay}
+.gp{animation-delay:16.248s;animation-name:b1}
+@keyframes gq{2.470246%{visibility:visible}}
+.gr{animation-delay:16.448s;animation-name:gq}
+@keyframes gs{6.426064%{visibility:visible}}
+.gt{animation-delay:17.025s;animation-name:gs}
+.al{visibility:visible}
 </style>
 <defs>
-<filter id="window-shadow" filterUnits="userSpaceOnUse" x="0" y="0" width="976.8" height="586"><feDropShadow dx="0" dy="10" stdDeviation="14" flood-opacity="0.45"/></filter>
+<filter id="window-shadow" filterUnits="userSpaceOnUse" x="0" y="0" width="1076" height="586"><feDropShadow dx="0" dy="10" stdDeviation="14" flood-opacity="0.45"/></filter>
 <linearGradient id="desktop" x1="0" y1="0" x2="1" y2="1">
 <stop offset="0" stop-color="#1e3c72"/>
 <stop offset="1" stop-color="#2a5298"/>
 </linearGradient>
 <rect id="c" class="c" width="9.92" height="20"/>
-<mask id="viewport-mask" x="0" y="0" width="976.8" height="586" maskUnits="userSpaceOnUse">
-<path d="M 32,66 H 944.8 V 546 A 8,8 0 0 1 936.8,554 H 40 A 8,8 0 0 1 32,546 Z" class="l ao viewport-mask-0" fill="white"/>
+<mask id="viewport-mask" x="0" y="0" width="1076" height="586" maskUnits="userSpaceOnUse">
+<path d="M 32,66 H 1044 V 546 A 8,8 0 0 1 1036,554 H 40 A 8,8 0 0 1 32,546 Z" class="l al viewport-mask-0" fill="white"/>
 </mask>
 </defs>
-<rect x="0" y="0" width="976.8" height="586" fill="url(#desktop)"/>
-<rect class="l ao viewport-chrome-0" x="32" y="32" width="912.8" height="522" rx="8" ry="8" fill="#000" filter="url(#window-shadow)"/>
-<rect class="l ao viewport-chrome-0" x="32" y="32" width="912.8" height="522" rx="8" ry="8" fill="none" stroke="#1a1a1a" stroke-width="1"/>
-<path class="l ao viewport-chrome-0" d="M 40,32 H 936.8 Q 944.8,32 944.8,40 V 66 H 32 V 40 Q 32,32 40,32 Z" fill="#323232"/>
-<line class="l ao viewport-chrome-0" x1="32" y1="66" x2="944.8" y2="66" stroke="#1a1a1a" stroke-width="1"/>
-<text class="l ao viewport-chrome-0" x="488.4" y="53.5" style="font:bold 13px -apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI','Helvetica Neue',Helvetica,Arial,'Noto Sans','DejaVu Sans',sans-serif" text-anchor="middle" fill="#c8c8c8">Quickstart</text>
-<circle class="l ao viewport-chrome-0" cx="54" cy="49" r="8" fill="#ff5f57"/>
-<circle class="l ao viewport-chrome-0" cx="80" cy="49" r="8" fill="#febc2e"/>
-<circle class="l ao viewport-chrome-0" cx="106" cy="49" r="8" fill="#28c840"/>
+<rect x="0" y="0" width="1076" height="586" fill="url(#desktop)"/>
+<rect class="l al viewport-chrome-0" x="32" y="32" width="1012" height="522" rx="8" ry="8" fill="#000" filter="url(#window-shadow)"/>
+<rect class="l al viewport-chrome-0" x="32" y="32" width="1012" height="522" rx="8" ry="8" fill="none" stroke="#1a1a1a" stroke-width="1"/>
+<path class="l al viewport-chrome-0" d="M 40,32 H 1036 Q 1044,32 1044,40 V 66 H 32 V 40 Q 32,32 40,32 Z" fill="#323232"/>
+<line class="l al viewport-chrome-0" x1="32" y1="66" x2="1044" y2="66" stroke="#1a1a1a" stroke-width="1"/>
+<text class="l al viewport-chrome-0" x="538" y="53.5" style="font:bold 13px -apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI','Helvetica Neue',Helvetica,Arial,'Noto Sans','DejaVu Sans',sans-serif" text-anchor="middle" fill="#c8c8c8">Quickstart</text>
+<circle class="l al viewport-chrome-0" cx="54" cy="49" r="8" fill="#ff5f57"/>
+<circle class="l al viewport-chrome-0" cx="80" cy="49" r="8" fill="#febc2e"/>
+<circle class="l al viewport-chrome-0" cx="106" cy="49" r="8" fill="#28c840"/>
 <g mask="url(#viewport-mask)" fill="#d0d0d0">
-<rect class="bg l ao viewport-bg-0" x="32" y="66" width="912.8" height="488" fill="#282c34"/>
-<text class="l b4 a" x="42" y="85.2" textLength="178.56"># Start a scenario</text>
-<g class="l b6"><g id="r1"><text class="a" x="42 51.92 61.84 71.76 81.68 91.6" y="105.2">my-app</text><text x="111.44" y="105.2">$</text></g><use href="#c" x="131.28" y="90"/></g>
-<g class="l b7 b"><g id="r2"><text class="a" x="42 51.92 61.84 71.76 81.68 91.6">my-app</text><text x="111.44 131.28">$s</text></g><use href="#c" x="141.2" y="-15.2"/></g>
-<g class="l b8 b"><g id="r3"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="39.68">$ sc</text></g><use href="#c" x="151.12" y="-15.2"/></g>
-<g class="l b9 b"><g id="r4"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="49.6">$ sce</text></g><use href="#c" x="161.04" y="-15.2"/></g>
-<g class="l ca b"><g id="r5"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="59.52">$ scen</text></g><use href="#c" x="170.96" y="-15.2"/></g>
+<rect class="bg l al viewport-bg-0" x="32" y="66" width="1012" height="488" fill="#282c34"/>
+<text class="l b5 a" x="42" y="85.2" textLength="178.56"># Start a scenario</text>
+<g class="l b7"><g id="r1"><text class="a" x="42 51.92 61.84 71.76 81.68 91.6" y="105.2">my-app</text><text x="111.44" y="105.2">$</text></g><use href="#c" x="131.28" y="90"/></g>
+<g class="l b8 b"><g id="r2"><text class="a" x="42 51.92 61.84 71.76 81.68 91.6">my-app</text><text x="111.44 131.28">$s</text></g><use href="#c" x="141.2" y="-15.2"/></g>
+<g class="l b9 b"><g id="r3"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="39.68">$ sc</text></g><use href="#c" x="151.12" y="-15.2"/></g>
+<g class="l ca b"><g id="r4"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="49.6">$ sce</text></g><use href="#c" x="161.04" y="-15.2"/></g>
+<g class="l cb b"><g id="r5"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="59.52">$ scen</text></g><use href="#c" x="170.96" y="-15.2"/></g>
 <g class="l cc b"><g id="r6"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="69.44">$ scene</text></g><use href="#c" x="180.88" y="-15.2"/></g>
 <g class="l cd b"><g id="r7"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="79.36">$ scenet</text></g><use href="#c" x="190.8" y="-15.2"/></g>
 <g class="l ce b"><g id="r8"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="89.28">$ sceneta</text></g><use href="#c" x="200.72" y="-15.2"/></g>
 <g class="l cf b"><g id="r9"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="99.2">$ scenetak</text></g><use href="#c" x="210.64" y="-15.2"/></g>
-<g class="l ch b"><g id="r10"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="109.12">$ scenetake</text></g></g>
+<g class="l cg b"><g id="r10"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="109.12">$ scenetake</text></g></g>
 <g class="l ci b"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="128.96">$ scenetake i</text><use href="#c" x="240.4" y="-15.2"/></g>
 <g class="l cj b"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="138.88">$ scenetake in</text><use href="#c" x="250.32" y="-15.2"/></g>
 <g class="l ck b"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="148.8">$ scenetake ini</text><use href="#c" x="260.24" y="-15.2"/></g>
 <g class="l cm b"><g id="r14"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="158.72">$ scenetake init</text></g></g>
-<g class="l co"><g id="r15"><text class="d" x="42" y="125.2" textLength="218.24">Created: scenario.yaml</text></g></g>
+<g class="l co"><g id="r15"><text x="42" y="125.2" textLength="218.24">Created: scenario.yaml</text></g></g>
 <g class="l cq"><g id="r16"><text class="a" x="42" y="145.2" textLength="376.96"># Its steps are the commands to record</text></g></g>
-<use href="#r1" y="60" class="l bb"/>
-<g class="l cr e"><text class="a" x="42 51.92 61.84 71.76 81.68 91.6">my-app</text><text x="111.44 131.28">$b</text><use href="#c" x="141.2" y="-15.2"/></g>
-<g class="l cs e"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="39.68">$ ba</text><use href="#c" x="151.12" y="-15.2"/></g>
-<g class="l cu e"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="49.6">$ bat</text></g>
-<g class="l cv e"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="69.44">$ bat -</text><use href="#c" x="180.88" y="-15.2"/></g>
-<g class="l cx e"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="79.36">$ bat -r</text></g>
-<g class="l cy e"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="99.2">$ bat -r 6</text><use href="#c" x="210.64" y="-15.2"/></g>
-<g class="l cz e"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="109.12">$ bat -r 67</text><use href="#c" x="220.56" y="-15.2"/></g>
-<g class="l c0 e"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="119.04">$ bat -r 67:</text><use href="#c" x="230.48" y="-15.2"/></g>
-<g class="l c1 e"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="128.96">$ bat -r 67:7</text><use href="#c" x="240.4" y="-15.2"/></g>
-<g class="l c3 e"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="138.88">$ bat -r 67:79</text></g>
-<g class="l c4 e"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="158.72">$ bat -r 67:79 s</text><use href="#c" x="270.16" y="-15.2"/></g>
-<g class="l c5 e"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="168.64">$ bat -r 67:79 sc</text><use href="#c" x="280.08" y="-15.2"/></g>
-<g class="l c6 e"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="178.56">$ bat -r 67:79 sce</text><use href="#c" x="290" y="-15.2"/></g>
-<g class="l c7 e"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="188.48">$ bat -r 67:79 scen</text><use href="#c" x="299.92" y="-15.2"/></g>
-<g class="l c8 e"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="198.4">$ bat -r 67:79 scena</text><use href="#c" x="309.84" y="-15.2"/></g>
-<g class="l c9 e"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="208.32">$ bat -r 67:79 scenar</text><use href="#c" x="319.76" y="-15.2"/></g>
-<g class="l da e"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="218.24">$ bat -r 67:79 scenari</text><use href="#c" x="329.68" y="-15.2"/></g>
-<g class="l db e"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="228.16">$ bat -r 67:79 scenario</text><use href="#c" x="339.6" y="-15.2"/></g>
-<g class="l dd e"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="238.08">$ bat -r 67:79 scenario.</text><use href="#c" x="349.52" y="-15.2"/></g>
-<g class="l de e"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="248">$ bat -r 67:79 scenario.y</text><use href="#c" x="359.44" y="-15.2"/></g>
-<g class="l df e"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="257.92">$ bat -r 67:79 scenario.ya</text><use href="#c" x="369.36" y="-15.2"/></g>
-<g class="l dg e"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="267.84">$ bat -r 67:79 scenario.yam</text><use href="#c" x="379.28" y="-15.2"/></g>
-<g class="l di e"><g id="r40"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="277.76">$ bat -r 67:79 scenario.yaml</text></g></g>
-<g class="l an"><g id="r41"><text class="f" x="42" y="185.2" textLength="892.8">───────┬──────────────────────────────────────────────────────────────────────────────────</text></g></g>
-<g class="l an"><g id="r42"><text class="f" x="111.44" y="205.2" textLength="9.92">│</text><text x="131.28" y="205.2" textLength="49.6">File:</text><text class="g" x="190.8" y="205.2" font-weight="bold" textLength="128.96">scenario.yaml</text></g></g>
-<g class="l an"><g id="r43"><text class="f" x="42" y="225.2" textLength="892.8">───────┼──────────────────────────────────────────────────────────────────────────────────</text></g></g>
-<g class="l an"><g id="r44"><text class="f" x="61.84 71.76 111.44" y="245.2">67│</text><text class="h" x="131.28 141.2 151.12 161.04 170.96" y="245.2">steps</text><text class="i" x="180.88" y="245.2">:</text></g></g>
-<g class="l an k"><g id="r45"><text class="f" x="61.84" textLength="19.84">68</text><text class="f" x="111.44" textLength="9.92">│</text><text class="i" x="151.12" textLength="9.92">-</text><text class="h" x="170.96" textLength="39.68">card</text><text class="i" x="210.64" textLength="9.92">:</text><text class="j" x="438.8" textLength="496"># A title screen: lines centered on a cleared scre</text></g></g>
-<g class="l an"><g id="r46"><text class="f" x="111.44" y="285.2" textLength="9.92">│</text><text class="j" x="131.28" y="285.2" textLength="327.36">en, each with an optional [style]</text></g></g>
-<g class="l an n"><g id="r47"><text class="f" x="61.84" textLength="19.84">69</text><text class="f" x="111.44" textLength="9.92">│</text><text class="i" x="190.8" textLength="9.92">-</text><text class="m" x="210.64" textLength="287.68">&quot;[bold fg:bright-cyan]My App&quot;</text></g></g>
-<g class="l an o"><g id="r48"><text class="f" x="61.84" textLength="19.84">70</text><text class="f" x="111.44" textLength="9.92">│</text><text class="i" x="190.8" textLength="9.92">-</text><text class="m" x="210.64" textLength="267.84">&quot;What it does, in one line&quot;</text></g></g>
-<g class="l an q"><g id="r49"><text class="f" x="61.84 71.76 111.44">71│</text><text class="h" x="170.96 180.88 190.8 200.72 210.64 220.56 230.48 240.4 250.32 260.24">post-delay</text><text class="i" x="270.16">:</text><text class="p" x="290">2</text></g></g>
-<g class="l an r"><g id="r50"><text class="f" x="61.84" textLength="19.84">72</text><text class="f" x="111.44" textLength="9.92">│</text><text class="i" x="151.12" textLength="9.92">-</text><text class="h" x="170.96" textLength="39.68">name</text><text class="i" x="210.64" textLength="9.92">:</text><text class="m" x="230.48" textLength="347.2">&quot;A comment line before the command&quot;</text></g></g>
-<g class="l an s"><g id="r51"><text class="f" x="61.84" textLength="19.84">73</text><text class="f" x="111.44" textLength="9.92">│</text><text class="h" x="170.96" textLength="29.76">run</text><text class="i" x="200.72" textLength="9.92">:</text><text class="m" x="220.56" textLength="198.4">echo &quot;Hello, World!&quot;</text></g></g>
-<g class="l an t"><g id="r52"><text class="f" x="61.84" textLength="19.84">74</text><text class="f" x="111.44" textLength="9.92">│</text><text class="i" x="151.12" textLength="9.92">-</text><text class="h" x="170.96" textLength="39.68">name</text><text class="i" x="210.64" textLength="9.92">:</text><text class="m" x="230.48" textLength="615.04">&quot;[bright-yellow]stderr is red when the tool does not color it&quot;</text></g></g>
-<g class="l an u"><g id="r53"><text class="f" x="61.84" textLength="19.84">75</text><text class="f" x="111.44" textLength="9.92">│</text><text class="h" x="170.96" textLength="29.76">run</text><text class="i" x="200.72" textLength="9.92">:</text><text class="m" x="220.56" textLength="248">echo &quot;stderr sample&quot; 1&gt;&amp;2</text><text class="j" x="498.32" textLength="436.48"># With shell: pwsh, use: &quot;[Console]::Error.W</text></g></g>
-<g class="l an"><g id="r54"><text class="f" x="111.44" y="445.2" textLength="9.92">│</text><text class="j" x="131.28" y="445.2" textLength="257.92">riteLine('stderr sample')&quot;</text></g></g>
-<g class="l an v"><g id="r55"><text class="f" x="61.84" textLength="19.84">76</text><text class="f" x="111.44" textLength="9.92">│</text><text class="h" x="170.96" textLength="119.04">stderr-color</text><text class="i" x="290" textLength="9.92">:</text><text class="m" x="309.84" textLength="128.96">&quot;bold fg:red&quot;</text></g></g>
-<g class="l an w"><g id="r56"><text class="f" x="61.84" textLength="19.84">77</text><text class="f" x="111.44" textLength="9.92">│</text><text class="i" x="151.12" textLength="9.92">-</text><text class="h" x="170.96" textLength="39.68">name</text><text class="i" x="210.64" textLength="9.92">:</text><text class="m" x="230.48" textLength="585.28">&quot;Tools that color their output for a terminal run in a PTY&quot;</text></g></g>
-<g class="l an x"><g id="r57"><text class="f" x="61.84" textLength="19.84">78</text><text class="f" x="111.44" textLength="9.92">│</text><text class="h" x="170.96" textLength="29.76">run</text><text class="i" x="200.72" textLength="9.92">:</text><text class="m" x="220.56" textLength="228.16">echo &quot;Running in a PTY&quot;</text></g></g>
-<g class="l an"><text class="f" x="61.84 71.76 111.44" y="525.2">79│</text><text class="h" x="170.96 180.88 190.8" y="525.2">pty</text><use href="#c" x="200.72" y="510"/></g>
-<use href="#r14" class="l aj y"/>
-<use href="#r15" y="-20" class="l aj"/>
-<use href="#r16" y="-20" class="l aj"/>
-<use href="#r40" class="l aj z"/>
-<use href="#r41" y="-20" class="l aj"/>
-<use href="#r42" y="-20" class="l aj"/>
-<use href="#r43" y="-20" class="l aj"/>
-<use href="#r44" y="-20" class="l aj"/>
-<use href="#r45" class="l aj aa"/>
-<use href="#r46" y="-20" class="l aj"/>
-<use href="#r47" class="l aj ab"/>
-<use href="#r48" class="l aj n"/>
-<use href="#r49" class="l aj o"/>
-<use href="#r50" class="l aj q"/>
-<use href="#r51" class="l aj r"/>
-<use href="#r52" class="l aj s"/>
-<use href="#r53" class="l aj t"/>
-<use href="#r54" y="-20" class="l aj"/>
-<use href="#r55" class="l aj ac"/>
-<use href="#r56" class="l aj v"/>
-<use href="#r57" class="l aj w"/>
-<g class="l aj x"><text class="f" x="61.84 71.76 111.44">79│</text><text class="h" x="170.96 180.88 190.8">pty</text><text class="i" x="200.72">:</text><text class="p" x="220.56 230.48 240.4 250.32">true</text></g>
-<text class="l aj f" x="42" y="525.2" textLength="892.8">───────┴──────────────────────────────────────────────────────────────────────────────────</text>
-<g class="l dm"><use href="#c" x="42" y="70"/></g>
-<text class="l do y a" x="42" textLength="109.12"># Record it</text>
+<use href="#r1" y="60" class="l ba"/>
+<g class="l cr d"><text class="a" x="42 51.92 61.84 71.76 81.68 91.6">my-app</text><text x="111.44 131.28">$b</text><use href="#c" x="141.2" y="-15.2"/></g>
+<g class="l cs d"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="39.68">$ ba</text><use href="#c" x="151.12" y="-15.2"/></g>
+<g class="l cu d"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="49.6">$ bat</text></g>
+<g class="l cv d"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="69.44">$ bat -</text><use href="#c" x="180.88" y="-15.2"/></g>
+<g class="l cx d"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="79.36">$ bat -P</text></g>
+<g class="l cy d"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="99.2">$ bat -P -</text><use href="#c" x="210.64" y="-15.2"/></g>
+<g class="l c0 d"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="109.12">$ bat -P -r</text></g>
+<g class="l c1 d"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="128.96">$ bat -P -r 6</text><use href="#c" x="240.4" y="-15.2"/></g>
+<g class="l c2 d"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="138.88">$ bat -P -r 67</text><use href="#c" x="250.32" y="-15.2"/></g>
+<g class="l c3 d"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="148.8">$ bat -P -r 67:</text><use href="#c" x="260.24" y="-15.2"/></g>
+<g class="l c4 d"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="158.72">$ bat -P -r 67:7</text><use href="#c" x="270.16" y="-15.2"/></g>
+<g class="l c6 d"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="168.64">$ bat -P -r 67:79</text></g>
+<g class="l c7 d"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="188.48">$ bat -P -r 67:79 s</text><use href="#c" x="299.92" y="-15.2"/></g>
+<g class="l c8 d"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="198.4">$ bat -P -r 67:79 sc</text><use href="#c" x="309.84" y="-15.2"/></g>
+<g class="l c9 d"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="208.32">$ bat -P -r 67:79 sce</text><use href="#c" x="319.76" y="-15.2"/></g>
+<g class="l da d"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="218.24">$ bat -P -r 67:79 scen</text><use href="#c" x="329.68" y="-15.2"/></g>
+<g class="l db d"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="228.16">$ bat -P -r 67:79 scena</text><use href="#c" x="339.6" y="-15.2"/></g>
+<g class="l dc d"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="238.08">$ bat -P -r 67:79 scenar</text><use href="#c" x="349.52" y="-15.2"/></g>
+<g class="l de d"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="248">$ bat -P -r 67:79 scenari</text><use href="#c" x="359.44" y="-15.2"/></g>
+<g class="l df d"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="257.92">$ bat -P -r 67:79 scenario</text><use href="#c" x="369.36" y="-15.2"/></g>
+<g class="l dg d"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="267.84">$ bat -P -r 67:79 scenario.</text><use href="#c" x="379.28" y="-15.2"/></g>
+<g class="l dh d"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="277.76">$ bat -P -r 67:79 scenario.y</text><use href="#c" x="389.2" y="-15.2"/></g>
+<g class="l di d"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="287.68">$ bat -P -r 67:79 scenario.ya</text><use href="#c" x="399.12" y="-15.2"/></g>
+<g class="l dj d"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="297.6">$ bat -P -r 67:79 scenario.yam</text><use href="#c" x="409.04" y="-15.2"/></g>
+<g class="l dl d"><g id="r42"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="307.52">$ bat -P -r 67:79 scenario.yaml</text></g></g>
+<g class="l a1"><g id="r43"><text class="e" x="42" y="185.2" textLength="992">───────┬────────────────────────────────────────────────────────────────────────────────────────────</text></g></g>
+<g class="l a1"><g id="r44"><text class="e" x="111.44" y="205.2" textLength="9.92">│</text><text x="131.28" y="205.2" textLength="49.6">File:</text><text class="f" x="190.8" y="205.2" font-weight="bold" textLength="128.96">scenario.yaml</text></g></g>
+<g class="l a1"><g id="r45"><text class="e" x="42" y="225.2" textLength="992">───────┼────────────────────────────────────────────────────────────────────────────────────────────</text></g></g>
+<use href="#r14" class="l ai g"/>
+<use href="#r15" y="-20" class="l ai"/>
+<use href="#r16" y="-20" class="l ai"/>
+<use href="#r42" class="l ai h"/>
+<use href="#r43" y="-20" class="l ai"/>
+<use href="#r44" y="-20" class="l ai"/>
+<use href="#r45" y="-20" class="l ai"/>
+<g class="l ai k"><text class="e" x="61.84 71.76 111.44">67│</text><text class="i" x="131.28 141.2 151.12 161.04 170.96">steps</text><text class="j" x="180.88">:</text></g>
+<g class="l ai n"><text class="e" x="61.84" textLength="19.84">68</text><text class="e" x="111.44" textLength="9.92">│</text><text class="j" x="151.12" textLength="9.92">-</text><text class="i" x="170.96" textLength="39.68">card</text><text class="j" x="210.64" textLength="9.92">:</text><text class="m" x="438.8" textLength="595.2"># A title screen: lines centered on a cleared screen, each w</text></g>
+<g class="l ai"><text class="e" x="111.44" y="265.2" textLength="9.92">│</text><text class="m" x="131.28" y="265.2" textLength="228.16">ith an optional [style]</text></g>
+<g class="l ai p"><text class="e" x="61.84" textLength="19.84">69</text><text class="e" x="111.44" textLength="9.92">│</text><text class="j" x="190.8" textLength="9.92">-</text><text class="o" x="210.64" textLength="287.68">&quot;[bold fg:bright-cyan]My App&quot;</text></g>
+<g class="l ai q"><text class="e" x="61.84" textLength="19.84">70</text><text class="e" x="111.44" textLength="9.92">│</text><text class="j" x="190.8" textLength="9.92">-</text><text class="o" x="210.64" textLength="267.84">&quot;What it does, in one line&quot;</text></g>
+<g class="l ai s"><text class="e" x="61.84 71.76 111.44">71│</text><text class="i" x="170.96 180.88 190.8 200.72 210.64 220.56 230.48 240.4 250.32 260.24">post-delay</text><text class="j" x="270.16">:</text><text class="r" x="290">2</text></g>
+<g class="l ai t"><text class="e" x="61.84" textLength="19.84">72</text><text class="e" x="111.44" textLength="9.92">│</text><text class="j" x="151.12" textLength="9.92">-</text><text class="i" x="170.96" textLength="39.68">name</text><text class="j" x="210.64" textLength="9.92">:</text><text class="o" x="230.48" textLength="347.2">&quot;A comment line before the command&quot;</text></g>
+<g class="l ai u"><text class="e" x="61.84" textLength="19.84">73</text><text class="e" x="111.44" textLength="9.92">│</text><text class="i" x="170.96" textLength="29.76">run</text><text class="j" x="200.72" textLength="9.92">:</text><text class="o" x="220.56" textLength="198.4">echo &quot;Hello, World!&quot;</text></g>
+<g class="l ai v"><text class="e" x="61.84" textLength="19.84">74</text><text class="e" x="111.44" textLength="9.92">│</text><text class="j" x="151.12" textLength="9.92">-</text><text class="i" x="170.96" textLength="39.68">name</text><text class="j" x="210.64" textLength="9.92">:</text><text class="o" x="230.48" textLength="615.04">&quot;[bright-yellow]stderr is red when the tool does not color it&quot;</text></g>
+<g class="l ai w"><text class="e" x="61.84" textLength="19.84">75</text><text class="e" x="111.44" textLength="9.92">│</text><text class="i" x="170.96" textLength="29.76">run</text><text class="j" x="200.72" textLength="9.92">:</text><text class="o" x="220.56" textLength="248">echo &quot;stderr sample&quot; 1&gt;&amp;2</text><text class="m" x="498.32" textLength="535.68"># With shell: pwsh, use: &quot;[Console]::Error.WriteLine('</text></g>
+<g class="l ai"><text class="e" x="111.44" y="425.2" textLength="9.92">│</text><text class="m" x="131.28" y="425.2" textLength="158.72">stderr sample')&quot;</text></g>
+<g class="l ai x"><text class="e" x="61.84" textLength="19.84">76</text><text class="e" x="111.44" textLength="9.92">│</text><text class="i" x="170.96" textLength="119.04">stderr-color</text><text class="j" x="290" textLength="9.92">:</text><text class="o" x="309.84" textLength="128.96">&quot;bold fg:red&quot;</text></g>
+<g class="l ai y"><text class="e" x="61.84" textLength="19.84">77</text><text class="e" x="111.44" textLength="9.92">│</text><text class="j" x="151.12" textLength="9.92">-</text><text class="i" x="170.96" textLength="39.68">name</text><text class="j" x="210.64" textLength="9.92">:</text><text class="o" x="230.48" textLength="585.28">&quot;Tools that color their output for a terminal run in a PTY&quot;</text></g>
+<g class="l ai z"><text class="e" x="61.84" textLength="19.84">78</text><text class="e" x="111.44" textLength="9.92">│</text><text class="i" x="170.96" textLength="29.76">run</text><text class="j" x="200.72" textLength="9.92">:</text><text class="o" x="220.56" textLength="228.16">echo &quot;Running in a PTY&quot;</text></g>
+<g class="l ai aa"><text class="e" x="61.84 71.76 111.44">79│</text><text class="i" x="170.96 180.88 190.8">pty</text><text class="j" x="200.72">:</text><text class="r" x="220.56 230.48 240.4 250.32">true</text></g>
+<text class="l ai e" x="42" y="525.2" textLength="992">───────┴────────────────────────────────────────────────────────────────────────────────────────────</text>
+<g class="l do"><use href="#c" x="42" y="70"/></g>
+<text class="l dq g a" x="42" textLength="109.12"># Record it</text>
 <use href="#r1" y="0" class="l be"/>
 <use href="#r2" class="l bf b"/>
 <use href="#r3" class="l bh b"/>
-<use href="#r4" class="l bj b"/>
-<use href="#r5" class="l bl b"/>
-<use href="#r6" class="l bm b"/>
-<use href="#r7" class="l bn b"/>
-<use href="#r8" class="l bo b"/>
-<use href="#r9" class="l bp b"/>
-<use href="#r10" class="l dq b"/>
-<g class="l dr b"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="128.96">$ scenetake s</text><use href="#c" x="240.4" y="-15.2"/></g>
-<g class="l ds b"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="138.88">$ scenetake sc</text><use href="#c" x="250.32" y="-15.2"/></g>
+<use href="#r4" class="l bi b"/>
+<use href="#r5" class="l bk b"/>
+<use href="#r6" class="l bl b"/>
+<use href="#r7" class="l bm b"/>
+<use href="#r8" class="l bn b"/>
+<use href="#r9" class="l bo b"/>
+<use href="#r10" class="l dr b"/>
+<g class="l ds b"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="128.96">$ scenetake s</text><use href="#c" x="240.4" y="-15.2"/></g>
+<g class="l dt b"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="138.88">$ scenetake sc</text><use href="#c" x="250.32" y="-15.2"/></g>
 <g class="l du b"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="148.8">$ scenetake sce</text><use href="#c" x="260.24" y="-15.2"/></g>
 <g class="l dv b"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="158.72">$ scenetake scen</text><use href="#c" x="270.16" y="-15.2"/></g>
 <g class="l dw b"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="168.64">$ scenetake scena</text><use href="#c" x="280.08" y="-15.2"/></g>
@@ -396,185 +384,165 @@ text { dominant-baseline: alphabetic; }
 <g class="l d1 b"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="218.24">$ scenetake scenario.y</text><use href="#c" x="329.68" y="-15.2"/></g>
 <g class="l d2 b"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="228.16">$ scenetake scenario.ya</text><use href="#c" x="339.6" y="-15.2"/></g>
 <g class="l d3 b"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="238.08">$ scenetake scenario.yam</text><use href="#c" x="349.52" y="-15.2"/></g>
-<g class="l d5 b"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="248">$ scenetake scenario.yaml</text></g>
-<g class="l d7"><g id="r129"><text x="42" y="125.2" textLength="218.24">Loading: scenario.yaml</text></g></g>
-<g class="l d9 z"><g id="r130"><text x="42" textLength="168.64">Using shell: bash</text></g></g>
-<g class="l eb e"><g id="r131"><text x="42" textLength="178.56">Generating cast...</text></g></g>
-<g class="l ed ad"><g id="r132"><text x="61.84" textLength="287.68">running: echo &quot;Hello, World!&quot;</text></g></g>
-<g class="l ef ae"><g id="r133"><text x="61.84" textLength="337.28">running: echo &quot;stderr sample&quot; 1&gt;&amp;2</text></g></g>
-<g class="l eh af"><g id="r134"><text x="61.84" textLength="317.44">running: echo &quot;Running in a PTY&quot;</text></g></g>
-<g class="l ej aa"><g id="r135"><text x="42" textLength="416.64">Written: scenario.cast  (87 events, 12.3s)</text></g></g>
-<g class="l aq k"><g id="r136"><text x="71.76" textLength="347.2">step   time  typing  output  pauses</text></g></g>
-<g class="l aq ab"><g id="r137"><text x="101.52" textLength="456.32">1   2.7s     0.0     0.0     2.7  card: My App</text></g></g>
-<g class="l aq n"><g id="r138"><text x="101.52" textLength="664.64">2   2.0s     1.1     0.1     0.8  A comment line before the command</text></g></g>
-<g class="l aq o"><g id="r139"><text x="101.52" textLength="783.68">3   2.2s     1.4     0.0     0.8  stderr is red when the tool does not color it</text></g></g>
-<g class="l aq q"><g id="r140"><text x="101.52" textLength="833.28">4   2.2s     1.3     0.1     0.8  Tools that color their output for a terminal run i</text></g></g>
-<text class="l aq r" x="42" textLength="69.44">n a PTY</text>
-<g class="l aq s"><g id="r142"><text x="101.52" textLength="456.32">5   3.2s     0.0     0.0     3.2  card: Get it</text></g></g>
-<g class="l aq t"><g id="r143"><text x="61.84" textLength="357.12">total  12.3s     3.9     0.1     8.3</text></g></g>
-<g class="l em u"><g id="r144"><text x="42" textLength="515.84">Written: ../samples/showcase/quickstart.outputs.json</text></g></g>
-<g class="l br ac"><g id="r145"><text x="42" textLength="416.64">Written: scenario.svg  (878x306 px, 14.3s)</text></g></g>
-<g class="l br v"><g id="r146"><text x="42" textLength="327.36">Done: scenario.cast, scenario.svg</text></g></g>
-<g class="l ep w"><g id="r147"><text class="a" x="42" textLength="496"># Make an mp4 from the cast, without running again</text></g></g>
-<use href="#r1" y="400" class="l bs"/>
-<use href="#r2" class="l bt x"/>
-<use href="#r3" class="l bu x"/>
-<use href="#r4" class="l bv x"/>
-<use href="#r5" class="l bw x"/>
-<use href="#r6" class="l bx x"/>
-<use href="#r7" class="l by x"/>
-<use href="#r8" class="l bz x"/>
-<use href="#r9" class="l b0 x"/>
-<use href="#r10" class="l es x"/>
-<g class="l et x"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="128.96">$ scenetake m</text><use href="#c" x="240.4" y="-15.2"/></g>
-<g class="l eu x"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="138.88">$ scenetake mp</text><use href="#c" x="250.32" y="-15.2"/></g>
-<g class="l ew x"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="148.8">$ scenetake mp4</text></g>
-<g class="l ex x"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="168.64">$ scenetake mp4 s</text><use href="#c" x="280.08" y="-15.2"/></g>
-<g class="l ey x"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="178.56">$ scenetake mp4 sc</text><use href="#c" x="290" y="-15.2"/></g>
-<g class="l ez x"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="188.48">$ scenetake mp4 sce</text><use href="#c" x="299.92" y="-15.2"/></g>
-<g class="l e0 x"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="198.4">$ scenetake mp4 scen</text><use href="#c" x="309.84" y="-15.2"/></g>
-<g class="l e1 x"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="208.32">$ scenetake mp4 scena</text><use href="#c" x="319.76" y="-15.2"/></g>
-<g class="l e2 x"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="218.24">$ scenetake mp4 scenar</text><use href="#c" x="329.68" y="-15.2"/></g>
-<g class="l e3 x"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="228.16">$ scenetake mp4 scenari</text><use href="#c" x="339.6" y="-15.2"/></g>
-<g class="l e4 x"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="238.08">$ scenetake mp4 scenario</text><use href="#c" x="349.52" y="-15.2"/></g>
-<g class="l e5 x"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="248">$ scenetake mp4 scenario.</text><use href="#c" x="359.44" y="-15.2"/></g>
-<g class="l e6 x"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="257.92">$ scenetake mp4 scenario.c</text><use href="#c" x="369.36" y="-15.2"/></g>
-<g class="l e7 x"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="267.84">$ scenetake mp4 scenario.ca</text><use href="#c" x="379.28" y="-15.2"/></g>
-<g class="l e8 x"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="277.76">$ scenetake mp4 scenario.cas</text><use href="#c" x="389.2" y="-15.2"/></g>
-<g class="l fa x"><g id="r173"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="287.68">$ scenetake mp4 scenario.cast</text></g></g>
-<g class="l fc"><g id="r174"><text x="42" y="525.2" textLength="218.24">Loading: scenario.cast</text></g></g>
-<use href="#r129" y="-40" class="l al"/>
-<use href="#r130" class="l al b"/>
-<use href="#r131" class="l al ag"/>
-<use href="#r132" class="l al z"/>
-<use href="#r133" class="l al e"/>
-<use href="#r134" class="l al ad"/>
-<use href="#r135" class="l al ae"/>
-<use href="#r136" class="l al af"/>
-<use href="#r137" class="l al aa"/>
-<use href="#r138" class="l al k"/>
-<use href="#r139" class="l al ab"/>
-<use href="#r140" class="l al n"/>
-<text class="l al o" x="42" textLength="69.44">n a PTY</text>
-<use href="#r142" class="l al q"/>
-<use href="#r143" class="l al r"/>
-<use href="#r144" class="l al s"/>
-<use href="#r145" class="l al t"/>
-<use href="#r146" class="l al u"/>
-<use href="#r147" class="l al ac"/>
-<use href="#r173" class="l al v"/>
-<use href="#r174" y="-40" class="l al"/>
-<g class="l al x"><g id="r196"><text x="42" textLength="892.8">Written: scenario.mp4  (884x306, 30fps, 430 frames, 14.3s, 38.8KB, font: DejaVu Sans Mono)</text></g></g>
-<g class="l al ah"><g id="r197"><text x="42" textLength="178.56">Done: scenario.mp4</text></g></g>
-<use href="#r1" y="440" class="l b2"/>
-<g class="l fe"><text class="a" x="42 51.92 61.84 71.76 81.68 91.6" y="545.2">my-app</text><text x="111.44 131.28" y="545.2">$l</text><use href="#c" x="141.2" y="530"/></g>
-<g class="l ff ai"><g id="r200"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="39.68">$ ls</text></g><use href="#c" x="151.12" y="-15.2"/></g>
-<use href="#r130" class="l ak y"/>
-<use href="#r131" class="l ak b"/>
-<use href="#r132" class="l ak ag"/>
-<use href="#r133" class="l ak z"/>
-<use href="#r134" class="l ak e"/>
-<use href="#r135" class="l ak ad"/>
-<use href="#r136" class="l ak ae"/>
-<use href="#r137" class="l ak af"/>
-<use href="#r138" class="l ak aa"/>
-<use href="#r139" class="l ak k"/>
-<use href="#r140" class="l ak ab"/>
-<text class="l ak n" x="42" textLength="69.44">n a PTY</text>
-<use href="#r142" class="l ak o"/>
-<use href="#r143" class="l ak q"/>
-<use href="#r144" class="l ak r"/>
-<use href="#r145" class="l ak s"/>
-<use href="#r146" class="l ak t"/>
-<use href="#r147" class="l ak u"/>
-<use href="#r173" class="l ak ac"/>
-<use href="#r174" y="-60" class="l ak"/>
-<use href="#r196" class="l ak w"/>
-<use href="#r197" class="l ak x"/>
-<use href="#r200" class="l ak ah"/>
-<use href="#r134" class="l am y"/>
-<use href="#r135" class="l am b"/>
-<use href="#r136" class="l am ag"/>
-<use href="#r137" class="l am z"/>
-<use href="#r138" class="l am e"/>
-<use href="#r139" class="l am ad"/>
-<use href="#r140" class="l am ae"/>
-<text class="l am af" x="42" textLength="69.44">n a PTY</text>
-<use href="#r142" class="l am aa"/>
-<use href="#r143" class="l am k"/>
-<use href="#r144" class="l am ab"/>
-<use href="#r145" class="l am n"/>
-<use href="#r146" class="l am o"/>
-<use href="#r147" class="l am q"/>
-<use href="#r173" class="l am r"/>
-<use href="#r174" y="-140" class="l am"/>
-<use href="#r196" class="l am t"/>
-<use href="#r197" class="l am u"/>
-<use href="#r200" class="l am ac"/>
-<text class="l am v" x="42" textLength="128.96">scenario.cast</text>
-<text class="l am w" x="42" textLength="119.04">scenario.mp4</text>
-<text class="l am x" x="42" textLength="119.04">scenario.svg</text>
-<text class="l am ah" x="42" textLength="128.96">scenario.yaml</text>
-<use href="#c" x="42" y="90" class="l aw"/>
-<use href="#c" x="220.56" y="90" class="l fg"/>
-<use href="#c" x="230.48" y="90" class="l fh"/>
-<use href="#c" x="270.16" y="90" class="l fi"/>
-<use href="#c" x="42" y="110" class="l fj"/>
-<use href="#c" x="42" y="130" class="l fl"/>
-<use href="#c" x="42" y="150" class="l fm"/>
-<use href="#c" x="131.28" y="150" class="l bb"/>
-<use href="#c" x="161.04" y="150" class="l fo"/>
-<use href="#c" x="170.96" y="150" class="l fp"/>
-<use href="#c" x="190.8" y="150" class="l fq"/>
-<use href="#c" x="200.72" y="150" class="l fr"/>
-<use href="#c" x="250.32" y="150" class="l fs"/>
-<use href="#c" x="260.24" y="150" class="l ft"/>
-<use href="#c" x="389.2" y="150" class="l fu"/>
+<g class="l d5 b"><g id="r115"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="248">$ scenetake scenario.yaml</text></g></g>
+<g class="l d7"><g id="r116"><text x="42" y="125.2" textLength="218.24">Loading: scenario.yaml</text></g></g>
+<g class="l d9 h"><g id="r117"><text x="42" textLength="168.64">Using shell: bash</text></g></g>
+<g class="l eb d"><g id="r118"><text x="42" textLength="178.56">Generating cast...</text></g></g>
+<g class="l ed ab"><g id="r119"><text x="61.84" textLength="287.68">running: echo &quot;Hello, World!&quot;</text></g></g>
+<g class="l ef ac"><g id="r120"><text x="61.84" textLength="337.28">running: echo &quot;stderr sample&quot; 1&gt;&amp;2</text></g></g>
+<g class="l eh k"><g id="r121"><text x="61.84" textLength="317.44">running: echo &quot;Running in a PTY&quot;</text></g></g>
+<g class="l ej n"><g id="r122"><text x="42" textLength="416.64">Written: scenario.cast  (87 events, 12.3s)</text></g></g>
+<g class="l ap"><g id="r123"><text x="71.76" y="265.2" textLength="347.2">step   time  typing  output  pauses</text></g></g>
+<g class="l ap p"><g id="r124"><text x="101.52" textLength="456.32">1   2.7s     0.0     0.0     2.7  card: My App</text></g></g>
+<g class="l ap q"><g id="r125"><text x="101.52" textLength="664.64">2   2.0s     1.1     0.1     0.8  A comment line before the command</text></g></g>
+<g class="l ap s"><g id="r126"><text x="101.52" textLength="783.68">3   2.2s     1.4     0.0     0.8  stderr is red when the tool does not color it</text></g></g>
+<g class="l ap t"><g id="r127"><text x="101.52" textLength="902.72">4   2.2s     1.3     0.1     0.8  Tools that color their output for a terminal run in a PTY</text></g></g>
+<g class="l ap u"><g id="r128"><text x="101.52" textLength="456.32">5   3.2s     0.0     0.0     3.2  card: Get it</text></g></g>
+<g class="l ap v"><g id="r129"><text x="61.84" textLength="357.12">total  12.3s     3.9     0.1     8.3</text></g></g>
+<g class="l bp w"><g id="r130"><text x="42" textLength="416.64">Written: scenario.svg  (878x306 px, 14.3s)</text></g></g>
+<g class="l bp"><g id="r131"><text x="42" y="425.2" textLength="327.36">Done: scenario.cast, scenario.svg</text></g></g>
+<g class="l en x"><g id="r132"><text class="a" x="42" textLength="496"># Make an mp4 from the cast, without running again</text></g></g>
+<use href="#r1" y="360" class="l bq"/>
+<use href="#r2" class="l br y"/>
+<use href="#r3" class="l bs y"/>
+<use href="#r4" class="l bt y"/>
+<use href="#r5" class="l bu y"/>
+<use href="#r6" class="l bv y"/>
+<use href="#r7" class="l bw y"/>
+<use href="#r8" class="l bx y"/>
+<use href="#r9" class="l by y"/>
+<use href="#r10" class="l er y"/>
+<g class="l es y"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="128.96">$ scenetake m</text><use href="#c" x="240.4" y="-15.2"/></g>
+<g class="l et y"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="138.88">$ scenetake mp</text><use href="#c" x="250.32" y="-15.2"/></g>
+<g class="l ev y"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="148.8">$ scenetake mp4</text></g>
+<g class="l ew y"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="168.64">$ scenetake mp4 s</text><use href="#c" x="280.08" y="-15.2"/></g>
+<g class="l ex y"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="178.56">$ scenetake mp4 sc</text><use href="#c" x="290" y="-15.2"/></g>
+<g class="l ey y"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="188.48">$ scenetake mp4 sce</text><use href="#c" x="299.92" y="-15.2"/></g>
+<g class="l ez y"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="198.4">$ scenetake mp4 scen</text><use href="#c" x="309.84" y="-15.2"/></g>
+<g class="l e0 y"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="208.32">$ scenetake mp4 scena</text><use href="#c" x="319.76" y="-15.2"/></g>
+<g class="l e1 y"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="218.24">$ scenetake mp4 scenar</text><use href="#c" x="329.68" y="-15.2"/></g>
+<g class="l e2 y"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="228.16">$ scenetake mp4 scenari</text><use href="#c" x="339.6" y="-15.2"/></g>
+<g class="l e3 y"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="238.08">$ scenetake mp4 scenario</text><use href="#c" x="349.52" y="-15.2"/></g>
+<g class="l e4 y"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="248">$ scenetake mp4 scenario.</text><use href="#c" x="359.44" y="-15.2"/></g>
+<g class="l e5 y"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="257.92">$ scenetake mp4 scenario.c</text><use href="#c" x="369.36" y="-15.2"/></g>
+<g class="l e6 y"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="267.84">$ scenetake mp4 scenario.ca</text><use href="#c" x="379.28" y="-15.2"/></g>
+<g class="l e7 y"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="277.76">$ scenetake mp4 scenario.cas</text><use href="#c" x="389.2" y="-15.2"/></g>
+<g class="l e9 y"><g id="r158"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="287.68">$ scenetake mp4 scenario.cast</text></g></g>
+<g class="l fb z"><g id="r159"><text x="42" textLength="218.24">Loading: scenario.cast</text></g></g>
+<g class="l bz aa"><g id="r160"><text x="42" textLength="892.8">Written: scenario.mp4  (884x306, 30fps, 430 frames, 14.3s, 38.8KB, font: DejaVu Sans Mono)</text></g></g>
+<g class="l bz"><g id="r161"><text x="42" y="525.2" textLength="178.56">Done: scenario.mp4</text></g></g>
+<use href="#r1" y="440" class="l b0"/>
+<g class="l fd"><text class="a" x="42 51.92 61.84 71.76 81.68 91.6" y="545.2">my-app</text><text x="111.44 131.28" y="545.2">$l</text><use href="#c" x="141.2" y="530"/></g>
+<g class="l fe ad"><g id="r164"><text class="a" x="42" textLength="59.52">my-app</text><text x="111.44" textLength="39.68">$ ls</text></g><use href="#c" x="151.12" y="-15.2"/></g>
+<use href="#r115" class="l aj g"/>
+<use href="#r116" y="-20" class="l aj"/>
+<use href="#r117" class="l aj ae"/>
+<use href="#r118" class="l aj h"/>
+<use href="#r119" class="l aj d"/>
+<use href="#r120" class="l aj ab"/>
+<use href="#r121" class="l aj ac"/>
+<use href="#r122" class="l aj k"/>
+<use href="#r123" y="-20" class="l aj"/>
+<use href="#r124" class="l aj af"/>
+<use href="#r125" class="l aj p"/>
+<use href="#r126" class="l aj q"/>
+<use href="#r127" class="l aj s"/>
+<use href="#r128" class="l aj t"/>
+<use href="#r129" class="l aj u"/>
+<use href="#r130" class="l aj v"/>
+<use href="#r131" y="-20" class="l aj"/>
+<use href="#r132" class="l aj ag"/>
+<use href="#r158" class="l aj x"/>
+<use href="#r159" class="l aj y"/>
+<use href="#r160" class="l aj z"/>
+<use href="#r161" y="-20" class="l aj"/>
+<use href="#r164" class="l aj ah"/>
+<use href="#r119" class="l ak g"/>
+<use href="#r120" class="l ak b"/>
+<use href="#r121" class="l ak ae"/>
+<use href="#r122" class="l ak h"/>
+<use href="#r123" y="-100" class="l ak"/>
+<use href="#r124" class="l ak ab"/>
+<use href="#r125" class="l ak ac"/>
+<use href="#r126" class="l ak k"/>
+<use href="#r127" class="l ak n"/>
+<use href="#r128" class="l ak af"/>
+<use href="#r129" class="l ak p"/>
+<use href="#r130" class="l ak q"/>
+<use href="#r131" y="-100" class="l ak"/>
+<use href="#r132" class="l ak t"/>
+<use href="#r158" class="l ak u"/>
+<use href="#r159" class="l ak v"/>
+<use href="#r160" class="l ak w"/>
+<use href="#r161" y="-100" class="l ak"/>
+<use href="#r164" class="l ak x"/>
+<text class="l ak y" x="42" textLength="128.96">scenario.cast</text>
+<text class="l ak z" x="42" textLength="119.04">scenario.mp4</text>
+<text class="l ak aa" x="42" textLength="119.04">scenario.svg</text>
+<text class="l ak ah" x="42" textLength="128.96">scenario.yaml</text>
+<use href="#c" x="42" y="90" class="l ao"/>
+<use href="#c" x="220.56" y="90" class="l ff"/>
+<use href="#c" x="230.48" y="90" class="l fg"/>
+<use href="#c" x="270.16" y="90" class="l fh"/>
+<use href="#c" x="42" y="110" class="l fi"/>
+<use href="#c" x="42" y="130" class="l fk"/>
+<use href="#c" x="42" y="150" class="l fl"/>
+<use href="#c" x="131.28" y="150" class="l ba"/>
+<use href="#c" x="161.04" y="150" class="l fm"/>
+<use href="#c" x="170.96" y="150" class="l fn"/>
+<use href="#c" x="190.8" y="150" class="l fo"/>
+<use href="#c" x="200.72" y="150" class="l fp"/>
+<use href="#c" x="220.56" y="150" class="l fq"/>
+<use href="#c" x="230.48" y="150" class="l fr"/>
+<use href="#c" x="280.08" y="150" class="l fs"/>
+<use href="#c" x="290" y="150" class="l ft"/>
+<use href="#c" x="418.96" y="150" class="l fu"/>
 <use href="#c" x="42" y="170" class="l fw"/>
-<use href="#c" x="42" y="530" class="l aj"/>
+<use href="#c" x="42" y="230" class="l a1"/>
+<use href="#c" x="42" y="530" class="l ai"/>
 <use href="#c" x="42" y="90" class="l fx"/>
 <use href="#c" x="131.28" y="90" class="l be"/>
 <use href="#c" x="141.2" y="90" class="l bf"/>
 <use href="#c" x="151.12" y="90" class="l bh"/>
-<use href="#c" x="161.04" y="90" class="l bj"/>
-<use href="#c" x="170.96" y="90" class="l bl"/>
-<use href="#c" x="180.88" y="90" class="l bm"/>
-<use href="#c" x="190.8" y="90" class="l bn"/>
-<use href="#c" x="200.72" y="90" class="l bo"/>
-<use href="#c" x="210.64" y="90" class="l bp"/>
-<use href="#c" x="220.56" y="90" class="l fy"/>
-<use href="#c" x="230.48" y="90" class="l fz"/>
-<use href="#c" x="359.44" y="90" class="l f0"/>
+<use href="#c" x="161.04" y="90" class="l bi"/>
+<use href="#c" x="170.96" y="90" class="l bk"/>
+<use href="#c" x="180.88" y="90" class="l bl"/>
+<use href="#c" x="190.8" y="90" class="l bm"/>
+<use href="#c" x="200.72" y="90" class="l bn"/>
+<use href="#c" x="210.64" y="90" class="l bo"/>
+<use href="#c" x="220.56" y="90" class="l fz"/>
+<use href="#c" x="230.48" y="90" class="l f0"/>
+<use href="#c" x="359.44" y="90" class="l f1"/>
 <use href="#c" x="42" y="110" class="l f2"/>
 <use href="#c" x="42" y="130" class="l f4"/>
-<use href="#c" x="42" y="150" class="l f5"/>
-<use href="#c" x="42" y="170" class="l f7"/>
-<use href="#c" x="42" y="190" class="l f9"/>
-<use href="#c" x="42" y="210" class="l gb"/>
-<use href="#c" x="42" y="230" class="l gc"/>
+<use href="#c" x="42" y="150" class="l f6"/>
+<use href="#c" x="42" y="170" class="l f8"/>
+<use href="#c" x="42" y="190" class="l ga"/>
+<use href="#c" x="42" y="210" class="l gc"/>
+<use href="#c" x="42" y="230" class="l gd"/>
 <use href="#c" x="42" y="250" class="l ge"/>
-<use href="#c" x="42" y="410" class="l gg"/>
+<use href="#c" x="42" y="390" class="l gf"/>
 <use href="#c" x="42" y="430" class="l gh"/>
-<use href="#c" x="42" y="470" class="l gj"/>
-<use href="#c" x="42" y="490" class="l gk"/>
-<use href="#c" x="131.28" y="490" class="l bs"/>
-<use href="#c" x="141.2" y="490" class="l bt"/>
-<use href="#c" x="151.12" y="490" class="l bu"/>
-<use href="#c" x="161.04" y="490" class="l bv"/>
-<use href="#c" x="170.96" y="490" class="l bw"/>
-<use href="#c" x="180.88" y="490" class="l bx"/>
-<use href="#c" x="190.8" y="490" class="l by"/>
-<use href="#c" x="200.72" y="490" class="l bz"/>
-<use href="#c" x="210.64" y="490" class="l b0"/>
-<use href="#c" x="220.56" y="490" class="l gl"/>
-<use href="#c" x="230.48" y="490" class="l gm"/>
-<use href="#c" x="260.24" y="490" class="l gn"/>
-<use href="#c" x="270.16" y="490" class="l go"/>
-<use href="#c" x="399.12" y="490" class="l gp"/>
-<use href="#c" x="42" y="510" class="l gq"/>
-<use href="#c" x="42" y="530" class="l gs"/>
-<use href="#c" x="131.28" y="530" class="l b2"/>
-<use href="#c" x="42" y="530" class="l ak"/>
+<use href="#c" x="42" y="450" class="l gi"/>
+<use href="#c" x="131.28" y="450" class="l bq"/>
+<use href="#c" x="141.2" y="450" class="l br"/>
+<use href="#c" x="151.12" y="450" class="l bs"/>
+<use href="#c" x="161.04" y="450" class="l bt"/>
+<use href="#c" x="170.96" y="450" class="l bu"/>
+<use href="#c" x="180.88" y="450" class="l bv"/>
+<use href="#c" x="190.8" y="450" class="l bw"/>
+<use href="#c" x="200.72" y="450" class="l bx"/>
+<use href="#c" x="210.64" y="450" class="l by"/>
+<use href="#c" x="220.56" y="450" class="l gj"/>
+<use href="#c" x="230.48" y="450" class="l gk"/>
+<use href="#c" x="260.24" y="450" class="l gm"/>
+<use href="#c" x="270.16" y="450" class="l gn"/>
+<use href="#c" x="399.12" y="450" class="l go"/>
+<use href="#c" x="42" y="470" class="l gp"/>
+<use href="#c" x="42" y="490" class="l gr"/>
+<use href="#c" x="42" y="530" class="l gt"/>
+<use href="#c" x="131.28" y="530" class="l b0"/>
+<use href="#c" x="42" y="530" class="l aj"/>
 </g>
-<rect class="l ao viewport-chrome-0" x="32.5" y="32.5" width="911.8" height="521" rx="7.5" ry="7.5" fill="none" stroke="#ffffff" stroke-opacity="0.16"/>
+<rect class="l al viewport-chrome-0" x="32.5" y="32.5" width="1011" height="521" rx="7.5" ry="7.5" fill="none" stroke="#ffffff" stroke-opacity="0.16"/>
 </svg>
