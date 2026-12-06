@@ -4,7 +4,7 @@ FROM debian:trixie-slim
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      bash bat ca-certificates fastfetch figlet git jq less lolcat nodejs npm nyancat sl toilet vim \
+      bash bat ca-certificates fastfetch ffmpeg figlet git jq less lolcat nodejs npm nyancat sl toilet vim \
  && rm -rf /var/lib/apt/lists/* \
  && ln -s /usr/bin/batcat /usr/local/bin/bat
 
@@ -14,7 +14,8 @@ RUN npm install --global --no-audit --no-fund oh-my-logo@0.5.0 \
 
 # less is git's pager, as on a desktop: without it git falls back to more, which counts color codes as width and
 # wraps the log early. sl and lolcat install to /usr/games. TERM needs no setting: a PTY step gets xterm-256color.
-ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games \
+# record.sh mounts scenetake at /opt/scenetake, and quickstart.yaml runs it by name. ffmpeg is for its mp4 step.
+ENV PATH=/opt/scenetake:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games \
     LANG=C.UTF-8
 
 RUN useradd --create-home demo \

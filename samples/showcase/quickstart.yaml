@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/guitarrapc/scenetake/v1.5.0/schema/scenario.schema.json
+title: "Quickstart"
+width: 100
+height: 24
+shell: bash
+
+settings:
+  prompt:
+    - text: "{dir}"
+      color: "fg:cyan"
+    - " $ "
+  typing-speed: 0.05
+  pre-delay: 0.5
+  post-delay: 1.5
+  # The container's host name is "scenetake", so hiding the computer name would hide every scenetake command too.
+  # The container holds no personal information to hide.
+  mask-personal: false
+
+render:
+  window: macos
+  background: "#1e3c72 #2a5298"
+
+steps:
+  # A fresh folder for the scenario, away from the image's project in /home/demo/app. record.sh sets
+  # SCENETAKE_OUTPUTS for this recording, and the scenetake that the steps run must not write that file too.
+  - run: mkdir -p ~/my-app && cd ~/my-app && unset SCENETAKE_OUTPUTS
+    show: none
+  # pty: true for the scenetake steps: they print their messages to stderr, which a pipe would show in red.
+  - name: "[bright-cyan]Start a scenario"
+    run: scenetake init
+    pty: true
+  - name: "[bright-cyan]Its steps are the commands to record"
+    run: bat -S -r 67:79 scenario.yaml
+    pty: true
+    post-delay: 3.5
+  - clear: true
+  - name: "[bright-cyan]Record it"
+    run: scenetake scenario.yaml
+    pty: true
+    post-delay: 2.5
+  - name: "[bright-cyan]Make an mp4 from the cast, without running again"
+    run: scenetake mp4 scenario.cast
+    pty: true
+  - ls
