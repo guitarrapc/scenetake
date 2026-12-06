@@ -93,11 +93,10 @@ Emoji draw in color, as browsers draw them in the SVG, in mp4, GIF, and PNG. sce
 Another font in `font-family` or `--font-file` with one of these formats, or COLR version 0, draws in color. Without a color font, emoji draw as outlines.
 
 - **Presentation**, as in browsers: with U+FE0F, or when Emoji_Presentation is set (😀, ✅), the first font that has the character in color draws it. Earlier outline-only fonts, such as Segoe UI Symbol, are passed over. With U+FE0E, the first outline draws it. Other characters (❤, ☺) come from the first font that has them, in color if it has color.
-- **Size:** scaled to the font size, centered, and never wider than its cells. A bitmap font uses the smallest strike at least as large as the font size, else the largest. An image that fails to decode falls back to the next font or the outline.
+- **Size:** scaled to the font size, centered, and never wider than its cells.
 - **Keycaps** (1️⃣, #️⃣, *️⃣) join through GSUB ligatures, or through `morx` when a font has no GSUB, as Apple Color Emoji does. ZWJ sequences, skin tones, and flags are not joined.
 - **Colors** stay the emoji's own in every theme, except a COLR layer in the text color, which takes the theme foreground. No synthetic bold or italic.
-- **Limits:** COLR blend modes other than Porter-Duff, SCREEN, and MULTIPLY draw as SRC_OVER. Variable COLR glyphs draw their default instance. sbix JPEG and TIFF are not read. `morx` runs only default-on noncontextual, contextual, and ligature subtables. A damaged `morx` joins nothing, and the first character draws alone. A text-default emoji (🌡, ☑) without U+FE0F takes one cell. The window title draws emoji as outlines.
-- **Damaged color data** falls back to the outline. Examples: bad ids or offsets, paints that refer to themselves, nesting past 64, over 10,000 paints per glyph, or bad PNG data. Emoji PNGs have a limit of 1024 pixels per side and 16 MiB compressed.
+- **Limits:** a text-default emoji (🌡, ☑) without U+FE0F takes one cell. The window title draws emoji as outlines. Color data that cannot be read falls back to the next font or the outline.
 
 ### Window chrome
 
@@ -210,14 +209,7 @@ Without `--size`, an mp4 wider than 3:1 is padded to 3:1, and one taller than 1:
 
 ## Testing
 
-| Suite | Guards | Needs |
-|---|---|---|
-| Render | Layout, glyphs, sizing, window. A frame drawn after others equals that frame drawn alone. | An installed font, else skipped |
-| ffmpeg | Option rules, failures, no leftover files, outputs never replace the input (also through links), `ffprobe` checks of real encodes | `SCENETAKE_BIN`, `ffmpeg`, `ffprobe` |
-| Color emoji | Presentation, the three color formats, keycaps | macOS CI requires Apple Color Emoji to draw in color and join keycaps |
-| Scenario render | `--format mp4` equals the `mp4` subcommand on the written cast | `SCENETAKE_BIN`, `ffmpeg` |
-
-A Linux CI job (`Ffmpeg` category) runs real encodes with static ffmpeg 7.0.2 from eugeneware/ffmpeg-static, pinned by digest. `apt-get install ffmpeg` can exceed the 10-minute job limit.
+Tests draw frames with an installed font (skipped without one), encode for real through ffmpeg in CI, and check that `--format mp4` equals the `mp4` subcommand on the written cast.
 
 ## Alternatives Not Chosen
 
@@ -248,11 +240,7 @@ A Linux CI job (`Ffmpeg` category) runs real encodes with static ffmpeg 7.0.2 fr
 | COLR version 0 only | One solid color per shape, no gradients. |
 | An image library for emoji PNGs | License or native-library cost, for an inflate and five filters. |
 | Joined ZWJ, skin tones, flags | One glyph would cover cells that the terminal keeps apart. |
-| Exhaustive motion search (`esa`, `tesa`) | Not smaller for the time. |
-| A wider motion search (192 or 256) | Much slower. Typing gained under 1%. |
-| 16 reference frames | Much slower. Typing was larger at equal SSIM. |
-| No scene cuts, or threshold 15 or 20 | Mixed, or less saving than 10. |
-| Other x264 options | `subme 11`: 2–4% smaller at 1.2× the time. AQ, deblocking, B-frames, lookahead: within 3% or mixed. No macroblock tree: 16–27% larger. |
+| Other x264 tuning (motion search, reference frames, scene-cut thresholds, `subme`, AQ, deblocking, B-frames, lookahead) | Tried. No consistent gain for the time. |
 | Dropping duplicate frames | Loses the final hold. Editors expect a constant frame rate. |
 | Fewer x264 threads | Slower. Machines with many threads usually have the memory. |
 | yuv420p conversion in scenetake | Must match ffmpeg's BT.709 conversion exactly. |
