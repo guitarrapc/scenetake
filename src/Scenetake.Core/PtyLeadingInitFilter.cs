@@ -12,7 +12,12 @@ namespace Scenetake.Core;
 /// Whether ConPTY wrote the output. It starts with line breaks of its own, and it draws the main screen again after any
 /// alternate screen: its erases are cleanup, even when the program drew nothing on it, and its text stays.
 /// </param>
-internal sealed class PtyLeadingInitFilter(bool conPty = true, bool keepCursorQueries = false)
+/// <param name="inheritsCursor">
+/// Whether ConPTY started at the recording's cursor (InheritCursor). It then sends no erase of its own, so a whole-screen
+/// erase before any text is the program's, and it stays with what follows: the program's later positions count from the
+/// cleared screen. A program that runs its own ConPTY without an inherited cursor starts with one.
+/// </param>
+internal sealed class PtyLeadingInitFilter(bool conPty = true, bool keepCursorQueries = false, bool inheritsCursor = false)
 {
     private const int LeadingByteLimit = 4096;
     private const int CleanupByteLimit = 4096;
@@ -343,6 +348,15 @@ internal sealed class PtyLeadingInitFilter(bool conPty = true, bool keepCursorQu
                     cleanupAwaitingRedraw = false;
                     cleanupSawErase = false;
                 }
+                return true;
+            }
+
+            // The program cleared the screen: the leading phase ends here (inheritsCursor).
+            if (inheritsCursor && context == EscapeContext.LeadingInit && finalByte == (byte)'J' && parameters.SequenceEqual("2"u8))
+            {
+                mode = FilterMode.Passthrough;
+                AppendRange(output, pending, 0, length);
+                pending.RemoveRange(0, length);
                 return true;
             }
 

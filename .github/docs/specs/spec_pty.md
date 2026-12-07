@@ -40,16 +40,18 @@ Rendering is separate: [spec_svg.md](spec_svg.md). OS notes: [MiniPty pty_crossp
 
 Shell startup must not clear the output of earlier steps. Before the first meaningful output of every PTY step, the first included, scenetake removes:
 
-- Screen erase (`CSI 2 J`, `CSI J`, `CSI 0 J`, `CSI 1 J`), cursor home and position (`CSI H`, `CSI row;col H`, `CSI row;col f`), and `CSI 6 n`.
+- Screen erase (`CSI 2 J`, `CSI J`, `CSI 0 J`, `CSI 1 J`; a program's `CSI 2 J` on Windows stays, see "A program's own clear stays" below), cursor home and position (`CSI H`, `CSI row;col H`, `CSI row;col f`), and `CSI 6 n`.
 - Cursor visibility changes, SGR reset, and ConPTY, focus, and bracketed-paste private modes.
 - OSC title updates. An OSC ends at BEL, CAN, SUB, `ESC \`, or before the ESC of another sequence.
 - On Windows, line breaks and tabs, because ConPTY writes some of its own. Off Windows they are the command's and stay, such as the room inline fzf makes for its list.
 
 The cast also drops later non-color OSC sequences ([spec_cast.md](spec_cast.md) → Sequences left out). ConPTY can send the shell's path as a title.
 
-The leading phase ends at printable output, at alternate-screen entry (`?1049`, `?1047`, `?47`), or after 4096 bytes. Alternate-screen entry and exit stay. Right after the exit, scenetake removes the main-screen cleanup: cursor home, line erase, blank lines, cursor visibility, SGR reset, private modes. The viewer then returns to the earlier history. A private-mode toggle such as `?12h` before the erases does not end this phase. Character sets (`ESC ( 0`, `ESC ( B`, SO, SI) stay in every phase. A designation is three bytes.
+The leading phase ends at printable output, at alternate-screen entry (`?1049`, `?1047`, `?47`), at a program's whole-screen erase in a non-interactive Windows step (below), or after 4096 bytes. Alternate-screen entry and exit stay. Right after the exit, scenetake removes the main-screen cleanup: cursor home, line erase, blank lines, cursor visibility, SGR reset, private modes. The viewer then returns to the earlier history. A private-mode toggle such as `?12h` before the erases does not end this phase. Character sets (`ESC ( 0`, `ESC ( B`, SO, SI) stay in every phase. A designation is three bytes.
 
 **ConPTY starts at the recording's cursor.** Non-interactive Windows steps use `PSEUDOCONSOLE_INHERIT_CURSOR`. Before the child starts, scenetake sends a cursor position report from a replay of the recording so far. Without it, ConPTY starts at row 1 with an empty screen, and its `\r` redraws overwrite earlier output. Unix PTYs have no screen model ([Cursor queries](#cursor-queries)). Interactive steps send no report, because the host terminal's cursor can differ from the recording's.
+
+**A program's own clear stays.** ConPTY that starts at the recording's cursor sends no erase of its own, so in a non-interactive Windows step a whole-screen erase (`CSI 2 J`) before any text is the program's. It ends the leading phase and stays, with what follows. A program that runs its own ConPTY without an inherited cursor, such as a .NET TUI host, starts with one, and its later cursor positions count from row 1 of the cleared screen. When the erase went, the line it printed after its alternate screen landed over the comment and the typed command. ConPTY sends `Clear-Host` as a cursor home and line erases, not as this erase, so it still leaves earlier steps on screen. Interactive steps, whose ConPTY erases the screen when it starts, and Unix PTYs are unchanged.
 
 **ConPTY's redraw.** After any alternate screen, ConPTY draws every row of the main screen again: the text it knows, `CSI K` on each row, and a closing cursor position. Text the program printed after it left the alternate screen comes only there, such as fzf's picked line or Copilot CLI's summary. ConPTY knows only its own step's drawing, so other rows are blank to it. Therefore:
 

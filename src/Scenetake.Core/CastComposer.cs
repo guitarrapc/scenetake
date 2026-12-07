@@ -535,7 +535,7 @@ internal static partial class ScenarioCast
             {
                 var chunks = execution.PtyLeadingInitRemoved
                     ? execution.PtyByteChunks!
-                    : RemovePtyLeadingInit(execution.PtyByteChunks!, options.Verbose, conPty: options.TrackPtyCursor);
+                    : RemovePtyLeadingInit(execution.PtyByteChunks!, options.Verbose, conPty: options.TrackPtyCursor, inheritsCursor: ptyStartCursor is not null);
                 // Before masking, which finds a token or a path in one piece only.
                 if (ptyStartCursor is { } wrapCursor && !execution.PtyLeadingInitRemoved)
                     chunks = JoinConPtyWraps(chunks, width, height, wrapCursor);
@@ -846,11 +846,12 @@ internal static partial class ScenarioCast
     /// <summary>
     /// A PTY step's output without the terminal setup that a shell or ConPTY writes before the command's own
     /// output (<see cref="PtyLeadingInitFilter"/>). Each chunk keeps its time. The outputs file stores this
-    /// list, so the playground starts from it without the filter.
+    /// list, so the playground starts from it without the filter. <paramref name="inheritsCursor"/>: ConPTY started at
+    /// the recording's cursor, so a whole-screen erase before the output is the program's and stays.
     /// </summary>
-    internal static List<TimedBytes> RemovePtyLeadingInit(IReadOnlyList<TimedBytes> chunks, bool verbose, bool conPty)
+    internal static List<TimedBytes> RemovePtyLeadingInit(IReadOnlyList<TimedBytes> chunks, bool verbose, bool conPty, bool inheritsCursor = false)
     {
-        var ptyFilter = new PtyLeadingInitFilter(conPty);
+        var ptyFilter = new PtyLeadingInitFilter(conPty, inheritsCursor: inheritsCursor);
         var result = new List<TimedBytes>(chunks.Count);
         foreach (var chunk in chunks)
         {

@@ -64,6 +64,9 @@ public sealed class PtyContinueTests
 
     [Test]
     public async Task OscEndsWhereTheCastFilterEndsIt() => await Assert.That(PtyContinueCases.OscEndsWhereTheCastFilterEndsIt()).IsTrue();
+
+    [Test]
+    public async Task KeepProgramClearWhenConPtyInheritsCursor() => await Assert.That(PtyContinueCases.KeepProgramClearWhenConPtyInheritsCursor()).IsTrue();
 }
 
 internal static class PtyContinueCases
@@ -97,6 +100,44 @@ internal static class PtyContinueCases
         var leading = Filter("\u001b[6n\u001b[?9001h\u001b[?1004h\u001b[m\u001b]0;bash\u0007\u001b[?25htext");
         var later = Filter("text\u001b[6nmore");
         return leading == "text" && later == "text\u001b[6nmore";
+    }
+
+    internal static bool KeepProgramClearWhenConPtyInheritsCursor()
+    {
+        // ConPTY that starts at the recording's cursor (InheritCursor) sends no erase of its own, so a whole-screen
+        // erase before any text is the program's. A program that runs its own ConPTY without an inherited cursor clears
+        // the screen first, and its later positions count from row 1: without the erase, the line it printed after
+        // its alternate screen landed over the recording's earlier rows. ConPTY's own startup controls still go, and
+        // so does Clear-Host, which ConPTY sends as a cursor home and line erases. Without an inherited cursor, as in
+        // an interactive step, ConPTY's own start erases the screen, and that erase goes as before.
+        static string Inherited(params string[] chunks)
+        {
+            var filter = new PtyLeadingInitFilter(inheritsCursor: true);
+            var output = new List<byte>();
+            foreach (var chunk in chunks)
+                output.AddRange(filter.Process(Encoding.UTF8.GetBytes(chunk)).ToArray());
+            output.AddRange(filter.Complete().ToArray());
+            return Encoding.UTF8.GetString(output.ToArray());
+        }
+
+        const string start = "\u001b[6n\u001b[?9001h\u001b[?1004h\u001b[m\u001b]0;pwsh\u0007\u001b[?25h";
+        const string clear = "\u001b[2J\u001b[H\u001b[K\r\n\u001b[K\u001b[H";
+        const string tui = "\u001b[?1049hTUI\u001b[?1049l";
+        var nested = Inherited(start, "\u001b[?25l" + clear + tui, "\u001b[?25lbye\u001b[K\r\n\u001b[K\u001b[2;1H\u001b[?25h");
+        var split = Inherited(start, "\u001b[?25l\u001b[2", "J\u001b[Hhi");
+        var clearHost = Inherited(start, "\u001b[?25l\u001b[H\u001b[?25h", "\u001b[?25l\u001b[K\r\n\u001b[K\u001b[H\u001b[?25h", "after\r\n");
+        var notInherited = Filter(start, "\u001b[?25l" + clear + "text");
+        return Expect(nested == clear + tui + "bye\u001b[2;1H", nested)
+            && Expect(split == "\u001b[2J\u001b[Hhi", split)
+            && Expect(clearHost == "\u001b[K\u001b[Kafter\r\n", clearHost)
+            && Expect(notInherited == "\u001b[K\u001b[Ktext", notInherited);
+
+        static bool Expect(bool ok, string actual)
+        {
+            if (!ok)
+                Console.Error.WriteLine($"  actual: {actual.Replace("\u001b", "\\e", StringComparison.Ordinal).Replace("\r", "\\r", StringComparison.Ordinal).Replace("\n", "\\n", StringComparison.Ordinal)}");
+            return ok;
+        }
     }
 
     internal static bool SplitCsiAcrossChunks()
