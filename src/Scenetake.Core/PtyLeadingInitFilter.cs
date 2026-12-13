@@ -45,9 +45,19 @@ internal sealed class PtyLeadingInitFilter(bool conPty = true, bool keepCursorQu
     // Whether the last color sequence in that cleanup set colors or attributes, so that a space draws something.
     private bool cleanupColorsSet;
 
+    // ConPTY only: the sets the output leaves, so that Complete can return to ASCII.
+    private readonly CharsetShiftTracker? charsets = conPty ? new() : null;
+
     internal int StrippedByteCount { get; private set; }
 
     internal ReadOnlyMemory<byte> Process(ReadOnlyMemory<byte> input)
+    {
+        var output = ProcessCore(input);
+        charsets?.Note(output.Span);
+        return output;
+    }
+
+    private ReadOnlyMemory<byte> ProcessCore(ReadOnlyMemory<byte> input)
     {
         if (input.IsEmpty)
             return ReadOnlyMemory<byte>.Empty;
@@ -107,14 +117,28 @@ internal sealed class PtyLeadingInitFilter(bool conPty = true, bool keepCursorQu
         return false;
     }
 
+    /// <summary>
+    /// The output held back, and after ConPTY output that leaves another set in GL or G0, SI and ESC ( B. Each step
+    /// has a ConPTY of its own, which sends SI only before the next plain character, and after the step scenetake
+    /// writes the next comment, prompt, and command itself (spec_pty.md → Character sets at the step end).
+    /// </summary>
     internal ReadOnlyMemory<byte> Complete()
     {
-        if (pending.Count == 0)
-            return ReadOnlyMemory<byte>.Empty;
-
-        var output = pending.ToArray();
+        var held = pending.ToArray();
         pending.Clear();
-        mode = FilterMode.Passthrough;
+        if (held.Length > 0)
+            mode = FilterMode.Passthrough;
+        if (charsets is null)
+            return held;
+
+        charsets.Note(held);
+        var reset = charsets.Reset;
+        if (reset.IsEmpty)
+            return held;
+
+        var output = new byte[held.Length + reset.Length];
+        held.CopyTo(output, 0);
+        reset.CopyTo(output.AsSpan(held.Length));
         return output;
     }
 

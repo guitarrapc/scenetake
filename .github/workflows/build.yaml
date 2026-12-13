@@ -122,11 +122,11 @@ jobs:
           case "${{ matrix.rid }}" in
             win-x64)
               curl -fsSL -o "$RUNNER_TEMP/matrix.zip" "https://github.com/guitarrapc/matrix/releases/download/${matrix_version}/matrix-win-amd64.zip"
-              unzip -o "$RUNNER_TEMP/matrix.zip" -d "$matrix_dir"
+              pwsh -NoProfile -Command "Expand-Archive -LiteralPath '$RUNNER_TEMP/matrix.zip' -DestinationPath '$matrix_dir' -Force"
               ;;
             win-arm64)
               curl -fsSL -o "$RUNNER_TEMP/matrix.zip" "https://github.com/guitarrapc/matrix/releases/download/${matrix_version}/matrix-win-arm64.zip"
-              unzip -o "$RUNNER_TEMP/matrix.zip" -d "$matrix_dir"
+              pwsh -NoProfile -Command "Expand-Archive -LiteralPath '$RUNNER_TEMP/matrix.zip' -DestinationPath '$matrix_dir' -Force"
               ;;
             linux-x64)
               curl -fsSL -o "$RUNNER_TEMP/matrix.tar.gz" "https://github.com/guitarrapc/matrix/releases/download/${matrix_version}/matrix-linux-amd64.tar.gz"
