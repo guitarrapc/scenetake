@@ -404,7 +404,7 @@ internal sealed class Rerecorder(PreviousCast? previous, SecretMasker? masker)
     /// <summary>The steps with keep-output that start elsewhere on the screen than their earlier output did. They are in <see cref="Changed"/> too.</summary>
     internal List<StepSlot> KeepMoved { get; } = [];
 
-    /// <summary>The steps with keep-output whose earlier output leaves other character sets than their output now. They are in <see cref="Changed"/> too.</summary>
+    /// <summary>The steps with keep-output whose earlier output leaves another set in GL than their output now. They are in <see cref="Changed"/> too.</summary>
     internal List<StepSlot> KeepCharsets { get; } = [];
 
     /// <summary>The steps with <c>rerun: false</c> that show the earlier output, without running.</summary>
@@ -503,14 +503,14 @@ internal sealed class Rerecorder(PreviousCast? previous, SecretMasker? masker)
             : string.Equals(printed, before, StringComparison.Ordinal);
         // A TUI draws in another order on each run: how its reads and redraws fall against the keys decides it. With
         // the same keys at the same times, the step counts as the same when it shows the same screens before its keys
-        // and when it ends, and keeps the earlier recording of them. It must also leave the same character sets for
-        // the steps after it, which no screen of its own shows: an earlier cast without the SI that a step now ends
-        // with would draw them in a soft font (spec_pty.md → Character sets at the step end).
+        // and when it ends, and keeps the earlier recording of them. It must also leave the same set in GL for the
+        // steps after it, which no screen of its own shows: an earlier cast without the SI that a step now ends with
+        // would draw them in a soft font (spec_pty.md → Character sets at the step end).
         if (!same && slot.Clock && slot.Timing == earlier.Timing
             && slot.ScreenTimes is { } screenTimes && earlier.ScreenTimes is { } earlierTimes && screenTimes.Length == earlierTimes.Length)
         {
             same = Screens(events, slot, screenTimes, width, height).AsSpan().SequenceEqual(previous.Screens(earlier, width, height))
-                && CharsetShiftTracker.EndState(printed) == CharsetShiftTracker.EndState(before);
+                && SetLeft(printed, width, height) == SetLeft(before, width, height);
         }
 
         var keep = slot.KeepOutput && !same && MayKeep(slot, earlier, before, printed, startCursor, width, height);
@@ -547,6 +547,18 @@ internal sealed class Rerecorder(PreviousCast? previous, SecretMasker? masker)
         return slot.End;
     }
 
+    /// <summary>
+    /// The set in GL after <paramref name="text"/>, which the steps after it draw with, as the renderer keeps it. Only
+    /// the set counts: SO with ASCII in G1 draws as before it.
+    /// </summary>
+    private static string SetLeft(string text, int width, int height)
+    {
+        var theme = TerminalTheme.ForMeasuring();
+        var parser = new AnsiParser(new ScreenBuffer(width, height, theme), theme);
+        parser.Process(text);
+        return parser.CharsetInGl;
+    }
+
     // Where each step of this recording starts on the screen, played on from the step before, as PreviousCast does.
     private CastCursorTracker? _cursor;
     private (int Width, int Height) _cursorSize;
@@ -572,9 +584,9 @@ internal sealed class Rerecorder(PreviousCast? previous, SecretMasker? masker)
 
     private bool MayKeep(StepSlot slot, PreviousStep earlier, string before, string printed, (int Row, int Column)? startCursor, int width, int height)
     {
-        // The steps after it draw in the sets the output leaves. An earlier output that leaves a soft font in GL, from
-        // before a step ended with SI, would draw them in it.
-        if (CharsetShiftTracker.EndState(before) != CharsetShiftTracker.EndState(printed))
+        // The steps after it draw in the set the output leaves in GL. An earlier output that leaves a soft font there,
+        // from before a step ended with SI, would draw them in it.
+        if (SetLeft(before, width, height) != SetLeft(printed, width, height))
         {
             KeepCharsets.Add(slot);
             return false;
@@ -1066,7 +1078,7 @@ internal static class Rerecording
         foreach (var slot in result.KeepMoved)
             lines.Add($"Note: step {slot.Number} sets keep-output, but it starts at another place on the screen than its earlier output did, so it shows what it printed now: {Shorten(slot.Run)}");
         foreach (var slot in result.KeepCharsets)
-            lines.Add($"Note: step {slot.Number} sets keep-output, but its earlier output leaves other character sets for the steps after it, so it shows what it printed now: {Shorten(slot.Run)}");
+            lines.Add($"Note: step {slot.Number} sets keep-output, but its earlier output leaves another character set for the steps after it, so it shows what it printed now: {Shorten(slot.Run)}");
         lines.AddRange(result.RerunNotes);
         return lines;
     }

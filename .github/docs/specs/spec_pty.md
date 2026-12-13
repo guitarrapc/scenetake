@@ -67,7 +67,7 @@ The leading phase ends at printable output, at alternate-screen entry (`?1049`, 
 
 - What counts follows the renderer: SO, SI, LS2, LS3, designations of G0 (with intermediates, as in `ESC ( SP @`), and RIS. The text of DCS, OSC, SOS, PM, and APC strings is skipped. A string ends at ST, BEL, CAN, SUB, or the ESC of another sequence.
 - The outputs file stores the reset with the output, so `--replay` ends the same way.
-- Recording again compares the sets a step leaves, which its screens do not show. A `keys` step whose screens match but whose sets differ is recorded again, and `keep-output` shows the new output with a note. A cast from before this reset has no SI, so such a step takes the new output once. A `rerun: false` step does not run, so it keeps its earlier output, without the reset, until `--rerun`.
+- Recording again compares the set a step leaves in GL, which later text draws with and its screens do not show. The renderer decides it: SO with ASCII in G1 leaves ASCII, and line drawing, a soft font, and an unloaded font name are each another set. A `keys` step whose screens match but whose set differs is recorded again, and `keep-output` shows the new output with a note. A cast from before this reset has no SI, so such a step takes the new output once. A `rerun: false` step does not run, so it keeps its earlier output, without the reset, until `--rerun`.
 - Off Windows the bytes are the program's and stay as they are, as a terminal would get them.
 
 ### Lines that wrap on the last row

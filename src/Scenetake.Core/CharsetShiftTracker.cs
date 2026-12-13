@@ -45,35 +45,6 @@ internal sealed class CharsetShiftTracker
         (true, false) => "\u000f\u001b(B"u8,
     };
 
-    /// <summary>
-    /// What <paramref name="text"/> leaves for the text after it: 0 when that text draws as ASCII. Bit 0 is another
-    /// set in GL, and bit 1 a set other than ASCII in G0. Recording again compares it, because the screens of a
-    /// step do not show it, and the steps after it do.
-    /// </summary>
-    internal static int EndState(string text)
-    {
-        var tracker = new CharsetShiftTracker();
-        var chars = text.AsSpan();
-        while (!chars.IsEmpty)
-        {
-            if (tracker._state == State.Text)
-            {
-                var at = chars.IndexOfAny('\u001b', '\u000e', '\u000f');
-                if (at < 0)
-                    break;
-                chars = chars[at..];
-            }
-
-            // Every byte that counts is ASCII. Other characters are text, or inside a sequence as UTF-8 bytes are.
-            var c = chars[0];
-            ReadOnlySpan<byte> one = [c <= '\u007f' ? (byte)c : (byte)0x80];
-            tracker.Note(one);
-            chars = chars[1..];
-        }
-
-        return (tracker._glShifted ? 1 : 0) | (tracker._g0Ascii ? 0 : 2);
-    }
-
     internal void Note(ReadOnlySpan<byte> bytes)
     {
         while (!bytes.IsEmpty)

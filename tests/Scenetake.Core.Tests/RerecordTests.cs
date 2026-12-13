@@ -867,13 +867,27 @@ internal static class RerecordCases
         var keepFromOld = Record(keepYaml, step => Keep(step, font + "new"), WithoutShiftIn(keepNow.Cast), trackCursor: true);
         var keepFromNow = Record(keepYaml, step => Keep(step, font + "new"), keepNow.Cast, trackCursor: true);
 
+        // Only the set in GL counts (review of 2026-12-13, second round). SO with ASCII in G1 draws as before it, so a
+        // pipe step's earlier output stays. Line drawing and an unloaded font are other sets, though neither changes
+        // the step's own screens.
+        const string pipeYaml = "steps:\n  - run: out\n    keep-output: true\n  - echo after\n";
+        CommandExecution PipeOut(StepStart step, string text) => Pipe(step.Command.Cmd == "out" ? text : "after\n");
+        var pipeFirst = Record(pipeYaml, step => PipeOut(step, "stored-old\n\u000e"));
+        var pipeAgain = Record(pipeYaml, step => PipeOut(step, "fresh-new\n"), pipeFirst.Cast);
+        var linesFirst = Record(yaml, step => Run(step, "x\u001b(0"));
+        var unloadedAgain = Record(yaml, step => Run(step, "x\u001b(@"), linesFirst.Cast);
+
         return Expect(now.Cast.Contains("\\u000f", StringComparison.Ordinal) && !old.Contains("\\u000f", StringComparison.Ordinal), "the first recording should end the step with SI")
             & Expect(fromOld.Result.Changed is [{ Number: 1 }] && fromOld.Cast == now.Cast, $"from a cast without SI: changed {fromOld.Result.Changed.Count}, {FirstDifference(now.Cast, fromOld.Cast)}")
             & Expect(fromNow.Result.Same.Count == 2 && fromNow.Cast == now.Cast, $"from a cast with SI: same {fromNow.Result.Same.Count}")
             & Expect(keepFromOld.Result.KeepCharsets is [{ Number: 1 }] && keepFromOld.Result.Kept.Count == 0
                 && keepFromOld.Cast.Contains("qnew", StringComparison.Ordinal), $"keep from a cast without SI: kept {keepFromOld.Result.Kept.Count}")
-            & Expect(Rerecording.Describe(keepFromOld.Result, null, "demo.cast").Any(static line => line.Contains("other character sets", StringComparison.Ordinal)), "the note says why the output was not kept")
-            & Expect(keepFromNow.Result.Kept is [{ Number: 1 }] && keepFromNow.Cast.Contains("qold", StringComparison.Ordinal), $"keep from a cast with SI: kept {keepFromNow.Result.Kept.Count}");
+            & Expect(Rerecording.Describe(keepFromOld.Result, null, "demo.cast").Any(static line => line.Contains("another character set", StringComparison.Ordinal)), "the note says why the output was not kept")
+            & Expect(keepFromNow.Result.Kept is [{ Number: 1 }] && keepFromNow.Cast.Contains("qold", StringComparison.Ordinal), $"keep from a cast with SI: kept {keepFromNow.Result.Kept.Count}")
+            & Expect(pipeAgain.Result.Kept is [{ Number: 1 }] && pipeAgain.Result.KeepCharsets.Count == 0
+                && pipeAgain.Cast.Contains("stored-old", StringComparison.Ordinal), $"SO with ASCII in G1: kept {pipeAgain.Result.Kept.Count}, other sets {pipeAgain.Result.KeepCharsets.Count}")
+            & Expect(unloadedAgain.Result.Changed is [{ Number: 1 }] && unloadedAgain.Cast.Contains("x\\u001b(@", StringComparison.Ordinal),
+                $"line drawing, then an unloaded font: changed {unloadedAgain.Result.Changed.Count}, same {unloadedAgain.Result.Same.Count}");
     }
 
     internal static bool TuiScreensNeedTheEarlierKeyTimes()

@@ -1154,6 +1154,9 @@ internal sealed class AnsiParser
     private byte[] _buf = [];
     private int _pendingLength;
 
+    /// <summary>The set that text now draws with: the designation in GL (<see cref="CharsetState.InGl"/>).</summary>
+    internal string CharsetInGl => _charsets.InGl;
+
     internal AnsiParser(ScreenBuffer buffer, TerminalTheme theme)
     {
         _buffer = buffer;
@@ -2007,6 +2010,12 @@ internal sealed class CharsetState
     }
 
     internal void LockingShift(int slot) => _gl = slot;
+
+    /// <summary>
+    /// The designation of the set in GL, which plain text draws with, such as <c>B</c> (ASCII), <c>0</c>, or <c> @</c>,
+    /// after <c>96:</c> for a 96-character set. G1 holding ASCII in GL draws as G0 holding it does.
+    /// </summary>
+    internal string InGl => _sets[_gl].Is96 ? "96:" + _sets[_gl].Name : _sets[_gl].Name;
 
     internal void SingleShift(int slot) => _singleShift = slot;
 
