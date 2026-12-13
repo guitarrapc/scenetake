@@ -136,6 +136,9 @@ public sealed class RerecordTests
     public async Task TuiScreensNeedTheEarlierKeyTimes() => await Assert.That(RerecordCases.TuiScreensNeedTheEarlierKeyTimes()).IsTrue();
 
     [Test]
+    public async Task CharsetsLeftForLaterStepsAreCompared() => await Assert.That(RerecordCases.CharsetsLeftForLaterStepsAreCompared()).IsTrue();
+
+    [Test]
     public async Task CarriageReturnPairsOnlyWithItsOwnStream() => await Assert.That(RerecordCases.CarriageReturnPairsOnlyWithItsOwnStream()).IsTrue();
 
     [Test]
@@ -838,6 +841,39 @@ internal static class RerecordCases
             & Expect(otherLast.Result.Changed is [{ Number: 1 }], $"another last screen: changed {otherLast.Result.Changed.Count}")
             & Expect(early.Result.Changed is [{ Number: 1 }], $"an answer before the key: changed {early.Result.Changed.Count}")
             & Expect(noKey.Result.Changed is [{ Number: 1 }], $"no key: changed {noKey.Result.Changed.Count}");
+    }
+
+    internal static bool CharsetsLeftForLaterStepsAreCompared()
+    {
+        // A ConPTY step that ends with soft font codes now ends with SI. A cast from before that has no SI there. The
+        // SI changes no screen of the step, but without it the steps after it draw in the soft font, so the step is
+        // recorded again instead of keeping the earlier events (review of 2026-12-13).
+        const string yaml = "steps:\n  - run: font\n    pty: true\n    keys:\n      - key: enter\n  - echo after\n";
+        TimeSpan[] keyAt = [TimeSpan.FromSeconds(0.5)];
+        CommandExecution Run(StepStart step, string text) => step.Command.Cmd == "font"
+            ? Pty((0.1, text)) with { ScreenKeyTimes = keyAt }
+            : Pipe("after\n");
+        static string WithoutShiftIn(string cast) => cast.Replace("\\u000f", "", StringComparison.Ordinal);
+        const string font = "\u001b)0\u000eq";
+        var now = Record(yaml, step => Run(step, font), trackCursor: true);
+        var old = WithoutShiftIn(now.Cast);
+        var fromOld = Record(yaml, step => Run(step, font), old, trackCursor: true);
+        var fromNow = Record(yaml, step => Run(step, font), now.Cast, trackCursor: true);
+
+        // keep-output keeps an earlier output only when it leaves the same sets as the output now.
+        const string keepYaml = "steps:\n  - run: font\n    pty: true\n    keep-output: true\n  - echo after\n";
+        CommandExecution Keep(StepStart step, string text) => step.Command.Cmd == "font" ? Pty((0.1, text)) : Pipe("after\n");
+        var keepNow = Record(keepYaml, step => Keep(step, font + "old"), trackCursor: true);
+        var keepFromOld = Record(keepYaml, step => Keep(step, font + "new"), WithoutShiftIn(keepNow.Cast), trackCursor: true);
+        var keepFromNow = Record(keepYaml, step => Keep(step, font + "new"), keepNow.Cast, trackCursor: true);
+
+        return Expect(now.Cast.Contains("\\u000f", StringComparison.Ordinal) && !old.Contains("\\u000f", StringComparison.Ordinal), "the first recording should end the step with SI")
+            & Expect(fromOld.Result.Changed is [{ Number: 1 }] && fromOld.Cast == now.Cast, $"from a cast without SI: changed {fromOld.Result.Changed.Count}, {FirstDifference(now.Cast, fromOld.Cast)}")
+            & Expect(fromNow.Result.Same.Count == 2 && fromNow.Cast == now.Cast, $"from a cast with SI: same {fromNow.Result.Same.Count}")
+            & Expect(keepFromOld.Result.KeepCharsets is [{ Number: 1 }] && keepFromOld.Result.Kept.Count == 0
+                && keepFromOld.Cast.Contains("qnew", StringComparison.Ordinal), $"keep from a cast without SI: kept {keepFromOld.Result.Kept.Count}")
+            & Expect(Rerecording.Describe(keepFromOld.Result, null, "demo.cast").Any(static line => line.Contains("other character sets", StringComparison.Ordinal)), "the note says why the output was not kept")
+            & Expect(keepFromNow.Result.Kept is [{ Number: 1 }] && keepFromNow.Cast.Contains("qold", StringComparison.Ordinal), $"keep from a cast with SI: kept {keepFromNow.Result.Kept.Count}");
     }
 
     internal static bool TuiScreensNeedTheEarlierKeyTimes()

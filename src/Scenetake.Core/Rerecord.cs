@@ -404,6 +404,9 @@ internal sealed class Rerecorder(PreviousCast? previous, SecretMasker? masker)
     /// <summary>The steps with keep-output that start elsewhere on the screen than their earlier output did. They are in <see cref="Changed"/> too.</summary>
     internal List<StepSlot> KeepMoved { get; } = [];
 
+    /// <summary>The steps with keep-output whose earlier output leaves other character sets than their output now. They are in <see cref="Changed"/> too.</summary>
+    internal List<StepSlot> KeepCharsets { get; } = [];
+
     /// <summary>The steps with <c>rerun: false</c> that show the earlier output, without running.</summary>
     internal List<StepSlot> NotRun { get; } = [];
 
@@ -500,14 +503,17 @@ internal sealed class Rerecorder(PreviousCast? previous, SecretMasker? masker)
             : string.Equals(printed, before, StringComparison.Ordinal);
         // A TUI draws in another order on each run: how its reads and redraws fall against the keys decides it. With
         // the same keys at the same times, the step counts as the same when it shows the same screens before its keys
-        // and when it ends, and keeps the earlier recording of them.
+        // and when it ends, and keeps the earlier recording of them. It must also leave the same character sets for
+        // the steps after it, which no screen of its own shows: an earlier cast without the SI that a step now ends
+        // with would draw them in a soft font (spec_pty.md → Character sets at the step end).
         if (!same && slot.Clock && slot.Timing == earlier.Timing
             && slot.ScreenTimes is { } screenTimes && earlier.ScreenTimes is { } earlierTimes && screenTimes.Length == earlierTimes.Length)
         {
-            same = Screens(events, slot, screenTimes, width, height).AsSpan().SequenceEqual(previous.Screens(earlier, width, height));
+            same = Screens(events, slot, screenTimes, width, height).AsSpan().SequenceEqual(previous.Screens(earlier, width, height))
+                && CharsetShiftTracker.EndState(printed) == CharsetShiftTracker.EndState(before);
         }
 
-        var keep = slot.KeepOutput && !same && MayKeep(slot, earlier, before, startCursor, width, height);
+        var keep = slot.KeepOutput && !same && MayKeep(slot, earlier, before, printed, startCursor, width, height);
         (same ? Same : keep ? Kept : Changed).Add(slot);
 
         // New key times belong to the new events. Reusing the earlier events would keep the times missing.
@@ -564,8 +570,16 @@ internal sealed class Rerecorder(PreviousCast? previous, SecretMasker? masker)
         return screens.Finish();
     }
 
-    private bool MayKeep(StepSlot slot, PreviousStep earlier, string before, (int Row, int Column)? startCursor, int width, int height)
+    private bool MayKeep(StepSlot slot, PreviousStep earlier, string before, string printed, (int Row, int Column)? startCursor, int width, int height)
     {
+        // The steps after it draw in the sets the output leaves. An earlier output that leaves a soft font in GL, from
+        // before a step ended with SI, would draw them in it.
+        if (CharsetShiftTracker.EndState(before) != CharsetShiftTracker.EndState(printed))
+        {
+            KeepCharsets.Add(slot);
+            return false;
+        }
+
         // A mask added after the earlier recording must hide this text too, so the step shows its new, masked output.
         if (masker?.Hides(before) == true)
         {
@@ -1051,6 +1065,8 @@ internal static class Rerecording
             lines.Add($"Note: step {slot.Number} sets keep-output, but its earlier output holds text that is masked now, so it shows what it printed now: {Shorten(slot.Run)}");
         foreach (var slot in result.KeepMoved)
             lines.Add($"Note: step {slot.Number} sets keep-output, but it starts at another place on the screen than its earlier output did, so it shows what it printed now: {Shorten(slot.Run)}");
+        foreach (var slot in result.KeepCharsets)
+            lines.Add($"Note: step {slot.Number} sets keep-output, but its earlier output leaves other character sets for the steps after it, so it shows what it printed now: {Shorten(slot.Run)}");
         lines.AddRange(result.RerunNotes);
         return lines;
     }
