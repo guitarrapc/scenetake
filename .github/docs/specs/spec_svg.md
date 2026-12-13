@@ -84,6 +84,8 @@ A program can load glyphs with DECDLD and draw them with ASCII codes, as `matrix
   | Unix, or the out-of-band ConPTY | as written (` @`) | G0 (`ESC ( SP @`), then `ESC ( B` | plain ASCII |
   | The in-box Windows ConPTY | rewritten to `@` | G1 (`ESC ) @`) | each run between SO and SI |
 
+- **The in-box ConPTY keeps fonts up to 16×32.** It drops a larger matrix (17×32, 16×33, 24×48 on build 26300), but passes the program's `ESC ( SP @` and not its `ESC ( B`. The codes then draw as ASCII, or as an earlier font of that name. A program that ends with its soft font characters gets no SI from ConPTY. A step ends in ASCII either way ([spec_pty.md](spec_pty.md) → Character sets at the step end).
+
 - **Cells and drawing.** An undefined code draws blank, as on DEC terminals. Glyphs are compared by bitmap, so the same font loaded twice draws the same. The matrix stretches to the cell: 12×24 becomes 9.92×20 at 16px. mp4: [spec_mp4.md](spec_mp4.md) → Fonts.
 - **The program decides.** It sees scenetake's PTY, so it cannot detect support. The in-box ConPTY answers DA1 itself, and on Unix nothing answers. The scenario tells the program, for example `run: matrix --mode movie --soft-font`. matrix 1.2.0 has no `--soft-font`, and under scenetake it uses the soft font only on Windows with `WT_SESSION` set.
 

@@ -67,6 +67,9 @@ public sealed class PtyContinueTests
 
     [Test]
     public async Task KeepProgramClearWhenConPtyInheritsCursor() => await Assert.That(PtyContinueCases.KeepProgramClearWhenConPtyInheritsCursor()).IsTrue();
+
+    [Test]
+    public async Task ReturnToAsciiAfterConPtyCharsets() => await Assert.That(PtyContinueCases.ReturnToAsciiAfterConPtyCharsets()).IsTrue();
 }
 
 internal static class PtyContinueCases
@@ -390,5 +393,43 @@ internal static class PtyContinueCases
         source[0] = (byte)'X';
 
         return Encoding.UTF8.GetString(output.Span) == "hello";
+    }
+
+    internal static bool ReturnToAsciiAfterConPtyCharsets()
+    {
+        // What the in-box ConPTY sent for a program that ended with soft font characters (2026-12-13): the font in G1
+        // and SO before its codes, with no SI, since ConPTY sends SI only before the next plain character. The step
+        // ends in ASCII, or the next step's comment, prompt, and command draw in the soft font.
+        const string font = "\u001bP1;1;0;16;0;2;32;0{@??~~;~~??\u001b\\";
+        var shiftedOut = Filter(font + "\u001b)@\u001b[2;1H", "\u000e!\"#\r\n", "\u001b[?9001l\u001b[?1004l");
+        // ConPTY drops a font over 16x32, but passes its G0 designation and not the program's ESC ( B.
+        var g0 = Filter("\u001b( @!\"#\r\n");
+        // A soft font may be named " B": with its intermediate it is not ASCII.
+        var namedB = Filter("\u001b( B!");
+        var both = Filter("\u001b( @\u001b)0\u000elq");
+        // Over chunk ends, and LS2, which puts G2 in GL.
+        var split = Filter("x\u001b", "(", " ", "@y");
+        var lockingShift = Filter("\u001b*0\u001bnq");
+        // Output that already ends in ASCII stays as it is, and RIS resets everything. The text of a string, such as a
+        // DCS or an OSC title, is skipped as the renderer skips it: an SI there does not shift.
+        var shiftedIn = Filter(font + "\u001b)@\u000e!\u000fx");
+        var g0Back = Filter("\u001b( @!\u001b", "(B");
+        var inStrings = Filter("x\u001b( @\u001b)@\u000e!\u001bP1;1;0;0;0;2;0;0{@??\u000f\u001b\\\u001b]0;a\u000f\u0007y");
+        var ris = Filter("x\u001b( @\u000e!\u001bcy");
+        // Off Windows the bytes are the program's, as a terminal gets them.
+        var unix = new PtyLeadingInitFilter(conPty: false);
+        var unixOutput = Encoding.UTF8.GetString(unix.Process("x\u001b( @\u000e!"u8.ToArray()).Span)
+            + Encoding.UTF8.GetString(unix.Complete().Span);
+        return shiftedOut.EndsWith("\u000e!\"#\r\n\u001b[?9001l\u001b[?1004l\u000f", StringComparison.Ordinal)
+            && g0 == "\u001b( @!\"#\r\n\u001b(B"
+            && namedB == "\u001b( B!\u001b(B"
+            && both == "\u001b( @\u001b)0\u000elq\u000f\u001b(B"
+            && split == "x\u001b( @y\u001b(B"
+            && lockingShift == "\u001b*0\u001bnq\u000f"
+            && shiftedIn == font + "\u001b)@\u000e!\u000fx"
+            && g0Back == "\u001b( @!\u001b(B"
+            && inStrings.EndsWith("y\u000f\u001b(B", StringComparison.Ordinal)
+            && ris.EndsWith("y", StringComparison.Ordinal)
+            && unixOutput == "x\u001b( @\u000e!";
     }
 }

@@ -63,6 +63,12 @@ The leading phase ends at printable output, at alternate-screen entry (`?1049`, 
 
 **The next step starts on the line the main screen left.** The next comment line and prompt go on a new line when the output did not end with a line break. After an alternate screen, the main screen's line decides, so `(END)` from `less` gives no blank line. Only the last 4096 characters are read for this.
 
+**Character sets at the step end.** A Windows PTY step ends in ASCII: when its output leaves another set in GL, the step ends with SI. When it leaves a set other than ASCII in G0, the step ends with `ESC ( B`. ConPTY sends SI only before the next plain character, so a program that ends with soft font or line drawing characters leaves G1 in GL. ConPTY also passes the G0 designation of a soft font it dropped, but not the program's `ESC ( B` after it ([spec_svg.md](spec_svg.md) → Soft fonts). Each step has a ConPTY of its own, and scenetake writes the next comment, prompt, and command itself, so without the reset they draw in that set. A terminal that runs one ConPTY for a whole session gets the SI before the shell's prompt.
+
+- What counts follows the renderer: SO, SI, LS2, LS3, designations of G0 (with intermediates, as in `ESC ( SP @`), and RIS. The text of DCS, OSC, SOS, PM, and APC strings is skipped. A string ends at ST, BEL, CAN, SUB, or the ESC of another sequence.
+- The outputs file stores the reset with the output, so `--replay` ends the same way.
+- Off Windows the bytes are the program's and stay as they are, as a terminal would get them.
+
 ### Lines that wrap on the last row
 
 On Windows, a line that runs past the last column of the last row comes from ConPTY in two parts. Between them are a line break, a cursor move back to the end of the row that scrolled up, and that row's last character again. On 80 × 24, `…abcdef…` arrives as `…abc\r\n ESC[23;80H cdef…`. Above the last row the line is as written.
