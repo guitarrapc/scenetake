@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/guitarrapc/scenetake/v1.5.0/schema/scenario.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/guitarrapc/scenetake/v1.5.1/schema/scenario.schema.json
 title: "fastfetch"
 width: 76
 height: 20
@@ -11,7 +11,7 @@ settings:
   post-delay: 3.0
 
 render:
-  window: macos                       # the title bar shows the title above
+  window: macos # the title bar shows the title above
   background: "#0f2027 #203a43 #2c5364" # a gradient behind the window
 
 steps:

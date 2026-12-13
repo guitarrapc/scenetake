@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/guitarrapc/scenetake/v1.5.0/schema/scenario.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/guitarrapc/scenetake/v1.5.1/schema/scenario.schema.json
 title: "sl"
 width: 80
 height: 16
@@ -10,7 +10,7 @@ settings:
 
 render:
   window: macos
-  end-hold: 0               # start again as soon as the train has passed
+  end-hold: 0 # start again as soon as the train has passed
 
 steps:
   # sl draws a train across the alternate screen with curses, and returns when it has passed. Only its output shows,

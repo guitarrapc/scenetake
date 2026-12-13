@@ -6,7 +6,7 @@
     <IsPackable>false</IsPackable>
 
     <!-- Bump on release with scripts/set_version.cs; release.yaml checks the tag against it. -->
-    <Version>1.5.0</Version>
+    <Version>1.5.1</Version>
     <Authors>guitarrapc</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/guitarrapc/scenetake</PackageProjectUrl>

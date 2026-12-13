@@ -516,7 +516,7 @@ A runnable scenario with a comment on each key, [samples/scenario_format.yaml](s
 ![](samples/scenario_format.svg)
 
 ```yaml
-# yaml-language-server: $schema=https://raw.githubusercontent.com/guitarrapc/scenetake/v1.5.0/schema/scenario.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/guitarrapc/scenetake/v1.5.1/schema/scenario.schema.json
 # Scenario format reference — runnable demo (samples/scenario_format.yaml).
 # Required: steps only. Everything else is optional.
 

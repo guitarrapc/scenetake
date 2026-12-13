@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/guitarrapc/scenetake/v1.5.0/schema/scenario.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/guitarrapc/scenetake/v1.5.1/schema/scenario.schema.json
 title: "Theme Demo"
 width: 80
 height: 24
@@ -14,7 +14,7 @@ settings:
 # SVG / cast header display metadata (see .github/docs/specs/spec_cast.md)
 render:
   font-size: 16
-  background: "#a1c4fd #c2e9fb"   # one color, or 2-4 colors for a gradient from the top-left corner
+  background: "#a1c4fd #c2e9fb" # one color, or 2-4 colors for a gradient from the top-left corner
   theme:
     # A color theme name: dark (default), light, or another in the README's color themes, such as nord
     preset: light

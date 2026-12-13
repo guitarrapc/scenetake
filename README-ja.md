@@ -47,7 +47,7 @@ scenetakeはステップに書いたコマンドを実際に実行します。�
 [samples/basic.yaml](samples/basic.yaml)のシナリオは、次のように録画されます。
 
 ```yaml
-# yaml-language-server: $schema=https://raw.githubusercontent.com/guitarrapc/scenetake/v1.5.0/schema/scenario.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/guitarrapc/scenetake/v1.5.1/schema/scenario.schema.json
 title: "Basic Demo"
 width: 80
 height: 24
@@ -163,7 +163,7 @@ scenetake --help
 シナリオファイルの1行目に、scenetakeのバージョンの[シナリオスキーマ](schema/scenario.schema.json)を指定します。VS Codeの[YAML拡張](https://marketplace.visualstudio.com/items?itemName=redhat.vscode-yaml)や、yaml-language-serverを使うほかのエディターで、キーと値が補完され、キーの説明、キーの綴り間違いや値の誤りが分かります。
 
 ```yaml
-# yaml-language-server: $schema=https://raw.githubusercontent.com/guitarrapc/scenetake/v1.5.0/schema/scenario.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/guitarrapc/scenetake/v1.5.1/schema/scenario.schema.json
 ```
 
 コーディングエージェント向けにscenetakeスキルを導入すると、シナリオの書き方、録画、結果の確認、調整の進め方をエージェントが判断できます。
@@ -521,7 +521,7 @@ outputs:
 ![](samples/scenario_format.svg)
 
 ```yaml
-# yaml-language-server: $schema=https://raw.githubusercontent.com/guitarrapc/scenetake/v1.5.0/schema/scenario.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/guitarrapc/scenetake/v1.5.1/schema/scenario.schema.json
 # Scenario format reference — runnable demo (samples/scenario_format.yaml).
 # Required: steps only. Everything else is optional.
 

@@ -1,6 +1,6 @@
 {
   "name": "scenetake",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "Record terminal demos and screenshots from a YAML scenario: it runs the commands for real and writes an animated SVG, PNG, GIF, or mp4, and an asciinema v3 .cast",
   "license": "MIT",
   "repository": {
@@ -19,14 +19,14 @@
     "README.md"
   ],
   "optionalDependencies": {
-    "@scenetake/darwin-arm64": "1.5.0",
-    "@scenetake/darwin-x64": "1.5.0",
-    "@scenetake/linux-arm64": "1.5.0",
-    "@scenetake/linux-arm64-musl": "1.5.0",
-    "@scenetake/linux-x64": "1.5.0",
-    "@scenetake/linux-x64-musl": "1.5.0",
-    "@scenetake/win32-arm64": "1.5.0",
-    "@scenetake/win32-x64": "1.5.0"
+    "@scenetake/darwin-arm64": "1.5.1",
+    "@scenetake/darwin-x64": "1.5.1",
+    "@scenetake/linux-arm64": "1.5.1",
+    "@scenetake/linux-arm64-musl": "1.5.1",
+    "@scenetake/linux-x64": "1.5.1",
+    "@scenetake/linux-x64-musl": "1.5.1",
+    "@scenetake/win32-arm64": "1.5.1",
+    "@scenetake/win32-x64": "1.5.1"
   },
   "os": [
     "darwin",

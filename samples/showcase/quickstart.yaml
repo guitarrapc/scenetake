@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/guitarrapc/scenetake/v1.5.0/schema/scenario.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/guitarrapc/scenetake/v1.5.1/schema/scenario.schema.json
 title: "Quickstart"
 width: 100
 height: 24
@@ -30,7 +30,7 @@ steps:
     run: scenetake init
     pty: true
   - name: "[bright-cyan]Its steps are the commands to record"
-    run: bat -P -r 67:79 scenario.yaml   # -P: no pager. With -S, less stayed open even when the lines fit
+    run: bat -P -r 67:79 scenario.yaml # -P: no pager. With -S, less stayed open even when the lines fit
     timeout: 10
     pty: true
     post-delay: 3.5

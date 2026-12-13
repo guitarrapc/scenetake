@@ -1,23 +1,23 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/guitarrapc/scenetake/v1.5.0/schema/scenario.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/guitarrapc/scenetake/v1.5.1/schema/scenario.schema.json
 # Scenario format reference — runnable demo (samples/scenario_format.yaml).
 # Required: steps only. Everything else is optional.
 
-title: "Scenario Format Demo"  # Optional cast title
-width: 80                        # Default: 80
-height: 24                       # Default: 24
+title: "Scenario Format Demo" # Optional cast title
+width: 80 # Default: 80
+height: 24 # Default: 24
 # cwd: /your/project             # Optional working directory for all commands
-shell: bash                      # bash | pwsh | powershell | path. Windows: Git Bash when bash
+shell: bash # bash | pwsh | powershell | path. Windows: Git Bash when bash
 
-render:                          # Optional display metadata for cast header and SVG
+render: # Optional display metadata for cast header and SVG
   font-size: 16
   font-family: ui-monospace, monospace
   theme:
-    preset: dark                 # dark, light, macos-dark, macos-light, dracula, nord, one-dark, gruvbox-dark, catppuccin-mocha, tokyo-night, solarized-dark, solarized-light, github-dark, github-light, with optional fg / bg / palette overrides
-  window: macos                  # none | macos | windows
-  window-title: "scenario_format.yaml"  # title bar text; default: the top-level title, "" for none
-  background: "#0f2027 #2c5364"  # one color, 2-4 colors for a gradient, or a .png/.jpg/.gif/.webp file
-  margin: 24                     # px around the window (default 8, 12 with a window, 32 with a background)
-  padding: 12                    # px between the terminal edge and its text (default from font-size)
+    preset: dark # dark, light, macos-dark, macos-light, dracula, nord, one-dark, gruvbox-dark, catppuccin-mocha, tokyo-night, solarized-dark, solarized-light, github-dark, github-light, with optional fg / bg / palette overrides
+  window: macos # none | macos | windows
+  window-title: "scenario_format.yaml" # title bar text; default: the top-level title, "" for none
+  background: "#0f2027 #2c5364" # one color, 2-4 colors for a gradient, or a .png/.jpg/.gif/.webp file
+  margin: 24 # px around the window (default 8, 12 with a window, 32 with a background)
+  padding: 12 # px between the terminal edge and its text (default from font-size)
 
 # outputs:                       # Files to write besides the cast, when no --format is given
 #   - format: svg
@@ -27,19 +27,19 @@ render:                          # Optional display metadata for cast header and
 #   - format: gif                # Needs ffmpeg
 #     fps: 10
 
-settings:                        # Defaults for all steps; map-form steps can override per key
-  prompt:                        # Text ("$ "), or parts with a color each. {dir} is the folder the step starts in
+settings: # Defaults for all steps; map-form steps can override per key
+  prompt: # Text ("$ "), or parts with a color each. {dir} is the folder the step starts in
     - text: "{dir}"
       color: cyan
     - " $ "
-  typing-speed: 0.04             # Average seconds per typed character
-  typing-jitter: 0.01            # Random variance (+/- seconds) per character
-  pre-delay: 0.5                 # Pause before typing each step
-  post-delay: 1.0                # Pause after output before the next step
+  typing-speed: 0.04 # Average seconds per typed character
+  typing-jitter: 0.01 # Random variance (+/- seconds) per character
+  pre-delay: 0.5 # Pause before typing each step
+  post-delay: 1.0 # Pause after output before the next step
   # end-prompt: false            # When true, end with the prompt after the last output
   # shell-prompt: false          # When true, show the shell's own prompt once a step sets one, such as PS1
-  execution-duration: 0.1        # Cast wait after command execution
-  stderr-color: red              # When stderr has no ANSI SGR sequences
+  execution-duration: 0.1 # Cast wait after command execution
+  stderr-color: red # When stderr has no ANSI SGR sequences
   # stream-output: false         # When true, replay captured chunk times in the cast
   # max-duration: 15             # Cap step output timeline, and also enables stream emit
   # silence-threshold: 2.0       # Stream mode: collapse idle gaps longer than this (seconds)
@@ -93,9 +93,9 @@ steps:
 
   - name: "keys and timeout"
     run: read -r -p "Your name? " name; echo "Hello, $name"
-    pty: true                    # keys need a PTY to type into
-    timeout: 10                  # seconds; then Ctrl+C, as a person would press it
-    keys:                        # sleep (seconds), then type (text) or key (enter, up, esc, ctrl+c, f1...)
+    pty: true # keys need a PTY to type into
+    timeout: 10 # seconds; then Ctrl+C, as a person would press it
+    keys: # sleep (seconds), then type (text) or key (enter, up, esc, ctrl+c, f1...)
       - sleep: 0.5
         type: "scenetake"
       - key: enter

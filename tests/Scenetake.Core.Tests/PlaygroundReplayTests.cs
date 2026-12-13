@@ -374,7 +374,7 @@ internal static class PlaygroundReplayCases
     {
         var outputs = new StepOutputs
         {
-            Scenetake = "1.5.0",
+            Scenetake = "1.5.1",
             Os = "windows",
             Shell = "pwsh",
             Width = 80,
@@ -406,7 +406,7 @@ internal static class PlaygroundReplayCases
     {
         var outputs = new StepOutputs
         {
-            Scenetake = "1.5.0",
+            Scenetake = "1.5.1",
             Os = "linux",
             Shell = "bash",
             Width = 80,
@@ -794,7 +794,7 @@ internal static class PlaygroundReplayCases
 
     internal static StepOutputs Outputs(params RecordedStep[] steps) => new()
     {
-        Scenetake = "1.5.0",
+        Scenetake = "1.5.1",
         Os = "linux",
         Shell = "bash",
         Width = 80,

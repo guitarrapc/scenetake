@@ -41,7 +41,7 @@ internal static class TypingSeedCases
         // Comments, the schema line, quoting, key order, the title, the look, outputs, pre and post: none of them is
         // typed. The whole file used to seed the typing, so each changed every typed interval.
         const string edited = """
-            # yaml-language-server: $schema=https://raw.githubusercontent.com/guitarrapc/scenetake/v1.5.0/schema/scenario.schema.json
+            # yaml-language-server: $schema=https://raw.githubusercontent.com/guitarrapc/scenetake/v1.5.1/schema/scenario.schema.json
             # A demo of three steps.
             title: "Another title"
             render:

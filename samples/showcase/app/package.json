@@ -7,7 +7,11 @@
     "test": "python -m pytest"
   },
   "devDependencies": {
-    "scenetake": "^1.5.0"
+    "scenetake": "^1.5.1"
   },
-  "keywords": ["demo", "terminal", "svg"]
+  "keywords": [
+    "demo",
+    "terminal",
+    "svg"
+  ]
 }
