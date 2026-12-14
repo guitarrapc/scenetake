@@ -9,9 +9,5 @@
   "devDependencies": {
     "scenetake": "^1.5.1"
   },
-  "keywords": [
-    "demo",
-    "terminal",
-    "svg"
-  ]
+  "keywords": ["demo", "terminal", "svg"]
 }

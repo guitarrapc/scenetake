@@ -16,8 +16,8 @@ render:
 
 # One recording, two SVGs. The cast keeps the recorded times, and each output plays them at its own speed.
 outputs:
-  - format: svg # speed.svg, as recorded
-  - format: svg # speed-2x.svg, twice as fast: typing, pauses, and output together
+  - format: svg                # speed.svg, as recorded
+  - format: svg                # speed-2x.svg, twice as fast: typing, pauses, and output together
     speed: 2
     file: speed-2x.svg
 

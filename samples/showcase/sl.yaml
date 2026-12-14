@@ -10,7 +10,7 @@ settings:
 
 render:
   window: macos
-  end-hold: 0 # start again as soon as the train has passed
+  end-hold: 0               # start again as soon as the train has passed
 
 steps:
   # sl draws a train across the alternate screen with curses, and returns when it has passed. Only its output shows,
